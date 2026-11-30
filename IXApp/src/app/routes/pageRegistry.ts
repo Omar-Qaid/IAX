@@ -77,6 +77,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'LedgerJournalSetup',
+    path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_JOURNAL_SETUP,
+    permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/journal/pages/LedgerJournalSetupPage'),
+      (module) => module.LedgerJournalSetupPage
+    ),
+  },
+  {
     id: 'LedgerJournalTransDaily',
     path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_JOURNAL_TRANS_DAILY,
     permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,

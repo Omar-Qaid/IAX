@@ -2,6 +2,7 @@ import React from 'react';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { Box, useTheme, useMediaQuery } from '@mui/material';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
+import { ENTERPRISE_LIST_DETAILS_DEFAULTS } from '@patterns/list-details/defaults';
 import {
   TabularDetailPanel,
   type TabularDetailPanelProps,
@@ -52,7 +53,8 @@ export function ListGridDetailsPanel<T extends ListDetailRecord>({
       sx={{
         display: 'grid',
         gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: `${gridWidth}px minmax(0, 1fr)` },
-        gap: '17px',
+        // Same list-to-content gap as the list-details pattern.
+        gap: `${ENTERPRISE_LIST_DETAILS_DEFAULTS.listDetailsPaneGap}px`,
         minWidth: 0,
         alignItems: 'start',
       }}

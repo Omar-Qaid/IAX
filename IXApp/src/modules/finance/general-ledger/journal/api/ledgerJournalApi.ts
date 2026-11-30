@@ -281,7 +281,8 @@ export function ledgerJournalApiFor(journalType: LedgerJournalTypeId): LedgerJou
   }
   return api;
 }
-export const ledgerJournalCustPaymApi = ledgerJournalApiFor(1);
+/** D365 LedgerJournalType.CustPayment is 7; the customer payment pages use the same instance. */
+export const ledgerJournalCustPaymApi = ledgerJournalApiFor(7);
 export function newPaymentJournal(
   company: string,
   journalType: LedgerJournalTypeId = 7

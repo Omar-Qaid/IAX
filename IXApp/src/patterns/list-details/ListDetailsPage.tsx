@@ -563,7 +563,9 @@ function EnterpriseListDetailsPage<T extends ListDetailRecord>({
                 )
               }
               header={
-                <>
+                // The gap below the record header (Name/Description) separates it from the
+                // first detail section on every list-details page.
+                <Box sx={{ mb: ENTERPRISE_LIST_DETAILS_DEFAULTS.recordHeaderSectionGap }}>
                   {config.detailNotice}
                   {config.detailHeader ?? (
                     <RecordHeader
@@ -610,7 +612,7 @@ function EnterpriseListDetailsPage<T extends ListDetailRecord>({
                       ))}
                     </Alert>
                   )}
-                </>
+                </Box>
               }
             />
           )}

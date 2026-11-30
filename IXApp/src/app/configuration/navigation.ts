@@ -318,6 +318,11 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             path: ROUTE_PATHS.FOUNDATION.CHARGES_CODES,
             permission: PERMISSIONS.MARKUP_TABLE_VIEW,
           },
+          {
+            label: 'ledgerJournalSetup.title',
+            path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_JOURNAL_SETUP,
+            permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+          },
         ],
       },
       {

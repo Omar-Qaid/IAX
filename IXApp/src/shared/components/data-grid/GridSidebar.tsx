@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge, Box, Typography, IconButton, Tooltip } from '@mui/material';
 import ViewColumnIcon from '@mui/icons-material/ViewColumn';
@@ -90,15 +90,18 @@ export function GridSidebar<T>({
   const [searchTerm, setSearchTerm] = useState('');
   const [pivotMode, setPivotMode] = useState(false);
 
-  const [prevOpen, setPrevOpen] = useState(open);
-  if (open !== prevOpen) {
-    setPrevOpen(open);
+  // The active tab lives in the parent grid, so it is synchronized after render: setting a
+  // parent's state while this component renders is not allowed.
+  const prevOpen = useRef(open);
+  useEffect(() => {
+    if (open === prevOpen.current) return;
+    prevOpen.current = open;
     if (!open && activeTab) {
       setActiveTab(null);
     } else if (open && !activeTab) {
       setActiveTab('columns');
     }
-  }
+  }, [open, activeTab, setActiveTab]);
 
   const handleTabClick = (tab: 'columns' | 'filters' | 'features') => {
     if (activeTab === tab) {

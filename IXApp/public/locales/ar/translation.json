@@ -4538,5 +4538,62 @@
       "viewReversalFailures": "عرض حالات فشل العكس",
       "view": "عرض"
     }
+  },
+  "ledgerJournalSetup": {
+    "title": "أسماء دفاتر اليومية",
+    "fields": {
+      "name": "الاسم",
+      "description": "الوصف",
+      "journalType": "نوع دفتر اليومية",
+      "workflowApproval": "سير عمل الموافقة",
+      "voucherSeries": "سلسلة الإيصالات",
+      "newVoucher": "إيصال جديد",
+      "voucherAllocatedAtPosting": "تخصيص الرقم عند الترحيل",
+      "fixedOffsetAccount": "حساب مقابل ثابت",
+      "accountType": "نوع الحساب",
+      "offsetAccount": "الحساب المقابل",
+      "detailLevel": "مستوى التفاصيل",
+      "fixedRate": "سعر ثابت",
+      "currency": "العملة",
+      "amountsIncludeSalesTax": "المبالغ تشمل ضريبة المبيعات",
+      "defaultDimension": "مجموعة الأبعاد الافتراضية"
+    },
+    "groups": {
+      "approvalWorkflow": "سير عمل الموافقة",
+      "voucherNumber": "رقم الإيصال",
+      "offsetAccountProposal": "اقتراح الحساب المقابل",
+      "posting": "الترحيل",
+      "currency": "العملة",
+      "salesTax": "ضريبة المبيعات",
+      "financialDimensions": "الأبعاد المالية",
+      "defaultFinancialDimensions": "الأبعاد المالية الافتراضية"
+    },
+    "journalTypes": {
+      "daily": "يومي",
+      "purchaseLedger": "تسجيل فواتير الموردين",
+      "approval": "اعتماد الفواتير",
+      "payment": "صرف للموردين",
+      "custPayment": "دفعات العملاء",
+      "vendInvoiceRegister": "سجل الفواتير"
+    },
+    "accountTypes": {
+      "ledger": "دفتر الأستاذ",
+      "customer": "عميل",
+      "vendor": "مورد",
+      "bank": "بنك"
+    },
+    "newVoucher": {
+      "one": "رقم إيصال واحد فقط",
+      "balance": "عند توازن القيد"
+    },
+    "detailLevel": {
+      "details": "تفاصيل",
+      "summary": "ملخص"
+    },
+    "validation": {
+      "fixedOffsetNeedsAccount": "الحساب المقابل الثابت يتطلب تحديد حساب مقابل.",
+      "fixedRateNeedsCurrency": "سعر الصرف الثابت يتطلب تحديد عملة."
+    },
+    "noDefault": "لا يوجد افتراضي"
   }
 }

@@ -34,6 +34,10 @@ import { LookupField } from '@shared/components/lookups/LookupField';
 import { EditableViewField } from '@shared/components/fields/EditableViewField';
 import { FieldPresentationProvider } from '@shared/components/fields/FieldPresentationContext';
 import { enterpriseSurfaces } from '@shared/constants/enterpriseSurfaces';
+import { ENTERPRISE_LIST_DETAILS_DEFAULTS } from './defaults';
+
+/** Width, in px, of the gap (the resize handle) between the record list and the details. */
+const LIST_DETAILS_PANE_GAP = ENTERPRISE_LIST_DETAILS_DEFAULTS.listDetailsPaneGap;
 
 export interface ListDetailsLayoutProps {
   activeTab?: string;
@@ -346,7 +350,7 @@ export function ListDetailsLayout({
           onDoubleClick={() => setCurrentListWidth(listWidth)}
           onKeyDown={resizeWithKeyboard}
           sx={{
-            width: 23,
+            width: LIST_DETAILS_PANE_GAP,
             flexShrink: 0,
             position: 'relative',
             zIndex: 1,
@@ -375,7 +379,7 @@ export function ListDetailsLayout({
         />
       )}
       {listPaneVisible && !listResizable && (
-        <Box sx={{ width: 23, flexShrink: 0, display: { xs: 'none', md: 'block' } }} />
+        <Box sx={{ width: LIST_DETAILS_PANE_GAP, flexShrink: 0, display: { xs: 'none', md: 'block' } }} />
       )}
       <Box
         sx={{

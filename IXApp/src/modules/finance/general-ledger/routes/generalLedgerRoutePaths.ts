@@ -2,6 +2,8 @@
 export const GENERAL_LEDGER_ROUTE_PATHS = {
   MAIN_ACCOUNTS: '/general-ledger/main-accounts',
   VOUCHER_TRANSACTIONS: '/general-ledger/LedgerTransVoucher',
+  /** D365 Journal names setup (LedgerJournalName). */
+  LEDGER_JOURNAL_SETUP: '/general-ledger/LedgerJournalSetup',
   /** D365 general journal (LedgerJournalType Daily). */
   LEDGER_JOURNAL_LIST_DAILY: '/general-ledger/LedgerJournalListDaily',
   LEDGER_JOURNAL_TRANS_DAILY: '/general-ledger/LedgerJournalTransDaily/:journalId',

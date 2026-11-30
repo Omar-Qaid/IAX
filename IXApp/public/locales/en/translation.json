@@ -4538,5 +4538,62 @@
       "viewReversalFailures": "View reversal failures",
       "view": "View"
     }
+  },
+  "ledgerJournalSetup": {
+    "title": "Journal names",
+    "fields": {
+      "name": "Name",
+      "description": "Description",
+      "journalType": "Journal type",
+      "workflowApproval": "Approval workflow",
+      "voucherSeries": "Voucher series",
+      "newVoucher": "New voucher",
+      "voucherAllocatedAtPosting": "Number allocation at posting",
+      "fixedOffsetAccount": "Fixed offset account",
+      "accountType": "Account type",
+      "offsetAccount": "Offset account",
+      "detailLevel": "Detail level",
+      "fixedRate": "Fixed rate",
+      "currency": "Currency",
+      "amountsIncludeSalesTax": "Amounts include sales tax",
+      "defaultDimension": "Default dimension set"
+    },
+    "groups": {
+      "approvalWorkflow": "Approval workflow",
+      "voucherNumber": "Voucher number",
+      "offsetAccountProposal": "Offset account proposal",
+      "posting": "Posting",
+      "currency": "Currency",
+      "salesTax": "Sales tax",
+      "financialDimensions": "Financial dimensions",
+      "defaultFinancialDimensions": "Default financial dimensions"
+    },
+    "journalTypes": {
+      "daily": "Daily",
+      "purchaseLedger": "Vendor invoice recording",
+      "approval": "Invoice approval",
+      "payment": "Vendor disbursement",
+      "custPayment": "Customer payment",
+      "vendInvoiceRegister": "Invoice register"
+    },
+    "accountTypes": {
+      "ledger": "Ledger",
+      "customer": "Customer",
+      "vendor": "Vendor",
+      "bank": "Bank"
+    },
+    "newVoucher": {
+      "one": "One voucher number only",
+      "balance": "In connection with balance"
+    },
+    "detailLevel": {
+      "details": "Details",
+      "summary": "Summary"
+    },
+    "validation": {
+      "fixedOffsetNeedsAccount": "A fixed offset account needs an offset account.",
+      "fixedRateNeedsCurrency": "A fixed exchange rate needs a currency."
+    },
+    "noDefault": "No default"
   }
 }
