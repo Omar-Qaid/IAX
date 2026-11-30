@@ -50,7 +50,9 @@ public sealed class LedgerParametersSeeder : IDataSeeder
         c.EnsureAsync<LedgerParameters>(x => x.Key_ == 0,
             new()
             {
-                Key_ = 0, CheckContinuous = NoYes.No, CheckVoucher = NoYes.Yes,
+                // Check voucher stays off: the journal posting paths refuse to post while it is on, because they
+                // do not apply that control yet. Seeding it on would leave a new company unable to post.
+                Key_ = 0, CheckContinuous = NoYes.No, CheckVoucher = NoYes.No,
                 AllowMultipleTransactionsWithinOneVoucher = NoYes.Yes
             }, ct, nameof(LedgerParameters.Key_));
 }

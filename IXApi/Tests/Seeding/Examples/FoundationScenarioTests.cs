@@ -37,7 +37,7 @@ public sealed class FoundationScenarioTests
         var prepared = await PrepareAsync(db);
 
         Assert.False(prepared.TransactionsExecuted);
-        Assert.Equal(68, prepared.MasterData!.Tables.Count);
+        Assert.Equal(69, prepared.MasterData!.Tables.Count); // includes DirPersonName
         Assert.All(prepared.MasterData.Tables, table => Assert.True(table.RowCount > 0, table.Entity));
         // Configuration and masters only: every transaction table stays empty.
         Assert.False(await db.Set<GeneralJournalEntry>().AnyAsync());
