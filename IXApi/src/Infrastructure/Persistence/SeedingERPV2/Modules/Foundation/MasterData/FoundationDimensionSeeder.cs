@@ -26,6 +26,13 @@ public sealed class FoundationDimensionSeeder : IDataSeeder
         var chart = await InstallationLedger.ChartAsync(c, ct);
         var account = await c.EnsureAsync<MainAccount>(x => x.MainAccountId == "681099" && x.LedgerChartOfAccounts == chart.RecId,
             new() { MainAccountId = "681099", Name = "Foundation dimension example expense", Type = MainAccountType.Expense, LedgerChartOfAccounts = chart.RecId }, ct);
+        // On a baseline company PL already owns 681099 and the ledger refuses an overlapping structure, so the
+        // account resolves under PL (with its mandatory department) and the custom dimension stays seeded.
+        if (await ExampleAccountStructure.BaselineAssignedAsync(c, ct))
+        {
+            await BaselineLedgerDimension.ResolveAsync(c, account, ct);
+            return;
+        }
         var builder = new AccountStructureBuilder(c.Db);
         var structure = await c.Rows<DimensionHierarchy>().SingleOrDefaultAsync(x => x.Name == "FNV2", ct);
         if (structure == null)

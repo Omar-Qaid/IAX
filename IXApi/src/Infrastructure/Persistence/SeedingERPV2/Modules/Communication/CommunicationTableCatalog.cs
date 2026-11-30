@@ -14,6 +14,11 @@ public static class CommunicationTableCatalog
     /// </summary>
     public static IReadOnlySet<string> TransactionTypes { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
+        "SysChatMessage",
+        "SysChatReadState",
+        "SysNotificationAuditLog",
+        "SysNotificationPreference",
+        "SysScheduledNotification",
         "SysNotification",
         "SysNotificationRecipient",
     };

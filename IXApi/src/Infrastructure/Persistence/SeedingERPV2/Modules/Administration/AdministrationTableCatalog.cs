@@ -5,6 +5,11 @@ public static class AdministrationTableCatalog
 {
     public static IReadOnlySet<string> MasterTypes { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
+        "BatchSettings",
+        "ReportTemplate",
+        "ReportTemplateVersion",
+        "SysBackgroundJobActivePeriod",
+        "SysBackgroundJobGroup",
         "SysBackgroundJob",
         "SysNumberSequence",
         "SysSettings",
@@ -16,6 +21,14 @@ public static class AdministrationTableCatalog
     /// </summary>
     public static IReadOnlySet<string> TransactionTypes { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
+        "ReportEntityVersion",
+        "SysAuditLog",
+        "SysBackgroundJobRecurrenceCount",
+        "SysBackgroundJobTask",
+        "SysBackgroundJobTaskExecution",
+        "SysDataSeedLog",
+        "SysExceptionLog",
+        "SysUserSettings",
         "SysBackgroundJobExecution",
     };
 }

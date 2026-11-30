@@ -30,6 +30,13 @@ public static class GeneralLedgerTableCatalog
     /// </summary>
     public static IReadOnlySet<string> TransactionTypes { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
+        "AccountingDistribution",
+        "AccountingEvent",
+        "SourceDocumentHeader",
+        "SourceDocumentLine",
+        "SubledgerJournalAccountEntry",
+        "SubledgerJournalAccountEntryDistribution",
+        "SubledgerJournalEntry",
         "GeneralJournalAccountEntry",
         "GeneralJournalEntry",
         "LedgerJournalTable",

@@ -10,6 +10,9 @@ public static class CommunicationSeedExample
         ("SysNotificationTemplate","Code","WF_REQUEST_REJECTED"),
         ("SysNotificationTemplate","Code","INV_LOW_STOCK"),
         ("SysNotificationTemplate","Code","FIN_INVOICE_DUE"),
-        ("SysNotificationTemplate","Code","HR_LEAVE_APPROVED")
+        ("SysNotificationTemplate","Code","HR_LEAVE_APPROVED"),
+        ("SysNotificationTemplate","Code","WF_REQUEST_ESCALATED"),
+        ("SysNotificationTemplate","Code","WF_REQUEST_REMINDER"),
+        ("SysNotificationTemplate","Code","FIN_PAYMENT_POSTED")
     ];
 }

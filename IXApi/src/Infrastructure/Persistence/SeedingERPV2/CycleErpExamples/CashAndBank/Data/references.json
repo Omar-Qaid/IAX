@@ -1,5 +1,8 @@
 [
   { "entity": "BankGroup", "field": "BankGroupId", "value": "APV2-BG" },
   { "entity": "BankAccountTable", "field": "AccountId", "value": "APV2-BANK" },
-  { "entity": "BankAccountTable", "field": "AccountId", "value": "APV2-USD" }
+  { "entity": "BankGroup", "field": "BankGroupId", "value": "APV2-CORR" },
+  { "entity": "BankAccountTable", "field": "AccountId", "value": "APV2-USD" },
+  { "entity": "BankAccountTable", "field": "AccountId", "value": "APV2-PETTY" },
+  { "entity": "BankAccountTable", "field": "AccountId", "value": "APV2-USDC" }
 ]

@@ -8,6 +8,9 @@ public static class OrganizationSeedExample
         ("DocuType","TypeId","File"),
         ("DocuType","TypeId","Note"),
         ("DocuType","TypeId","URL"),
-        ("DocuType","TypeId","Image")
+        ("DocuType","TypeId","Image"),
+        ("DocuType","TypeId","Contract"),
+        ("DocuType","TypeId","Invoice"),
+        ("DocuType","TypeId","Receipt")
     ];
 }

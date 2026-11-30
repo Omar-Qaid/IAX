@@ -3,6 +3,7 @@ public static class FoundationTableCatalog
 {
     public static IReadOnlySet<string> MasterTypes { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
+        "DirPersonName",
         "CashDisc",
         "CompanyInfo",
         "ContactPerson",

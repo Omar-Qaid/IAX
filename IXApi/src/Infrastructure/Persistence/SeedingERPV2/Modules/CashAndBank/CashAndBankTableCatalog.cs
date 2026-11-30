@@ -12,6 +12,7 @@ public static class CashAndBankTableCatalog
     /// <summary>Bank movement is posted by the payment services, never seeded directly.</summary>
     public static IReadOnlySet<string> TransactionTypes { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
+        "BankAccountStatement",
         "BankAccountTrans",
     };
 }

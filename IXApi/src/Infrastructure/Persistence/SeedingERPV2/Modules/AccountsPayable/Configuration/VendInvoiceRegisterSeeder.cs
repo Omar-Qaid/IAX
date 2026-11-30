@@ -28,32 +28,10 @@ public sealed class VendInvoiceRegisterSeeder : IDataSeeder
 
     public async Task SeedAsync(SeedContext c, CancellationToken ct)
     {
-        var builder = new AccountStructureBuilder(c.Db);
-        var structure = await c.Rows<DimensionHierarchy>().SingleOrDefaultAsync(x => x.Name == "APV2-IR", ct);
-        if (structure == null)
-        {
-            var (defined, error) = await builder.DefineAsync(c.Company, new AccountStructureCreateDto("APV2-IR", "Invoice register example main accounts",
-                [new AccountStructureSegmentDto(AccountStructureBuilder.MainAccountSegment,
-                    string.Join(';', GeneralLedgerSeedExample.InvoiceRegisterAccounts))]), ct);
-            if (defined == null || error != null) throw new InvalidOperationException(error);
-            var (activated, activationError) = await builder.ActivateAsync(c.Company, "APV2-IR", ct);
-            if (activated == null || activationError != null) throw new InvalidOperationException(activationError);
-            structure = activated;
-        }
-        if (structure.IsDeleted || structure.IsDraft == NoYes.Yes) throw new InvalidOperationException("APV2-IR structure is unavailable.");
-        await InstallationLedger.ResolveAsync(c, ct);
-        var (_, assignmentError) = await builder.AssignToLedgerAsync(c.Company, structure.Name, ct);
-        if (assignmentError != null) throw new InvalidOperationException(assignmentError);
-        var chart = await InstallationLedger.ChartAsync(c, ct);
+        // Own structure on a company without the baseline; under BS/PL, which own every range, on one with it.
         var codes = GeneralLedgerSeedExample.InvoiceRegisterAccounts;
-        var combinations = new Dictionary<string, long>();
-        foreach (var account in await c.Rows<MainAccount>().Where(x => x.LedgerChartOfAccounts == chart.RecId && codes.Contains(x.MainAccountId) && !x.IsDeleted).ToListAsync(ct))
-        {
-            var combination = await new LedgerDimensionResolver(c.Db).ResolveAsync(c.Company, account, [], structure.RecId, ct);
-            if (combination.MainAccount != account.RecId || combination.AccountStructure != structure.RecId || combination.IsDeleted || !combination.IsActive)
-                throw new InvalidOperationException("Invoice register example combination conflicts.");
-            combinations[account.MainAccountId] = combination.RecId;
-        }
+        var combinations = await ExampleAccountStructure.EnsureAsync(c, "APV2-IR", "Invoice register example main accounts",
+            string.Join(';', codes), codes, ct);
         if (combinations.Count != codes.Count) throw new InvalidOperationException("Invoice register example main accounts are missing.");
 
         var sequence = await c.RequireAsync<SysNumberSequence>(x => x.NumberSequence == "APV2-VOUCH", ct);

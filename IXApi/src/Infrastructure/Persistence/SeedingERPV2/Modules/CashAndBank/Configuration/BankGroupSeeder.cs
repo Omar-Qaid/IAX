@@ -18,5 +18,11 @@ public sealed class BankGroupSeeder : IDataSeeder
             BankGroupId = "APV2-BG", Name = "Demo clearing bank", RegistrationNum = "000000009000",
             BankCodeType = BankCodeType.Standard, CurrencyCode = "SAR"
         }, ct);
+        // A correspondent bank for foreign-currency money, so USD funds are not filed under the local clearing bank.
+        await c.EnsureAsync<BankGroup>(x => x.BankGroupId == "APV2-CORR", new()
+        {
+            BankGroupId = "APV2-CORR", Name = "Demo USD correspondent bank", RegistrationNum = "000000009100",
+            BankCodeType = BankCodeType.Standard, CurrencyCode = "USD"
+        }, ct);
     }
 }

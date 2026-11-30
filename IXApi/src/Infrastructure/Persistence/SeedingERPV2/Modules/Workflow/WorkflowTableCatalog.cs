@@ -10,6 +10,19 @@ public static class WorkflowTableCatalog
     /// </summary>
     public static IReadOnlySet<string> MasterTypes { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
+        "WfActivity",
+        "WfActivityControl",
+        "WfActivityControlsOption",
+        "WfActivityControlsValidation",
+        "WfActivityDetail",
+        "WfActivityMappingVariable",
+        "WfPerformerUsers",
+        "WfProcess",
+        "WfProcessVariable",
+        "WfStep",
+        "WfTransition",
+        "WfUsersProcess",
+        "WfVariable",
         "WfActivityType",
         "WfCategory",
         "WfControl",
@@ -27,6 +40,14 @@ public static class WorkflowTableCatalog
     /// </summary>
     public static IReadOnlySet<string> TransactionTypes { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
+        "WFProcessScheduled",
+        "WfAssignment",
+        "WfProcessData",
+        "WfRequestControl",
+        "WfRequestControlsOption",
+        "WfRequestControlsValidation",
+        "WfRequestMappingVariable",
+        "WfRequestVariable",
         "WfRequest",
         "WfRequestDetail",
     };

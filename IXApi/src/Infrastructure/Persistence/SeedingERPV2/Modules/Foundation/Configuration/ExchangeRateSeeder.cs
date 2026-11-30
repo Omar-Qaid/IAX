@@ -15,17 +15,17 @@ namespace IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.Foundation;
 public sealed class ExchangeRateSeeder : IDataSeeder
 {
     public string Id => "ERPV2.ExchangeRateSeeder";
-    public IReadOnlyCollection<string> Dependencies => ["ERPV2.ExchangeRateCurrencyPairSeeder"];
+    public IReadOnlyCollection<string> Dependencies => ["ERPV2.ExchangeRateCurrencyPairSeeder", "ERPV2.LedgerSeeder"];
     public async Task SeedAsync(SeedContext c, CancellationToken ct)
     {
 
-        var type = await c.RequireAsync<ExchangeRateType>(x => x.Name == "APV2", ct);
+        var type = await InstallationLedger.ExchangeRateTypeAsync(c, ct);
         var pair = await c.RequireAsync<ExchangeRateCurrencyPair>(x => x.ExchangeRateType == type.RecId && x.FromCurrencyCode == "USD" && x.ToCurrencyCode == "SAR", ct);
         var from = new DateTime(c.FiscalYear, 1, 1);
-        await c.EnsureAsync<ExchangeRate>(x => x.ExchangeRateCurrencyPair == pair.RecId && x.ValidFrom == from,
+        await c.AddMissingAsync<ExchangeRate>(x => x.ExchangeRateCurrencyPair == pair.RecId && x.ValidFrom == from,
             new() { ExchangeRateCurrencyPair = pair.RecId, ExchangeRateValue = 3.75m, ValidFrom = from, ValidTo = new(c.FiscalYear, 12, 31) }, ct);
         var settlementDate = new DateTime(c.FiscalYear, 5, 20);
-        await c.EnsureAsync<ExchangeRate>(x => x.ExchangeRateCurrencyPair == pair.RecId && x.ValidFrom == settlementDate,
+        await c.AddMissingAsync<ExchangeRate>(x => x.ExchangeRateCurrencyPair == pair.RecId && x.ValidFrom == settlementDate,
             new() { ExchangeRateCurrencyPair = pair.RecId, ExchangeRateValue = 3.80m, ValidFrom = settlementDate, ValidTo = new(c.FiscalYear, 12, 31) }, ct);
     }
 }

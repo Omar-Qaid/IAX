@@ -7,6 +7,9 @@ public static class CashAndBankSeedExample
     [
         ("BankGroup","BankGroupId","APV2-BG"),
         ("BankAccountTable","AccountId","APV2-BANK"),
-        ("BankAccountTable","AccountId","APV2-USD")
+        ("BankGroup","BankGroupId","APV2-CORR"),
+        ("BankAccountTable","AccountId","APV2-USD"),
+        ("BankAccountTable","AccountId","APV2-PETTY"),
+        ("BankAccountTable","AccountId","APV2-USDC")
     ];
 }

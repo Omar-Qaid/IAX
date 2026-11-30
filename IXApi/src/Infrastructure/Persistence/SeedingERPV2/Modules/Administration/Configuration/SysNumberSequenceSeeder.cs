@@ -32,6 +32,9 @@ public sealed class SysNumberSequenceSeeder : IDataSeeder
                 // A sequence left unusable can never allocate: consumers select on InUse != 0, which in
                 // SQL excludes NULL, and the service refuses a sequence whose range cannot produce a value.
                 if (row.InUse == null) row.InUse = 1;
+                if (row.NoIncrement == null) row.NoIncrement = 0;
+                if (row.Manual == null) row.Manual = 0;
+                if (row.Blocked == null) row.Blocked = 0;
                 if (row.Lowest == null) row.Lowest = AdministrationNumberSequenceCatalog.Lowest;
                 if (row.Highest == null) row.Highest = AdministrationNumberSequenceCatalog.Highest;
                 if (row.NextRec == null) row.NextRec = row.Lowest;
@@ -56,6 +59,7 @@ public sealed class SysNumberSequenceSeeder : IDataSeeder
                 InUse = 1,
                 Blocked = 0,
                 Manual = 0,
+                NoIncrement = 0,
                 DataAreaId = c.Company,
                 CreatedBy = c.Actor,
                 LastModifiedBy = c.Actor,

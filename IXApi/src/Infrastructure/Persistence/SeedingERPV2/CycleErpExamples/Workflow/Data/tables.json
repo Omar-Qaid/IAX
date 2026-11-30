@@ -1,5 +1,11 @@
 {
   "masters": [
+    "WfActivity",
+    "WfActivityControl",
+    "WfActivityControlsOption",
+    "WfActivityControlsValidation",
+    "WfActivityDetail",
+    "WfActivityMappingVariable",
     "WfActivityType",
     "WfCategory",
     "WfControl",
@@ -7,11 +13,26 @@
     "WfOperator",
     "WfPerformer",
     "WfPerformerType",
+    "WfPerformerUsers",
     "WfPriority",
-    "WfProcessType"
+    "WfProcess",
+    "WfProcessType",
+    "WfProcessVariable",
+    "WfStep",
+    "WfTransition",
+    "WfUsersProcess",
+    "WfVariable"
   ],
   "transactions": [
+    "WFProcessScheduled",
+    "WfAssignment",
+    "WfProcessData",
     "WfRequest",
-    "WfRequestDetail"
+    "WfRequestControl",
+    "WfRequestControlsOption",
+    "WfRequestControlsValidation",
+    "WfRequestDetail",
+    "WfRequestMappingVariable",
+    "WfRequestVariable"
   ]
 }

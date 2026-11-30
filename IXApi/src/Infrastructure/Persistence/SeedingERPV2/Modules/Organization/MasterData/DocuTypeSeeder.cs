@@ -24,7 +24,10 @@ public sealed class DocuTypeSeeder : IDataSeeder
         ("File", "File", 0),
         ("Note", "Note", 1),
         ("URL", "URL", 2),
-        ("Image", "Image", 3)
+        ("Image", "Image", 3),
+        ("Contract", "Contract", 0),
+        ("Invoice", "Scanned invoice", 0),
+        ("Receipt", "Receipt", 0)
     ];
 
     public async Task SeedAsync(SeedContext c, CancellationToken ct)

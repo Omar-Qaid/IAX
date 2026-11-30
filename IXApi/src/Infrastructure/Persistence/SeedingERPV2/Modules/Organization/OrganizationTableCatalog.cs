@@ -5,6 +5,7 @@ public static class OrganizationTableCatalog
 {
     public static IReadOnlySet<string> MasterTypes { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
+        "Announcement",
         "DocuType",
     };
 

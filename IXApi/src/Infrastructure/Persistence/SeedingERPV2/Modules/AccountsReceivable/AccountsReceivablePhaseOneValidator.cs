@@ -42,15 +42,18 @@ public sealed class AccountsReceivablePhaseOneValidator : ISeedValidator
 
         // The sales structure is a second structure on the same ledger; its ranges must stay disjoint
         // from the purchase one, which is what lets both be assigned at once.
-        var structure = await c.RequireAsync<DimensionHierarchy>(x => x.Name == "ARV2", ct);
-        Check(structure.IsDraft == NoYes.No, "the sales account structure is still a draft.");
-        var assigned = await c.Rows<LedgerStructure>().AnyAsync(x => x.Ledger == ledger.RecId && x.DimensionHierarchy == structure.RecId, ct);
-        Check(assigned, "the sales account structure is not assigned to the ledger.");
+        // On a baseline company the BS/PL structures own these values instead, so each account is checked
+        // against whichever structure owns it: active, and assigned to this ledger.
         foreach (var code in GeneralLedgerSeedExample.AccountsReceivableAccounts)
         {
-            var combination = await c.RequireAsync<DimensionAttributeValueCombination>(x => x.MainAccountValue == code, ct);
-            Check(combination.AccountStructure == structure.RecId, $"main account {code} does not belong to the sales account structure.");
-            await Dimension(combination.RecId);
+            var combination = await c.Rows<DimensionAttributeValueCombination>()
+                .FirstOrDefaultAsync(x => x.MainAccountValue == code && !x.IsDeleted, ct);
+            Check(combination != null, $"main account {code} has no ledger dimension.");
+            var structure = await c.RequireAsync<DimensionHierarchy>(x => x.RecId == combination!.AccountStructure, ct);
+            Check(structure.IsDraft == NoYes.No && !structure.IsDeleted, $"the account structure owning {code} is not active.");
+            var assigned = await c.Rows<LedgerStructure>().AnyAsync(x => x.Ledger == ledger.RecId && x.DimensionHierarchy == structure.RecId, ct);
+            Check(assigned, $"the account structure owning {code} is not assigned to the ledger.");
+            await Dimension(combination!.RecId);
         }
 
         var bank = await c.RequireAsync<BankAccountTable>(x => x.AccountId == "APV2-BANK", ct);

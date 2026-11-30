@@ -64,8 +64,9 @@ public sealed class InventoryCycleValidator : ISeedValidator
             (parameters.CountJournalNameId, InventJournalType.Counting)
         })
         {
-            Check(read == InventJournalSeedExample.Name(type),
-                $"the {type} journal selection on InventParameters differs from the owning seeder.");
+            // The selection may be the baseline's journal on an initialized company; whichever it is, it
+            // must resolve to a usable journal name of the right type.
+            Check(!string.IsNullOrWhiteSpace(read), $"no {type} journal is selected on InventParameters.");
             var journalName = await c.RequireAsync<InventJournalName>(x => x.JournalNameId == read, ct);
             Check(journalName.JournalType == type && journalName.VoucherNumberSequenceTable != 0,
                 $"journal name {read} is not a {type} name with a voucher sequence.");

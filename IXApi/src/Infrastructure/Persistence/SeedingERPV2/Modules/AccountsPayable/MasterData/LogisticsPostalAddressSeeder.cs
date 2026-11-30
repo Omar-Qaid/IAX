@@ -17,13 +17,13 @@ public sealed class LogisticsPostalAddressSeeder : IDataSeeder
     public IReadOnlyCollection<string> Dependencies => ["ERPV2.DirPartyLocationSeeder"];
     public async Task SeedAsync(SeedContext c, CancellationToken ct)
     {
-
-        await c.EnsureAsync<LogisticsAddressCountryRegion>(x => x.CountryRegionId == "SA", new() { CountryRegionId = "SA", IsoCode = "SA", AddrFormat = "SAU" }, ct, nameof(LogisticsAddressCountryRegion.IsoCode));
-        await c.EnsureAsync<LogisticsAddressState>(x => x.StateId == "RIY" && x.CountryRegionId == "SA", new() { CountryRegionId = "SA", StateId = "RIY", Name = "Riyadh" }, ct);
-        await c.EnsureAsync<LogisticsAddressCounty>(x => x.CountyId == "RUH" && x.StateId == "RIY" && x.CountryRegionId == "SA", new() { CountyId = "RUH", StateId = "RIY", CountryRegionId = "SA", Name = "Riyadh" }, ct);
-        var city = await c.EnsureAsync<LogisticsAddressCity>(x => x.CityKey == "SA-RIY-RUH", new() { CityKey = "SA-RIY-RUH", Name = "Riyadh", Description = "Riyadh", CountryRegionId = "SA", StateId = "RIY", CountyId = "RUH" }, ct);
-        var district = await c.EnsureAsync<LogisticsAddressDistrict>(x => x.Name == "Al Olaya", new() { Name = "Al Olaya", Description = "Al Olaya", City = city.RecId }, ct);
-        var zip = await c.EnsureAsync<LogisticsAddressZipCode>(x => x.ZipCode == "12211", new() { ZipCode = "12211", CountryRegionId = "SA", State = "RIY", County = "RUH", City = city.Name, CityRecId = city.RecId, District = district.RecId, DistrictName = district.Name }, ct);
+        // Geography is reference data the baseline profile owns; an initialized company's rows are reused as-is.
+        await c.AddMissingAsync<LogisticsAddressCountryRegion>(x => x.CountryRegionId == "SA", new() { CountryRegionId = "SA", IsoCode = "SA", AddrFormat = "SAU" }, ct);
+        await c.AddMissingAsync<LogisticsAddressState>(x => x.StateId == "RIY" && x.CountryRegionId == "SA", new() { CountryRegionId = "SA", StateId = "RIY", Name = "Riyadh" }, ct);
+        await c.AddMissingAsync<LogisticsAddressCounty>(x => x.CountyId == "RUH" && x.StateId == "RIY" && x.CountryRegionId == "SA", new() { CountyId = "RUH", StateId = "RIY", CountryRegionId = "SA", Name = "Riyadh" }, ct);
+        var city = await c.AddMissingAsync<LogisticsAddressCity>(x => x.CityKey == "SA-RIY-RUH", new() { CityKey = "SA-RIY-RUH", Name = "Riyadh", Description = "Riyadh", CountryRegionId = "SA", StateId = "RIY", CountyId = "RUH" }, ct);
+        var district = await c.AddMissingAsync<LogisticsAddressDistrict>(x => x.Name == "Al Olaya", new() { Name = "Al Olaya", Description = "Al Olaya", City = city.RecId }, ct);
+        var zip = await c.AddMissingAsync<LogisticsAddressZipCode>(x => x.ZipCode == "12211", new() { ZipCode = "12211", CountryRegionId = "SA", State = "RIY", County = "RUH", City = city.Name, CityRecId = city.RecId, District = district.RecId, DistrictName = district.Name }, ct);
         foreach (var suffix in new[] { "LOCAL", "USD" })
         {
             var code = $"APV2-{c.Company}-{suffix}";

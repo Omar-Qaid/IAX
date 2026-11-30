@@ -11,6 +11,7 @@ public static class AdministrationSeedRegistration
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, SysNumberSequenceSeeder>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, SysSettingsSeeder>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, SysBackgroundJobSeeder>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, BatchSetupSeeder>());
         return services;
     }
 }

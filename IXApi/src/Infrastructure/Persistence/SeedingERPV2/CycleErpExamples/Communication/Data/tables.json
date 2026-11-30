@@ -3,7 +3,12 @@
     "SysNotificationTemplate"
   ],
   "transactions": [
+    "SysChatMessage",
+    "SysChatReadState",
     "SysNotification",
-    "SysNotificationRecipient"
+    "SysNotificationAuditLog",
+    "SysNotificationPreference",
+    "SysNotificationRecipient",
+    "SysScheduledNotification"
   ]
 }

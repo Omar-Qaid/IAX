@@ -18,7 +18,8 @@ public sealed class UnitOfMeasureSeeder : IDataSeeder
     public async Task SeedAsync(SeedContext c, CancellationToken ct)
     {
 
-        await c.EnsureAsync<UnitOfMeasure>(x => x.Symbol == "EA", new() { Symbol = "EA", DecimalPrecision = 2 }, ct,
-            nameof(UnitOfMeasure.Symbol), nameof(UnitOfMeasure.DecimalPrecision));
+        // The baseline profile owns EA on an initialized company; its precision is the installation's and is
+        // reused as-is. Only a company without the baseline gets the example's unit.
+        await c.AddMissingAsync<UnitOfMeasure>(x => x.Symbol == "EA", new() { Symbol = "EA", DecimalPrecision = 2 }, ct);
     }
 }

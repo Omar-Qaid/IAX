@@ -128,5 +128,50 @@ public sealed class SysNotificationTemplateSeeder : IDataSeeder
             DefaultChannel = SysNotificationChannel.InApp,
             Language = "all"
         };
+        yield return new SysNotificationTemplate
+        {
+            Code = "WF_REQUEST_ESCALATED",
+            Name = "Workflow Request Escalated",
+            Subject = "Workflow Request Escalated: {{RequestNumber}}",
+            SubjectAR = "تم تصعيد طلب إجراء العمل: {{RequestNumber}}",
+            Body = "Hello {{UserName}},\n\nThe workflow request '{{RequestType}}' (Ref: {{RequestNumber}}) was not actioned within {{EscalationHours}} hours and has been escalated to you.",
+            BodyAR = "مرحباً {{UserName}}،\n\nلم يتم اتخاذ إجراء على طلب إجراء العمل '{{RequestType}}' (المرجع: {{RequestNumber}}) خلال {{EscalationHours}} ساعة وتم تصعيده إليك.",
+            Variables = "UserName,RequestNumber,RequestType,EscalationHours",
+            Icon = "priority_high",
+            DefaultPriority = SysNotificationPriority.Critical,
+            DefaultCategory = "Workflow",
+            DefaultChannel = SysNotificationChannel.InApp,
+            Language = "all"
+        };
+        yield return new SysNotificationTemplate
+        {
+            Code = "WF_REQUEST_REMINDER",
+            Name = "Workflow Request Reminder",
+            Subject = "Reminder: {{RequestNumber}} is awaiting your action",
+            SubjectAR = "تذكير: الطلب {{RequestNumber}} بانتظار إجرائك",
+            Body = "Hello {{UserName}},\n\nThe workflow request '{{RequestType}}' (Ref: {{RequestNumber}}) has been waiting for your action since {{AssignedDate}}.",
+            BodyAR = "مرحباً {{UserName}}،\n\nطلب إجراء العمل '{{RequestType}}' (المرجع: {{RequestNumber}}) بانتظار إجرائك منذ {{AssignedDate}}.",
+            Variables = "UserName,RequestNumber,RequestType,AssignedDate",
+            Icon = "notifications_active",
+            DefaultPriority = SysNotificationPriority.Medium,
+            DefaultCategory = "Workflow",
+            DefaultChannel = SysNotificationChannel.InApp,
+            Language = "all"
+        };
+        yield return new SysNotificationTemplate
+        {
+            Code = "FIN_PAYMENT_POSTED",
+            Name = "Vendor Payment Posted",
+            Subject = "Payment {{PaymentNumber}} posted to {{VendorName}}",
+            SubjectAR = "تم ترحيل الدفعة {{PaymentNumber}} إلى {{VendorName}}",
+            Body = "Hello {{UserName}},\n\nPayment {{PaymentNumber}} of {{Amount}} {{CurrencyCode}} to {{VendorName}} was posted from bank account {{BankAccount}}.",
+            BodyAR = "مرحباً {{UserName}}،\n\nتم ترحيل الدفعة {{PaymentNumber}} بمبلغ {{Amount}} {{CurrencyCode}} إلى {{VendorName}} من الحساب البنكي {{BankAccount}}.",
+            Variables = "UserName,PaymentNumber,VendorName,Amount,CurrencyCode,BankAccount",
+            Icon = "payments",
+            DefaultPriority = SysNotificationPriority.Medium,
+            DefaultCategory = "Finance",
+            DefaultChannel = SysNotificationChannel.InApp,
+            Language = "all"
+        };
     }
 }

@@ -1,5 +1,6 @@
 {
   "masters": [
+    "Announcement",
     "DocuType"
   ],
   "transactions": [

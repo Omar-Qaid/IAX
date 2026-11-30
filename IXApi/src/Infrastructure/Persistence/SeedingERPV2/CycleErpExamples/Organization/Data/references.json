@@ -2,5 +2,8 @@
   { "entity": "DocuType", "field": "TypeId", "value": "File" },
   { "entity": "DocuType", "field": "TypeId", "value": "Note" },
   { "entity": "DocuType", "field": "TypeId", "value": "URL" },
-  { "entity": "DocuType", "field": "TypeId", "value": "Image" }
+  { "entity": "DocuType", "field": "TypeId", "value": "Image" },
+  { "entity": "DocuType", "field": "TypeId", "value": "Contract" },
+  { "entity": "DocuType", "field": "TypeId", "value": "Invoice" },
+  { "entity": "DocuType", "field": "TypeId", "value": "Receipt" }
 ]

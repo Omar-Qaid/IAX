@@ -1,10 +1,23 @@
 {
   "masters": [
+    "BatchSettings",
+    "ReportTemplate",
+    "ReportTemplateVersion",
     "SysBackgroundJob",
+    "SysBackgroundJobActivePeriod",
+    "SysBackgroundJobGroup",
     "SysNumberSequence",
     "SysSettings"
   ],
   "transactions": [
-    "SysBackgroundJobExecution"
+    "ReportEntityVersion",
+    "SysAuditLog",
+    "SysBackgroundJobExecution",
+    "SysBackgroundJobRecurrenceCount",
+    "SysBackgroundJobTask",
+    "SysBackgroundJobTaskExecution",
+    "SysDataSeedLog",
+    "SysExceptionLog",
+    "SysUserSettings"
   ]
 }

@@ -4,6 +4,7 @@
     "BankGroup"
   ],
   "transactions": [
+    "BankAccountStatement",
     "BankAccountTrans"
   ]
 }

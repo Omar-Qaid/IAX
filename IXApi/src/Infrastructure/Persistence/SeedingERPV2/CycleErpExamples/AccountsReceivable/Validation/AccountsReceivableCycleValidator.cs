@@ -84,7 +84,7 @@ public sealed class AccountsReceivableCycleValidator : ISeedValidator
                 (await c.RequireAsync<CompanyInfo>(x => x.DataArea == c.Company, ct)).RecId,
                 (await c.RequireAsync<SalesParameters>(x => x.DataAreaId == c.Company, ct)).RecId,
                 (await c.RequireAsync<CustParameters>(x => x.Key == 0, ct)).RecId,
-                (await c.RequireAsync<DimensionHierarchy>(x => x.Name == "ARV2", ct)).RecId,
+                (await ExampleAccountStructure.OwnerAsync(c, "ARV2", GeneralLedgerSeedExample.AccountsReceivableAccounts.First(), ct)).RecId,
                 (await c.RequireAsync<CustLedgerAccounts>(x => x.PostingProfile == "ARV2"
                     && x.AccountCode == AccountCode.Group && x.Num == "ARV2", ct)).RecId,
                 (await c.RequireAsync<CashDisc>(x => x.CashDiscCode == "ARV2-2", ct)).RecId,

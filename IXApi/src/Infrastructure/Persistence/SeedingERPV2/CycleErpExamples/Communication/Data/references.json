@@ -4,5 +4,8 @@
   { "entity": "SysNotificationTemplate", "field": "Code", "value": "WF_REQUEST_REJECTED" },
   { "entity": "SysNotificationTemplate", "field": "Code", "value": "INV_LOW_STOCK" },
   { "entity": "SysNotificationTemplate", "field": "Code", "value": "FIN_INVOICE_DUE" },
-  { "entity": "SysNotificationTemplate", "field": "Code", "value": "HR_LEAVE_APPROVED" }
+  { "entity": "SysNotificationTemplate", "field": "Code", "value": "HR_LEAVE_APPROVED" },
+  { "entity": "SysNotificationTemplate", "field": "Code", "value": "WF_REQUEST_ESCALATED" },
+  { "entity": "SysNotificationTemplate", "field": "Code", "value": "WF_REQUEST_REMINDER" },
+  { "entity": "SysNotificationTemplate", "field": "Code", "value": "FIN_PAYMENT_POSTED" }
 ]

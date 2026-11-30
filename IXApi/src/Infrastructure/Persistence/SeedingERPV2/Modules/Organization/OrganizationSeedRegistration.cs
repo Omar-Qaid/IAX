@@ -9,6 +9,7 @@ public static class OrganizationSeedRegistration
     public static IServiceCollection AddOrganizationSeeders(this IServiceCollection services)
     {
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, DocuTypeSeeder>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, AnnouncementSeeder>());
         return services;
     }
 }

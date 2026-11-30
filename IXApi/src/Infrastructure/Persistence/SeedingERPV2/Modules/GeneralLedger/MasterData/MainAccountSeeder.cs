@@ -14,7 +14,7 @@ namespace IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.GeneralLedge
 public sealed class MainAccountSeeder : IDataSeeder
 {
     public string Id => "ERPV2.MainAccountSeeder";
-    public IReadOnlyCollection<string> Dependencies => ["ERPV2.ChartOfAccountsSeeder", "ERPV2.CurrencySeeder"];
+    public IReadOnlyCollection<string> Dependencies => ["ERPV2.ChartOfAccountsSeeder", "ERPV2.CurrencySeeder", "ERPV2.LedgerSeeder"];
     public async Task SeedAsync(SeedContext c, CancellationToken ct)
     {
 

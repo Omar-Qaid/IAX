@@ -16,6 +16,7 @@ public static class InventorySeedRegistration
     {
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, InventoryNumberSequenceSeeder>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, UnitOfMeasureSeeder>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, EcoResProductLifecycleStateSeeder>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, InventModelGroupSeeder>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, ItemGroupSeeder>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, InventSiteSeeder>());

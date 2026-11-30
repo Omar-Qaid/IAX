@@ -5,6 +5,17 @@ public static class InventoryTableCatalog
 {
     public static IReadOnlySet<string> MasterTypes { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
+        "EcoResCategory",
+        "EcoResCategoryHierarchy",
+        "EcoResDistinctProduct",
+        "EcoResProduct",
+        "EcoResProductCategory",
+        "EcoResProductLifecycleState",
+        "EcoResProductTranslation",
+        "EcoResStorageDimensionGroup",
+        "EcoResStorageDimensionGroupFldSetup",
+        "EcoResTrackingDimensionGroup",
+        "EcoResTrackingDimensionGroupFldSetup",
         "EcoResStorageDimensionGroupItem",
         "EcoResTrackingDimensionGroupItem",
         "InventCountGroup",

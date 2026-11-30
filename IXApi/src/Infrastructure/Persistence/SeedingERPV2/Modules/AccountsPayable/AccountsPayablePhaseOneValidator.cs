@@ -108,7 +108,11 @@ public sealed class AccountsPayablePhaseOneValidator : ISeedValidator
         Check(dimension.InventLocationId == warehouse.InventLocationId && dimension.InventSiteId == warehouse.InventSiteId,
             "inventory dimension warehouse/site differs.");
         var inventory = await c.RequireAsync<InventParameters>(x => x.DataAreaId == c.Company, ct);
-        Check(inventory.MultiSiteDefaultInventLocationId == warehouse.InventLocationId && inventory.MultiSiteDefaultInventSiteId == warehouse.InventSiteId,
+        // On an initialized company the default may be the baseline's warehouse; whichever it is, it must
+        // exist and belong to the default site.
+        var defaultWarehouse = await c.Rows<InventLocation>()
+            .FirstOrDefaultAsync(x => x.InventLocationId == inventory.MultiSiteDefaultInventLocationId, ct);
+        Check(defaultWarehouse != null && defaultWarehouse.InventSiteId == inventory.MultiSiteDefaultInventSiteId,
             "inventory default warehouse/site differs.");
         foreach (var itemId in new[] { InventorySeedExample.StockItem, InventorySeedExample.ServiceItem })
         {

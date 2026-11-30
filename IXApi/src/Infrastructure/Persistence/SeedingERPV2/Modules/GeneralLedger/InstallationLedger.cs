@@ -19,4 +19,13 @@ public static class InstallationLedger
         var ledger = await ResolveAsync(c, ct);
         return await c.RequireAsync<LedgerChartOfAccounts>(x => x.RecId == ledger.ChartOfAccounts, ct);
     }
+    /// <summary>
+    /// The exchange-rate type the company's ledger converts with. Groups default to it and example rates are
+    /// filed under it, so a converted amount finds its rate whichever profile set the ledger up.
+    /// </summary>
+    public static async Task<ExchangeRateType> ExchangeRateTypeAsync(SeedContext c, CancellationToken ct)
+    {
+        var ledger = await ResolveAsync(c, ct);
+        return await c.RequireAsync<ExchangeRateType>(x => x.RecId == ledger.DefaultExchangeRateType, ct);
+    }
 }
