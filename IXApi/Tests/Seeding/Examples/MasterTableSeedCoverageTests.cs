@@ -1,3 +1,4 @@
+using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Core.Models;
 using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Core.Contracts;
 using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Core.Execution;
 using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Core.Registration;
@@ -33,6 +34,9 @@ namespace IAX.IXApi.Tests;
 [Collection(SeedingCollection.Name)]
 public sealed class MasterTableSeedCoverageTests
 {
+    /// <summary>The legal entity database initialization seeds the example profile into, as the app does.</summary>
+    private static readonly string ExampleCompany = new SeedingOptions().ExampleCompany;
+
     private static IEnumerable<(string Module, string Type)> DeclaredMasterTypes()
     {
         (string Module, IReadOnlySet<string> Types)[] catalogs =
@@ -73,7 +77,7 @@ public sealed class MasterTableSeedCoverageTests
         using var provider = new ServiceCollection().AddAllModulesPhaseOneSeeding().BuildServiceProvider();
         using var scope = provider.CreateScope();
         await new SeedRunner(db, scope.ServiceProvider.GetServices<IDataSeeder>().ToArray(),
-            scope.ServiceProvider.GetServices<ISeedValidator>().ToArray()).RunAsync(2026, "master-coverage-test");
+            scope.ServiceProvider.GetServices<ISeedValidator>().ToArray()).RunAsync(2026, "master-coverage-test", company: ExampleCompany);
 
         var tables = db.Model.GetEntityTypes()
             .Where(entity => entity.GetTableName() != null)
@@ -146,7 +150,7 @@ public sealed class MasterTableSeedCoverageTests
         using var provider = new ServiceCollection().AddAllModulesPhaseOneSeeding().BuildServiceProvider();
         using var scope = provider.CreateScope();
         await new SeedRunner(db, scope.ServiceProvider.GetServices<IDataSeeder>().ToArray(),
-            scope.ServiceProvider.GetServices<ISeedValidator>().ToArray()).RunAsync(2026, "fk-integrity-test");
+            scope.ServiceProvider.GetServices<ISeedValidator>().ToArray()).RunAsync(2026, "fk-integrity-test", company: ExampleCompany);
 
         var dangling = new List<string>();
         await using var check = database.Connection.CreateCommand();

@@ -10,6 +10,7 @@ namespace IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.Foundation;
 public sealed class FoundationIntegrityValidator : ISeedValidator
 {
     private static readonly MethodInfo LoadMethod = typeof(FoundationIntegrityValidator).GetMethod(nameof(Load), BindingFlags.NonPublic | BindingFlags.Static)!;
+    private static readonly MethodInfo LoadAllMethod = typeof(FoundationIntegrityValidator).GetMethod(nameof(LoadAll), BindingFlags.NonPublic | BindingFlags.Static)!;
     public async Task ValidateAsync(SeedContext c, CancellationToken ct)
     {
         var schedule = await c.RequireAsync<PaymSched>(x => x.Name == "FNV2", ct);
@@ -25,6 +26,16 @@ public sealed class FoundationIntegrityValidator : ISeedValidator
         foreach (var code in await c.Rows<TaxTable>().Where(x => x.TaxCode == "APV2-15").ToListAsync(ct))
             await c.RequireAsync<TaxPeriodHead>(x => x.TaxPeriod == code.TaxPeriod, ct);
         var cache = new Dictionary<IEntityType, object[]>();
+        var allCache = new Dictionary<IEntityType, object[]>();
+        async Task<object[]> AllRows(IEntityType type)
+        {
+            if (!allCache.TryGetValue(type, out var rows))
+            {
+                rows = await (Task<object[]>)LoadAllMethod.MakeGenericMethod(type.ClrType).Invoke(null, [c, ct])!;
+                allCache[type] = rows;
+            }
+            return rows;
+        }
         async Task<object[]> Rows(IEntityType type)
         {
             if (!cache.TryGetValue(type, out var rows))
@@ -40,7 +51,8 @@ public sealed class FoundationIntegrityValidator : ISeedValidator
             if (rows.Length == 0) throw new InvalidOperationException($"Foundation table {type.ClrType.Name} was not seeded in {c.Company}.");
             foreach (var fk in type.GetForeignKeys())
             {
-                var parents = await Rows(fk.PrincipalEntityType);
+                // A table keyed across the installation is loaded from every company, so its parents are too.
+                var parents = c.IsInstallationWide(type.ClrType) ? await AllRows(fk.PrincipalEntityType) : await Rows(fk.PrincipalEntityType);
                 foreach (var row in rows)
                 {
                     var key = fk.Properties.Select(p => p.PropertyInfo?.GetValue(row)).ToArray();
@@ -60,10 +72,14 @@ public sealed class FoundationIntegrityValidator : ISeedValidator
     private static bool IsAvailable(IEntityType type, object row) =>
         type.FindProperty("IsDeleted")?.PropertyInfo?.GetValue(row) is not true
         && type.FindProperty("IsActive")?.PropertyInfo?.GetValue(row) is not false;
+    /// <summary>Every row of the table, in any company: the parents a row loaded across the installation may point at.</summary>
+    private static async Task<object[]> LoadAll<T>(SeedContext c, CancellationToken ct) where T : class =>
+        (await c.Db.Set<T>().IgnoreQueryFilters().AsNoTracking().ToListAsync(ct)).Cast<object>().ToArray();
+
     private static async Task<object[]> Load<T>(SeedContext c, CancellationToken ct) where T : class
     {
         var query = c.Db.Set<T>().IgnoreQueryFilters().AsNoTracking();
-        if (c.Db.Model.FindEntityType(typeof(T))!.FindProperty("DataAreaId") != null)
+        if (c.Db.Model.FindEntityType(typeof(T))!.FindProperty("DataAreaId") != null && !c.IsInstallationWide(typeof(T)))
             query = query.Where(x => EF.Property<string>(x, "DataAreaId") == c.Company);
         return (await query.ToListAsync(ct)).Cast<object>().ToArray();
     }

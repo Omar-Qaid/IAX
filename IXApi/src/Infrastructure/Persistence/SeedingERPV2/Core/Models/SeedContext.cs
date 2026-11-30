@@ -20,6 +20,8 @@ public sealed class SeedContext(ApplicationDbContext db, int fiscalYear, string 
         where T : BaseEntity<long>
     {
         var matches = await Rows<T>().Where(key).Take(2).ToListAsync(ct);
+        if (matches.Count == 0 && IsInstallationWide<T>())
+            matches = await Db.Set<T>().IgnoreQueryFilters().Where(key).Take(2).ToListAsync(ct);
         if (matches.Count != 1)
             throw new InvalidOperationException($"Expected exactly one {typeof(T).Name} reference in {Company}; found {matches.Count}.");
         var row = matches[0];
@@ -31,7 +33,8 @@ public sealed class SeedContext(ApplicationDbContext db, int fiscalYear, string 
     public async Task<T> EnsureAsync<T>(Expression<Func<T, bool>> key, T proposed,
         CancellationToken ct, params string[] fields) where T : BaseEntity<long>
     {
-        var existing = await Rows<T>().SingleOrDefaultAsync(key, ct);
+        var existing = await Rows<T>().SingleOrDefaultAsync(key, ct)
+            ?? (IsInstallationWide<T>() ? await Db.Set<T>().IgnoreQueryFilters().SingleOrDefaultAsync(key, ct) : null);
         if (existing != null)
         {
             if (existing.IsDeleted || IsActive(existing) != IsActive(proposed))
@@ -70,6 +73,8 @@ public sealed class SeedContext(ApplicationDbContext db, int fiscalYear, string 
         area ??= Company;
         var existing = await Db.Set<T>().IgnoreQueryFilters()
             .Where(x => EF.Property<string>(x, nameof(BaseEntity<long>.DataAreaId)) == area).FirstOrDefaultAsync(key, ct);
+        if (existing == null && IsInstallationWide<T>())
+            existing = await Db.Set<T>().IgnoreQueryFilters().FirstOrDefaultAsync(key, ct);
         if (existing != null) return existing;
         var entry = Db.Entry(proposed);
         entry.Property(nameof(BaseEntity<long>.DataAreaId)).CurrentValue = area;
@@ -86,6 +91,23 @@ public sealed class SeedContext(ApplicationDbContext db, int fiscalYear, string 
         string? area = null) where T : class
     {
         foreach (var row in rows) await AddMissingAsync(key(row), row, ct, area);
+    }
+
+    /// <summary>
+    /// True when the table carries a unique key that leaves the company out (for example Currency.CurrencyCode or
+    /// UnitOfMeasure.Symbol): the database allows one such row per installation, so a row another company already
+    /// owns is the row, and adding a second copy for this company would violate the key.
+    /// </summary>
+    private bool IsInstallationWide<T>() where T : class => IsInstallationWide(typeof(T));
+
+    /// <inheritdoc cref="IsInstallationWide{T}"/>
+    public bool IsInstallationWide(Type type)
+    {
+        var entity = Db.Model.FindEntityType(type);
+        if (entity?.FindProperty(nameof(BaseEntity<long>.DataAreaId)) == null) return false;
+        return entity.GetKeys().Where(k => !k.IsPrimaryKey()).Select(k => k.Properties)
+            .Concat(entity.GetIndexes().Where(i => i.IsUnique && i.GetFilter() == null).Select(i => i.Properties))
+            .Any(properties => properties.All(p => !p.Name.EndsWith(nameof(BaseEntity<long>.DataAreaId), StringComparison.Ordinal)));
     }
 
     private void CheckLengths<T>(T proposed) where T : class

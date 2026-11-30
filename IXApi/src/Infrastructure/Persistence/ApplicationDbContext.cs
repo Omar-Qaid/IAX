@@ -91,9 +91,30 @@ namespace IAX.IXApi.Infrastructure.Persistence
             _companyContext = companyContext;
         }
 
+        private string? _dataAreaOverride;
+
         public string GetDataAreaId()
         {
-            return _companyContext?.GetDataAreaId() ?? "dat";
+            return _dataAreaOverride ?? _companyContext?.GetDataAreaId() ?? "dat";
+        }
+
+        /// <summary>
+        /// Scopes this context to one company until the returned handle is disposed. Used by a trusted
+        /// maintenance run, such as seeding a named legal entity at startup, where no request or background
+        /// identity names the company; the company query filters and the business services then see that
+        /// company's rows. Scopes do not nest.
+        /// </summary>
+        public IDisposable UseDataArea(string dataAreaId)
+        {
+            if (string.IsNullOrWhiteSpace(dataAreaId)) throw new ArgumentException("A company is required.", nameof(dataAreaId));
+            if (_dataAreaOverride != null) throw new InvalidOperationException("A company scope is already active on this context.");
+            _dataAreaOverride = dataAreaId;
+            return new DataAreaScope(this);
+        }
+
+        private sealed class DataAreaScope(ApplicationDbContext owner) : IDisposable
+        {
+            public void Dispose() => owner._dataAreaOverride = null;
         }
 
         public async Task<long> CreateWorkerPartyAsync(

@@ -22,6 +22,10 @@ public sealed class SeedRunner(ApplicationDbContext db, IEnumerable<IDataSeeder>
         var ordered = new SeedDependencyResolver().Resolve(seeders);
         if (ordered.Count == 0) throw new InvalidOperationException("No phase-one seeders registered.");
         await using var seedLock = await new SeedLock(db).AcquireAsync(120, ct);
+        // A named company is the one every query and business service in this run must see; without the
+        // scope, the company filters fall back to the default company and a structure or journal this run
+        // just wrote in the named company would be invisible to the service that wrote it.
+        using var companyScope = string.IsNullOrWhiteSpace(company) ? null : db.UseDataArea(company);
         return await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             db.ChangeTracker.Clear();
