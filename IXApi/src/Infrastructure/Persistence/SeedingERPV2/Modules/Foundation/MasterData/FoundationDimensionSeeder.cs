@@ -5,6 +5,7 @@ using IAX.IXApi.Modules.Finance.Common;
 using IAX.IXApi.Modules.Finance.Foundation.Dimensions.AccountStructure;
 using IAX.IXApi.Modules.Finance.Foundation.Dimensions.LedgerDimension;
 using Microsoft.EntityFrameworkCore;
+using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.GeneralLedger;
 namespace IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.Foundation;
 public sealed class FoundationDimensionSeeder : IDataSeeder
 {
@@ -22,7 +23,7 @@ public sealed class FoundationDimensionSeeder : IDataSeeder
         var values = await c.EnsureAsync<DimensionAttributeValueSet>(x => x.DepartmentValue == "FNV2-FIN", new() { Department = value.RecId, DepartmentValue = "FNV2-FIN" }, ct);
         await c.EnsureAsync<DimensionAttributeValueSetItem>(x => x.DimensionAttributeValueSet == values.RecId && x.DimensionAttributeValue == value.RecId,
             new() { DimensionAttributeValueSet = values.RecId, DimensionAttributeValue = value.RecId, DisplayValue = value.DisplayValue }, ct);
-        var chart = await c.RequireAsync<LedgerChartOfAccounts>(x => x.Name == "APV2", ct);
+        var chart = await InstallationLedger.ChartAsync(c, ct);
         var account = await c.EnsureAsync<MainAccount>(x => x.MainAccountId == "681099" && x.LedgerChartOfAccounts == chart.RecId,
             new() { MainAccountId = "681099", Name = "Foundation dimension example expense", Type = MainAccountType.Expense, LedgerChartOfAccounts = chart.RecId }, ct);
         var builder = new AccountStructureBuilder(c.Db);

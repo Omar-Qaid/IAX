@@ -26,14 +26,23 @@ public sealed class BaselineLedgerSeeder : IBaselineSeeder
         var calendar = await c.Rows<FiscalCalendar>().SingleAsync(x => x.CalendarId == definition.CalendarId, ct);
         var rateType = await c.Rows<ExchangeRateType>().FirstOrDefaultAsync(x => x.Name == definition.DefaultExchangeRateType, ct);
 
+        // The chart the ledger posts to. Main accounts belong to a chart, so the ledger carries one from the
+        // start; without it every account would sit in a chart that does not exist.
+        var chart = await c.AddMissingAsync<LedgerChartOfAccounts>(x => x.Name == definition.CalendarId, new()
+        {
+            Name = definition.CalendarId, Description = definition.Description, MainAccountFormatMask = "######"
+        }, ct);
+
         var ledger = await c.AddMissingAsync<Ledger>(x => true, new()
         {
             Name = definition.CalendarId, Description = definition.Description, PrimaryForLegalEntity = company.RecId,
-            FiscalCalendar = calendar.RecId, AccountingCurrency = definition.AccountingCurrency, DefaultExchangeRateType = rateType?.RecId ?? 0
+            FiscalCalendar = calendar.RecId, AccountingCurrency = definition.AccountingCurrency,
+            ChartOfAccounts = chart.RecId, DefaultExchangeRateType = rateType?.RecId ?? 0
         }, ct);
         if (string.IsNullOrWhiteSpace(ledger.AccountingCurrency)) ledger.AccountingCurrency = definition.AccountingCurrency;
         if (ledger.FiscalCalendar == 0) ledger.FiscalCalendar = calendar.RecId;
         if (ledger.PrimaryForLegalEntity == 0) ledger.PrimaryForLegalEntity = company.RecId;
+        if (ledger.ChartOfAccounts == 0) ledger.ChartOfAccounts = chart.RecId;
         await c.Db.SaveChangesAsync(ct);
 
         foreach (var year in await c.Db.Set<FiscalCalendarYear>().IgnoreQueryFilters().Where(x => x.FiscalCalendar == calendar.RecId).ToListAsync(ct))

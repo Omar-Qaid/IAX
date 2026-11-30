@@ -26,10 +26,15 @@ public sealed class AccountsReceivableNumberSequenceSeeder : IDataSeeder
             var prefix = key switch { "SalesTable" => "AR2SO", "CustConfirmJour" => "AR2CF", "CustPackingSlipJour" => "AR2PS",
                 "CustInvoiceTable" => "AR2FT", "CustInvoiceJour" => "AR2IV", "CustSettlement" => "AR2ST",
                 CustCollectionLetterService.NumberSequence => "AR2CL", _ => key };
-            var sequence = await c.EnsureAsync<SysNumberSequence>(x => x.NumberSequence == key,
-                new() { NumberSequence = key, Txt = "AR example vouchers", Format = prefix + "-######", AnnotatedFormat = prefix + "-{SEQ}",
-                    Lowest = 1, Highest = 999999, NextRec = 1, InUse = 1, Blocked = 0, Manual = 0, NoIncrement = 0 }, ct,
-                nameof(SysNumberSequence.Format), nameof(SysNumberSequence.AnnotatedFormat), nameof(SysNumberSequence.Lowest), nameof(SysNumberSequence.Highest), nameof(SysNumberSequence.InUse), nameof(SysNumberSequence.Blocked), nameof(SysNumberSequence.Manual), nameof(SysNumberSequence.NoIncrement));
+            // A number sequence is unique across the installation, not per company, so an existing one is
+            // found wherever it was set up and only a sequence nobody owns yet is added. Its number format
+            // and range stay the installation's; the range is still checked for usability below.
+            var sequence = await c.Db.Set<SysNumberSequence>().IgnoreQueryFilters()
+                    .FirstOrDefaultAsync(x => x.NumberSequence == key && !x.IsDeleted, ct)
+                ?? await c.AddMissingAsync<SysNumberSequence>(x => x.NumberSequence == key,
+                    new() { NumberSequence = key, Txt = "AR example vouchers", Format = prefix + "-######",
+                        AnnotatedFormat = prefix + "-{SEQ}", Lowest = 1, Highest = 999999, NextRec = 1,
+                        InUse = 1, Blocked = 0, Manual = 0, NoIncrement = 0 }, ct);
             if ((sequence.NextRec ?? 0) < 1 || sequence.NextRec > sequence.Highest) throw new InvalidOperationException("AR voucher sequence is invalid or exhausted.");
         }
     }

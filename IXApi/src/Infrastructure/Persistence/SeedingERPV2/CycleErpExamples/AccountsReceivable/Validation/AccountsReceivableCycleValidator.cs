@@ -6,6 +6,7 @@ using IAX.IXApi.Modules.Finance.AccountsReceivable;
 using IAX.IXApi.Modules.Finance.Common;
 using IAX.IXApi.Modules.Finance.Entities;
 using Microsoft.EntityFrameworkCore;
+using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.GeneralLedger;
 
 namespace IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.CycleErpExamples.AccountsReceivable.Validation;
 
@@ -38,7 +39,7 @@ public sealed class AccountsReceivableCycleValidator : ISeedValidator
         {
             if (!valid) throw new InvalidOperationException("AR cycle master-data manifest: " + message);
         }
-        var ledger = await c.RequireAsync<Ledger>(x => x.Name == "APV2", ct);
+        var ledger = await InstallationLedger.ResolveAsync(c, ct);
         var bank = await c.RequireAsync<BankAccountTable>(x => x.AccountId == "APV2-BANK", ct);
         var invoiceJournal = await c.RequireAsync<LedgerJournalName>(x => x.JournalName == "ARV2-INV", ct);
         var paymentJournal = await c.RequireAsync<LedgerJournalName>(x => x.JournalName == "ARV2-PAY", ct);

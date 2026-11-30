@@ -30,10 +30,10 @@ public sealed class DimensionAttributeValueCombinationSeeder : IDataSeeder
             structure = activated;
         }
         if (structure.IsDeleted || structure.IsDraft == NoYes.Yes) throw new InvalidOperationException("APV2 structure is unavailable.");
-        var ledger = await c.RequireAsync<Ledger>(x => x.Name == "APV2", ct);
+        var ledger = await InstallationLedger.ResolveAsync(c, ct);
         var (assigned, assignmentError) = await builder.AssignToLedgerAsync(c.Company, structure.Name, ct);
         if (assignmentError != null) throw new InvalidOperationException(assignmentError);
-        var chart = await c.RequireAsync<LedgerChartOfAccounts>(x => x.Name == "APV2", ct);
+        var chart = await InstallationLedger.ChartAsync(c, ct);
         var codes = new[] { "181001", "181002", "181003", "181004", "181005", "281001", "281002", "481001", "481002", "681001", "681002", "681003" };
         foreach (var account in await c.Rows<MainAccount>().Where(x => x.LedgerChartOfAccounts == chart.RecId && codes.Contains(x.MainAccountId) && !x.IsDeleted).ToListAsync(ct))
         {

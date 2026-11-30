@@ -41,10 +41,10 @@ public sealed class VendInvoiceRegisterSeeder : IDataSeeder
             structure = activated;
         }
         if (structure.IsDeleted || structure.IsDraft == NoYes.Yes) throw new InvalidOperationException("APV2-IR structure is unavailable.");
-        await c.RequireAsync<Ledger>(x => x.Name == "APV2", ct);
+        await InstallationLedger.ResolveAsync(c, ct);
         var (_, assignmentError) = await builder.AssignToLedgerAsync(c.Company, structure.Name, ct);
         if (assignmentError != null) throw new InvalidOperationException(assignmentError);
-        var chart = await c.RequireAsync<LedgerChartOfAccounts>(x => x.Name == "APV2", ct);
+        var chart = await InstallationLedger.ChartAsync(c, ct);
         var codes = GeneralLedgerSeedExample.InvoiceRegisterAccounts;
         var combinations = new Dictionary<string, long>();
         foreach (var account in await c.Rows<MainAccount>().Where(x => x.LedgerChartOfAccounts == chart.RecId && codes.Contains(x.MainAccountId) && !x.IsDeleted).ToListAsync(ct))

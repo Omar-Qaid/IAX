@@ -11,6 +11,7 @@ using IAX.IXApi.Modules.Finance.Foundation.Dimensions.AccountStructure;
 using IAX.IXApi.Modules.Finance.Inventory.InventTable;
 using IAX.IXApi.Modules.Finance.Inventory.ProductCategories.Entities;
 using Microsoft.EntityFrameworkCore;
+using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.GeneralLedger;
 
 namespace IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.AccountsPayable;
 
@@ -25,7 +26,7 @@ public sealed class AccountsPayablePhaseOneValidator : ISeedValidator
         }
         await AdditionalMasterDataIntegrity.ValidateAsync(c, ct);
         var date = new DateTime(c.FiscalYear, 4, 15);
-        var ledger = await c.RequireAsync<Ledger>(x => x.Name == "APV2", ct);
+        var ledger = await InstallationLedger.ResolveAsync(c, ct);
         var company = await c.RequireAsync<CompanyInfo>(x => x.DataArea == c.Company, ct);
         Check(ledger.PrimaryForLegalEntity == company.RecId, "ledger/legal entity reference differs.");
         await c.RequireAsync<LedgerChartOfAccounts>(x => x.RecId == ledger.ChartOfAccounts, ct);

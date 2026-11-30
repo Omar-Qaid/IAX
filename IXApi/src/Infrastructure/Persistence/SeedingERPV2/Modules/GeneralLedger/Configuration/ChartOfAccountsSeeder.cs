@@ -18,6 +18,9 @@ public sealed class ChartOfAccountsSeeder : IDataSeeder
     public async Task SeedAsync(SeedContext c, CancellationToken ct)
     {
 
+        // A legal entity posts to one chart. A company the baseline profile already set up has one, and the
+        // example files its accounts under that chart rather than adding a second one it could not post to.
+        if (await c.Rows<LedgerChartOfAccounts>().AnyAsync(ct)) return;
         await c.EnsureAsync<LedgerChartOfAccounts>(x => x.Name == "APV2", new() { Name = "APV2", Description = "AP example chart", MainAccountFormatMask = "######" }, ct);
     }
 }

@@ -46,7 +46,7 @@ public sealed class InventoryCycleValidator : ISeedValidator
             if (!valid) throw new InvalidOperationException("Inventory cycle master-data manifest: " + message);
         }
 
-        var ledger = await c.RequireAsync<Ledger>(x => x.Name == "APV2", ct);
+        var ledger = await InstallationLedger.ResolveAsync(c, ct);
         var parameters = await c.RequireAsync<InventParameters>(x => x.DataAreaId == c.Company, ct);
         var warehouse = await c.RequireAsync<InventLocation>(x => x.InventLocationId == ExampleIdentifiers.Warehouse, ct);
         var dimension = await c.RequireAsync<InventDim>(x => x.InventDimId == ExampleIdentifiers.Dimension, ct);

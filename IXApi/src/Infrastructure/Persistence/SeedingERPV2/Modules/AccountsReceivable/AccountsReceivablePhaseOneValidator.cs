@@ -27,7 +27,7 @@ public sealed class AccountsReceivablePhaseOneValidator : ISeedValidator
             if (!valid) throw new InvalidOperationException("AR phase-one integrity: " + message);
         }
         var date = new DateTime(c.FiscalYear, 4, 15);
-        var ledger = await c.RequireAsync<Ledger>(x => x.Name == "APV2", ct);
+        var ledger = await InstallationLedger.ResolveAsync(c, ct);
         var structures = new AccountStructureValidator(c.Db);
         async Task<MainAccount> Dimension(long recId)
         {

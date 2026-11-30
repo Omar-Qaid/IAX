@@ -8,7 +8,13 @@ namespace IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Core.Execution;
 /// <summary>The examples profile: an explicit run for one fiscal year in a single transaction. Startup uses <see cref="BaselineSeedRunner"/>.</summary>
 public sealed class SeedRunner(ApplicationDbContext db, IEnumerable<IDataSeeder> seeders, IEnumerable<ISeedValidator> validators)
 {
-    public async Task<SeedResult> RunAsync(int fiscalYear, string actor, CancellationToken ct = default)
+    /// <summary>
+    /// Seeds one company. <paramref name="company"/> names it explicitly, which is how an installation keeps
+    /// its own legal entity and the examples build their own: the one-per-company general ledger records — the
+    /// ledger, its chart of accounts and its account structures — cannot be shared by two sets of setup.
+    /// </summary>
+    public async Task<SeedResult> RunAsync(int fiscalYear, string actor, CancellationToken ct = default,
+        string? company = null)
     {
         if (fiscalYear is < 1 or > 9999) throw new ArgumentOutOfRangeException(nameof(fiscalYear));
         if (string.IsNullOrWhiteSpace(actor)) throw new ArgumentException("An audit actor is required.", nameof(actor));
@@ -22,7 +28,7 @@ public sealed class SeedRunner(ApplicationDbContext db, IEnumerable<IDataSeeder>
             await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
             try
             {
-                var context = new SeedContext(db, fiscalYear, actor);
+                var context = new SeedContext(db, fiscalYear, actor, company);
                 foreach (var seeder in ordered)
                 {
                     await seeder.SeedAsync(context, ct);

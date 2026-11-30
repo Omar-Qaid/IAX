@@ -10,7 +10,7 @@ public sealed class CurrencyLedgerGainLossAccountSeeder : IDataSeeder
     public IReadOnlyCollection<string> Dependencies => ["ERPV2.DimensionAttributeValueCombinationSeeder"];
     public async Task SeedAsync(SeedContext c, CancellationToken ct)
     {
-        var ledger = await c.RequireAsync<Ledger>(x => x.Name == "APV2", ct);
+        var ledger = await InstallationLedger.ResolveAsync(c, ct);
         foreach (var (type, code) in new[] { (CurrencyGainLossAccountType.RealizedGain, "481002"), (CurrencyGainLossAccountType.RealizedLoss, "681002") })
         {
             var account = await c.RequireAsync<MainAccount>(x => x.MainAccountId == code && x.LedgerChartOfAccounts == ledger.ChartOfAccounts, ct);

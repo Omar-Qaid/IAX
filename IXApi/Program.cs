@@ -11,6 +11,9 @@ using IAX.IXApi.Modules.Administration;
 using Mapster;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using System.Reflection;
+using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Core.Registration;
+using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Core.Models;
+using Microsoft.Extensions.Options;
 
 const string MyAllowSpecificOrigins = "CorsPolicy";
 const string RateLimitPolicyTight = "tight";
@@ -23,6 +26,11 @@ if (args.FirstOrDefault() == "--export-mcp-contract")
     await IAX.IXApi.Bootstrap.OpenApi.McpContractExporter.ExportAsync(args[1]);
     return;
 }
+
+// The example profile is an opt-in maintenance run, so its seeders are registered only for that command.
+var seedExampleData = args.Contains("--seed-example-data", StringComparer.Ordinal);
+var exampleFiscalYear = int.TryParse(args.SkipWhile(x => x != "--fiscal-year").Skip(1).FirstOrDefault(),
+    System.Globalization.CultureInfo.InvariantCulture, out var requestedYear) ? requestedYear : DateTime.UtcNow.Year;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -105,6 +113,10 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddTransient<CorrelationIdMiddleware>();
+// SeedingERPV2 is the one source of seed data. Startup and the explicit maintenance command resolve the
+// same example-profile seeders and validators, so neither carries data the other does not.
+if (seedExampleData || builder.Configuration.GetValue("DatabaseInitialization:Enabled", false))
+    builder.Services.AddAllModulesPhaseOneSeeding();
 // builder.Services.AddTransient<CompanySelectionMiddleware>(); // Convention-based middleware is not registered in DI
 
 var app = builder.Build();
@@ -138,6 +150,17 @@ app.MapControllers().RequireRateLimiting(RateLimitPolicyTight);
 app.MapHub<IAX.IXApi.Infrastructure.Realtime.SysRealtimeHub>("/hubs/realtime");
 app.MapHub<IAX.IXApi.Infrastructure.Realtime.SysChatHub>("/hubs/chat");
 app.MapHealthChecks("/health").AllowAnonymous();
+
+// Explicit maintenance command: seed every module's configuration and master data, then exit without serving.
+if (seedExampleData)
+{
+    if (app.Environment.IsProduction())
+        throw new InvalidOperationException("--seed-example-data cannot run in the Production environment.");
+    var exampleCompany = app.Services.GetRequiredService<IOptions<SeedingOptions>>().Value.ExampleCompany;
+    var seeded = await app.SeedExampleDataAsync(exampleFiscalYear, "seed-example-data", exampleCompany);
+    app.Logger.LogInformation("Example profile completed {SeederCount} seeders in {Company}.", seeded, exampleCompany);
+    return;
+}
 
 // 3. Data Initialization
 if (builder.Configuration.GetValue("DatabaseInitialization:Enabled", false))

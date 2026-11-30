@@ -18,7 +18,7 @@ public sealed class MainAccountSeeder : IDataSeeder
     public async Task SeedAsync(SeedContext c, CancellationToken ct)
     {
 
-        var chart = await c.RequireAsync<LedgerChartOfAccounts>(x => x.Name == "APV2", ct);
+        var chart = await InstallationLedger.ChartAsync(c, ct);
         foreach (var (code, name, type) in GeneralLedgerSeedExample.MainAccounts)
             await c.EnsureAsync<MainAccount>(x => x.MainAccountId == code && x.LedgerChartOfAccounts == chart.RecId,
                 new() { MainAccountId = code, Name = name, Type = type, LedgerChartOfAccounts = chart.RecId }, ct);

@@ -14,6 +14,8 @@ public static class GeneralLedgerSeedRegistration
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, LedgerJournalNameSeeder>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, GeneralLedgerNumberSequenceSeeder>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, CurrencyLedgerGainLossAccountSeeder>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, LedgerGainLossAccountSeeder>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, LedgerParametersSeeder>());
         return services.AddFoundationSeeders();
     }
 }

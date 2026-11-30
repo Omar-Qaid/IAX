@@ -10,4 +10,10 @@ public sealed class SeedingOptions
     public bool EnableEmbeddedFixtures { get; set; }
     public int LockTimeoutSeconds { get; set; } = 120;
     public string DefaultCompany { get; set; } = "dat";
+    /// <summary>
+    /// The legal entity the examples are seeded into. It is a second company on purpose: a ledger, its chart
+    /// of accounts and its account structures belong to one legal entity, so the examples build their own
+    /// general ledger rather than competing with the company the baseline profile sets up.
+    /// </summary>
+    public string ExampleCompany { get; set; } = "HBMC";
 }
