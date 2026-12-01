@@ -4556,7 +4556,12 @@
       "fixedRate": "Fixed rate",
       "currency": "Currency",
       "amountsIncludeSalesTax": "Amounts include sales tax",
-      "defaultDimension": "Default dimension set"
+      "defaultDimension": "Default dimension set",
+      "advancedPayment": "Advanced payment",
+      "approveActive": "Active",
+      "approve": "Approve",
+      "feesPosting": "Fees posting",
+      "hideSalesTaxFields": "Hide sales tax fields in journal entry forms"
     },
     "groups": {
       "approvalWorkflow": "Approval workflow",
@@ -4566,7 +4571,8 @@
       "currency": "Currency",
       "salesTax": "Sales tax",
       "financialDimensions": "Financial dimensions",
-      "defaultFinancialDimensions": "Default financial dimensions"
+      "defaultFinancialDimensions": "Default financial dimensions",
+      "approval": "Approval"
     },
     "journalTypes": {
       "daily": "Daily",
@@ -4594,6 +4600,10 @@
       "fixedOffsetNeedsAccount": "A fixed offset account needs an offset account.",
       "fixedRateNeedsCurrency": "A fixed exchange rate needs a currency."
     },
-    "noDefault": "No default"
+    "noDefault": "No default",
+    "feePosting": {
+      "keep": "Keep fees in journal",
+      "post": "Post fees"
+    }
   }
 }

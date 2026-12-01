@@ -5,6 +5,7 @@ import { authService } from './authService';
 import { authEvents } from './authEvents';
 import { userHasPermission } from '@core/permissions/permissionService';
 import { useCompanyStore } from '@core/company/useCompanyStore';
+import { STORAGE_KEYS } from '@core/constants/storageKeys';
 
 const selectDefaultCompany = (user: UserProfile): void => {
   const defaultCompany = user.defaultCompany?.trim();
@@ -47,7 +48,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .getCurrentUser()
       .then((currentUser) => {
         if (active) {
-          selectDefaultCompany(currentUser);
+          // A page refresh keeps the company the user last selected; the user's default
+          // company only applies when no selection has been saved yet.
+          if (!globalThis.localStorage?.getItem(STORAGE_KEYS.COMPANY)) selectDefaultCompany(currentUser);
           setUser(currentUser);
         }
       })

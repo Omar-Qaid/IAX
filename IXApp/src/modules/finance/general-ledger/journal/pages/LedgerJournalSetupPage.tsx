@@ -9,6 +9,7 @@ import { sysNumberSequenceApi } from '@modules/administration/api/sysNumberSeque
 import { currencyApi } from '@modules/finance/foundation/currency/api/currencyApi';
 import { ledgerJournalApiFor } from '../api/ledgerJournalApi';
 import { ledgerJournalNameApi, type LedgerJournalNameRecord } from '../api/ledgerJournalNameApi';
+import { ADMINISTRATION_ROUTE_PATHS } from '@modules/administration/routes/administrationRoutePaths';
 
 /** LedgerJournalType values the API accepts (D365 numbering). */
 const JOURNAL_TYPES = [
@@ -53,6 +54,11 @@ const emptyRecord = (): LedgerJournalNameRecord => ({
   fixedExchRate: 0,
   workflowApproval: 0,
   ledgerJournalInclTax: 0,
+  isAdvancedPayment: 0,
+  approveActive: 0,
+  approveGroupId: '',
+  ledgerJournalFeePosting: 0,
+  taxHideAmountFields: 0,
 });
 
 /** D365 General ledger > Journal setup > Journal names. */
@@ -103,6 +109,11 @@ export function LedgerJournalSetupPage(): React.ReactElement {
         currencyCode: x.currencyCode,
         ledgerJournalInclTax: yes(x.ledgerJournalInclTax),
         defaultDimension: x.defaultDimension,
+        isAdvancedPayment: yes(x.isAdvancedPayment),
+        approveActive: yes(x.approveActive),
+        approveGroupId: x.approveGroupId,
+        ledgerJournalFeePosting: String(x.ledgerJournalFeePosting),
+        taxHideAmountFields: yes(x.taxHideAmountFields),
       }),
       setValues: (x, values) => {
         const offsetAccountType = Number(values.offsetAccountType) || 0;
@@ -122,6 +133,11 @@ export function LedgerJournalSetupPage(): React.ReactElement {
           fixedExchRate: noYes(values.fixedExchRate),
           currencyCode: String(values.currencyCode ?? ''),
           ledgerJournalInclTax: noYes(values.ledgerJournalInclTax),
+          isAdvancedPayment: noYes(values.isAdvancedPayment),
+          approveActive: noYes(values.approveActive),
+          approveGroupId: String(values.approveGroupId ?? ''),
+          ledgerJournalFeePosting: Number(values.ledgerJournalFeePosting) || 0,
+          taxHideAmountFields: noYes(values.taxHideAmountFields),
         };
       },
       headerFields: [
@@ -165,6 +181,25 @@ export function LedgerJournalSetupPage(): React.ReactElement {
                     label: t(`ledgerJournalSetup.journalTypes.${x.key}`, x.label),
                   })),
                 },
+                {
+                  name: 'isAdvancedPayment',
+                  label: label('advancedPayment', 'Advanced payment'),
+                  type: 'boolean',
+                  width: FIELD_WIDTH,
+                },
+                {
+                  name: 'approveActive',
+                  sectionTitle: heading('approval', 'Approval'),
+                  label: label('approveActive', 'Active'),
+                  type: 'boolean',
+                  width: FIELD_WIDTH,
+                },
+                {
+                  name: 'approveGroupId',
+                  label: label('approve', 'Approve'),
+                  type: 'text',
+                  width: FIELD_WIDTH,
+                },
               ],
             },
             {
@@ -182,6 +217,7 @@ export function LedgerJournalSetupPage(): React.ReactElement {
                   name: 'numberSequenceTable',
                   sectionTitle: heading('voucherNumber', 'Voucher number'),
                   label: label('voucherSeries', 'Voucher series'),
+                  masterRoute: ADMINISTRATION_ROUTE_PATHS.NUMBER_SEQUENCES,
                   type: 'select',
                   width: FIELD_WIDTH,
                   linkStyle: true,
@@ -271,6 +307,16 @@ export function LedgerJournalSetupPage(): React.ReactElement {
                     { value: '1', label: t('ledgerJournalSetup.detailLevel.summary', 'Summary') },
                   ],
                 },
+                {
+                  name: 'ledgerJournalFeePosting',
+                  label: label('feesPosting', 'Fees posting'),
+                  type: 'select',
+                  width: FIELD_WIDTH,
+                  options: [
+                    { value: '0', label: t('ledgerJournalSetup.feePosting.keep', 'Keep fees in journal') },
+                    { value: '1', label: t('ledgerJournalSetup.feePosting.post', 'Post fees') },
+                  ],
+                },
               ],
             },
             {
@@ -301,6 +347,12 @@ export function LedgerJournalSetupPage(): React.ReactElement {
                   name: 'ledgerJournalInclTax',
                   sectionTitle: heading('salesTax', 'Sales tax'),
                   label: label('amountsIncludeSalesTax', 'Amounts include sales tax'),
+                  type: 'boolean',
+                  width: FIELD_WIDTH,
+                },
+                {
+                  name: 'taxHideAmountFields',
+                  label: label('hideSalesTaxFields', 'Hide sales tax fields in journal entry forms'),
                   type: 'boolean',
                   width: FIELD_WIDTH,
                 },
@@ -370,6 +422,7 @@ export function LedgerJournalSetupPage(): React.ReactElement {
             }
           : {}),
       }),
+      // The pattern's standard setup list: name as the primary line, description below it.
       // The pattern's standard setup list: name as the primary line, description below it.
       presentation: {
         mode: 'list',

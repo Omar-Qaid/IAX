@@ -28,5 +28,13 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger
         public NoYes FixedExchRate { get; set; }
         public NoYes WorkflowApproval { get; set; }
         public NoYes LedgerJournalInclTax { get; set; }
+        public NoYes IsAdvancedPayment { get; set; }
+        public LedgerJournalFeePosting LedgerJournalFeePosting { get; set; }
+        public NoYes ApproveActive { get; set; }
+
+        [StringLength(FieldLengths.ApproveGroupId)]
+        public string ApproveGroupId { get; set; } = string.Empty;
+
+        public TaxHideAmountFields TaxHideAmountFields { get; set; }
     }
 }

@@ -21,6 +21,11 @@ export interface LedgerJournalNameRecord {
   fixedExchRate: number;
   workflowApproval: number;
   ledgerJournalInclTax: number;
+  isAdvancedPayment: number;
+  ledgerJournalFeePosting: number;
+  approveActive: number;
+  approveGroupId: string;
+  taxHideAmountFields: number;
 }
 
 type LedgerJournalNameDto = Omit<LedgerJournalNameRecord, 'id'>;
@@ -39,6 +44,7 @@ const toRecord = (dto: LedgerJournalNameDto): LedgerJournalNameRecord => ({
   journalName: dto.journalName ?? '',
   name: dto.name ?? '',
   currencyCode: dto.currencyCode ?? '',
+  approveGroupId: dto.approveGroupId ?? '',
 });
 
 const payload = (x: LedgerJournalNameRecord): LedgerJournalNameDto => ({
@@ -58,6 +64,11 @@ const payload = (x: LedgerJournalNameRecord): LedgerJournalNameDto => ({
   fixedExchRate: x.fixedExchRate,
   workflowApproval: x.workflowApproval,
   ledgerJournalInclTax: x.ledgerJournalInclTax,
+  isAdvancedPayment: x.isAdvancedPayment ?? 0,
+  ledgerJournalFeePosting: x.ledgerJournalFeePosting ?? 0,
+  approveActive: x.approveActive ?? 0,
+  approveGroupId: (x.approveGroupId ?? '').trim(),
+  taxHideAmountFields: x.taxHideAmountFields ?? 0,
 });
 
 export const ledgerJournalNameApi = {

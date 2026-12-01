@@ -4556,7 +4556,12 @@
       "fixedRate": "سعر ثابت",
       "currency": "العملة",
       "amountsIncludeSalesTax": "المبالغ تشمل ضريبة المبيعات",
-      "defaultDimension": "مجموعة الأبعاد الافتراضية"
+      "defaultDimension": "مجموعة الأبعاد الافتراضية",
+      "advancedPayment": "دفعة مقدمة",
+      "approveActive": "نشط",
+      "approve": "الموافقة",
+      "feesPosting": "ترحيل الرسوم",
+      "hideSalesTaxFields": "إخفاء حقول ضريبة المبيعات في نماذج إدخال اليومية"
     },
     "groups": {
       "approvalWorkflow": "سير عمل الموافقة",
@@ -4566,7 +4571,8 @@
       "currency": "العملة",
       "salesTax": "ضريبة المبيعات",
       "financialDimensions": "الأبعاد المالية",
-      "defaultFinancialDimensions": "الأبعاد المالية الافتراضية"
+      "defaultFinancialDimensions": "الأبعاد المالية الافتراضية",
+      "approval": "الموافقة"
     },
     "journalTypes": {
       "daily": "يومي",
@@ -4594,6 +4600,10 @@
       "fixedOffsetNeedsAccount": "الحساب المقابل الثابت يتطلب تحديد حساب مقابل.",
       "fixedRateNeedsCurrency": "سعر الصرف الثابت يتطلب تحديد عملة."
     },
-    "noDefault": "لا يوجد افتراضي"
+    "noDefault": "لا يوجد افتراضي",
+    "feePosting": {
+      "keep": "الاحتفاظ بالرسوم في اليومية",
+      "post": "ترحيل الرسوم"
+    }
   }
 }

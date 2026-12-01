@@ -77,8 +77,11 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.LedgerJournalTable
             if (!await db.Set<SysNumberSequence>().IgnoreQueryFilters().AsNoTracking()
                 .AnyAsync(x => x.DataAreaId == entity.DataAreaId && x.RecId == entity.NumberSequenceTable && !x.IsDeleted, ct))
                 throw new InvalidOperationException("The voucher number sequence does not exist in the selected company.");
-            if (!await db.Set<Currency>().AsNoTracking()
-                .AnyAsync(x => x.DataAreaId == entity.DataAreaId && x.CurrencyCode == entity.CurrencyCode, ct))
+            // D365: the journal currency is optional (blank = company accounting currency). Currency
+            // codes are unique across the installation, so the code may live under another company.
+            entity.CurrencyCode = (entity.CurrencyCode ?? string.Empty).Trim();
+            if (entity.CurrencyCode.Length > 0 &&!await db.Set<Currency>().IgnoreQueryFilters().AsNoTracking()
+                .AnyAsync(x => x.CurrencyCode == entity.CurrencyCode, ct))
                 throw new InvalidOperationException("The journal currency does not exist in the selected company.");
             if (entity.DefaultDimension > 0 && !await db.Set<DimensionAttributeValueSet>().AsNoTracking()
                 .AnyAsync(x => x.DataAreaId == entity.DataAreaId && x.RecId == entity.DefaultDimension, ct))
