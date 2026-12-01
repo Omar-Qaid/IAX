@@ -32,7 +32,7 @@ public sealed class DocuTypeSeeder : IDataSeeder
 
     public async Task SeedAsync(SeedContext c, CancellationToken ct)
     {
-        var existing = await c.Db.Set<DocuType>().IgnoreQueryFilters().ToListAsync(ct);
+        var existing = await c.Rows<DocuType>().ToListAsync(ct);
         foreach (var (typeId, name, group) in Types)
         {
             var row = existing.SingleOrDefault(x => string.Equals(x.TypeId, typeId, StringComparison.Ordinal));

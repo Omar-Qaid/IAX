@@ -55,16 +55,19 @@ namespace IAX.IXApi.Bootstrap.Extensions
 
             // The baseline profile first: the data every installation starts with, and what the example
             // profile's configuration and master data builds on.
-            await scope.ServiceProvider.GetRequiredService<BaselineSeedRunner>().RunAsync();
-
-            // Then every module's configuration and master data, in the example legal entity, so an
-            // initialized database carries the customers, vendors, bank accounts, workers and tax periods the
-            // cycles need without touching the company the baseline just set up: a ledger, its chart of
-            // accounts and its account structures belong to one legal entity and cannot hold two sets of
-            // setup. The runner checks each module's integrity validator over the combined result before it
-            // commits. Production never reaches this: Program.cs refuses database initialization there.
-            var exampleCompany = scope.ServiceProvider.GetRequiredService<IOptions<SeedingOptions>>().Value.ExampleCompany;
-            await app.SeedExampleDataAsync(DateTime.UtcNow.Year, "database-initialization", exampleCompany);
+            // Every legal entity gets its own data (D365 SaveDataPerCompany): first the baseline, then every
+            // module's configuration and master data, each stored under that company's DataAreaId. Shared
+            // tables are written by the first company and reused by the next. The example runner checks each
+            // module's integrity validator before it commits. Production never reaches this: Program.cs
+            // refuses database initialization there.
+            var companies = scope.ServiceProvider.GetRequiredService<IOptions<SeedingOptions>>().Value.Companies
+                .Where(x => !string.IsNullOrWhiteSpace(x)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            foreach (var company in companies)
+            {
+                using (var baselineScope = app.ApplicationServices.CreateScope())
+                    await baselineScope.ServiceProvider.GetRequiredService<BaselineSeedRunner>().RunAsync(company: company);
+                await app.SeedExampleDataAsync(DateTime.UtcNow.Year, "database-initialization", company);
+            }
         }
 
         /// <summary>

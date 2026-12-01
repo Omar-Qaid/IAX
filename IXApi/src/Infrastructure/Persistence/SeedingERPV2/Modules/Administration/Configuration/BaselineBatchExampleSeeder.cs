@@ -24,7 +24,7 @@ public sealed class BaselineBatchExampleSeeder : IBaselineSeeder
     {
         foreach (var example in BaselineManifest.Read<Catalog>("baseline-administration.json").BatchExamples)
         {
-            if (await c.Db.Set<SysBackgroundJob>().IgnoreQueryFilters().AnyAsync(x => x.Caption == example.Name && x.DataAreaId == c.Company, ct))
+            if (await c.Rows<SysBackgroundJob>().AnyAsync(x => x.Caption == example.Name, ct))
                 continue;
             var job = new SysBackgroundJob
             {

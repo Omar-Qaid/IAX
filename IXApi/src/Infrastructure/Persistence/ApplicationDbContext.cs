@@ -478,6 +478,7 @@ namespace IAX.IXApi.Infrastructure.Persistence
                 fk.DeleteBehavior = DeleteBehavior.Restrict;
             }
 
+            CompanyDataModel.ScopeBusinessKeysToCompany(modelBuilder.Model);
             SetGlobalQueryFilters(modelBuilder);
         }
 
@@ -516,7 +517,7 @@ namespace IAX.IXApi.Infrastructure.Persistence
                         "CompanyInfo"
                     };
 
-                    if (!excludeFromCompanyFilter.Contains(typeName))
+                    if (!excludeFromCompanyFilter.Contains(typeName) && !CompanyDataModel.SharedTables.Contains(typeName))
                     {
                         var companyFilter = Expression.Equal(
                             Expression.Property(parameter, "DataAreaId"),

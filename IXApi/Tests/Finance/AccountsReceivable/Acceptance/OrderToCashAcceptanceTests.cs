@@ -121,8 +121,14 @@ public sealed partial class AccountsReceivableCycleStageTests
         var open = await db.Set<CustTransOpen>().SingleAsync(x => x.RefRecId == trans.RecId);
         Assert.Equal(1000m, open.AmountCur);
         Assert.Equal(3750m, open.AmountMst);
-        db.Add(new LedgerGainLossAccount { DataAreaId = Company, Ledger = ledger.RecId,
-            AccountType = CurrencyGainLossAccountType.RealizedGain, LedgerDimension = revenue.RecId });
+        // The company's seeded setup may already carry a realized-gain account: point it at this test's account.
+        var gain = await db.Set<LedgerGainLossAccount>().SingleOrDefaultAsync(x => x.DataAreaId == Company
+            && x.Ledger == ledger.RecId && x.AccountType == CurrencyGainLossAccountType.RealizedGain);
+        if (gain == null)
+            db.Add(new LedgerGainLossAccount { DataAreaId = Company, Ledger = ledger.RecId,
+                AccountType = CurrencyGainLossAccountType.RealizedGain, LedgerDimension = revenue.RecId });
+        else
+            gain.LedgerDimension = revenue.RecId;
         await db.SaveChangesAsync();
         var settlementDate = rateDate.AddDays(2);
         long? creditRecId = null;
@@ -182,14 +188,7 @@ public sealed partial class AccountsReceivableCycleStageTests
             // Exercise upgrades from an existing database before running the cycle.
             var migrations = db.GetService<IMigrationsAssembly>();
             var generator = db.GetService<IMigrationsSqlGenerator>();
-            foreach (var migrationId in new[] { "20261108025900_AddCustRelatedInvoice", "20261108105900_AddCustomerPrepaymentParameters", "20261108135900_AddCustExchRateAdjustment", "20261108162900_AddCustomerCollectionLetters" })
-            {
-                var migration = migrations.CreateMigration(migrations.Migrations[migrationId], db.Database.ProviderName!);
-                foreach (var command in generator.Generate(migration.DownOperations))
-                    await db.Database.ExecuteSqlRawAsync(command.CommandText);
-                foreach (var command in generator.Generate(migration.UpOperations))
-                    await db.Database.ExecuteSqlRawAsync(command.CommandText);
-            }
+            await MigrationRoundTrip.DownAndUpAsync(db, migrations, generator);
             Assert.Empty(await db.Set<CustRelatedInvoice>().ToListAsync());
             Assert.Empty(await db.Set<IAX.IXApi.Modules.Finance.AccountsReceivable.CurrencyRevaluation.CustExchRateAdjustment>().ToListAsync());
             Assert.Empty(await db.Set<CustCollectionLetterTable>().ToListAsync());

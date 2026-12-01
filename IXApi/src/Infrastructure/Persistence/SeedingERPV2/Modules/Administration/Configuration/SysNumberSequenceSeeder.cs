@@ -19,7 +19,7 @@ public sealed class SysNumberSequenceSeeder : IDataSeeder
 
     public async Task SeedAsync(SeedContext c, CancellationToken ct)
     {
-        var existing = await c.Db.Set<SysNumberSequence>().IgnoreQueryFilters().ToListAsync(ct);
+        var existing = await c.Rows<SysNumberSequence>().ToListAsync(ct);
         var byKey = existing.ToDictionary(x => x.NumberSequence, StringComparer.OrdinalIgnoreCase);
         foreach (var definition in AdministrationNumberSequenceCatalog.Definitions)
         {

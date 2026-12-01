@@ -189,12 +189,13 @@ public sealed class FoundationServiceStageTests
             Assert.NotNull((await charges.CreateAsync("purchase",order.RecId,input)).Error);
         });
         await Stage("Tax and charges financial effects, reporting and settlement", () => CheckTaxPostingAsync(db, sp));
-        await Stage("Tracked primary keys respect company isolation", async () =>
+        await Stage("Shared currencies are read by every company", async () =>
         {
+            // Currency is a shared table (D365 SaveDataPerCompany = No); company isolation of tracked keys is
+            // covered by the company-specific tax tables in the next stage.
             var currency = await db.Set<Currency>().SingleAsync(x => x.CurrencyCode == "SAR");
             actor.DataAreaId = "oth";
-            Assert.Null(await sp.GetRequiredService<ICurrencyService>().GetByIdAsync(currency.RecId));
-            Assert.Null(await sp.GetRequiredService<ICurrencyService>().GetByCompositeKeyAsync([currency.RecId]));
+            Assert.NotNull(await sp.GetRequiredService<ICurrencyService>().GetByIdAsync(currency.RecId));
         });
         await Stage("Tracked tax keys cannot read, update or delete another company", async () =>
         {
@@ -323,7 +324,8 @@ public sealed class FoundationServiceStageTests
         var ledger = await db.Set<Ledger>().SingleAsync();
         var available = await new LedgerExchangeRateCheck(db).CheckAsync("dat",ledger,[new LedgerJournalTrans { CurrencyCode = "USD", TransDate = new(2026,4,15) }],default);
         Assert.Empty(available.Errors);
-        Assert.NotNull((await lookup.FindAsync("oth",rateType.RecId,"USD","SAR",new(2026,4,15),default)).Error);
+        // Rates are shared by every company (D365 SaveDataPerCompany = No).
+        Assert.Equal(3.75m,(await lookup.FindAsync("oth",rateType.RecId,"USD","SAR",new(2026,4,15),default)).Rate!.ExchangeRateValue);
         var rates = await db.Set<ExchangeRate>().Where(x => x.ExchangeRateCurrencyPair == input.RecId).OrderBy(x => x.ValidFrom).ToListAsync();
         Assert.Equal(2,rates.Count);
         input.ExchangeRates = [new() { RecId = rates[0].RecId, ExchangeRateCurrencyPair = long.MaxValue, ExchangeRateValue = 3.70m, ValidFrom = rates[0].ValidFrom, ValidTo = rates[0].ValidTo }];

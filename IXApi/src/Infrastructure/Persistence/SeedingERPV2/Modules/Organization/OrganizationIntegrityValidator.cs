@@ -15,7 +15,7 @@ public sealed class OrganizationIntegrityValidator : ISeedValidator
 {
     public async Task ValidateAsync(SeedContext c, CancellationToken ct)
     {
-        var types = await c.Db.Set<DocuType>().IgnoreQueryFilters().AsNoTracking().ToListAsync(ct);
+        var types = await c.Rows<DocuType>().AsNoTracking().ToListAsync(ct);
         if (types.Count == 0) throw new InvalidOperationException("No document type was seeded.");
         foreach (var typeId in OrganizationSeedExample.References.Select(x => x.Value))
         {

@@ -1000,7 +1000,7 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasKey("RecId");
 
-                    b.HasIndex("NumberSequence")
+                    b.HasIndex("DataAreaId", "NumberSequence")
                         .IsUnique();
 
                     b.ToTable("SysNumberSequences", (string)null);
@@ -2352,8 +2352,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -2392,8 +2393,6 @@ namespace IAX.IXApi.Infrastructure.Migrations
                     b.HasKey("RecId");
 
                     b.HasIndex("CurrencyCode");
-
-                    b.HasIndex("VendAccount");
 
                     b.HasIndex("DataAreaId", "VendAccount", "AccountID")
                         .IsUnique();
@@ -4191,8 +4190,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<DateTime>("DueDate")
                         .HasColumnType("datetime2");
@@ -4270,8 +4270,6 @@ namespace IAX.IXApi.Infrastructure.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("RecId");
-
-                    b.HasIndex("AccountNum");
 
                     b.HasIndex("DataAreaId", "AccountNum");
 
@@ -6636,6 +6634,7 @@ namespace IAX.IXApi.Infrastructure.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(10)
+                        .IsUnicode(true)
                         .HasColumnType("nvarchar(10)")
                         .HasDefaultValue("dat");
 
@@ -6683,7 +6682,7 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasIndex("DataAreaId");
 
-                    b.HasIndex("PostingProfile")
+                    b.HasIndex("DataAreaId", "PostingProfile")
                         .IsUnique();
 
                     b.ToTable("CustLedger", (string)null);
@@ -6722,6 +6721,7 @@ namespace IAX.IXApi.Infrastructure.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(10)
+                        .IsUnicode(true)
                         .HasColumnType("nvarchar(10)")
                         .HasDefaultValue("dat");
 
@@ -6783,6 +6783,8 @@ namespace IAX.IXApi.Infrastructure.Migrations
                     b.HasKey("RecId");
 
                     b.HasIndex("DataAreaId");
+
+                    b.HasIndex("DataAreaId", "PostingProfile");
 
                     b.HasIndex("PostingProfile", "AccountCode", "Num");
 
@@ -8016,7 +8018,7 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasIndex("OrderAccount");
 
-                    b.HasIndex("QuotationId")
+                    b.HasIndex("DataAreaId", "QuotationId")
                         .IsUnique();
 
                     b.ToTable("CustQuotationJour", (string)null);
@@ -8542,6 +8544,7 @@ namespace IAX.IXApi.Infrastructure.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(10)
+                        .IsUnicode(true)
                         .HasColumnType("nvarchar(10)")
                         .HasDefaultValue("dat");
 
@@ -9657,8 +9660,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
                     b.Property<string>("DataAreaId")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)")
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)")
                         .HasDefaultValue("dat");
 
                     b.Property<int>("DefaultRelation")
@@ -9786,8 +9790,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
                     b.Property<string>("DataAreaId")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)")
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)")
                         .HasDefaultValue("dat");
 
                     b.Property<int>("DeliveryTime")
@@ -9953,15 +9958,13 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasKey("RecId");
 
-                    b.HasIndex("AccountRelation");
-
-                    b.HasIndex("InventDimId");
-
-                    b.HasIndex("ItemRelation");
-
-                    b.HasIndex("JournalNum");
-
                     b.HasIndex("PriceDiscTableRef");
+
+                    b.HasIndex("DataAreaId", "AccountRelation");
+
+                    b.HasIndex("DataAreaId", "InventDimId");
+
+                    b.HasIndex("DataAreaId", "ItemRelation");
 
                     b.HasIndex("DataAreaId", "RecId")
                         .IsUnique();
@@ -10996,10 +10999,10 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasKey("RecId");
 
-                    b.HasIndex("SalesPoolId")
+                    b.HasIndex("DataAreaId", "RecId")
                         .IsUnique();
 
-                    b.HasIndex("DataAreaId", "RecId")
+                    b.HasIndex("DataAreaId", "SalesPoolId")
                         .IsUnique();
 
                     b.ToTable("SalesPool", (string)null);
@@ -12417,7 +12420,7 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasIndex("DataAreaId");
 
-                    b.HasIndex("SalesId")
+                    b.HasIndex("DataAreaId", "SalesId")
                         .IsUnique();
 
                     b.ToTable("SalesTable", (string)null);
@@ -13548,8 +13551,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
                     b.Property<string>("DataAreaId")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)")
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)")
                         .HasDefaultValue("dat");
 
                     b.Property<int>("DirectMail")
@@ -13628,14 +13632,14 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasIndex("ContactForParty");
 
-                    b.HasIndex("CustAccount");
-
                     b.HasIndex("MainResponsibleWorker");
 
                     b.HasIndex("Party");
 
                     b.HasIndex("ContactPersonId", "DataAreaId")
                         .IsUnique();
+
+                    b.HasIndex("DataAreaId", "CustAccount");
 
                     b.ToTable("ContactPerson", (string)null);
                 });
@@ -16275,7 +16279,7 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasKey("RecId");
 
-                    b.HasIndex("Code")
+                    b.HasIndex("DataAreaId", "Code")
                         .IsUnique();
 
                     b.HasIndex("DataAreaId", "RecId")
@@ -16358,7 +16362,7 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasKey("RecId");
 
-                    b.HasIndex("Code")
+                    b.HasIndex("DataAreaId", "Code")
                         .IsUnique();
 
                     b.HasIndex("DataAreaId", "RecId")
@@ -17486,8 +17490,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("InventBatchId")
                         .IsRequired()
@@ -20320,8 +20325,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<long>("DefaultDimension")
                         .HasColumnType("bigint");
@@ -20763,8 +20769,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<DateTime>("DateClosed")
                         .HasColumnType("datetime2");
@@ -20934,7 +20941,7 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasKey("RecId");
 
-                    b.HasIndex("ItemId");
+                    b.HasIndex("DataAreaId", "ItemId");
 
                     b.ToTable("InventTrans");
                 });
@@ -24911,14 +24918,14 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasKey("RecId");
 
-                    b.HasAlternateKey("MarkupCode");
+                    b.HasAlternateKey("DataAreaId", "MarkupCode");
 
                     b.HasIndex("CustomerLedgerDimension");
 
-                    b.HasIndex("MarkupCode")
-                        .IsUnique();
-
                     b.HasIndex("VendorLedgerDimension");
+
+                    b.HasIndex("DataAreaId", "MarkupCode")
+                        .IsUnique();
 
                     b.ToTable("MarkupTable", (string)null);
                 });
@@ -24944,8 +24951,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -25022,7 +25030,7 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasKey("RecId");
 
-                    b.HasIndex("Name")
+                    b.HasIndex("DataAreaId", "Name")
                         .IsUnique();
 
                     b.ToTable("PaymSched", (string)null);
@@ -25048,8 +25056,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -25099,7 +25108,7 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasKey("RecId");
 
-                    b.HasIndex("Name");
+                    b.HasIndex("DataAreaId", "Name");
 
                     b.ToTable("PaymSchedLine", (string)null);
                 });
@@ -25148,8 +25157,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -25892,8 +25902,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -26009,13 +26020,13 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasKey("RecId");
 
-                    b.HasIndex("AccountNum");
-
                     b.HasIndex("Location");
 
                     b.HasIndex("RoundOffGainLedgerDimension");
 
                     b.HasIndex("RoundOffLossLedgerDimension");
+
+                    b.HasIndex("DataAreaId", "AccountNum");
 
                     b.ToTable("TaxAuthorityAddress", (string)null);
                 });
@@ -26037,8 +26048,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -26097,7 +26109,7 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasKey("RecId");
 
-                    b.HasIndex("TaxCode");
+                    b.HasIndex("DataAreaId", "TaxCode");
 
                     b.ToTable("TaxData", (string)null);
                 });
@@ -26119,8 +26131,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -26178,8 +26191,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<int>("ExemptTax")
                         .HasColumnType("int");
@@ -26234,11 +26248,11 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasKey("RecId");
 
-                    b.HasIndex("TaxCode");
+                    b.HasIndex("DataAreaId", "TaxCode");
 
-                    b.HasIndex("TaxExemptCode");
+                    b.HasIndex("DataAreaId", "TaxExemptCode");
 
-                    b.HasIndex("TaxGroup");
+                    b.HasIndex("DataAreaId", "TaxGroup");
 
                     b.ToTable("TaxGroupData", (string)null);
                 });
@@ -26260,8 +26274,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<int>("EuTrade_W")
                         .HasColumnType("int");
@@ -26355,8 +26370,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<int>("EuSalesListType")
                         .HasColumnType("int");
@@ -26687,8 +26703,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -26731,11 +26748,11 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasKey("RecId");
 
-                    b.HasIndex("TaxCode");
+                    b.HasIndex("DataAreaId", "TaxCode");
 
-                    b.HasIndex("TaxExemptCode");
+                    b.HasIndex("DataAreaId", "TaxExemptCode");
 
-                    b.HasIndex("TaxItemGroup");
+                    b.HasIndex("DataAreaId", "TaxItemGroup");
 
                     b.ToTable("TaxOnItem", (string)null);
                 });
@@ -26757,8 +26774,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -26824,7 +26842,7 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasKey("RecId");
 
-                    b.HasIndex("TaxAuthority");
+                    b.HasIndex("DataAreaId", "TaxAuthority");
 
                     b.ToTable("TaxPeriodHead", (string)null);
                 });
@@ -26849,8 +26867,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<DateTime>("FromDate")
                         .HasColumnType("datetime2");
@@ -26901,7 +26920,7 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasKey("RecId");
 
-                    b.HasIndex("TaxPeriod");
+                    b.HasIndex("DataAreaId", "TaxPeriod");
 
                     b.ToTable("TaxReportPeriod", (string)null);
                 });
@@ -26923,8 +26942,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<int>("ExcludeFromInvoice")
                         .HasColumnType("int");
@@ -27860,8 +27880,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<long?>("DefaultDimension")
                         .HasColumnType("bigint");
@@ -27920,9 +27941,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasIndex("AccountingCurrencyExchangeRateType");
 
-                    b.HasIndex("PaymTermId");
-
                     b.HasIndex("ReportingCurrencyExchangeRateType");
+
+                    b.HasIndex("DataAreaId", "PaymTermId");
 
                     b.HasIndex("VendGroupCode", "DataAreaId")
                         .IsUnique();
@@ -28012,8 +28033,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<long?>("DefaultDimension")
                         .HasColumnType("bigint");
@@ -28311,10 +28333,12 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasIndex("Party");
 
-                    b.HasIndex("PaymTermId");
-
                     b.HasIndex("AccountNum", "DataAreaId")
                         .IsUnique();
+
+                    b.HasIndex("DataAreaId", "PaymTermId");
+
+                    b.HasIndex("DataAreaId", "VendGroup");
 
                     b.HasIndex("VendGroup", "DataAreaId");
 
@@ -30869,8 +30893,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("nvarchar(8)")
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)")
                         .HasColumnName("DATAAREAID");
 
                     b.Property<int>("DefaultAttachment")
@@ -30999,10 +31024,10 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasKey("RecId");
 
-                    b.HasIndex("TypeId");
-
                     b.HasIndex("ValueRecId")
                         .IsUnique();
+
+                    b.HasIndex("DataAreaId", "TypeId");
 
                     b.HasIndex("RefTableId", "RefRecId", "RefCompanyId")
                         .HasDatabaseName("IX_DocuRef_Record");
@@ -31039,8 +31064,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<string>("DataAreaId")
                         .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("nvarchar(8)")
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)")
                         .HasColumnName("DATAAREAID");
 
                     b.Property<int>("DocuStructureType")
@@ -34318,8 +34344,8 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.VendTable", null)
                         .WithMany()
-                        .HasForeignKey("VendAccount")
-                        .HasPrincipalKey("AccountNum")
+                        .HasForeignKey("DataAreaId", "VendAccount")
+                        .HasPrincipalKey("DataAreaId", "AccountNum")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -34444,8 +34470,8 @@ namespace IAX.IXApi.Infrastructure.Migrations
                 {
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.VendTable", null)
                         .WithMany()
-                        .HasForeignKey("AccountNum")
-                        .HasPrincipalKey("AccountNum")
+                        .HasForeignKey("DataAreaId", "AccountNum")
+                        .HasPrincipalKey("DataAreaId", "AccountNum")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -34463,8 +34489,8 @@ namespace IAX.IXApi.Infrastructure.Migrations
                 {
                     b.HasOne("IAX.IXApi.Modules.Finance.AccountsReceivable.CustLedger", "CustLedgerTable")
                         .WithMany()
-                        .HasForeignKey("PostingProfile")
-                        .HasPrincipalKey("PostingProfile")
+                        .HasForeignKey("DataAreaId", "PostingProfile")
+                        .HasPrincipalKey("DataAreaId", "PostingProfile")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
@@ -34522,38 +34548,38 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
             modelBuilder.Entity("IAX.IXApi.Modules.Finance.AccountsReceivable.PriceDiscAdmTrans", b =>
                 {
+                    b.HasOne("IAX.IXApi.Modules.Finance.AccountsReceivable.PriceDiscTable", "PriceDiscTable")
+                        .WithMany()
+                        .HasForeignKey("PriceDiscTableRef")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("IAX.IXApi.Modules.Finance.AccountsReceivable.CustTable", "CustTable")
                         .WithMany()
-                        .HasForeignKey("AccountRelation")
-                        .HasPrincipalKey("AccountNum")
+                        .HasForeignKey("DataAreaId", "AccountRelation")
+                        .HasPrincipalKey("DataAreaId", "AccountNum")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.InventDim", "InventDim")
                         .WithMany()
-                        .HasForeignKey("InventDimId")
-                        .HasPrincipalKey("InventDimId")
+                        .HasForeignKey("DataAreaId", "InventDimId")
+                        .HasPrincipalKey("DataAreaId", "InventDimId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.InventTable", "InventTable")
                         .WithMany()
-                        .HasForeignKey("ItemRelation")
-                        .HasPrincipalKey("ItemId")
+                        .HasForeignKey("DataAreaId", "ItemRelation")
+                        .HasPrincipalKey("DataAreaId", "ItemId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("IAX.IXApi.Modules.Finance.AccountsReceivable.PriceDiscAdmTable", "PriceDiscAdmTable")
                         .WithMany()
-                        .HasForeignKey("JournalNum")
-                        .HasPrincipalKey("JournalNum")
+                        .HasForeignKey("DataAreaId", "JournalNum")
+                        .HasPrincipalKey("DataAreaId", "JournalNum")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
-
-                    b.HasOne("IAX.IXApi.Modules.Finance.AccountsReceivable.PriceDiscTable", "PriceDiscTable")
-                        .WithMany()
-                        .HasForeignKey("PriceDiscTableRef")
-                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("CustTable");
 
@@ -34665,12 +34691,6 @@ namespace IAX.IXApi.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("IAX.IXApi.Modules.Finance.AccountsReceivable.CustTable", null)
-                        .WithMany()
-                        .HasForeignKey("CustAccount")
-                        .HasPrincipalKey("AccountNum")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("IAX.IXApi.Modules.Finance.Foundation.HcmWorkers.HcmWorker", null)
                         .WithMany()
                         .HasForeignKey("MainResponsibleWorker")
@@ -34681,6 +34701,12 @@ namespace IAX.IXApi.Infrastructure.Migrations
                         .HasForeignKey("Party")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("IAX.IXApi.Modules.Finance.AccountsReceivable.CustTable", null)
+                        .WithMany()
+                        .HasForeignKey("DataAreaId", "CustAccount")
+                        .HasPrincipalKey("DataAreaId", "AccountNum")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("DirPartyTable");
                 });
@@ -35016,8 +35042,8 @@ namespace IAX.IXApi.Infrastructure.Migrations
                 {
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.InventTable", null)
                         .WithMany()
-                        .HasForeignKey("ItemId")
-                        .HasPrincipalKey("ItemId")
+                        .HasForeignKey("DataAreaId", "ItemId")
+                        .HasPrincipalKey("DataAreaId", "ItemId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -35320,8 +35346,8 @@ namespace IAX.IXApi.Infrastructure.Migrations
                 {
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.PaymSched", "PaymSchedTable")
                         .WithMany()
-                        .HasForeignKey("Name")
-                        .HasPrincipalKey("Name")
+                        .HasForeignKey("DataAreaId", "Name")
+                        .HasPrincipalKey("DataAreaId", "Name")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
@@ -35414,13 +35440,6 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
             modelBuilder.Entity("IAX.IXApi.Modules.Finance.Entities.TaxAuthorityAddress", b =>
                 {
-                    b.HasOne("IAX.IXApi.Modules.Finance.Entities.VendTable", "VendTable")
-                        .WithMany()
-                        .HasForeignKey("AccountNum")
-                        .HasPrincipalKey("AccountNum")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.LogisticsLocation", "AddressLocation")
                         .WithMany()
                         .HasForeignKey("Location")
@@ -35436,6 +35455,13 @@ namespace IAX.IXApi.Infrastructure.Migrations
                         .HasForeignKey("RoundOffLossLedgerDimension")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("IAX.IXApi.Modules.Finance.Entities.VendTable", "VendTable")
+                        .WithMany()
+                        .HasForeignKey("DataAreaId", "AccountNum")
+                        .HasPrincipalKey("DataAreaId", "AccountNum")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("AddressLocation");
 
                     b.Navigation("RoundOffGainLedgerDimensionTable");
@@ -35449,8 +35475,8 @@ namespace IAX.IXApi.Infrastructure.Migrations
                 {
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.TaxTable", "TaxTable")
                         .WithMany()
-                        .HasForeignKey("TaxCode")
-                        .HasPrincipalKey("TaxCode")
+                        .HasForeignKey("DataAreaId", "TaxCode")
+                        .HasPrincipalKey("DataAreaId", "TaxCode")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -35461,22 +35487,22 @@ namespace IAX.IXApi.Infrastructure.Migrations
                 {
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.TaxTable", "TaxTable")
                         .WithMany()
-                        .HasForeignKey("TaxCode")
-                        .HasPrincipalKey("TaxCode")
+                        .HasForeignKey("DataAreaId", "TaxCode")
+                        .HasPrincipalKey("DataAreaId", "TaxCode")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.TaxExemptCodeTable", "TaxExemptCodeTable")
                         .WithMany()
-                        .HasForeignKey("TaxExemptCode")
-                        .HasPrincipalKey("ExemptCode")
+                        .HasForeignKey("DataAreaId", "TaxExemptCode")
+                        .HasPrincipalKey("DataAreaId", "ExemptCode")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.TaxGroupHeading", "TaxGroupHeadingTable")
                         .WithMany()
-                        .HasForeignKey("TaxGroup")
-                        .HasPrincipalKey("TaxGroup")
+                        .HasForeignKey("DataAreaId", "TaxGroup")
+                        .HasPrincipalKey("DataAreaId", "TaxGroup")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -35512,22 +35538,22 @@ namespace IAX.IXApi.Infrastructure.Migrations
                 {
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.TaxTable", "TaxTable")
                         .WithMany()
-                        .HasForeignKey("TaxCode")
-                        .HasPrincipalKey("TaxCode")
+                        .HasForeignKey("DataAreaId", "TaxCode")
+                        .HasPrincipalKey("DataAreaId", "TaxCode")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.TaxExemptCodeTable", "TaxExemptCodeTable")
                         .WithMany()
-                        .HasForeignKey("TaxExemptCode")
-                        .HasPrincipalKey("ExemptCode")
+                        .HasForeignKey("DataAreaId", "TaxExemptCode")
+                        .HasPrincipalKey("DataAreaId", "ExemptCode")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.TaxItemGroupHeading", "TaxItemGroupHeadingTable")
                         .WithMany()
-                        .HasForeignKey("TaxItemGroup")
-                        .HasPrincipalKey("TaxItemGroup")
+                        .HasForeignKey("DataAreaId", "TaxItemGroup")
+                        .HasPrincipalKey("DataAreaId", "TaxItemGroup")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -35542,8 +35568,8 @@ namespace IAX.IXApi.Infrastructure.Migrations
                 {
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.TaxAuthorityAddress", "TaxAuthorityAddressTable")
                         .WithMany()
-                        .HasForeignKey("TaxAuthority")
-                        .HasPrincipalKey("TaxAuthority")
+                        .HasForeignKey("DataAreaId", "TaxAuthority")
+                        .HasPrincipalKey("DataAreaId", "TaxAuthority")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -35554,8 +35580,8 @@ namespace IAX.IXApi.Infrastructure.Migrations
                 {
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.TaxPeriodHead", "TaxPeriodHeadTable")
                         .WithMany()
-                        .HasForeignKey("TaxPeriod")
-                        .HasPrincipalKey("TaxPeriod")
+                        .HasForeignKey("DataAreaId", "TaxPeriod")
+                        .HasPrincipalKey("DataAreaId", "TaxPeriod")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -35589,16 +35615,16 @@ namespace IAX.IXApi.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("AccountingCurrencyExchangeRateType");
 
-                    b.HasOne("IAX.IXApi.Modules.Finance.Entities.PaymTerm", "PaymTermTable")
-                        .WithMany()
-                        .HasForeignKey("PaymTermId")
-                        .HasPrincipalKey("PaymTermId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.ExchangeRateType", "ReportingExchangeRateTypeTable")
                         .WithMany()
                         .HasForeignKey("ReportingCurrencyExchangeRateType");
+
+                    b.HasOne("IAX.IXApi.Modules.Finance.Entities.PaymTerm", "PaymTermTable")
+                        .WithMany()
+                        .HasForeignKey("DataAreaId", "PaymTermId")
+                        .HasPrincipalKey("DataAreaId", "PaymTermId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
 
                     b.Navigation("AccountingExchangeRateTypeTable");
 
@@ -35621,15 +35647,15 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.PaymTerm", "PaymTermTable")
                         .WithMany()
-                        .HasForeignKey("PaymTermId")
-                        .HasPrincipalKey("PaymTermId")
+                        .HasForeignKey("DataAreaId", "PaymTermId")
+                        .HasPrincipalKey("DataAreaId", "PaymTermId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("IAX.IXApi.Modules.Finance.Entities.VendGroup", "VendGroupTable")
                         .WithMany()
-                        .HasForeignKey("VendGroup")
-                        .HasPrincipalKey("VendGroupCode")
+                        .HasForeignKey("DataAreaId", "VendGroup")
+                        .HasPrincipalKey("DataAreaId", "VendGroupCode")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
@@ -35965,16 +35991,16 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
             modelBuilder.Entity("IAX.IXApi.Modules.Organization.DocumentManagement.Entities.DocuRef", b =>
                 {
-                    b.HasOne("IAX.IXApi.Modules.Organization.DocumentManagement.Entities.DocuType", "DocuType")
-                        .WithMany()
-                        .HasForeignKey("TypeId")
-                        .HasPrincipalKey("TypeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("IAX.IXApi.Modules.Organization.DocumentManagement.Entities.DocuValue", "DocuValue")
                         .WithOne()
                         .HasForeignKey("IAX.IXApi.Modules.Organization.DocumentManagement.Entities.DocuRef", "ValueRecId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IAX.IXApi.Modules.Organization.DocumentManagement.Entities.DocuType", "DocuType")
+                        .WithMany()
+                        .HasForeignKey("DataAreaId", "TypeId")
+                        .HasPrincipalKey("DataAreaId", "TypeId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 

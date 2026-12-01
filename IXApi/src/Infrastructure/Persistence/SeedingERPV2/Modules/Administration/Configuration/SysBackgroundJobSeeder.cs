@@ -34,7 +34,7 @@ public sealed class SysBackgroundJobSeeder : IDataSeeder
 
     public async Task SeedAsync(SeedContext c, CancellationToken ct)
     {
-        var existing = await c.Db.Set<SysBackgroundJob>().IgnoreQueryFilters()
+        var existing = await c.Rows<SysBackgroundJob>()
             .Select(x => x.JobKey).ToListAsync(ct);
         var keys = existing.ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var job in Jobs)

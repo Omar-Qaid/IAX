@@ -14,15 +14,15 @@ public sealed class EffectiveExchangeRateLookup(DbContext db)
             return new(null, null, "Company, rate type, currencies and date are required.");
         var from = fromCurrency.Trim().ToUpperInvariant();
         var to = toCurrency.Trim().ToUpperInvariant();
-        if (!await db.Set<ExchangeRateType>().AsNoTracking().AnyAsync(x => x.DataAreaId == area && x.RecId == rateType && !x.IsDeleted && x.IsActive, ct))
-            return new(null, null, "Exchange rate type was not found in the selected company.");
+        if (!await db.Set<ExchangeRateType>().AsNoTracking().AnyAsync(x => x.RecId == rateType && !x.IsDeleted && x.IsActive, ct))
+            return new(null, null, "Exchange rate type was not found.");
         var pairs = await db.Set<ExchangeRateCurrencyPair>().AsNoTracking()
-            .Where(x => x.DataAreaId == area && x.ExchangeRateType == rateType && x.FromCurrencyCode == from && x.ToCurrencyCode == to && !x.IsDeleted && x.IsActive)
+            .Where(x => x.ExchangeRateType == rateType && x.FromCurrencyCode == from && x.ToCurrencyCode == to && !x.IsDeleted && x.IsActive)
             .ToListAsync(ct);
         if (pairs.Count != 1) return new(null, null, pairs.Count == 0 ? "No direct currency pair was found." : "Duplicate currency pairs require reconciliation.");
         var pair = pairs[0];
         var rates = await db.Set<ExchangeRate>().AsNoTracking()
-            .Where(x => x.DataAreaId == area && x.ExchangeRateCurrencyPair == pair.RecId).ToListAsync(ct);
+            .Where(x => x.ExchangeRateCurrencyPair == pair.RecId).ToListAsync(ct);
         var selection = Select(rates, date);
         return new(pair, selection.Rate, selection.Error);
     }

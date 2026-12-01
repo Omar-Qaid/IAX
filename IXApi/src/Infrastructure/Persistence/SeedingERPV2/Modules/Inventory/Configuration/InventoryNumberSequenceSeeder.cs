@@ -24,7 +24,7 @@ public sealed class InventoryNumberSequenceSeeder : IDataSeeder
             // A number sequence is unique across the installation, not per company, so an existing one is
             // found wherever it was set up and only a sequence nobody owns yet is added. Its number format
             // and range stay the installation's; the range is still checked for usability below.
-            var sequence = await c.Db.Set<SysNumberSequence>().IgnoreQueryFilters()
+            var sequence = await c.Rows<SysNumberSequence>()
                     .FirstOrDefaultAsync(x => x.NumberSequence == key && !x.IsDeleted, ct)
                 ?? await c.AddMissingAsync<SysNumberSequence>(x => x.NumberSequence == key,
                     new() { NumberSequence = key,Txt = "Inventory cycle sequence",Format = prefix + "-######",

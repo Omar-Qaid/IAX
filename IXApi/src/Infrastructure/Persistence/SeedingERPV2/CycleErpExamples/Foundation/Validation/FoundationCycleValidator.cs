@@ -41,5 +41,6 @@ public sealed class FoundationCycleValidator : ISeedValidator
   prepared = new(tables, references);
  }
  private static async Task<object[]> Load<T>(SeedContext c, CancellationToken ct) where T : class =>
-  (await c.Db.Set<T>().IgnoreQueryFilters().AsNoTracking().Where(x => EF.Property<string>(x,"DataAreaId") == c.Company).ToListAsync(ct)).Cast<object>().ToArray();
+  (await (c.IsShared(typeof(T)) ? c.Db.Set<T>().IgnoreQueryFilters().AsNoTracking()
+      : c.Db.Set<T>().IgnoreQueryFilters().AsNoTracking().Where(x => EF.Property<string>(x,"DataAreaId") == c.Company)).ToListAsync(ct)).Cast<object>().ToArray();
 }

@@ -9,7 +9,7 @@ public sealed class TaxModuleArchitectureTests
     [Fact]
     public void Tax_owns_its_feature_layout_and_preserves_existing_entity_identity()
     {
-        var finance = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../src/Modules/Finance"));
+        var finance = Path.Combine(ApiSourceRoot.Find(), "src", "Modules", "Finance");
         var tax = Path.Combine(finance, "Tax");
         Assert.True(Directory.Exists(tax));
         Assert.False(Directory.Exists(Path.Combine(finance, "Foundation", "Tax")));

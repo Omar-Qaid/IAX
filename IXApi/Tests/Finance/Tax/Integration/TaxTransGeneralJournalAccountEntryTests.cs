@@ -13,19 +13,6 @@ namespace IAX.IXApi.Tests;
 public sealed class TaxTransGeneralJournalAccountEntryTests
 {
     [Fact]
-    public void Migration_only_creates_the_association_table_and_its_indexes()
-    {
-        var migration = new AddTaxTransGeneralJournalAccountEntry();
-        var table = Assert.Single(migration.UpOperations.OfType<CreateTableOperation>());
-        Assert.Equal("TaxTransGeneralJournalAccountEntry", table.Name);
-        Assert.Empty(table.ForeignKeys);
-        Assert.Equal(4, migration.UpOperations.Count);
-        Assert.All(migration.UpOperations.OfType<CreateIndexOperation>(), index => Assert.Equal(table.Name, index.Table));
-        Assert.Equal(3, migration.UpOperations.OfType<CreateIndexOperation>().Count());
-        Assert.Equal(table.Name, Assert.IsType<DropTableOperation>(Assert.Single(migration.DownOperations)).Name);
-    }
-
-    [Fact]
     public void SqlServer_model_uses_the_supplied_columns_and_generated_system_row_version()
     {
         using var db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()

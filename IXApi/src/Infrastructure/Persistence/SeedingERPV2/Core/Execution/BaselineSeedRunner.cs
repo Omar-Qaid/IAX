@@ -18,7 +18,7 @@ public sealed class BaselineSeedRunner(ApplicationDbContext db, IEnumerable<IBas
 {
     public const string Actor = "sys";
 
-    public async Task<SeedResult> RunAsync(CancellationToken ct = default)
+    public async Task<SeedResult> RunAsync(CancellationToken ct = default, string? company = null)
     {
         if (environment?.IsProduction() == true)
             throw new InvalidOperationException("Database seeding cannot be executed in the Production environment.");
@@ -27,7 +27,10 @@ public sealed class BaselineSeedRunner(ApplicationDbContext db, IEnumerable<IBas
         var ordered = new SeedDependencyResolver().Resolve(eligible).Cast<IBaselineSeeder>().ToArray();
         var history = new SeedExecutionHistory();
         await using var seedLock = await new SeedLock(db).AcquireAsync(settings.LockTimeoutSeconds, ct);
-        var context = new SeedContext(db, DateTime.UtcNow.Year, Actor, settings.DefaultCompany);
+        company = string.IsNullOrWhiteSpace(company) ? settings.DefaultCompany : company;
+        // Every query and saved row in this run belongs to the company being set up.
+        using var companyScope = db.UseDataArea(company);
+        var context = new SeedContext(db, DateTime.UtcNow.Year, Actor, company);
         var completed = new List<string>();
         foreach (var seeder in ordered)
         {

@@ -111,7 +111,7 @@ public sealed class TaxIntegrityValidator : ISeedValidator
             foreach (var fk in type.GetForeignKeys())
             {
                 // A table keyed across the installation is loaded from every company, so its parents are too.
-                var parents = c.IsInstallationWide(type.ClrType) ? await AllRows(fk.PrincipalEntityType) : await Rows(fk.PrincipalEntityType);
+                var parents = c.IsShared(type.ClrType) ? await AllRows(fk.PrincipalEntityType) : await Rows(fk.PrincipalEntityType);
                 foreach (var row in rows)
                 {
                     var key = fk.Properties.Select(p => p.PropertyInfo?.GetValue(row)).ToArray();
@@ -174,7 +174,7 @@ public sealed class TaxIntegrityValidator : ISeedValidator
     private static async Task<object[]> Load<T>(SeedContext c, CancellationToken ct) where T : class
     {
         var query = c.Db.Set<T>().IgnoreQueryFilters().AsNoTracking();
-        if (c.Db.Model.FindEntityType(typeof(T))!.FindProperty("DataAreaId") != null && !c.IsInstallationWide(typeof(T)))
+        if (c.Db.Model.FindEntityType(typeof(T))!.FindProperty("DataAreaId") != null && !c.IsShared(typeof(T)))
             query = query.Where(x => EF.Property<string>(x, "DataAreaId") == c.Company);
         return (await query.ToListAsync(ct)).Cast<object>().ToArray();
     }

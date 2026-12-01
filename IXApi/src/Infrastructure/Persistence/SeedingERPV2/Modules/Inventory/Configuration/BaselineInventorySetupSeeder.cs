@@ -62,7 +62,7 @@ public sealed class BaselineInventorySetupSeeder : IBaselineSeeder
             }
         }
 
-        var voucher = await c.Db.Set<SysNumberSequence>().IgnoreQueryFilters()
+        var voucher = await c.Rows<SysNumberSequence>()
             .FirstOrDefaultAsync(x => x.NumberSequence == catalog.VoucherSequence && !x.IsDeleted, ct);
         foreach (var journal in catalog.JournalNames)
         {

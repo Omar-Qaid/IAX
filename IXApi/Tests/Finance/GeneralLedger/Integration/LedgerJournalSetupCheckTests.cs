@@ -100,8 +100,12 @@ public class LedgerJournalSetupCheckTests
         var overridden = await check.CheckAsync("dat", ledger, [line], default);
         Assert.Empty(overridden.Errors);
         Assert.Contains(overridden.Unverified, x => x.Contains("overrides"));
-        Assert.Contains((await check.CheckAsync("other", ledger, [new LedgerJournalTrans { CurrencyCode = "USD", TransDate = line.TransDate }], default)).Errors,
-            x => x.Contains("selected company"));
+        // Exchange rate types, currency pairs and rates are shared (D365 SaveDataPerCompany = No): another
+        // company reads the same rates.
+        // company reads the same rates, so it sees the same expired reporting rate and nothing company-specific.
+        var other = (await check.CheckAsync("other", ledger, [new LedgerJournalTrans { CurrencyCode = "USD", TransDate = line.TransDate }], default)).Errors;
+        Assert.Contains(other, x => x.Contains("No exchange rate is effective"));
+        Assert.DoesNotContain(other, x => x.Contains("selected company"));
         Assert.Equal(0.9m, rate.ExchangeRateValue);
     }
 

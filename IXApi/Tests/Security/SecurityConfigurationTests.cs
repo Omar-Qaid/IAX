@@ -31,7 +31,7 @@ public sealed class SecurityConfigurationTests
     [Fact]
     public void Committed_application_settings_do_not_contain_runtime_secrets()
     {
-        var path = Path.Combine(FindApiRoot(), "appsettings.json");
+        var path = Path.Combine(ApiSourceRoot.Find(), "appsettings.json");
         using var document = JsonDocument.Parse(File.ReadAllText(path), new JsonDocumentOptions
         {
             AllowTrailingCommas = true,
@@ -64,22 +64,5 @@ public sealed class SecurityConfigurationTests
 
         Assert.Throws<InvalidOperationException>(() =>
             services.AddJwtAuthentication(configuration, isDevelopment: false));
-    }
-
-    private static string FindApiRoot()
-    {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory);
-             directory is not null;
-             directory = directory.Parent)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "IXApi.csproj")))
-                return directory.FullName;
-            // Isolated builds may live under the workspace's .validation directory rather than IXApi/bin.
-            var workspaceProject = Path.Combine(directory.FullName, "IXApi");
-            if (File.Exists(Path.Combine(workspaceProject, "IXApi.csproj")))
-                return workspaceProject;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the IXApi project root.");
     }
 }

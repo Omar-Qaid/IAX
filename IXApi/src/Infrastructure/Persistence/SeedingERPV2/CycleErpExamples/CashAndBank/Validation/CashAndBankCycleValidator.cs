@@ -52,6 +52,6 @@ public sealed class CashAndBankCycleValidator : ISeedValidator
     }
 
     private static async Task<object[]> Load<T>(SeedContext c, CancellationToken ct) where T : class =>
-        (await (c.IsInstallationWide(typeof(T)) ? c.Db.Set<T>().IgnoreQueryFilters().AsNoTracking()
+        (await (c.IsShared(typeof(T)) ? c.Db.Set<T>().IgnoreQueryFilters().AsNoTracking()
             : c.Db.Set<T>().IgnoreQueryFilters().AsNoTracking().Where(x => EF.Property<string>(x, "DataAreaId") == c.Company)).ToListAsync(ct)).Cast<object>().ToArray();
 }

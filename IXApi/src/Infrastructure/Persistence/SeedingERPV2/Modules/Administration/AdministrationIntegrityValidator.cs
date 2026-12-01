@@ -29,10 +29,10 @@ public sealed class AdministrationIntegrityValidator : ISeedValidator
             throw new InvalidOperationException("The application settings row carries a non-usable limit.");
         await c.RequireAsync<Currency>(x => x.CurrencyCode == settings[0].Currency, ct);
 
-        var sequences = await c.Db.Set<SysNumberSequence>().IgnoreQueryFilters().AsNoTracking()
+        var sequences = await c.Rows<SysNumberSequence>().AsNoTracking()
             .Where(x => !x.IsDeleted).ToListAsync(ct);
         if (sequences.Select(x => x.NumberSequence).Distinct(StringComparer.OrdinalIgnoreCase).Count() != sequences.Count)
-            throw new InvalidOperationException("Two number sequences share a key; SysNumberSequence.NumberSequence is unique across companies.");
+            throw new InvalidOperationException("Two number sequences share a key; SysNumberSequence.NumberSequence is unique within a company.");
         var byKey = sequences.ToDictionary(x => x.NumberSequence, StringComparer.OrdinalIgnoreCase);
         foreach (var definition in AdministrationNumberSequenceCatalog.Definitions)
         {

@@ -185,20 +185,7 @@ public sealed partial class AccountsPayablePhaseOneSeedTests
                 Assert.True(created);
                 var migrations = db.GetService<IMigrationsAssembly>();
                 var generator = db.GetService<IMigrationsSqlGenerator>();
-                foreach (var migrationId in new[]
-                {
-                    "20261108221500_AddVendPackingSlipVersion",
-                    "20261108221600_AddVendPackingSlipTransHistory",
-                    "20261109055928_AddPurchaseOrderPrepaymentStorage",
-                    "20261109071429_AddVendorAdvancePostingProfile"
-                })
-                {
-                    var migration = migrations.CreateMigration(migrations.Migrations[migrationId], db.Database.ProviderName!);
-                    foreach (var command in generator.Generate(migration.DownOperations))
-                        await db.Database.ExecuteSqlRawAsync(command.CommandText);
-                    foreach (var command in generator.Generate(migration.UpOperations))
-                        await db.Database.ExecuteSqlRawAsync(command.CommandText);
-                }
+                await MigrationRoundTrip.DownAndUpAsync(db, migrations, generator);
             }, runId);
             completed = true;
         }

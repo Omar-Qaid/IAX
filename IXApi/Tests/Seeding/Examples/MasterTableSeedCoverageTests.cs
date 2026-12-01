@@ -34,8 +34,26 @@ namespace IAX.IXApi.Tests;
 [Collection(SeedingCollection.Name)]
 public sealed class MasterTableSeedCoverageTests
 {
-    /// <summary>The legal entity database initialization seeds the example profile into, as the app does.</summary>
-    private static readonly string ExampleCompany = new SeedingOptions().ExampleCompany;
+    /// <summary>The legal entities database initialization sets up, each with its own data, as the app does.</summary>
+    private static readonly string[] Companies = new SeedingOptions().Companies;
+
+    /// <summary>Database initialization: for every company, the baseline and then the example profile.</summary>
+    private static async Task SeedAllCompaniesAsync(ApplicationDbContext db, string actor)
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        foreach (var company in Companies)
+        {
+            using var baseline = new ServiceCollection().AddSingleton<ApplicationDbContext>(db).AddLogging()
+                .AddSingleton<IConfiguration>(configuration).AddBaselineSeeding(configuration).AddSeedIdentity().BuildServiceProvider();
+            await baseline.CreateScope().ServiceProvider.GetRequiredService<BaselineSeedRunner>().RunAsync(company: company);
+            db.ChangeTracker.Clear();
+            using var provider = new ServiceCollection().AddAllModulesPhaseOneSeeding().BuildServiceProvider();
+            using var scope = provider.CreateScope();
+            await new SeedRunner(db, scope.ServiceProvider.GetServices<IDataSeeder>().ToArray(),
+                scope.ServiceProvider.GetServices<ISeedValidator>().ToArray()).RunAsync(2026, actor, company: company);
+            db.ChangeTracker.Clear();
+        }
+    }
 
     private static IEnumerable<(string Module, string Type)> DeclaredMasterTypes()
     {
@@ -64,37 +82,41 @@ public sealed class MasterTableSeedCoverageTests
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
         var db = database.Context;
-        var configuration = new ConfigurationBuilder().Build();
 
-        // Both profiles, in the order database initialization runs them: some master tables are the
-        // baseline's (warehouses, unit conversions, sales pools, trade-agreement groups) and the rest the
-        // example profile's, so only the combined run shows what an initialized company actually carries.
-        using var baseline = new ServiceCollection().AddSingleton<ApplicationDbContext>(db).AddLogging()
-            .AddSingleton<IConfiguration>(configuration).AddBaselineSeeding(configuration).AddSeedIdentity().BuildServiceProvider();
-        await baseline.CreateScope().ServiceProvider.GetRequiredService<BaselineSeedRunner>().RunAsync();
-        db.ChangeTracker.Clear();
+        // Both profiles for every company, in the order database initialization runs them: some master tables
+        // are the baseline's and the rest the example profile's, so only the combined run shows what an
+        // initialized company actually carries.
+        await SeedAllCompaniesAsync(db, "master-coverage-test");
 
-        using var provider = new ServiceCollection().AddAllModulesPhaseOneSeeding().BuildServiceProvider();
-        using var scope = provider.CreateScope();
-        await new SeedRunner(db, scope.ServiceProvider.GetServices<IDataSeeder>().ToArray(),
-            scope.ServiceProvider.GetServices<ISeedValidator>().ToArray()).RunAsync(2026, "master-coverage-test", company: ExampleCompany);
-
-        var tables = db.Model.GetEntityTypes()
-            .Where(entity => entity.GetTableName() != null)
+        var entities = db.Model.GetEntityTypes()
+            .Where(entity => entity.GetTableName() != null && entity.BaseType == null)
             .GroupBy(entity => entity.ClrType.Name, StringComparer.Ordinal)
-            .ToDictionary(group => group.Key, group => group.First().GetTableName()!, StringComparer.Ordinal);
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
         var counts = await CountsAsync(database.Connection);
+        var seed = new SeedContext(db, 2026, "master-coverage-test", null);
 
         var unseeded = new List<string>();
         foreach (var (module, type) in DeclaredMasterTypes().OrderBy(x => x.Module + x.Type, StringComparer.Ordinal))
         {
-            if (!tables.TryGetValue(type, out var table))
+            if (!entities.TryGetValue(type, out var entity))
             {
                 unseeded.Add($"{module}.{type}: declared as master data but no entity maps it to a table.");
                 continue;
             }
-            if (counts.TryGetValue(table, out var rows) && rows > 0) continue;
-            unseeded.Add($"{module}.{type} (table {table}): declared as master data but the combined run seeded no rows.");
+            var table = entity.GetTableName()!;
+            // A company-specific table needs rows in every company; a shared one is seeded once.
+            var shared = entity.FindProperty("DataAreaId") == null || seed.IsShared(entity.ClrType)
+                || CompanyDataModel.SharedTables.Contains(type);
+            if (shared)
+            {
+                if (!counts.TryGetValue(table, out var rows) || rows == 0)
+                    unseeded.Add($"{module}.{type} (shared table {table}): no rows.");
+                continue;
+            }
+            var column = entity.FindProperty("DataAreaId")!.GetColumnName();
+            foreach (var company in Companies)
+                if (await CountAsync(database.Connection, table, column, company) == 0)
+                    unseeded.Add($"{module}.{type} (table {table}): no rows in company {company}.");
         }
         Assert.True(unseeded.Count == 0, string.Join(Environment.NewLine, unseeded));
     }
@@ -141,16 +163,7 @@ public sealed class MasterTableSeedCoverageTests
     public async Task Combined_seed_run_leaves_no_dangling_foreign_keys()
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
-        var db = database.Context;
-        var configuration = new ConfigurationBuilder().Build();
-        using var baseline = new ServiceCollection().AddSingleton<ApplicationDbContext>(db).AddLogging()
-            .AddSingleton<IConfiguration>(configuration).AddBaselineSeeding(configuration).AddSeedIdentity().BuildServiceProvider();
-        await baseline.CreateScope().ServiceProvider.GetRequiredService<BaselineSeedRunner>().RunAsync();
-        db.ChangeTracker.Clear();
-        using var provider = new ServiceCollection().AddAllModulesPhaseOneSeeding().BuildServiceProvider();
-        using var scope = provider.CreateScope();
-        await new SeedRunner(db, scope.ServiceProvider.GetServices<IDataSeeder>().ToArray(),
-            scope.ServiceProvider.GetServices<ISeedValidator>().ToArray()).RunAsync(2026, "fk-integrity-test", company: ExampleCompany);
+        await SeedAllCompaniesAsync(database.Context, "fk-integrity-test");
 
         var dangling = new List<string>();
         await using var check = database.Connection.CreateCommand();
@@ -180,6 +193,14 @@ public sealed class MasterTableSeedCoverageTests
             counts[table] = (long)(await count.ExecuteScalarAsync())!;
         }
         return counts;
+    }
+
+    private static async Task<long> CountAsync(SqliteConnection connection, string table, string column, string company)
+    {
+        await using var count = connection.CreateCommand();
+        count.CommandText = $"SELECT COUNT(*) FROM \"{table}\" WHERE \"{column}\" = $company";
+        count.Parameters.AddWithValue("$company", company);
+        return (long)(await count.ExecuteScalarAsync())!;
     }
 }
 

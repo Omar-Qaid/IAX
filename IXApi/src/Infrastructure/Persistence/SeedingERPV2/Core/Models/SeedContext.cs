@@ -1,3 +1,4 @@
+using IAX.IXApi.Infrastructure.Persistence;
 using System.Linq.Expressions;
 using IAX.IXApi.Shared.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -13,14 +14,22 @@ public sealed class SeedContext(ApplicationDbContext db, int fiscalYear, string 
     public int FiscalYear { get; } = fiscalYear;
     public string Actor { get; } = actor;
 
-    public IQueryable<T> Rows<T>() where T : BaseEntity<long> => Db.Set<T>().IgnoreQueryFilters()
-        .Where(x => x.DataAreaId == Company);
+    /// <summary>
+    /// The rows this company sees: its own rows of a company-specific table, and every row of a shared table
+    /// (D365 SaveDataPerCompany = No), which all companies read and no company owns a second copy of.
+    /// </summary>
+    public IQueryable<T> Rows<T>() where T : BaseEntity<long> => IsShared(typeof(T))
+        ? Db.Set<T>().IgnoreQueryFilters()
+        : Db.Set<T>().IgnoreQueryFilters().Where(x => x.DataAreaId == Company);
+
+    /// <summary>A shared table: declared shared, or keyed without a company so one row serves every company.</summary>
+    public bool IsShared(Type type) => CompanyDataModel.SharedTables.Contains(type.Name) || IsInstallationWide(type);
 
     public async Task<T> RequireAsync<T>(Expression<Func<T, bool>> key, CancellationToken ct)
         where T : BaseEntity<long>
     {
         var matches = await Rows<T>().Where(key).Take(2).ToListAsync(ct);
-        if (matches.Count == 0 && IsInstallationWide<T>())
+        if (matches.Count == 0 && IsShared(typeof(T)))
             matches = await Db.Set<T>().IgnoreQueryFilters().Where(key).Take(2).ToListAsync(ct);
         if (matches.Count != 1)
             throw new InvalidOperationException($"Expected exactly one {typeof(T).Name} reference in {Company}; found {matches.Count}.");
@@ -34,7 +43,7 @@ public sealed class SeedContext(ApplicationDbContext db, int fiscalYear, string 
         CancellationToken ct, params string[] fields) where T : BaseEntity<long>
     {
         var existing = await Rows<T>().SingleOrDefaultAsync(key, ct)
-            ?? (IsInstallationWide<T>() ? await Db.Set<T>().IgnoreQueryFilters().SingleOrDefaultAsync(key, ct) : null);
+            ?? (IsShared(typeof(T)) ? await Db.Set<T>().IgnoreQueryFilters().SingleOrDefaultAsync(key, ct) : null);
         if (existing != null)
         {
             if (existing.IsDeleted || IsActive(existing) != IsActive(proposed))
@@ -73,7 +82,7 @@ public sealed class SeedContext(ApplicationDbContext db, int fiscalYear, string 
         area ??= Company;
         var existing = await Db.Set<T>().IgnoreQueryFilters()
             .Where(x => EF.Property<string>(x, nameof(BaseEntity<long>.DataAreaId)) == area).FirstOrDefaultAsync(key, ct);
-        if (existing == null && IsInstallationWide<T>())
+        if (existing == null && IsShared(typeof(T)))
             existing = await Db.Set<T>().IgnoreQueryFilters().FirstOrDefaultAsync(key, ct);
         if (existing != null) return existing;
         var entry = Db.Entry(proposed);
