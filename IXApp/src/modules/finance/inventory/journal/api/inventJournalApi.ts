@@ -43,7 +43,8 @@ export interface InventJournal {
 }
 export interface InventJournalLookups {
   journalNames: Array<{ code: string; description: string }>;
-  items: Array<{ code: string; description: string }>;
+  /** Unit: the item's inventory unit, the default unit of a new journal line. */
+  items: Array<{ code: string; description: string; unit?: string | null }>;
   sites: Array<{ code: string; description: string }>;
   warehouses: Array<{ code: string; description: string }>;
   units: Array<{ code: string; description: string }>;
@@ -143,9 +144,7 @@ export const inventJournalApi = {
       (await apiClient.delete<ApiResponse<boolean>>(`${endpoint}/${encodeURIComponent(id)}`)).data
     );
   },
-  async post(
-    id: string
-  ): Promise<{
+  async post(id: string): Promise<{
     journalId: string;
     posted: boolean;
     inventoryTransactionsCreated: number;

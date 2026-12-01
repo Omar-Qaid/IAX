@@ -22,5 +22,8 @@ export const INVENTORY_ROUTE_PATHS = {
   UNITS_OF_MEASURE: '/inventory/units-of-measure',
   PARAMETERS: '/inventory/parameters',
   JOURNAL_NAMES: '/inventory/journal-names',
-  JOURNALS: '/inventory/journals',
+  MOVEMENT_JOURNALS: '/inventory/InventJournalTableMovement',
+  MOVEMENT_JOURNAL_DETAILS: '/inventory/InventJournalTransMovement/:journalId',
+  movementJournal: (journalId: string) =>
+    `/inventory/InventJournalTransMovement/${encodeURIComponent(journalId)}`,
 } as const;

@@ -70,7 +70,15 @@ public sealed partial class InventJournalService : BaseService<InventJournalTabl
             JournalNames = await Db.Set<InventJournalName>().AsNoTracking().Where(x => x.DataAreaId == companyId)
                 .OrderBy(x => x.JournalNameId).Select(x => new InventJournalLookupDto(x.JournalNameId, x.Description)).ToListAsync(ct),
             Items = await Db.Set<ReleasedItem>().AsNoTracking().Where(x => x.DataAreaId == companyId)
-                .OrderBy(x => x.ItemId).Select(x => new InventJournalLookupDto(x.ItemId, x.Name)).ToListAsync(ct),
+                .OrderBy(x => x.ItemId)
+                // The item's inventory unit, so a new journal line can default it (D365 behavior).
+                .Select(x => new InventJournalLookupDto(x.ItemId, x.Name)
+                {
+                    Unit = Db.Set<InventTableModule>().Where(m => m.DataAreaId == companyId && m.ItemId == x.ItemId
+                            && m.ModuleType == ModuleInventPurchSales.Inventory)
+                        .Select(m => m.UnitId).FirstOrDefault()
+                })
+                .ToListAsync(ct),
             Sites = await Db.Set<InventSite>().AsNoTracking().Where(x => x.DataAreaId == companyId)
                 .OrderBy(x => x.SiteId).Select(x => new InventJournalLookupDto(x.SiteId, x.Name)).ToListAsync(ct),
             Warehouses = await Db.Set<InventLocation>().AsNoTracking().Where(x => x.DataAreaId == companyId)
@@ -84,15 +92,15 @@ public sealed partial class InventJournalService : BaseService<InventJournalTabl
     {
         var companyId = RequireCompany();
         var term = (search ?? string.Empty).Trim();
-        if (term.Length == 0) return [];
 
         var hasRecId = long.TryParse(term, out var recId);
         var query = Db.Set<DimensionAttributeValueCombination>().AsNoTracking()
             .Where(x => x.DataAreaId == companyId && x.MainAccountValue != string.Empty);
-        if (hasRecId)
-            query = query.Where(x => x.RecId == recId || x.MainAccountValue.Contains(term) || x.DisplayValue.Contains(term));
-        else
-            query = query.Where(x => x.MainAccountValue.Contains(term) || x.DisplayValue.Contains(term));
+        // An empty search opens the lookup on the first accounts, as a D365 lookup does.
+        if (term.Length > 0)
+            query = hasRecId
+                ? query.Where(x => x.RecId == recId || x.MainAccountValue.Contains(term) || x.DisplayValue.Contains(term))
+                : query.Where(x => x.MainAccountValue.Contains(term) || x.DisplayValue.Contains(term));
 
         var orderedQuery = hasRecId
             ? query.OrderByDescending(x => x.RecId == recId).ThenBy(x => x.MainAccountValue).ThenBy(x => x.RecId)

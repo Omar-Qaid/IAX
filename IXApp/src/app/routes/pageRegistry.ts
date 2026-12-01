@@ -449,17 +449,26 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     path: ROUTE_PATHS.INVENTORY.JOURNAL_NAMES,
     permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
     component: lazyPage(
-      () => import('@modules/finance/inventory/journals/pages/InventJournalNamePage'),
+      () => import('@modules/finance/inventory/journal/pages/InventJournalNamePage'),
       (module) => module.InventJournalNamePage
     ),
   },
   {
-    id: 'inventory-journals',
-    path: ROUTE_PATHS.INVENTORY.JOURNALS,
+    id: 'inventory-movement-journals',
+    path: ROUTE_PATHS.INVENTORY.MOVEMENT_JOURNALS,
     permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
     component: lazyPage(
-      () => import('@modules/finance/inventory/journals/pages/InventJournalPage'),
-      (module) => module.InventJournalPage
+      () => import('@modules/finance/inventory/journal/pages/InventJournalTableMovementPage'),
+      (module) => module.InventJournalTableMovementPage
+    ),
+  },
+  {
+    id: 'inventory-movement-journal-details',
+    path: ROUTE_PATHS.INVENTORY.MOVEMENT_JOURNAL_DETAILS,
+    permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/inventory/journal/pages/InventJournalTransMovementDetailsPage'),
+      (module) => module.InventJournalTransMovementDetailsPage
     ),
   },
   {

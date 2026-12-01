@@ -49,8 +49,8 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
           },
           {
-            label: 'nav.inventoryJournals',
-            path: ROUTE_PATHS.INVENTORY.JOURNALS,
+            label: 'inventJournalMovement.title',
+            path: ROUTE_PATHS.INVENTORY.MOVEMENT_JOURNALS,
             permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
           },
           {

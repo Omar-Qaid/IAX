@@ -4572,7 +4572,8 @@
       "salesTax": "Sales tax",
       "financialDimensions": "Financial dimensions",
       "defaultFinancialDimensions": "Default financial dimensions",
-      "approval": "Approval"
+      "approval": "Approval",
+      "journalName": "Journal name"
     },
     "journalTypes": {
       "daily": "Daily",
@@ -4605,5 +4606,68 @@
       "keep": "Keep fees in journal",
       "post": "Post fees"
     }
+  },
+  "inventJournalMovement": {
+    "title": "Movement",
+    "selectJournal": "Select a journal.",
+    "fields": {
+      "journal": "Journal",
+      "name": "Name",
+      "description": "Description",
+      "lines": "Lines",
+      "posted": "Posted",
+      "warehouse": "Site / warehouse"
+    },
+    "commands": {
+      "validate": "Validate",
+      "post": "Post",
+      "functions": "Functions",
+      "viewPostings": "View postings",
+      "print": "Print",
+      "unlock": "Unlock",
+      "workflow": "Workflow"
+    },
+    "messages": {
+      "deleted": "Journal deleted.",
+      "posted": "Journal {{journal}} posted."
+    }
+  },
+  "inventJournalTransMovement": {
+    "posted": "Posted",
+    "notPosted": "Not posted",
+    "selectLine": "Select a journal line.",
+    "postedReadOnly": "This journal is posted and can no longer be changed.",
+    "groups": {
+      "journalHeaderDetails": "Journal header details",
+      "journal": "Journal",
+      "inventoryDimensions": "Inventory dimensions",
+      "posting": "Posting",
+      "identification": "Identification",
+      "journalLines": "Journal lines",
+      "lineDetails": "Line details",
+      "financialDimension": "Financial dimension"
+    },
+    "fields": {
+      "journal": "Journal",
+      "name": "Name",
+      "description": "Description",
+      "site": "Site",
+      "warehouse": "Warehouse",
+      "posted": "Posted",
+      "lines": "Lines",
+      "date": "Date",
+      "itemNumber": "Item number",
+      "productName": "Product name",
+      "batchNumber": "Batch number",
+      "location": "Location",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "costPrice": "Cost price",
+      "costAmount": "Cost amount",
+      "offsetAccount": "Offset account",
+      "lineNumber": "Line number",
+      "serialNumber": "Serial number"
+    },
+    "newJournal": "New movement journal"
   }
 }

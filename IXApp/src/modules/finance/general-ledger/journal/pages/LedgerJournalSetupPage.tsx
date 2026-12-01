@@ -1,15 +1,19 @@
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
-import type { DetailValues, EnterpriseListDetailsConfig } from '@patterns/list-details/types';
-import { ENTERPRISE_LIST_DETAILS_DEFAULTS } from '@patterns/list-details/defaults';
+import type {
+  DetailSectionConfig,
+  DetailValues,
+  EnterpriseListDetailsConfig,
+} from '@patterns/list-details/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { sysNumberSequenceApi } from '@modules/administration/api/sysNumberSequenceApi';
+import { ADMINISTRATION_ROUTE_PATHS } from '@modules/administration/routes/administrationRoutePaths';
 import { currencyApi } from '@modules/finance/foundation/currency/api/currencyApi';
+import { FOUNDATION_ROUTE_PATHS } from '@modules/finance/foundation/routes/foundationRoutePaths';
 import { ledgerJournalApiFor } from '../api/ledgerJournalApi';
 import { ledgerJournalNameApi, type LedgerJournalNameRecord } from '../api/ledgerJournalNameApi';
-import { ADMINISTRATION_ROUTE_PATHS } from '@modules/administration/routes/administrationRoutePaths';
 
 /** LedgerJournalType values the API accepts (D365 numbering). */
 const JOURNAL_TYPES = [
@@ -29,9 +33,8 @@ const ACCOUNT_TYPES = [
   { value: '5', key: 'bank', label: 'Bank' },
 ] as const;
 
-/** D365 Journal names lays its General fields out as five fixed-width columns. */
-const FIELD_WIDTH = 205;
-const COLUMN_WIDTH = 253;
+/** Same section grid as the customer details form: five fluid columns of titled groups. */
+const SECTION_COLUMNS = 'repeat(5, minmax(150px, 1fr))';
 
 const yes = (value: number) => value === 1;
 const noYes = (value: unknown) => (value === true ? 1 : 0);
@@ -61,7 +64,7 @@ const emptyRecord = (): LedgerJournalNameRecord => ({
   taxHideAmountFields: 0,
 });
 
-/** D365 General ledger > Journal setup > Journal names. */
+/** D365 General ledger > Journal setup > Journal names, in the customer details form style. */
 export function LedgerJournalSetupPage(): React.ReactElement {
   const { t } = useAppTranslation();
   const numberSequences = useQuery({
@@ -80,6 +83,206 @@ export function LedgerJournalSetupPage(): React.ReactElement {
   const config = useMemo<EnterpriseListDetailsConfig<LedgerJournalNameRecord>>(() => {
     const label = (key: string, fallback: string) => t(`ledgerJournalSetup.fields.${key}`, fallback);
     const heading = (key: string, fallback: string) => t(`ledgerJournalSetup.groups.${key}`, fallback);
+
+    const sections = ({ record }: { record: LedgerJournalNameRecord }): DetailSectionConfig[] => [
+      {
+        id: 'general',
+        title: t('common.general', 'General'),
+        gridTemplateColumns: SECTION_COLUMNS,
+        groups: [
+          {
+            id: 'journalName',
+            title: heading('journalName', 'Journal name'),
+            fields: [
+              // The identifier is fixed once created (the API rejects a rename), as the account is on a customer.
+              {
+                name: 'journalName',
+                label: label('name', 'Name'),
+                type: record.recId > 0 ? 'display' : 'text',
+              },
+              { name: 'name', label: label('description', 'Description') },
+              {
+                name: 'journalType',
+                label: label('journalType', 'Journal type'),
+                type: 'select',
+                options: JOURNAL_TYPES.map((x) => ({
+                  value: x.value,
+                  label: t(`ledgerJournalSetup.journalTypes.${x.key}`, x.label),
+                })),
+              },
+              {
+                name: 'isAdvancedPayment',
+                label: label('advancedPayment', 'Advanced payment'),
+                type: 'boolean',
+              },
+            ],
+          },
+          {
+            id: 'approval',
+            title: heading('approval', 'Approval'),
+            fields: [
+              { name: 'approveActive', label: label('approveActive', 'Active'), type: 'boolean' },
+              { name: 'approveGroupId', label: label('approve', 'Approve') },
+              {
+                name: 'workflowApproval',
+                label: label('workflowApproval', 'Approval workflow'),
+                type: 'boolean',
+              },
+            ],
+          },
+          {
+            id: 'voucherNumber',
+            title: heading('voucherNumber', 'Voucher number'),
+            fields: [
+              {
+                name: 'numberSequenceTable',
+                label: label('voucherSeries', 'Voucher series'),
+                type: 'select',
+                masterRoute: ADMINISTRATION_ROUTE_PATHS.NUMBER_SEQUENCES,
+                options: [
+                  { value: '0', label: '' },
+                  ...(numberSequences.data ?? []).map((x) => ({
+                    value: String(x.recId),
+                    label: x.numberSequence,
+                  })),
+                ],
+              },
+              {
+                name: 'newVoucher',
+                label: label('newVoucher', 'New voucher'),
+                type: 'select',
+                options: [
+                  { value: '0', label: t('ledgerJournalSetup.newVoucher.one', 'One voucher number only') },
+                  {
+                    value: '1',
+                    label: t('ledgerJournalSetup.newVoucher.balance', 'In connection with balance'),
+                  },
+                ],
+              },
+              {
+                name: 'voucherAllocatedAtPosting',
+                label: label('voucherAllocatedAtPosting', 'Number allocation at posting'),
+                type: 'boolean',
+              },
+            ],
+          },
+          {
+            id: 'offsetAccountProposal',
+            title: heading('offsetAccountProposal', 'Offset account proposal'),
+            fields: [
+              {
+                name: 'offsetAccountType',
+                label: label('accountType', 'Account type'),
+                type: 'select',
+                options: ACCOUNT_TYPES.map((x) => ({
+                  value: x.value,
+                  label: t(`ledgerJournalSetup.accountTypes.${x.key}`, x.label),
+                })),
+              },
+              {
+                name: 'offsetLedgerDimension',
+                label: label('offsetAccount', 'Offset account'),
+                type: 'select',
+                options: [
+                  { value: '0', label: '' },
+                  ...(offsets.data ?? []).map((x) => ({
+                    value: String(x.id),
+                    label: x.name ? `${x.code} - ${x.name}` : x.code,
+                  })),
+                ],
+              },
+              {
+                name: 'fixedOffsetAccount',
+                label: label('fixedOffsetAccount', 'Fixed offset account'),
+                type: 'boolean',
+              },
+            ],
+          },
+          {
+            id: 'posting',
+            title: heading('posting', 'Posting'),
+            fields: [
+              {
+                name: 'detailSummary',
+                label: label('detailLevel', 'Detail level'),
+                type: 'select',
+                options: [
+                  { value: '0', label: t('ledgerJournalSetup.detailLevel.details', 'Details') },
+                  { value: '1', label: t('ledgerJournalSetup.detailLevel.summary', 'Summary') },
+                ],
+              },
+              {
+                name: 'ledgerJournalFeePosting',
+                label: label('feesPosting', 'Fees posting'),
+                type: 'select',
+                options: [
+                  { value: '0', label: t('ledgerJournalSetup.feePosting.keep', 'Keep fees in journal') },
+                  { value: '1', label: t('ledgerJournalSetup.feePosting.post', 'Post fees') },
+                ],
+              },
+            ],
+          },
+          {
+            id: 'currency',
+            title: heading('currency', 'Currency'),
+            fields: [
+              {
+                name: 'currencyCode',
+                label: label('currency', 'Currency'),
+                type: 'select',
+                masterRoute: FOUNDATION_ROUTE_PATHS.CURRENCIES,
+                options: [
+                  { value: '', label: '' },
+                  ...(currencies.data ?? []).map((x) => ({
+                    value: x.currencyCode,
+                    label: x.currencyCode,
+                  })),
+                ],
+              },
+              { name: 'fixedExchRate', label: label('fixedRate', 'Fixed rate'), type: 'boolean' },
+            ],
+          },
+          {
+            id: 'salesTax',
+            title: heading('salesTax', 'Sales tax'),
+            fields: [
+              {
+                name: 'ledgerJournalInclTax',
+                label: label('amountsIncludeSalesTax', 'Amounts include sales tax'),
+                type: 'boolean',
+              },
+              {
+                name: 'taxHideAmountFields',
+                label: label('hideSalesTaxFields', 'Hide sales tax fields in journal entry forms'),
+                type: 'boolean',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'financialDimensions',
+        title: heading('financialDimensions', 'Financial dimensions'),
+        gridTemplateColumns: SECTION_COLUMNS,
+        defaultExpanded: false,
+        groups: [
+          {
+            id: 'defaultDimensions',
+            title: heading('defaultFinancialDimensions', 'Default financial dimensions'),
+            fields: [
+              {
+                name: 'defaultDimension',
+                label: label('defaultDimension', 'Default dimension set'),
+                type: 'display',
+                formatValue: (value) =>
+                  Number(value) > 0 ? String(value) : t('ledgerJournalSetup.noDefault', 'No default'),
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
     return {
       recordTableName: 'LedgerJournalName',
       dataSource: {
@@ -96,6 +299,8 @@ export function LedgerJournalSetupPage(): React.ReactElement {
       matchesSearch: (x, query) =>
         `${x.journalName} ${x.name}`.toLowerCase().includes(query.toLowerCase()),
       getValues: (x): DetailValues => ({
+        journalName: x.journalName,
+        name: x.name,
         journalType: String(x.journalType),
         workflowApproval: yes(x.workflowApproval),
         numberSequenceTable: String(x.numberSequenceTable),
@@ -119,6 +324,9 @@ export function LedgerJournalSetupPage(): React.ReactElement {
         const offsetAccountType = Number(values.offsetAccountType) || 0;
         return {
           ...x,
+          // An existing journal name keeps its identifier.
+          journalName: x.recId > 0 ? x.journalName : String(values.journalName ?? ''),
+          name: String(values.name ?? ''),
           journalType: Number(values.journalType) || 0,
           workflowApproval: noYes(values.workflowApproval),
           numberSequenceTable: Number(values.numberSequenceTable) || 0,
@@ -140,251 +348,17 @@ export function LedgerJournalSetupPage(): React.ReactElement {
           taxHideAmountFields: noYes(values.taxHideAmountFields),
         };
       },
+      // Compact record header, as on the customer form: "Name : Description".
       headerFields: [
         {
-          id: 'journalName',
-          label: label('name', 'Name'),
-          width: 97,
-          getValue: (x) => x.journalName,
-          setValue: (x, value) => ({ ...x, journalName: String(value) }),
-        },
-        {
-          id: 'name',
-          label: label('description', 'Description'),
-          width: 205,
-          getValue: (x) => x.name,
-          setValue: (x, value) => ({ ...x, name: String(value) }),
+          id: 'summary',
+          label: t('ledgerJournalSetup.title', 'Journal names'),
+          type: 'display',
+          getValue: (x) => (x.journalName ? `${x.journalName} : ${x.name}` : ''),
+          setValue: (x) => x,
         },
       ],
-      sections: [
-        {
-          id: 'general',
-          title: t('common.general', 'General'),
-          defaultExpanded: true,
-          columns: 5,
-          gridTemplateColumns: `repeat(5, ${COLUMN_WIDTH}px)`,
-          columnGap: 0,
-          // One group per column, so every column starts at the top; the uppercase
-          // sub-headings D365 shows inside a column are the fields' section titles.
-          groups: [
-            {
-              id: 'column1',
-              column: 1,
-              fields: [
-                {
-                  name: 'journalType',
-                  label: label('journalType', 'Journal type'),
-                  type: 'select',
-                  width: FIELD_WIDTH,
-                  options: JOURNAL_TYPES.map((x) => ({
-                    value: x.value,
-                    label: t(`ledgerJournalSetup.journalTypes.${x.key}`, x.label),
-                  })),
-                },
-                {
-                  name: 'isAdvancedPayment',
-                  label: label('advancedPayment', 'Advanced payment'),
-                  type: 'boolean',
-                  width: FIELD_WIDTH,
-                },
-                {
-                  name: 'approveActive',
-                  sectionTitle: heading('approval', 'Approval'),
-                  label: label('approveActive', 'Active'),
-                  type: 'boolean',
-                  width: FIELD_WIDTH,
-                },
-                {
-                  name: 'approveGroupId',
-                  label: label('approve', 'Approve'),
-                  type: 'text',
-                  width: FIELD_WIDTH,
-                },
-              ],
-            },
-            {
-              id: 'column2',
-              column: 2,
-              fields: [
-                {
-                  name: 'workflowApproval',
-                  sectionTitle: heading('approvalWorkflow', 'Approval workflow'),
-                  label: label('workflowApproval', 'Approval workflow'),
-                  type: 'boolean',
-                  width: FIELD_WIDTH,
-                },
-                {
-                  name: 'numberSequenceTable',
-                  sectionTitle: heading('voucherNumber', 'Voucher number'),
-                  label: label('voucherSeries', 'Voucher series'),
-                  masterRoute: ADMINISTRATION_ROUTE_PATHS.NUMBER_SEQUENCES,
-                  type: 'select',
-                  width: FIELD_WIDTH,
-                  linkStyle: true,
-                  options: [
-                    { value: '0', label: '' },
-                    ...(numberSequences.data ?? []).map((x) => ({
-                      value: String(x.recId),
-                      label: x.numberSequence,
-                    })),
-                  ],
-                },
-              ],
-            },
-            {
-              id: 'column3',
-              column: 3,
-              fields: [
-                {
-                  name: 'newVoucher',
-                  label: label('newVoucher', 'New voucher'),
-                  type: 'select',
-                  width: FIELD_WIDTH,
-                  options: [
-                    {
-                      value: '0',
-                      label: t('ledgerJournalSetup.newVoucher.one', 'One voucher number only'),
-                    },
-                    {
-                      value: '1',
-                      label: t(
-                        'ledgerJournalSetup.newVoucher.balance',
-                        'In connection with balance'
-                      ),
-                    },
-                  ],
-                },
-                {
-                  name: 'voucherAllocatedAtPosting',
-                  label: label('voucherAllocatedAtPosting', 'Number allocation at posting'),
-                  type: 'boolean',
-                  width: FIELD_WIDTH,
-                },
-                {
-                  name: 'fixedOffsetAccount',
-                  sectionTitle: heading('offsetAccountProposal', 'Offset account proposal'),
-                  label: label('fixedOffsetAccount', 'Fixed offset account'),
-                  type: 'boolean',
-                  width: FIELD_WIDTH,
-                },
-              ],
-            },
-            {
-              id: 'column4',
-              column: 4,
-              fields: [
-                {
-                  name: 'offsetAccountType',
-                  label: label('accountType', 'Account type'),
-                  type: 'select',
-                  width: FIELD_WIDTH,
-                  options: ACCOUNT_TYPES.map((x) => ({
-                    value: x.value,
-                    label: t(`ledgerJournalSetup.accountTypes.${x.key}`, x.label),
-                  })),
-                },
-                {
-                  name: 'offsetLedgerDimension',
-                  label: label('offsetAccount', 'Offset account'),
-                  type: 'select',
-                  width: FIELD_WIDTH,
-                  options: [
-                    { value: '0', label: '' },
-                    ...(offsets.data ?? []).map((x) => ({
-                      value: String(x.id),
-                      label: x.name ? `${x.code} - ${x.name}` : x.code,
-                    })),
-                  ],
-                },
-                {
-                  name: 'detailSummary',
-                  sectionTitle: heading('posting', 'Posting'),
-                  label: label('detailLevel', 'Detail level'),
-                  type: 'select',
-                  width: FIELD_WIDTH,
-                  options: [
-                    { value: '0', label: t('ledgerJournalSetup.detailLevel.details', 'Details') },
-                    { value: '1', label: t('ledgerJournalSetup.detailLevel.summary', 'Summary') },
-                  ],
-                },
-                {
-                  name: 'ledgerJournalFeePosting',
-                  label: label('feesPosting', 'Fees posting'),
-                  type: 'select',
-                  width: FIELD_WIDTH,
-                  options: [
-                    { value: '0', label: t('ledgerJournalSetup.feePosting.keep', 'Keep fees in journal') },
-                    { value: '1', label: t('ledgerJournalSetup.feePosting.post', 'Post fees') },
-                  ],
-                },
-              ],
-            },
-            {
-              id: 'column5',
-              column: 5,
-              fields: [
-                {
-                  name: 'fixedExchRate',
-                  sectionTitle: heading('currency', 'Currency'),
-                  label: label('fixedRate', 'Fixed rate'),
-                  type: 'boolean',
-                  width: FIELD_WIDTH,
-                },
-                {
-                  name: 'currencyCode',
-                  label: label('currency', 'Currency'),
-                  type: 'select',
-                  width: FIELD_WIDTH,
-                  options: [
-                    { value: '', label: '' },
-                    ...(currencies.data ?? []).map((x) => ({
-                      value: x.currencyCode,
-                      label: x.currencyCode,
-                    })),
-                  ],
-                },
-                {
-                  name: 'ledgerJournalInclTax',
-                  sectionTitle: heading('salesTax', 'Sales tax'),
-                  label: label('amountsIncludeSalesTax', 'Amounts include sales tax'),
-                  type: 'boolean',
-                  width: FIELD_WIDTH,
-                },
-                {
-                  name: 'taxHideAmountFields',
-                  label: label('hideSalesTaxFields', 'Hide sales tax fields in journal entry forms'),
-                  type: 'boolean',
-                  width: FIELD_WIDTH,
-                },
-              ],
-            },
-          ],
-        },
-        {
-          id: 'financialDimensions',
-          title: heading('financialDimensions', 'Financial dimensions'),
-          defaultExpanded: false,
-          columns: 1,
-          groups: [
-            {
-              id: 'defaultDimensions',
-              fields: [
-                {
-                  name: 'defaultDimension',
-                  sectionTitle: heading('defaultFinancialDimensions', 'Default financial dimensions'),
-                  label: label('defaultDimension', 'Default dimension set'),
-                  type: 'display',
-                  width: FIELD_WIDTH,
-                  formatValue: (value) =>
-                    Number(value) > 0
-                      ? String(value)
-                      : t('ledgerJournalSetup.noDefault', 'No default'),
-                },
-              ],
-            },
-          ],
-        },
-      ],
+      sections,
       permissions: {
         view: PERMISSIONS.LEDGER_JOURNAL_VIEW,
         create: PERMISSIONS.LEDGER_JOURNAL_CREATE,
@@ -422,13 +396,16 @@ export function LedgerJournalSetupPage(): React.ReactElement {
             }
           : {}),
       }),
-      // The pattern's standard setup list: name as the primary line, description below it.
-      // The pattern's standard setup list: name as the primary line, description below it.
+      showInformation: true,
+      // Same list and header presentation as the customer details form.
       presentation: {
         mode: 'list',
-        listWidth: ENTERPRISE_LIST_DETAILS_DEFAULTS.listWidth,
-        listResizable: ENTERPRISE_LIST_DETAILS_DEFAULTS.listResizable,
-        headerMaxWidth: 340,
+        listWidth: 232,
+        listMinWidth: 200,
+        listMaxWidth: 360,
+        listResizable: true,
+        compactRecordHeader: true,
+        recordHeaderMinHeight: 42,
       },
     };
   }, [currencies.data, numberSequences.data, offsets.data, t]);

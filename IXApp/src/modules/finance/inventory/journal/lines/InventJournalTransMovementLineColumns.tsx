@@ -1,0 +1,142 @@
+import React from 'react';
+import type { ColumnDef } from '@shared/components/data-grid/types';
+import { DataGridLookupField } from '@shared/components/lookups/DataGridLookupField';
+import type { InventJournalLookups } from '../api/inventJournalApi';
+import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
+import { fetchOffsetAccounts } from '../api/inventJournalTransMovementApi';
+import type { InventJournalTransMovementLine } from '../details/inventJournalTransMovementModel';
+
+type Option = { code: string; description: string };
+const options = (rows: Option[] | undefined) =>
+  (rows ?? []).map((x) => ({ value: x.code, label: x.code }));
+
+/** D365 movement journal lines: date, item, inventory dimensions, quantity, cost and offset account. */
+export function buildInventJournalTransMovementLineColumns({
+  t,
+  lookups,
+  company,
+  offsetText,
+  onOffsetLabel,
+}: {
+  t: (key: string, fallback: string) => string;
+  lookups: InventJournalLookups | undefined;
+  company: string;
+  offsetText: (ledgerDimension: number) => string;
+  onOffsetLabel: (ledgerDimension: number, label: string) => void;
+}): ColumnDef<InventJournalTransMovementLine>[] {
+  const productName = (itemId: string) =>
+    lookups?.items.find((x) => x.code === itemId)?.description ?? '';
+  return [
+    {
+      field: 'transDate',
+      headerName: 'inventJournalTransMovement.fields.date',
+      width: 110,
+      type: 'date',
+      editable: true,
+      valueGetter: ({ row }) => row.transDate?.slice(0, 10),
+    },
+    {
+      field: 'itemId',
+      headerName: 'inventJournalTransMovement.fields.itemNumber',
+      width: 140,
+      editable: true,
+      type: 'singleSelect',
+      valueOptions: options(lookups?.items),
+      getDetailHref: (row) =>
+        row.itemId ? INVENTORY_ROUTE_PATHS.releasedProductDetails(row.itemId) : undefined,
+    },
+    {
+      field: 'productName' as keyof InventJournalTransMovementLine & string,
+      headerName: 'inventJournalTransMovement.fields.productName',
+      minWidth: 200,
+      flex: 1,
+      valueGetter: ({ row }) => productName(row.itemId),
+    },
+    {
+      field: 'inventSiteId',
+      headerName: 'inventJournalTransMovement.fields.site',
+      width: 95,
+      editable: true,
+      type: 'singleSelect',
+      valueOptions: options(lookups?.sites),
+    },
+    {
+      field: 'inventLocationId',
+      headerName: 'inventJournalTransMovement.fields.warehouse',
+      width: 110,
+      editable: true,
+      type: 'singleSelect',
+      valueOptions: options(lookups?.warehouses),
+    },
+    {
+      field: 'inventBatchId',
+      headerName: 'inventJournalTransMovement.fields.batchNumber',
+      width: 120,
+      editable: true,
+    },
+    {
+      field: 'wmsLocationId',
+      headerName: 'inventJournalTransMovement.fields.location',
+      width: 110,
+      editable: true,
+    },
+    {
+      field: 'qty',
+      headerName: 'inventJournalTransMovement.fields.quantity',
+      width: 95,
+      type: 'number',
+      align: 'right',
+      editable: true,
+    },
+    {
+      field: 'unit',
+      headerName: 'inventJournalTransMovement.fields.unit',
+      width: 75,
+      editable: true,
+      type: 'singleSelect',
+      valueOptions: options(lookups?.units),
+    },
+    {
+      field: 'costPrice',
+      headerName: 'inventJournalTransMovement.fields.costPrice',
+      width: 100,
+      type: 'number',
+      align: 'right',
+      editable: true,
+    },
+    {
+      field: 'costAmount',
+      headerName: 'inventJournalTransMovement.fields.costAmount',
+      width: 110,
+      type: 'number',
+      align: 'right',
+    },
+    {
+      field: 'ledgerDimension',
+      headerName: 'inventJournalTransMovement.fields.offsetAccount',
+      width: 190,
+      editable: true,
+      renderCell: ({ row }) => offsetText(row.ledgerDimension),
+      renderEditCell: ({ value, onChange, disabled }) => (
+        <DataGridLookupField
+          name="ledgerDimension"
+          label={t('inventJournalTransMovement.fields.offsetAccount', 'Offset account')}
+          value={Number(value) || null}
+          options={
+            Number(value) ? [{ id: Number(value), code: offsetText(Number(value)), name: '' }] : []
+          }
+          queryKey={['inventory', 'movement-journal', company, 'offset-accounts']}
+          fetchPage={fetchOffsetAccounts}
+          searchable
+          sideMode="server"
+          disabled={disabled}
+          onChange={(next, option) => {
+            const selected = Array.isArray(option) ? option[0] : option;
+            if (selected) onOffsetLabel(Number(next), selected.code);
+            onChange(Number(next) || 0);
+          }}
+        />
+      ),
+    },
+  ];
+}

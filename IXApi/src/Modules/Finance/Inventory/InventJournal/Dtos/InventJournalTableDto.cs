@@ -95,7 +95,11 @@ public sealed record InventCountingLinesResultDto(
     IReadOnlyList<string> Problems,
     InventJournalTableDto? Journal);
 
-public sealed record InventJournalLookupDto(string Code, string Description);
+/// <summary>A lookup row. Unit is the item's inventory unit (InventTableModule, Inventory) for item rows.</summary>
+public sealed record InventJournalLookupDto(string Code, string Description)
+{
+    public string? Unit { get; init; }
+}
 
 public sealed class InventJournalLookupsDto
 {

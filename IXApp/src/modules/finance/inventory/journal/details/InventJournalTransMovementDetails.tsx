@@ -1,0 +1,443 @@
+import React, { useMemo, useState } from 'react';
+import { Alert, Box, Typography } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
+import { useQuery } from '@tanstack/react-query';
+import { useAppTranslation } from '@core/localization/useAppTranslation';
+import { PERMISSIONS } from '@core/permissions/permissions';
+import {
+  MasterDetailField,
+  MasterDetailLineDetails,
+  MasterDetailLines,
+  MasterDetailLinesGrid,
+  MasterDetailPage,
+} from '@patterns/master-detail';
+import type { DetailSectionConfig } from '@patterns/list-details/types';
+import { CommitAwareCrudActions } from '@shared/components/action-pane/CommitAwareCrudActions';
+import { ActionPaneBackButton } from '@shared/components/action-pane/ActionPaneBackButton';
+import { useNotifications } from '@shared/hooks/useNotifications';
+import { inventJournalApi } from '../api/inventJournalApi';
+import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
+import {
+  useInventJournalTransMovementDocument,
+  type InventJournalTransMovementDocumentOptions,
+} from './useInventJournalTransMovementDocument';
+import {
+  buildInventJournalTransMovementHeaderSections,
+  buildMovementHeaderSummary,
+  movementHeaderValues,
+} from './InventJournalTransMovementHeaderSections';
+import { buildInventJournalTransMovementLineColumns } from '../lines/InventJournalTransMovementLineColumns';
+import {
+  newMovementLine,
+  type InventJournalTransMovementLine,
+} from './inventJournalTransMovementModel';
+
+export interface InventJournalTransMovementDetailsProps extends InventJournalTransMovementDocumentOptions {
+  listPath: string;
+  onSelect: (id: string) => void;
+  onBack: () => void;
+  onNew: () => void;
+}
+
+/** D365 inventory movement journal: journal list, header details, lines and line details. */
+export function InventJournalTransMovementDetails(
+  props: InventJournalTransMovementDetailsProps
+): React.ReactElement {
+  const { t } = useAppTranslation();
+  const { notifySuccess, notifyError } = useNotifications();
+  const {
+    document,
+    records,
+    loading,
+    loadError,
+    error: saveError,
+    busy: saving,
+    editing,
+    grid,
+    tab,
+    switchTab,
+    filterVisible,
+    onSearch,
+    beginEdit,
+    update,
+    save,
+    cancel,
+    refresh,
+  } = useInventJournalTransMovementDocument(props);
+  const label = (key: string, fallback: string) =>
+    t(`inventJournalTransMovement.fields.${key}`, fallback);
+  const [selectedLineId, setSelectedLineId] = useState<string>();
+  const [lineTab, setLineTab] = useState('general');
+  const [offsetLabels, setOffsetLabels] = useState<Record<number, string>>({});
+  const [working, setWorking] = useState(false);
+  const busy = saving || working;
+  const lookups = useQuery({
+    queryKey: ['inventory', 'movement-journal', props.company, 'lookups'],
+    queryFn: ({ signal }) => inventJournalApi.lookups(signal),
+  });
+
+  const posted = document?.posted ?? false;
+  const canChange = props.canEdit && !posted;
+  const lines = document?.lines ?? [];
+  const selectedLine = lines.find((line) => line.id === selectedLineId);
+  const offsetText = (ledgerDimension: number) =>
+    !ledgerDimension ? '' : (offsetLabels[ledgerDimension] ?? String(ledgerDimension));
+  const productName = (itemId: string) =>
+    lookups.data?.items.find((x) => x.code === itemId)?.description ?? '';
+  const amount = (value: number) =>
+    Number(value ?? 0).toLocaleString(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
+  const columns = useMemo(
+    () =>
+      buildInventJournalTransMovementLineColumns({
+        t,
+        lookups: lookups.data,
+        company: props.company,
+        offsetText: (id) => (!id ? '' : (offsetLabels[id] ?? String(id))),
+        onOffsetLabel: (id, text) => setOffsetLabels((current) => ({ ...current, [id]: text })),
+      }),
+    [lookups.data, offsetLabels, props.company, t]
+  );
+
+  const run = async (action: () => Promise<unknown>, done: string) => {
+    setWorking(true);
+    try {
+      await action();
+      notifySuccess(done);
+    } catch (error) {
+      notifyError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setWorking(false);
+      refresh();
+    }
+  };
+
+  const addLine = async () => {
+    // View mode: New line switches the journal to edit mode first (D365).
+    if (!editing) beginEdit();
+    if (grid.current && !(await grid.current.saveEdit())) return;
+    let created: InventJournalTransMovementLine | undefined;
+    update((current) => {
+      created = newMovementLine(current);
+      return { ...current, lines: [...current.lines, created] };
+    });
+    if (created) setSelectedLineId(created.id);
+  };
+  const removeLine = () => {
+    grid.current?.cancelEdit();
+    update((current) => ({
+      ...current,
+      lines: current.lines.filter((line) => line.id !== selectedLineId),
+    }));
+    setSelectedLineId(undefined);
+  };
+
+  const fastTab = (id: string, title: string, content: React.ReactNode): DetailSectionConfig => ({
+    id,
+    title,
+    visualVariant: 'legalEntity',
+    content: <Box sx={{ gridColumn: '1 / -1', minWidth: 0 }}>{content}</Box>,
+  });
+
+  const linesSection = fastTab(
+    'journal-lines',
+    t('inventJournalTransMovement.groups.journalLines', 'Journal lines'),
+    <MasterDetailLines
+      toolbarLabel={t('inventJournalTransMovement.groups.journalLines', 'Journal lines')}
+      saving={busy}
+      actions={[
+        {
+          id: 'add',
+          label: t('actions.new', 'New'),
+          icon: <AddIcon />,
+          disabled: !canChange || busy,
+          onClick: () => void addLine(),
+        },
+        {
+          id: 'remove',
+          label: t('actions.delete', 'Delete'),
+          icon: <DeleteOutlineIcon />,
+          disabled: !editing || busy || !selectedLine,
+          onClick: removeLine,
+        },
+      ]}
+      grid={
+        <MasterDetailLinesGrid<InventJournalTransMovementLine>
+          ref={grid}
+          rows={lines}
+          columns={columns}
+          storageKey="inventory.movement-journal.lines"
+          editing={editing}
+          busy={busy}
+          canEdit={canChange}
+          onEdit={beginEdit}
+          hideFilterRow={!filterVisible}
+          selectionMode="single"
+          selectedIds={selectedLineId ? [selectedLineId] : []}
+          onRowClick={(line) => setSelectedLineId(line.id)}
+          onSelectionChange={(ids) => setSelectedLineId(ids[0] ? String(ids[0]) : undefined)}
+          onRowSave={(row) =>
+            update((current) => ({
+              ...current,
+              lines: current.lines.map((line) =>
+                line.id === row.id
+                  ? {
+                      ...line,
+                      ...row,
+                      // Picking another item defaults its inventory unit, as D365 does.
+                      unit:
+                        row.itemId &&
+                        row.itemId !== line.itemId &&
+                        (row.unit ?? line.unit) === line.unit
+                          ? (lookups.data?.items.find((x) => x.code === row.itemId)?.unit ??
+                            line.unit)
+                          : String(row.unit ?? line.unit),
+                      qty: Number(row.qty ?? line.qty),
+                      costPrice: Number(row.costPrice ?? line.costPrice),
+                      ledgerDimension: Number(row.ledgerDimension ?? line.ledgerDimension),
+                      transDate: String(row.transDate ?? line.transDate).slice(0, 10),
+                    }
+                  : line
+              ),
+            }))
+          }
+        />
+      }
+    />
+  );
+
+  const lineFields = (line: InventJournalTransMovementLine) =>
+    lineTab === 'general' ? (
+      <>
+        <MasterDetailField label={label('journal', 'Journal')} value={document?.journalId} />
+        <MasterDetailField
+          label={label('lineNumber', 'Line number')}
+          value={line.lineNum}
+          numeric
+        />
+        <MasterDetailField label={label('date', 'Date')} value={line.transDate?.slice(0, 10)} />
+        <MasterDetailField
+          label={label('itemNumber', 'Item number')}
+          value={line.itemId}
+          masterRoute={
+            line.itemId ? INVENTORY_ROUTE_PATHS.releasedProductDetails(line.itemId) : undefined
+          }
+        />
+        <MasterDetailField
+          label={label('productName', 'Product name')}
+          value={productName(line.itemId)}
+        />
+        <MasterDetailField label={label('quantity', 'Quantity')} value={line.qty} numeric />
+        <MasterDetailField label={label('unit', 'Unit')} value={line.unit} />
+        <MasterDetailField
+          label={label('costPrice', 'Cost price')}
+          value={amount(line.costPrice)}
+          numeric
+        />
+        <MasterDetailField
+          label={label('costAmount', 'Cost amount')}
+          value={editing ? '—' : amount(line.costAmount)}
+          numeric
+        />
+        <MasterDetailField
+          label={label('offsetAccount', 'Offset account')}
+          value={offsetText(line.ledgerDimension)}
+          lookup
+        />
+      </>
+    ) : lineTab === 'inventoryDimensions' ? (
+      <>
+        <MasterDetailField label={label('site', 'Site')} value={line.inventSiteId} />
+        <MasterDetailField label={label('warehouse', 'Warehouse')} value={line.inventLocationId} />
+        <MasterDetailField label={label('location', 'Location')} value={line.wmsLocationId} />
+        <MasterDetailField
+          label={label('batchNumber', 'Batch number')}
+          value={line.inventBatchId}
+        />
+        <MasterDetailField
+          label={label('serialNumber', 'Serial number')}
+          value={line.inventSerialId}
+        />
+      </>
+    ) : (
+      <MasterDetailField
+        label={label('offsetAccount', 'Offset account')}
+        value={offsetText(line.ledgerDimension)}
+        lookup
+      />
+    );
+
+  const lineDetails = fastTab(
+    'line-details',
+    t('inventJournalTransMovement.groups.lineDetails', 'Line details'),
+    <MasterDetailLineDetails
+      ariaLabel={t('inventJournalTransMovement.groups.lineDetails', 'Line details')}
+      tabs={[
+        { value: 'general', label: t('common.general', 'General') },
+        {
+          value: 'financialDimension',
+          label: t('inventJournalTransMovement.groups.financialDimension', 'Financial dimension'),
+        },
+        {
+          value: 'inventoryDimensions',
+          label: t('inventJournalTransMovement.groups.inventoryDimensions', 'Inventory dimensions'),
+        },
+      ]}
+      value={lineTab}
+      onChange={setLineTab}
+      hasLine={Boolean(selectedLine)}
+      emptyLabel={t('inventJournalTransMovement.selectLine', 'Select a journal line.')}
+    >
+      {selectedLine && lineFields(selectedLine)}
+    </MasterDetailLineDetails>
+  );
+
+  const sections: DetailSectionConfig[] = [
+    ...(saveError ? [fastTab('save-error', '', <Alert severity="error">{saveError}</Alert>)] : []),
+    ...(posted
+      ? [
+          fastTab(
+            'posted',
+            '',
+            <Typography variant="body2" color="text.secondary">
+              {t(
+                'inventJournalTransMovement.postedReadOnly',
+                'This journal is posted and can no longer be changed.'
+              )}
+            </Typography>
+          ),
+        ]
+      : []),
+    ...(tab === 'header'
+      ? buildInventJournalTransMovementHeaderSections(t)
+      : [buildMovementHeaderSummary(t), linesSection, lineDetails]),
+  ];
+
+  return (
+    <MasterDetailPage
+      breadcrumb={{ listPath: props.listPath, labelKey: 'inventJournalMovement.title' }}
+      records={records}
+      selectedId={props.documentId}
+      onSelect={(id) => {
+        if (!editing && !busy) props.onSelect(id);
+      }}
+      title={document?.title ?? t('common.loading', 'Loading')}
+      subtitle={t('inventJournalMovement.title', 'Movement')}
+      viewLabel={t('common.standardView', 'Standard view')}
+      status={
+        document
+          ? posted
+            ? t('inventJournalTransMovement.posted', 'Posted')
+            : t('inventJournalTransMovement.notPosted', 'Not posted')
+          : undefined
+      }
+      loading={loading}
+      error={loadError?.message}
+      onRetry={refresh}
+      onRefresh={refresh}
+      filterLabel={t('actions.filter', 'Filter')}
+      emptyLabel={t('messages.noRecords', 'No records')}
+      editing={editing || busy}
+      navigationWidthStorageKey="inventory-movement-journal"
+      backAction={
+        <ActionPaneBackButton
+          label={t('actions.back', 'Back')}
+          onClick={props.onBack}
+          disabled={editing || busy}
+        />
+      }
+      actionPane={
+        <CommitAwareCrudActions
+          editLabel={t('actions.edit', 'Edit')}
+          newLabel={t('actions.new', 'New')}
+          deleteLabel={t('actions.delete', 'Delete')}
+          saveLabel={t('actions.save', 'Save')}
+          cancelLabel={t('actions.cancel', 'Cancel')}
+          editPermission={PERMISSIONS.INVENTORY_TRANSACTION_EDIT}
+          newPermission={PERMISSIONS.INVENTORY_TRANSACTION_CREATE}
+          deletePermission={PERMISSIONS.INVENTORY_TRANSACTION_DELETE}
+          savePermission={PERMISSIONS.INVENTORY_TRANSACTION_EDIT}
+          canEdit={canChange && Boolean(document) && !busy}
+          canNew={!busy}
+          canDelete={Boolean(document) && !posted && !busy}
+          editing={editing}
+          saving={busy}
+          onEdit={beginEdit}
+          onNew={props.onNew}
+          onDelete={() =>
+            document &&
+            void run(
+              async () => {
+                await inventJournalApi.delete(document.journalId);
+                props.onBack();
+              },
+              t('inventJournalMovement.messages.deleted', 'Journal deleted.')
+            )
+          }
+          onSave={() => save()}
+          onCancel={() => {
+            cancel();
+            setSelectedLineId(undefined);
+          }}
+        />
+      }
+      commands={[
+        {
+          id: 'validate',
+          label: t('inventJournalMovement.commands.validate', 'Validate'),
+          disabled: true,
+        },
+        {
+          id: 'post',
+          label: t('inventJournalMovement.commands.post', 'Post'),
+          disabled: !document || posted || editing || busy || lines.length === 0,
+          onClick: () =>
+            document &&
+            void run(
+              () => inventJournalApi.post(document.journalId),
+              t('inventJournalMovement.messages.posted', 'Journal {{journal}} posted.', {
+                journal: document.journalId,
+              })
+            ),
+        },
+        {
+          id: 'functions',
+          label: t('inventJournalMovement.commands.functions', 'Functions'),
+          disabled: true,
+        },
+        {
+          id: 'viewPostings',
+          label: t('inventJournalMovement.commands.viewPostings', 'View postings'),
+          disabled: true,
+        },
+        { id: 'print', label: t('inventJournalMovement.commands.print', 'Print'), disabled: true },
+      ]}
+      viewTabs={{ value: tab, onChange: (value) => void switchTab(value) }}
+      onSearch={() => void onSearch()}
+      values={movementHeaderValues(document)}
+      canEditField={() => false}
+      sections={sections}
+      recordTableName="InventJournalTable"
+      getAuditRecordId={() => document?.recId ?? 0}
+      relatedInformation={{
+        title: t('relatedInformation.title', 'Related information'),
+        sections: [
+          {
+            id: 'journal',
+            label: label('journal', 'Journal'),
+            defaultExpanded: true,
+            content: (
+              <Typography sx={{ fontSize: '0.75rem', whiteSpace: 'pre-line' }}>
+                {document ? `${document.journalId}\n${document.description}` : ''}
+              </Typography>
+            ),
+          },
+        ],
+      }}
+    />
+  );
+}

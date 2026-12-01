@@ -4572,7 +4572,8 @@
       "salesTax": "ضريبة المبيعات",
       "financialDimensions": "الأبعاد المالية",
       "defaultFinancialDimensions": "الأبعاد المالية الافتراضية",
-      "approval": "الموافقة"
+      "approval": "الموافقة",
+      "journalName": "اسم اليومية"
     },
     "journalTypes": {
       "daily": "يومي",
@@ -4605,5 +4606,68 @@
       "keep": "الاحتفاظ بالرسوم في اليومية",
       "post": "ترحيل الرسوم"
     }
+  },
+  "inventJournalMovement": {
+    "title": "الحركة",
+    "selectJournal": "اختر يومية.",
+    "fields": {
+      "journal": "اليومية",
+      "name": "الاسم",
+      "description": "الوصف",
+      "lines": "البنود",
+      "posted": "مرحّلة",
+      "warehouse": "الموقع / المستودع"
+    },
+    "commands": {
+      "validate": "تحقق",
+      "post": "ترحيل",
+      "functions": "الوظائف",
+      "viewPostings": "عرض الترحيلات",
+      "print": "طباعة",
+      "unlock": "إلغاء القفل",
+      "workflow": "سير العمل"
+    },
+    "messages": {
+      "deleted": "تم حذف اليومية.",
+      "posted": "تم ترحيل اليومية {{journal}}."
+    }
+  },
+  "inventJournalTransMovement": {
+    "posted": "مرحّلة",
+    "notPosted": "غير مرحّلة",
+    "selectLine": "اختر بند يومية.",
+    "postedReadOnly": "هذه اليومية مرحّلة ولا يمكن تعديلها.",
+    "groups": {
+      "journalHeaderDetails": "تفاصيل رأس اليومية",
+      "journal": "اليومية",
+      "inventoryDimensions": "أبعاد المخزون",
+      "posting": "الترحيل",
+      "identification": "التعريف",
+      "journalLines": "بنود اليومية",
+      "lineDetails": "تفاصيل البند",
+      "financialDimension": "البعد المالي"
+    },
+    "fields": {
+      "journal": "اليومية",
+      "name": "الاسم",
+      "description": "الوصف",
+      "site": "الموقع",
+      "warehouse": "المستودع",
+      "posted": "مرحّلة",
+      "lines": "البنود",
+      "date": "التاريخ",
+      "itemNumber": "رقم الصنف",
+      "productName": "اسم المنتج",
+      "batchNumber": "رقم الدفعة",
+      "location": "الموضع",
+      "quantity": "الكمية",
+      "unit": "الوحدة",
+      "costPrice": "سعر التكلفة",
+      "costAmount": "مبلغ التكلفة",
+      "offsetAccount": "الحساب المقابل",
+      "lineNumber": "رقم البند",
+      "serialNumber": "الرقم التسلسلي"
+    },
+    "newJournal": "يومية حركة جديدة"
   }
 }

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { InventJournal } from '../../modules/finance/inventory/journals/api/inventJournalApi';
+import type { InventJournal } from '../../modules/finance/inventory/journal/api/inventJournalApi';
 import {
   canPostJournal,
   createJournalLineDraft,
-} from '../../modules/finance/inventory/journals/components/inventJournalDraft';
+} from '../../modules/finance/inventory/journal/components/inventJournalDraft';
 
 const journal = (overrides: Partial<InventJournal> = {}): InventJournal =>
   ({
