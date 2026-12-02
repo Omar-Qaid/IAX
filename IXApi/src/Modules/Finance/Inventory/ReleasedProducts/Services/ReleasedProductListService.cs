@@ -425,7 +425,6 @@ public sealed class ReleasedProductListService : BaseService<ReleasedItem>, IRel
         // D365 InventParameters "Mandatory item sales tax group": purchase and sales need one.
         var mandatoryTaxGroup = await Db.Set<InventParameters>().AsNoTracking()
             .AnyAsync(x => x.DataAreaId == companyId && x.MandatoryItemTaxGroup == NoYes.Yes, ct);
-        var unitSymbols = units.Select(x => x.Symbol).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var type in new[] { ModuleInventPurchSales.Inventory, ModuleInventPurchSales.Purchase, ModuleInventPurchSales.Sales })
         {
             var module = modules.SingleOrDefault(x => x.ModuleType == type);
