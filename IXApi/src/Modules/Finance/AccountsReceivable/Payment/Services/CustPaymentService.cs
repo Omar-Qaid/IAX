@@ -96,6 +96,7 @@ public sealed partial class CustPaymentService : BaseService<CustTrans>, ICustPa
             // (its payment account) when the request names none. An explicit bank still wins.
             var bankAccountId = input.BankAccountId;
             var methodJournalName = string.Empty;
+            var discGraceDays = 0;
             if (!string.IsNullOrWhiteSpace(input.PaymMode))
             {
                 var method = await Db.Set<CustPaymModeTable>().AsNoTracking()
@@ -103,6 +104,7 @@ public sealed partial class CustPaymentService : BaseService<CustTrans>, ICustPa
                 if (method == null)
                     return await Fail(422, $"Method of payment '{input.PaymMode}' was not found in this company.", ct);
                 methodJournalName = method.PaymJournalNameId?.Trim() ?? string.Empty;
+                discGraceDays = Math.Max(0, method.DiscGraceDays);
                 if (string.IsNullOrWhiteSpace(bankAccountId))
                     bankAccountId = await support.PaymModeBankAccountAsync(area, method.AccountType, method.PaymentLedgerDimension, ct)
                         ?? string.Empty;
@@ -241,7 +243,8 @@ public sealed partial class CustPaymentService : BaseService<CustTrans>, ICustPa
                     invoice.Open.AmountCur, ct);
                 var discount = 0m;
                 if (terms.Applies
-                    && Foundation.CashDiscount.CashDiscountCalculator.IsWithinPeriod(date, terms.DiscountDate)
+                    && // D365 DiscGraceDays: the method of payment grants the discount this many days after its date.
+                    Foundation.CashDiscount.CashDiscountCalculator.IsWithinPeriod(date, terms.DiscountDate.AddDays(discGraceDays))
                     && remaining >= invoice.Open.AmountCur - terms.PossibleAmount)
                 {
                     if (terms.Discount!.CashDiscLedgerDimension == 0)

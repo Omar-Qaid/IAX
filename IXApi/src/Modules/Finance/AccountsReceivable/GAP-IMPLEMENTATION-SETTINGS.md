@@ -35,7 +35,8 @@ Review date: 2026-12-02.
 | Code, name | ✅ | — | — |
 | `AccountType`, `PaymentLedgerDimension` | ✅ (2026-12-02) | Ledger type defaults the journal offset. **Bank** type: `SubledgerPostingSupport.PaymModeBankAccountAsync` resolves the dynamic-account combination (no main account, display value = bank id) to the bank; customer and vendor payments use it when no bank is given, and an unknown method is refused. The customer methods page edits account type and payment account (filtered by type). | — |
 | `PaymJournalNameId` | ✅ (2026-12-02) | Customer payment journal takes the method's journal name and its voucher series; a name that is not an active customer payment journal is refused naming the method. Without one the payment keeps the standard `CustPaym` journal. | — |
-| `PaymStatus`, `PaymSumBy`, `DiscGraceDays`, `PaymGenerationLineLimit`, `PaymentType` | ❌ | Payment proposal behaviour | Low |
+| `DiscGraceDays` | ✅ (2026-12-02) | Customer payment grants the cash discount up to the discount date plus the method's grace days (methods page: "Grace period"). | — |
+| `PaymStatus`, `PaymSumBy`, `PaymGenerationLineLimit`, `PaymentType` | 🔒 | Payment proposal fields; not exposed on the page, stay at their defaults (no AR payment proposal). | — |
 | `InterCompanyLedgerDimension` | 🔒 | Intercompany | — |
 | ER / SEPA / class ids / `UseGer*` / `BankCustPaymIdTable` / `DirectDebit` / `PdcClearingPosting` / `ExportOnInvoice` / `PaymOnInvoice` / `FurtherPosting` / `BridgingAccountByBank` / `ExportRefund` / `*_W` / `Dim*` | 🔒 | Bank file export, direct debit, PDC, localisation | — |
 
@@ -57,7 +58,7 @@ Review date: 2026-12-02.
 | Setting | Status | Note |
 |---|---|---|
 | Payment terms: due date fields, payment schedule | ✅ | — |
-| Payment terms: `Cash`, `CashLedgerDimension`, `PostOffsettingAr` | ❌ | Cash terms post payment with the invoice — Low |
+| Payment terms: `Cash`, `CashLedgerDimension`, `PostOffsettingAr` | 🔒 | Not exposed on the payment terms page; stay at No (cash terms are not implemented). |
 | Cash discount codes | ✅ | Settlement reads them (`DiscPct` unused field is a duplicate of the percentage) |
 | Charges debit/credit types and accounts | ✅ | Sales charges post by type |
 | Delivery modes / terms: `McrExpedite`, `DomPriority`, ship-carrier, Intrastat fields | 🔒 | — |

@@ -1,4 +1,5 @@
 using IAX.IXApi.Modules.Finance.Entities;
+using IAX.IXApi.Modules.Finance.Inventory.ItemOrderSetup;
 using IAX.IXApi.Modules.Finance.Inventory.ProductLifecycle;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -31,5 +32,26 @@ public sealed partial class InventoryArchitectureTests
         Assert.Null(await ProductLifecyclePolicy.ValidateAsync(db, "dat", "ITEM", ProductLifecycleProcess.Inventory, default));
         Assert.Null(await ProductLifecyclePolicy.ValidateAsync(db, "dat", "OTHER", ProductLifecycleProcess.Sales, default));
         Assert.Null(await ProductLifecyclePolicy.ValidateAsync(db, "other", "ITEM", ProductLifecycleProcess.Sales, default));
+    }
+
+    /// <summary>D365: a quantity outside min / max / multiple warns; a compliant one says nothing.</summary>
+    [Theory]
+    [InlineData(4, "less than the minimum 5")]
+    [InlineData(120, "more than the maximum 100")]
+    [InlineData(12, "not a multiple of 5")]
+    [InlineData(20, null)]
+    public async Task Sales_order_quantity_modifiers_warn_without_refusing(int quantity, string? expected)
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new InventoryContext(new DbContextOptionsBuilder<InventoryContext>().UseSqlite(connection).Options);
+        await db.Database.EnsureCreatedAsync();
+        db.Add(new InventItemSalesSetup { DataAreaId = "dat", ItemDataAreaId = "dat", ItemId = "ITEM", InventDimId = "",
+            LowestQty = 5, HighestQty = 100, MultipleQty = 5 });
+        await db.SaveChangesAsync();
+
+        var warning = await ItemOrderQuantityCheck.SalesWarningAsync(db, "dat", "ITEM", quantity, default);
+        if (expected is null) Assert.Null(warning);
+        else Assert.Contains(expected, warning);
     }
 }

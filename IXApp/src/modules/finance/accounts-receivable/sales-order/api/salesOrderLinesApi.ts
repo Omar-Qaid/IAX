@@ -3,6 +3,8 @@ import type { ApiResponse } from '@core/api/apiResponse';
 import type { LogisticsPostalAddress } from '@shared/types/logistics';
 
 export interface SalesOrderLineRecord {
+  /** D365 order quantity modifiers (minimum / maximum / multiple) warn without refusing the line. */
+  quantityWarning?: string;
   id: string;
   lineNumber: number;
   itemNumber: string;
@@ -134,6 +136,13 @@ export interface SalesOrderTotals {
   quantity: number;
   costValue: number;
 }
+/** A saved line plus the non-blocking warning the API returns as its message. */
+function withWarning(response: ApiResponse<SalesOrderLineRecord>): SalesOrderLineRecord {
+  const record = unwrap(response);
+  const message = (response as { message?: string }).message ?? '';
+  return message.startsWith('Warning:') ? { ...record, quantityWarning: message } : record;
+}
+
 function unwrap<T>(response: ApiResponse<T>): T {
   if (!response.success || response.data == null)
     throw new Error(response.message || 'Unable to load sales order data.');
@@ -387,7 +396,7 @@ export const salesOrderLinesApi = {
       lineDiscountPercent?: number;
     }
   ) {
-    return unwrap(
+    return withWarning(
       (
         await apiClient.post<ApiResponse<SalesOrderLineRecord>>(
           `/v1/SalesTable/${encodeURIComponent(id)}/lines`,
@@ -397,7 +406,7 @@ export const salesOrderLinesApi = {
     );
   },
   async update(id: string, line: SalesOrderLineRecord) {
-    return unwrap(
+    return withWarning(
       (
         await apiClient.put<ApiResponse<SalesOrderLineRecord>>(
           `/v1/SalesTable/${encodeURIComponent(id)}/lines/${encodeURIComponent(line.id)}`,

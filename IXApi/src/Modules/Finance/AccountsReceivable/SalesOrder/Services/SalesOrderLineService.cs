@@ -216,7 +216,9 @@ public sealed class SalesOrderLineService : ISalesOrderLineService
             await transaction.CommitAsync(cancellationToken);
             return new SalesLineWriteResult(SalesLineWriteStatus.Success,
                 Data: SalesOrderLinePresenter.Record(line, inventSiteId, inventLocationId,
-                    productName: item.NameAlias));
+                    productName: item.NameAlias),
+                Warning: await Inventory.ItemOrderSetup.ItemOrderQuantityCheck.SalesWarningAsync(
+                    _dbContext.Context, line.DataAreaId, line.ItemId, line.SalesQty, cancellationToken));
         });
     }
 
@@ -467,7 +469,10 @@ public sealed class SalesOrderLineService : ISalesOrderLineService
             await SalesOrderChargeRefresh.RefreshAsync(_dbContext.Context, order, cancellationToken);
             await _dbContext.CompleteAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
-            return new SalesLineWriteResult(SalesLineWriteStatus.Success,
+            var quantityWarning = input == null ? null
+                : await Inventory.ItemOrderSetup.ItemOrderQuantityCheck.SalesWarningAsync(
+                    _dbContext.Context, line.DataAreaId, line.ItemId, line.SalesQty, cancellationToken);
+            return new SalesLineWriteResult(SalesLineWriteStatus.Success, Warning: quantityWarning,
                 Data: input == null
                     ? new { deleted = true }
                     : SalesOrderLinePresenter.Record(line, responseSiteId, responseLocationId,

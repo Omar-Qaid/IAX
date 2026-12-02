@@ -18,7 +18,7 @@ outside its own CRUD service, DTOs, seeders and validators; key findings were co
 | `OffsetLedgerDimension` (offset account), `DefaultDimension` | ✅ | New lines default the offset account and dimensions (re-checked 2026-12-02: the first scan matched the commented-out navigation properties) | — |
 | `ApproveActive`, `ApproveGroupId` | 🔒 (2026-12-02) | Approval groups need D365 user groups (System administration), which do not exist. Fields are read-only on the journal names page; posting and the setup check **refuse** a journal whose name has Approval active. Workflow approval status is now also enforced at posting. | — |
 | `DelayTaxCalculation` | 🔒 | Not exposed by the API or any page; stays No (journal tax is refused anyway). | — |
-| `TaxHideAmountFields` | ❌ | UI only: hide the tax amount fields on journal lines | Low |
+| `TaxHideAmountFields` | ✅ n/a | Journal tax is refused, and the journal lines page shows no sales tax amount field, so there is nothing to hide. | — |
 | `RemoveLineAfterPosting` | 🔒 | Not exposed; stays No (a journal posts all lines or none). | — |
 | `EndBalanceControl` | 🔒 | Not exposed; posting already requires every voucher to balance. | — |
 | `WorkflowApproval` | 🔒 | Workflow approval engine — out of basic scope | — |
@@ -35,7 +35,7 @@ outside its own CRUD service, DTOs, seeders and validators; key findings were co
 | Field | Status | D365 behavior / gap | Priority |
 |---|---|---|---|
 | Posting/period/voucher fields read by journal posting (11 fields) | ✅ | — | — |
-| `ReverseOppositeSignAmounts` | ❌ | Reversal posts with opposite sign on the same side instead of the other side | Low |
+| `ReverseOppositeSignAmounts` | ⚠️ (2026-12-02) | Reversal posts the opposite side. Opposite-sign amounts on the same side need the posting engine to carry the side apart from the sign; until then a reversal is **refused by name** when Yes. | Low |
 | `DimensionValuesUsedForSummaryAccount` | ❌ | Which dimensions are kept on subledger summary accounts | Low |
 | `PeriodClosingPosting`, `DeleteOpening`, `OpeningVoucher`, `OpeningWithoutBudget` | 🔒 | Year-end close / opening balances | — |
 | `AdvancedLedgerSettlement`, `EnableLedgerSettlement*` (5 fields) | 🔒 | Advanced ledger settlement | — |
@@ -76,5 +76,5 @@ outside its own CRUD service, DTOs, seeders and validators; key findings were co
 
 | D365 field | Status | Note |
 |---|---|---|
-| `AllowMultipleTransactionsWithinOneVoucher` | ❌ | Not stored. The D365 rule set (what counts as one transaction per voucher) must be confirmed before it is enforced. |
+| `AllowMultipleTransactionsWithinOneVoucher` | ⚠️ | The field exists (the schema scan missed it). It is reported as not enforced by the journal setup diagnostic (`LedgerJournalParameterControls.Unenforced`); D365's "one transaction" rule must be confirmed before it is enforced. |
 | Budget appropriation / encumbrance, revenue recognition (RevRec), public sector (PSN), ledger settlement, withholding tax, ER / e-ledger formats, localization | 🔒 | Out of basic scope. |

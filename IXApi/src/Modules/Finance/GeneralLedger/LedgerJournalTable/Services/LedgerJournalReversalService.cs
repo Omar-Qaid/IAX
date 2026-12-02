@@ -48,6 +48,10 @@ public sealed class LedgerJournalReversalService(
                 await unitOfWork.RollbackTransactionAsync(ct);
                 return (null, null);
             }
+            // D365 "Reverse entries opposite sign": a reversal on the same side with negative amounts.
+            // The posting engine derives the side from the sign, so it cannot post that; refuse by name.
+            if ((await LedgerParameters.LedgerParametersService.PeekAsync(Db, area, ct))?.ReverseOppositeSignAmounts == NoYes.Yes)
+                throw new SubledgerPostingException("The general ledger parameter 'Reverse entries opposite sign' is switched on, and reversal with opposite-sign amounts on the same side is not implemented.");
             var reversal = await BuildReversalAsync(area, original, (reversalDate ?? DateTime.UtcNow).Date, ct);
             var result = await new LedgerJournalPosting(Db, currentUser.GetCurrentUserId()).PostAsync(area, reversal, ct);
             await unitOfWork.CompleteAsync(ct); // The posted lines must exist before they can be marked.

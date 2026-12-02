@@ -275,6 +275,33 @@ public sealed partial class LedgerJournalPostingTests
         Assert.Empty(await db.Set<GeneralJournalEntry>().AsNoTracking().ToListAsync());
     }
 
+    // D365 'Reverse entries opposite sign' is not implemented, so a reversal is refused by name.
+    [Fact]
+    public async Task Reversal_is_refused_when_opposite_sign_reversal_is_switched_on()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = await NewContextAsync(connection);
+        Seed(db);
+        db.AddRange(
+            new IAX.IXApi.Modules.Finance.Entities.LedgerParameters
+            {
+                RecId = 1, DataAreaId = "dat", ReverseOppositeSignAmounts = NoYes.Yes
+            },
+            Line(1, "V1", bank: true, debit: 400m),
+            Line(2, "V1", bank: false, credit: 400m));
+        await db.SaveChangesAsync();
+        await ConfigureVoucherSequenceAsync(db);
+        await new LedgerJournalPosting(db).PostAsync("dat", await db.Set<LedgerJournalTable>().SingleAsync(), default);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        var (result, error) = await NewReversalService(db).ReverseAsync(1, new DateTime(2026, 1, 31), default);
+        Assert.Null(result);
+        Assert.Contains("Reverse entries opposite sign", error);
+        Assert.Single(await db.Set<GeneralJournalEntry>().AsNoTracking().ToListAsync());
+    }
+
     // The reversal carries IsCorrection only when the company's parameters ask for it.
     [Fact]
     public async Task Reversal_marks_correction_when_the_ledger_parameters_require_it()

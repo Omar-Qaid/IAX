@@ -103,6 +103,27 @@ public partial class CashDiscountSettlementTests
         Assert.Equal(2, (await db.Set<GeneralJournalAccountEntry>().AsNoTracking().ToListAsync()).Count);
     }
 
+    [Theory]
+    [InlineData(1, 20)]
+    [InlineData(0, 0)]
+    public async Task The_method_of_payment_grace_days_extend_the_discount_date(int graceDays, int expectedDiscount)
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = await NewContextAsync(connection);
+        // D365 DiscGraceDays on the method of payment.
+        db.Add(new CustPaymModeTable { DataAreaId = "dat", PaymMode = "GRACE", Name = "Grace", DiscGraceDays = graceDays });
+        await db.SaveChangesAsync();
+
+        // The discount date is 2026-01-11; this is a day late.
+        var result = await NewService(db).PostAsync(
+            new CustPaymentPostDto("C-001", "BANK-1", 980m, new DateTime(2026, 1, 12), PaymMode: "GRACE"), default);
+
+        Assert.Equal(200, result.StatusCode);
+        var settlement = await db.Set<CustSettlement>().AsNoTracking().SingleAsync(x => x.TransRecId == 10);
+        Assert.Equal((decimal)expectedDiscount, settlement.UtilizedCashDisc);
+    }
+
     [Fact]
     public async Task A_part_payment_that_cannot_clear_the_invoice_earns_nothing()
     {

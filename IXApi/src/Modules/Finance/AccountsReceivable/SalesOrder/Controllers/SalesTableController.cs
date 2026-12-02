@@ -204,7 +204,7 @@ public sealed class SalesTableController : BaseController<SalesTable, SalesTable
     {
         SalesLineWriteStatus.NotFound => NotFound(APIResponse<object>.Fail(result.Error!)),
         SalesLineWriteStatus.Invalid => UnprocessableEntity(APIResponse<object>.Fail(result.Error!)),
-        _ => Ok(APIResponse<object>.Ok(result.Data!))
+        _ => Ok(APIResponse<object>.Ok(result.Data!, result.Warning ?? "Success"))
     };
 
     public sealed class CreateSalesDeliveryAddressInput

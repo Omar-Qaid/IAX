@@ -112,6 +112,8 @@ export function SalesOrderLinesGrid({
   const theme = useTheme();
   const [inventoryMenuAnchor, setInventoryMenuAnchor] = React.useState<HTMLElement | null>(null);
   const [financialsMenuAnchor, setFinancialsMenuAnchor] = React.useState<HTMLElement | null>(null);
+  /** Non-blocking order quantity warning from the last line save. */
+  const [lineWarning, setLineWarning] = React.useState('');
   const queryClient = useQueryClient();
   const selectedLineIds = useMemo(() => (selectedLineId ? [selectedLineId] : []), [selectedLineId]);
   const handleSelectionChange = useCallback(
@@ -742,6 +744,7 @@ export function SalesOrderLinesGrid({
     savingLineRef.current = true;
     setSavingLine(true);
     setLineError('');
+    setLineWarning('');
     try {
       const saved =
         line.id !== 'new-sales-line'
@@ -769,6 +772,7 @@ export function SalesOrderLinesGrid({
               batchNumber: line.batchNumber,
               serialNumber: line.serialNumber,
             });
+      setLineWarning(saved.quantityWarning ?? '');
       if (line.id === 'new-sales-line') savedNewRowIdRef.current = saved.id;
       setLineBaseline({ ...line, ...saved });
       setDraftLine({
@@ -974,6 +978,11 @@ export function SalesOrderLinesGrid({
       {lineError && (
         <Alert id="sales-line-error" severity="error">
           {lineError}
+        </Alert>
+      )}
+      {lineWarning && (
+        <Alert id="sales-line-warning" severity="warning" onClose={() => setLineWarning('')}>
+          {lineWarning}
         </Alert>
       )}
       <Typography

@@ -62,8 +62,8 @@ Review date: 2026-12-02.
 |---|---|---|---|
 | Journal type, voucher series, detail/summary, delete posted lines | ✅ | — | — |
 | `LedgerDimension` (default ledger account) | ✅ | Movement lines without an offset take it (`InventJournalService` line validation; re-checked 2026-12-02) | — |
-| `VoucherDraw`, `VoucherChange` | ❌ | Voucher allocated at line entry vs posting; change rule | Low |
-| `CountingStatusRegistrationPolicy` | ❌ | Counting by status | Low |
+| `VoucherDraw`, `VoucherChange` | 🔒 | Not exposed by the API or any page; stay at their defaults. | — |
+| `CountingStatusRegistrationPolicy` | 🔒 | Not exposed; stays at its default. | — |
 | `ExcludeWarehouseInventoryUpdateLogs`, `RetailInventJournalPosAdjustmentType` | 🔒 | WMS / retail | — |
 
 ## Implementation order
@@ -80,6 +80,6 @@ Review date: 2026-12-02.
 |---|---|---|
 | `Stopped` (default row) | ✅ | `ProductLifecyclePolicy.ValidateAsync` refuses a stopped item for that process (sales lines, packing slip, picking, inventory journals, transfer orders, purchase lines). A site-specific row does not stop the item. |
 | `InventDimIdDefault` (default site / warehouse) | ⚠️ | Validated on the released product; not yet copied to new order lines. The D365 precedence between the order header and the item default must be confirmed first. |
-| `LowestQty`, `HighestQty`, `MultipleQty`, `StandardQty` | ❌ | Validated on save; not checked on order lines. Whether D365 treats min/max as an error or a warning must be confirmed. |
+| `LowestQty`, `HighestQty`, `MultipleQty` (sales) | ✅ (2026-12-02) | As D365 documents, a sales line quantity outside minimum / maximum / multiple **warns** (returned as the save message and shown on the sales lines grid); the line is still saved. `StandardQty` as the default line quantity is not applied yet. |
 | `MandatoryInventSite`, `MandatoryInventLocation`, `Override` | ❌ | Site-specific order settings; not applied. |
 | `LeadTime`, `CalendarDays`, ATP fields | 🔒 | Delivery date control / ATP — out of basic scope. |
