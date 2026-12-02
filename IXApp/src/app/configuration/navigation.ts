@@ -49,11 +49,6 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
           },
           {
-            label: 'inventJournalMovement.title',
-            path: ROUTE_PATHS.INVENTORY.MOVEMENT_JOURNALS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
             label: 'product.title',
             path: ROUTE_PATHS.INVENTORY.PRODUCTS,
             permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
@@ -106,6 +101,17 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
           {
             label: 'wmsLocation.title',
             path: ROUTE_PATHS.INVENTORY.INVENTORY_LOCATIONS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'inventory-journals',
+        title: 'Journal entries',
+        links: [
+          {
+            label: 'inventJournalMovement.title',
+            path: ROUTE_PATHS.INVENTORY.MOVEMENT_JOURNALS,
             permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
           },
         ],

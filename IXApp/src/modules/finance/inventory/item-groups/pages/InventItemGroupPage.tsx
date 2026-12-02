@@ -93,7 +93,7 @@ export function InventItemGroupPage(): React.ReactElement {
         {
           id: 'name',
           label: t('inventItemGroup.fields.name', 'Name'),
-          width: 'minmax(320px, 520px)',
+          width: 180,
           getValue: (record) => record.name,
           setValue: (record, value) => ({ ...record, name: text(value) }),
         },
@@ -103,7 +103,7 @@ export function InventItemGroupPage(): React.ReactElement {
           id: 'sales-order',
           title: t('inventItemGroup.sections.sales', 'Sales order'),
           defaultExpanded: true,
-          detailsPadding: 10,
+          detailsPadding: '8px 12px',
           content: (
             <InventItemGroupPostingGrid
               record={record}
@@ -119,7 +119,7 @@ export function InventItemGroupPage(): React.ReactElement {
           id: 'purchase-order',
           title: t('inventItemGroup.sections.purchase', 'Purchase order'),
           defaultExpanded: true,
-          detailsPadding: 10,
+          detailsPadding: '8px 12px',
           content: (
             <InventItemGroupPostingGrid
               record={record}
@@ -135,7 +135,7 @@ export function InventItemGroupPage(): React.ReactElement {
           id: 'inventory',
           title: t('inventItemGroup.sections.inventory', 'Inventory'),
           defaultExpanded: true,
-          detailsPadding: 10,
+          detailsPadding: '8px 12px',
           content: (
             <InventItemGroupPostingGrid
               record={record}
@@ -168,9 +168,11 @@ export function InventItemGroupPage(): React.ReactElement {
       }),
       presentation: {
         mode: 'list',
-        listWidth: 275,
+        listWidth: 232,
+        listMinWidth: 200,
+        listMaxWidth: 360,
         listResizable: true,
-        recordHeaderMinHeight: 105,
+        recordHeaderMinHeight: 96,
       },
     }),
     [accounts.data, t]

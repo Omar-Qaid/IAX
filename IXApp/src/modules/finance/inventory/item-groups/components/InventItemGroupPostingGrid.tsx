@@ -56,7 +56,7 @@ export function InventItemGroupPostingGrid({
     });
   };
   const columns: ColumnDef<PostingRow>[] = [
-    { field: 'accountLabel', headerName: 'inventPosting.fields.accountType', width: 285 },
+    { field: 'accountLabel', headerName: 'inventPosting.fields.accountType', width: 220 },
     {
       field: 'mainAccount',
       headerName: 'inventPosting.fields.mainAccount',
@@ -88,8 +88,9 @@ export function InventItemGroupPostingGrid({
     <DataGrid
       rows={rows}
       columns={columns}
-      height={Math.min(320, 58 + rows.length * 32)}
-      rowHeight={32}
+      // D365 shows about six rows per section and scrolls the rest.
+      height={30 + Math.min(rows.length, 6) * 28 + 2}
+      rowHeight={28}
       selectionMode="single"
       hideToolbar
       hideFooter
