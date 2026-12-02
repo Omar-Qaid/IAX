@@ -62,11 +62,26 @@ public sealed partial class InventJournalService : BaseService<InventJournalTabl
         return header == null ? null : await MapWithLinesAsync(header, companyId, ct);
     }
 
+    /// <summary>The inventory parameters' default journal name for each journal type.</summary>
+    private async Task<Dictionary<InventJournalType, string>> DefaultJournalNamesAsync(string companyId, CancellationToken ct)
+    {
+        var parameters = await Db.Set<InventParameters>().AsNoTracking()
+            .FirstOrDefaultAsync(x => x.DataAreaId == companyId, ct);
+        return parameters == null ? [] : new Dictionary<InventJournalType, string>
+        {
+            [InventJournalType.Movement] = parameters.MovementJournalNameId,
+            [InventJournalType.Adjustment] = parameters.LossProfitJournalNameId,
+            [InventJournalType.Transfer] = parameters.TransferJournalNameId,
+            [InventJournalType.Counting] = parameters.CountJournalNameId
+        };
+    }
+
     public async Task<InventJournalLookupsDto> LookupsAsync(CancellationToken ct)
     {
         var companyId = RequireCompany();
         return new InventJournalLookupsDto
         {
+            DefaultJournalNames = await DefaultJournalNamesAsync(companyId, ct),
             JournalNames = await Db.Set<InventJournalName>().AsNoTracking().Where(x => x.DataAreaId == companyId)
                 .OrderBy(x => x.JournalNameId).Select(x => new InventJournalLookupDto(x.JournalNameId, x.Description)).ToListAsync(ct),
             Items = await Db.Set<ReleasedItem>().AsNoTracking().Where(x => x.DataAreaId == companyId)
@@ -114,6 +129,12 @@ public sealed partial class InventJournalService : BaseService<InventJournalTabl
     {
         var companyId = RequireCompany();
         var journalNameId = Normalize(input.JournalNameId);
+        if (journalNameId.Length == 0 && input.JournalType is { } journalType)
+        {
+            journalNameId = (await DefaultJournalNamesAsync(companyId, ct)).GetValueOrDefault(journalType, string.Empty);
+            if (journalNameId.Length == 0)
+                return (null, $"No default {journalType} journal name is set in the inventory parameters.");
+        }
         if (journalNameId.Length == 0) return (null, "Journal name is required.");
         var name = await Db.Set<InventJournalName>().AsNoTracking()
             .FirstOrDefaultAsync(x => x.DataAreaId == companyId && x.JournalNameId == journalNameId, ct);

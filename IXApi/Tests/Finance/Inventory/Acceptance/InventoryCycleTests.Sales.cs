@@ -495,6 +495,69 @@ public sealed partial class InventoryCycleTests
     }
 
     [Fact]
+    public async Task Without_deduction_requirements_a_sales_invoice_delivers_and_invoices_directly()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var db = fixture.Db;
+        SeedLedgerAndPosting(db);
+        SeedPurchaseMasterData(db);
+        SeedSalesMasterData(db);
+        db.Set<InventModelGroup>().Local.Single().MandatoryDeduct = NoYes.No;
+        await db.SaveChangesAsync();
+        var work = new TestUnitOfWork(db);
+        var numbers = new TestInventNumbers();
+
+        // Stock 100 PCS at 60 through the real purchase cycle.
+        var (orders, _, receipts, vendorInvoices) = PurchaseServices(db, numbers);
+        await orders.CreateAsync(new PurchOrderCreateDto("V-0001", null, "SAR", new DateTime(2026, 10, 1), "S01", "WH-01", null), default);
+        var po = await db.Set<PurchTable>().SingleAsync();
+        await orders.AddLineAsync(po.RecId, new PurchLineInputDto("ITEM-001", 100, "PCS", 60, 1, null, null, null, null), default);
+        var pl = await db.Set<PurchLine>().SingleAsync();
+        await receipts.PostAsync(po.RecId, new ProductReceiptPostDto("PR-1", new DateTime(2026, 10, 2), [new(pl.RecId, 100)]), default);
+        Assert.Equal(200, (await vendorInvoices.PostAsync(po.RecId, new VendorInvoicePostDto("VI-1", new DateTime(2026, 10, 3), [new(pl.RecId, 100)]), default)).StatusCode);
+
+        var order = new SalesTable
+        {
+            DataAreaId = "dat", SalesId = "SO-0001", CustAccount = "C-001", InvoiceAccount = "C-001", CurrencyCode = "SAR",
+            SalesStatus = SalesStatus.Backorder, InventSiteId = "S01", InventLocationId = "WH-01", OrderDate = new DateTime(2026, 10, 5), PaymTerm = "NET30"
+        };
+        db.Set<PaymTerm>().Add(new PaymTerm { DataAreaId = "dat", PaymTermId = "NET30", PaymMethod = PaymMethod.Net, NumOfDays = 30 });
+        db.Set<SalesTable>().Add(order);
+        await db.SaveChangesAsync();
+        var line = new SalesLine
+        {
+            DataAreaId = "dat", SalesId = order.SalesId, LineNum = 1, ItemId = "ITEM-001", SalesQty = 10, QtyOrdered = 10,
+            RemainSalesPhysical = 10, RemainSalesFinancial = 10, SalesUnit = "PCS", SalesPrice = 100, PriceUnit = 1,
+            LineAmount = 1000, SalesStatus = SalesStatus.Backorder, StockedProduct = NoYes.Yes, CurrencyCode = "SAR",
+            TaxGroup = "VAT15", TaxItemGroup = "VAT15", ReceiptDateRequested = new DateTime(2026, 10, 10)
+        };
+        await new SalesInventoryDemandService(work, numbers, new InventDimensionResolver(work, numbers)).CreateAsync(order, line, "S01", "WH-01");
+        db.Set<SalesLine>().Add(line);
+        await db.SaveChangesAsync();
+
+        // No packing slip: the invoice delivers the 10 itself.
+        var invoices = new SalesInvoiceService(work, new TestCompany(), Sequence());
+        var result = await invoices.PostAsync(order.RecId, new SalesInvoicePostDto(new DateTime(2026, 10, 7), "inv-1", [new(line.RecId, 10)]), default);
+        Assert.Equal(200, result.StatusCode);
+
+        line = await db.Set<SalesLine>().SingleAsync();
+        var sum = await db.Set<InventSum>().SingleAsync();
+        Assert.Equal(0m, line.RemainSalesPhysical);
+        Assert.Equal(0m, line.RemainSalesFinancial);
+        Assert.Equal(SalesStatus.Invoiced, line.SalesStatus);
+        Assert.Equal(90m, sum.PhysicalInvent);
+        Assert.Equal(90m, sum.PostedQty);
+        Assert.Equal(0m, sum.OnOrder);
+        Assert.Equal(0m, sum.Deducted);
+        Assert.Equal(5400m, sum.PostedValue);
+        var issue = await db.Set<InventTrans>().Where(x => x.Qty < 0).ToListAsync();
+        Assert.All(issue, x => Assert.Equal(StatusIssue.Sold, x.StatusIssue));
+        Assert.Equal(-600m, issue.Sum(x => x.CostAmountPosted));
+        Assert.Empty(await db.Set<CustPackingSlipJour>().ToListAsync());
+        Assert.Equal(0m, (await db.Set<GeneralJournalAccountEntry>().ToListAsync()).Sum(x => x.AccountingCurrencyAmount));
+    }
+
+    [Fact]
     public async Task Sales_order_partial_delivery_partial_invoice_and_payment_reconcile()
     {
         await using var fixture = await Fixture.CreateAsync();
@@ -503,6 +566,8 @@ public sealed partial class InventoryCycleTests
         SeedPurchaseMasterData(db);
         SeedSalesMasterData(db);
         db.Set<InventModelGroup>().Local.Single().PostPhysicalRevenue = NoYes.Yes;
+        // D365 "Deduction requirements" = Yes: invoicing more than delivered is refused below.
+        db.Set<InventModelGroup>().Local.Single().MandatoryDeduct = NoYes.Yes;
         db.Set<InventModelGroup>().Local.Single().PostOnHandPhysical = NoYes.Yes;
         db.AddRange(
             new InventPosting { RecId = 13, DataAreaId = "dat", InventAccountType = InventAccountType.SalesPackingSlip, ItemCode = TableGroupAll.All, CustVendCode = TableGroupAll.All, LedgerDimension = 1 },

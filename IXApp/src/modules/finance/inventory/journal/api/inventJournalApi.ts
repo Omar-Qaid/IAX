@@ -48,6 +48,8 @@ export interface InventJournalLookups {
   sites: Array<{ code: string; description: string }>;
   warehouses: Array<{ code: string; description: string }>;
   units: Array<{ code: string; description: string }>;
+  /** Default journal name per journal type (Movement, Adjustment, Counting, Transfer), from the inventory parameters. */
+  defaultJournalNames?: Partial<Record<'Movement' | 'Adjustment' | 'Counting' | 'Transfer', string>>;
 }
 export type InventJournalLineInput = Omit<
   InventJournalLine,

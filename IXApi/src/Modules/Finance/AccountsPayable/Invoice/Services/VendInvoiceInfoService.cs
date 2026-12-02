@@ -114,6 +114,9 @@ public sealed class VendInvoiceInfoService : BaseService<VendInvoiceInfoTable>, 
                     var line = orderLines.FirstOrDefault(x => x.RecId == request.PurchLineRecId);
                     if (line == null) return await Fail(404, $"Purchase line {request.PurchLineRecId} was not found.", ct);
                     var available = line.RemainPurchFinancial - line.RemainPurchPhysical;
+                    // D365 "Receiving requirements" = No: unreceived quantity can be invoiced too.
+                    if (request.Qty > available && (await support.ResolveItemModelPolicyAsync(area, line.ItemId, ct))?.MandatoryReceive == NoYes.No)
+                        available = line.RemainPurchFinancial;
                     if (request.Qty > available)
                         return await Fail(422, $"Invoice quantity for item {line.ItemId} exceeds the received, uninvoiced quantity {available}.", ct);
                     var price = request.UnitPrice ?? line.PurchPrice;

@@ -128,8 +128,16 @@ public sealed partial class VendorInvoiceService : BaseService<VendInvoiceJour>,
                 var boundaryError = await IAX.IXApi.Modules.Finance.Inventory.InventoryFinancialBoundary.CheckAsync(Db, area, line.ItemId, date, ct);
                 if (boundaryError != null) return await Fail(422, boundaryError, ct);
                 if (request.Qty <= 0) return await Fail(422, "The invoice quantity must be greater than zero.", ct);
+                if (request.Qty > line.RemainPurchFinancial)
+                    return await Fail(422, $"Invoice quantity for item {line.ItemId} exceeds the uninvoiced quantity {line.RemainPurchFinancial}.", ct);
+                var model = await support.ResolveItemModelPolicyAsync(area, line.ItemId, ct)
+                    ?? throw new SubledgerPostingException("The item model group is required.");
+                // D365 "Receiving requirements": when Yes, only received quantity can be invoiced.
+                // When No, the invoice first uses received, uninvoiced quantity and updates the rest
+                // directly from ordered to purchased, without a product receipt.
                 var receivedNotInvoiced = line.RemainPurchFinancial - line.RemainPurchPhysical;
-                if (request.Qty > receivedNotInvoiced)
+                var directQty = Math.Max(0m, request.Qty - receivedNotInvoiced);
+                if (directQty > 0 && model.MandatoryReceive == NoYes.Yes)
                     return await Fail(422, $"Invoice quantity for item {line.ItemId} exceeds the received, uninvoiced quantity {receivedNotInvoiced}.", ct);
                 var unitPrice = request.UnitPrice ?? line.PurchPrice;
                 if (unitPrice < 0) return await Fail(422, "The invoice price cannot be negative.", ct);
@@ -143,9 +151,12 @@ public sealed partial class VendorInvoiceService : BaseService<VendInvoiceJour>,
                 // InventTrans.CostAmountPosted and InventSum.PostedValue are kept in that currency
                 // and every later settlement reads them.
                 var accountingAmount = translation.ToAccounting(amount);
+                // The inventory quantity taken directly from ordered supply; the rest comes from receipts.
+                var directInventQty = directQty == 0m ? 0m
+                    : directQty == request.Qty ? inventQty
+                    : decimal.Round(inventQty * directQty / request.Qty, 6);
+                var receivedInventQty = inventQty - directInventQty;
 
-                var model = await support.ResolveItemModelPolicyAsync(area, line.ItemId, ct)
-                    ?? throw new SubledgerPostingException("The item model group is required.");
                 var receiptMatches = new Dictionary<long, decimal>();
                 if (model.StockedProduct == NoYes.Yes)
                 {
@@ -155,10 +166,10 @@ public sealed partial class VendorInvoiceService : BaseService<VendInvoiceJour>,
                 if (origin == null) return await Fail(422, $"Inventory origin is missing for item {line.ItemId}.", ct);
                 var received = (await Db.Set<InventTrans>().Where(x => x.DataAreaId == area && x.InventTransOrigin == origin.RecId
                     && x.StatusReceipt == StatusReceipt.Received).ToListAsync(ct)).OrderBy(x => x.RecId).ToList();
-                if (received.Sum(x => x.Qty) < inventQty)
+                if (received.Sum(x => x.Qty) < receivedInventQty)
                     return await Fail(422, $"Received inventory does not cover the invoice for item {line.ItemId}.", ct);
 
-                var left = inventQty;
+                var left = receivedInventQty;
                 decimal physicalReleased = 0m;
                 // The invoiced amount is allocated across the received transactions cumulatively, so
                 // the last one carries the rounding remainder and the CostAmountPosted rows sum back
@@ -208,20 +219,74 @@ public sealed partial class VendorInvoiceService : BaseService<VendInvoiceJour>,
                     left -= take;
                 }
 
+                // Receiving requirements = No: the rest goes from ordered (or registered) supply straight
+                // to purchased, as D365 does when an invoice is posted without a product receipt.
+                var fromRegistered = 0m;
+                if (directInventQty > 0)
+                {
+                    var supply = (await Db.Set<InventTrans>().Where(x => x.DataAreaId == area && x.InventTransOrigin == origin.RecId
+                        && (x.StatusReceipt == StatusReceipt.Ordered || x.StatusReceipt == StatusReceipt.Registered)).ToListAsync(ct))
+                        .OrderByDescending(x => x.StatusReceipt == StatusReceipt.Registered).ThenBy(x => x.RecId).ToList();
+                    if (supply.Sum(x => x.Qty) < directInventQty)
+                        return await Fail(422, $"Ordered inventory does not cover the invoice for item {line.ItemId}.", ct);
+                    var directLeft = directInventQty;
+                    foreach (var source in supply)
+                    {
+                        if (directLeft <= 0) break;
+                        var take = Math.Min(source.Qty, directLeft);
+                        if (take < source.Qty)
+                            Db.Set<InventTrans>().Add(new InventTrans
+                            {
+                                DataAreaId = source.DataAreaId, InventTransOrigin = source.InventTransOrigin, ItemId = source.ItemId,
+                                InventDimId = source.InventDimId, Qty = source.Qty - take, StatusReceipt = source.StatusReceipt,
+                                StatusIssue = StatusIssue.None, ValueOpen = InventTransOpen.Yes, CurrencyCode = source.CurrencyCode,
+                                DateExpected = source.DateExpected, DateStatus = source.DateStatus
+                            });
+                        if (source.StatusReceipt == StatusReceipt.Registered) fromRegistered += take;
+                        source.Qty = take;
+                        source.StatusReceipt = StatusReceipt.Purchased;
+                        source.DatePhysical = date;
+                        source.DateFinancial = date;
+                        source.DateStatus = date;
+                        source.DateInvent = date;
+                        source.InvoiceId = internalId;
+                        source.Voucher = internalId;
+                        source.ValueOpen = InventTransOpen.Yes;
+                        allocatedQty += take;
+                        var cumulativeCost = allocatedQty == inventQty ? accountingAmount
+                            : decimal.Round(accountingAmount * allocatedQty / inventQty, 4, MidpointRounding.AwayFromZero);
+                        source.CostAmountPosted = cumulativeCost - allocatedCost;
+                        allocatedCost = cumulativeCost;
+                        directLeft -= take;
+                    }
+                    var countError = await IAX.IXApi.Modules.Finance.Inventory.InventoryCountProtection.CheckAsync(Db, area, line.ItemId, line.InventDimId, ct);
+                    if (countError != null) return await Fail(422, countError, ct);
+                }
+
                 var summary = await Db.Set<InventSum>().SingleOrDefaultAsync(x => x.DataAreaId == area
                     && x.ItemId == line.ItemId && x.InventDimId == line.InventDimId, ct);
                 if (summary == null) return await Fail(422, $"Inventory summary is missing for item {line.ItemId}.", ct);
-                summary.Received -= inventQty;
+                summary.Received -= receivedInventQty;
+                summary.Ordered -= directInventQty - fromRegistered;
+                summary.Registered -= fromRegistered;
+                summary.PhysicalInvent += directInventQty;
                 summary.PostedQty += inventQty;
                 summary.PhysicalValue -= physicalReleased;
                 summary.PostedValue += accountingAmount;
+                if (directInventQty > 0)
+                {
+                    summary.AvailPhysical = summary.PhysicalInvent - summary.ReservPhysical - summary.Picked;
+                    summary.AvailOrdered = summary.AvailPhysical + summary.Ordered - summary.OnOrder - summary.ReservOrdered;
+                    summary.LastUpdDatePhysical = date;
+                }
 
                 }
                 if (model.StockedProduct != NoYes.Yes)
                 {
                     var receipts = await Db.Set<VendPackingSlipTrans>().Where(x => x.DataAreaId == area && x.OrigPurchId == order.PurchId
                         && x.InventTransId == line.InventTransId).OrderBy(x => x.RecId).ToListAsync(ct);
-                    var leftQty = request.Qty;
+                    // Only the received part is matched to service receipts; a direct part has none.
+                    var leftQty = request.Qty - directQty;
                     foreach (var receipt in receipts)
                     {
                         if (leftQty <= 0) break;
@@ -234,6 +299,9 @@ public sealed partial class VendorInvoiceService : BaseService<VendInvoiceJour>,
                     if (leftQty > 0) return await Fail(422, "Service receipt snapshots do not cover the invoice quantity.", ct);
                 }
                 line.RemainPurchFinancial -= request.Qty;
+                // The directly invoiced quantity is also physically updated now.
+                line.RemainPurchPhysical -= directQty;
+                line.RemainInventPhysical = Math.Max(0m, line.RemainInventPhysical - directInventQty);
                 line.RemainInventFinancial = Math.Max(0m, line.RemainInventFinancial - inventQty);
                 if (line.RemainPurchFinancial <= 0 && line.RemainPurchPhysical <= 0) line.PurchStatus = PurchStatus.Invoiced;
 

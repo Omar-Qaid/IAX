@@ -227,7 +227,12 @@ public sealed class SalesInvoiceService : BaseService<CustInvoiceJour>, ISalesIn
                     if (line == null) return await Fail(404, $"Sales line {request.SalesLineRecId} was not found on this order.", ct);
                     if (request.Qty <= 0) return await Fail(422, "The invoice quantity must be greater than zero.", ct);
                     var deliveredNotInvoiced = line.RemainSalesFinancial - (line.StockedProduct == NoYes.Yes ? line.RemainSalesPhysical : 0m);
-                    if (request.Qty > deliveredNotInvoiced)
+                    if (request.Qty > line.RemainSalesFinancial)
+                        return await Fail(422, $"Invoice quantity for item {line.ItemId} exceeds the uninvoiced quantity {line.RemainSalesFinancial}.", ct);
+                    // D365 "Deduction requirements": when Yes, only delivered quantity can be invoiced.
+                    // When No, the invoice delivers the rest itself (no packing slip).
+                    if (request.Qty > deliveredNotInvoiced
+                        && (await support.ResolveItemModelPolicyAsync(area, line.ItemId, ct))?.MandatoryDeduct != NoYes.No)
                         return await Fail(422, $"Invoice quantity for item {line.ItemId} exceeds the delivered, uninvoiced quantity {deliveredNotInvoiced}.", ct);
                     selection.Add((line, request.Qty));
                 }
@@ -338,8 +343,16 @@ public sealed class SalesInvoiceService : BaseService<CustInvoiceJour>, ISalesIn
                     TaxGroup = line.TaxGroup, TaxItemGroup = line.TaxItemGroup, CurrencyCode = order.CurrencyCode
                 });
 
+                var directSalesQty = line.StockedProduct == NoYes.Yes
+                    ? Math.Max(0m, qty - (line.RemainSalesFinancial - line.RemainSalesPhysical)) : 0m;
                 line.RemainSalesFinancial -= qty;
                 if (line.StockedProduct != NoYes.Yes) line.RemainSalesPhysical = line.RemainSalesFinancial;
+                else if (directSalesQty > 0)
+                {
+                    line.RemainSalesPhysical -= directSalesQty;
+                    line.RemainInventPhysical = Math.Max(0m, line.RemainInventPhysical - (directSalesQty == qty ? inventQty
+                        : decimal.Round(inventQty * directSalesQty / qty, 6)));
+                }
                 line.RemainInventFinancial = Math.Max(0m, line.RemainInventFinancial - inventQty);
                 if (line.RemainSalesFinancial <= 0 && line.RemainSalesPhysical <= 0) line.SalesStatus = SalesStatus.Invoiced;
                 totalRevenue += revenue;
@@ -464,7 +477,10 @@ public sealed class SalesInvoiceService : BaseService<CustInvoiceJour>, ISalesIn
             ?? throw new SubledgerPostingException($"Inventory origin is missing for item {line.ItemId}.");
         var deducted = (await Db.Set<InventTrans>().Where(x => x.DataAreaId == area && x.InventTransOrigin == origin.RecId
             && x.StatusIssue == StatusIssue.Deducted).ToListAsync(ct)).OrderBy(x => x.RecId).ToList();
-        if (deducted.Sum(x => -x.Qty) < inventQty)
+        var modelPolicy = await new SubledgerPostingSupport(Db).ResolveItemModelPolicyAsync(area, line.ItemId, ct);
+        var deliveredQty = Math.Min(inventQty, deducted.Sum(x => -x.Qty));
+        var directQty = inventQty - deliveredQty;
+        if (directQty > 0 && modelPolicy?.MandatoryDeduct != NoYes.No)
             throw new SubledgerPostingException($"Delivered inventory does not cover the invoice for item {line.ItemId}.");
 
         var site = await Db.Set<InventDim>().AsNoTracking().Where(x => x.DataAreaId == area && x.InventDimId == line.InventDimId)
@@ -488,7 +504,7 @@ public sealed class SalesInvoiceService : BaseService<CustInvoiceJour>, ISalesIn
         // CostAmountPosted rows below are then allocated out of it cumulatively, so the last row
         // carries the rounding remainder and the rows always sum back to the posted amount.
         var cogs = decimal.Round(inventQty * unitCost, 2, MidpointRounding.AwayFromZero);
-        var left = inventQty;
+        var left = deliveredQty;
         var physicalReleased = 0m;
         var allocatedQty = 0m;
         var allocatedCost = 0m;
@@ -531,7 +547,62 @@ public sealed class SalesInvoiceService : BaseService<CustInvoiceJour>, ISalesIn
         var summary = await Db.Set<InventSum>().SingleOrDefaultAsync(x => x.DataAreaId == area
             && x.ItemId == line.ItemId && x.InventDimId == line.InventDimId, ct)
             ?? throw new SubledgerPostingException($"Inventory summary is missing for item {line.ItemId}.");
-        summary.Deducted -= inventQty;   // no longer delivered-not-invoiced
+        if (directQty > 0)
+        {
+            // Deduction requirements = No: the invoice delivers the rest from the line's own open
+            // demand (picked, then reserved, then ordered), as a packing slip would, and goes
+            // straight to Sold. Availability and picking rules apply as on the packing slip.
+            var demand = (await Db.Set<InventTrans>().Where(x => x.DataAreaId == area && x.InventTransOrigin == origin.RecId
+                && (x.StatusIssue == StatusIssue.Picked || x.StatusIssue == StatusIssue.ReservPhysical
+                    || x.StatusIssue == StatusIssue.Ordered)).ToListAsync(ct))
+                .OrderBy(x => x.StatusIssue == StatusIssue.Picked ? 0 : x.StatusIssue == StatusIssue.ReservPhysical ? 1 : 2)
+                .ThenBy(x => x.RecId).ToList();
+            if (demand.Sum(x => -x.Qty) < directQty)
+                throw new SubledgerPostingException($"Open demand does not cover the invoice for item {line.ItemId}.");
+            var ownPicked = demand.Where(x => x.StatusIssue == StatusIssue.Picked).Sum(x => -x.Qty);
+            var ownReserved = demand.Where(x => x.StatusIssue == StatusIssue.ReservPhysical).Sum(x => -x.Qty);
+            if (modelPolicy?.MandatoryPick == NoYes.Yes && ownPicked < directQty)
+                throw new SubledgerPostingException($"Item {line.ItemId} requires picking before it is delivered.");
+            if (modelPolicy?.NegativePhysical != NoYes.Yes
+                && summary.PhysicalInvent - summary.ReservPhysical - summary.Picked + ownReserved + ownPicked < directQty)
+                throw new SubledgerPostingException($"Available physical stock excluding other reservations is insufficient for item {line.ItemId}.");
+            var directLeft = directQty;
+            foreach (var source in demand)
+            {
+                if (directLeft <= 0) break;
+                var open = -source.Qty;
+                var take = Math.Min(open, directLeft);
+                var priorStatus = source.StatusIssue;
+                if (take < open)
+                    Db.Set<InventTrans>().Add(new InventTrans
+                    {
+                        DataAreaId = source.DataAreaId, InventTransOrigin = source.InventTransOrigin, ItemId = source.ItemId,
+                        InventDimId = source.InventDimId, InventDimFixed = source.InventDimFixed, Qty = -(open - take),
+                        StatusIssue = priorStatus, StatusReceipt = StatusReceipt.None, ValueOpen = InventTransOpen.Yes,
+                        CurrencyCode = source.CurrencyCode, DateExpected = source.DateExpected, DateStatus = source.DateStatus
+                    });
+                source.Qty = -take;
+                source.StatusIssue = StatusIssue.Sold;
+                source.DatePhysical = date;
+                source.DateInvent = date;
+                source.DateFinancial = date;
+                source.DateStatus = date;
+                source.InvoiceId = invoiceId;
+                source.Voucher = invoiceId;
+                allocatedQty += take;
+                var cumulativeCost = allocatedQty == inventQty ? cogs
+                    : decimal.Round(cogs * allocatedQty / inventQty, 2, MidpointRounding.AwayFromZero);
+                source.CostAmountPosted = -(cumulativeCost - allocatedCost);
+                allocatedCost = cumulativeCost;
+                if (priorStatus == StatusIssue.Ordered) summary.OnOrder -= take;
+                else if (priorStatus == StatusIssue.ReservPhysical) summary.ReservPhysical -= take;
+                else summary.Picked -= take;
+                directLeft -= take;
+            }
+            summary.PhysicalInvent -= directQty;
+            summary.AvailPhysical = summary.PhysicalInvent - summary.ReservPhysical - summary.Picked;
+        }
+        summary.Deducted -= deliveredQty;   // no longer delivered-not-invoiced
         summary.PostedQty -= inventQty;  // financially issued (physical already reduced at packing slip)
         summary.PostedValue -= cogs;
         summary.PhysicalValue += physicalReleased; // the delivery's provisional value is handed over

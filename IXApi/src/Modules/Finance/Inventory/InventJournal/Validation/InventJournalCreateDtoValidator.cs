@@ -8,6 +8,8 @@ public sealed class InventJournalCreateDtoValidator : BaseValidator<InventJourna
 {
     public InventJournalCreateDtoValidator()
     {
-        RuleFor(x => x.JournalNameId).NotEmpty().MaximumLength(FieldLengths.JournalNameId);
+        RuleFor(x => x.JournalNameId).MaximumLength(FieldLengths.JournalNameId);
+        RuleFor(x => x.JournalNameId).NotEmpty().When(x => x.JournalType == null)
+            .WithMessage("Journal name is required.");
     }
 }

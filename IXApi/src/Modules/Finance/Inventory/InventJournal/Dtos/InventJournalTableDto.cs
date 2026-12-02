@@ -22,6 +22,11 @@ public sealed class InventJournalTableDto
 public sealed class InventJournalCreateDto
 {
     public string JournalNameId { get; set; } = string.Empty;
+    /// <summary>
+    /// The journal type when no name is given: the name then defaults from the inventory
+    /// parameters for that type (D365 InventParameters journal name defaults).
+    /// </summary>
+    public InventJournalType? JournalType { get; set; }
     public string Description { get; set; } = string.Empty;
     public string InventSiteId { get; set; } = string.Empty;
     public string InventLocationId { get; set; } = string.Empty;
@@ -108,6 +113,8 @@ public sealed class InventJournalLookupsDto
     public List<InventJournalLookupDto> Sites { get; set; } = [];
     public List<InventJournalLookupDto> Warehouses { get; set; } = [];
     public List<InventJournalLookupDto> Units { get; set; } = [];
+    /// <summary>Default journal name per journal type, from the inventory parameters (empty when not set).</summary>
+    public Dictionary<InventJournalType, string> DefaultJournalNames { get; set; } = [];
 }
 
 public sealed class InventJournalPostResultDto

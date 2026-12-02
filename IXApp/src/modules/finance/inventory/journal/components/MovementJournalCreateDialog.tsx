@@ -51,6 +51,9 @@ export function MovementJournalCreateDialog({
     queryFn: ({ signal }) => inventJournalApi.lookups(signal),
     enabled: open,
   });
+  // D365: a new movement journal defaults its name from the inventory parameters.
+  const defaultName = lookups.data?.defaultJournalNames?.Movement ?? '';
+  const effective: Header = { ...header, journalNameId: header.journalNameId || defaultName };
   const set = (field: keyof Header) => (event: React.ChangeEvent<HTMLInputElement>) =>
     setHeader((current) => ({ ...current, [field]: event.target.value }));
   const close = () => {
@@ -59,14 +62,14 @@ export function MovementJournalCreateDialog({
     onClose();
   };
   const create = async () => {
-    if (!header.journalNameId) {
+    if (!effective.journalNameId) {
       setError(t('validation.required', { field: label('name', 'Name') }));
       return;
     }
     setSaving(true);
     setError('');
     try {
-      const journal = await inventJournalApi.create(header);
+      const journal = await inventJournalApi.create(effective);
       setHeader(empty);
       onCreated(journal);
     } catch (cause) {
@@ -87,7 +90,7 @@ export function MovementJournalCreateDialog({
       fullWidth
       required={required}
       label={text}
-      value={header[field]}
+      value={effective[field]}
       onChange={set(field)}
       slotProps={{ htmlInput: { 'aria-label': text } }}
     >

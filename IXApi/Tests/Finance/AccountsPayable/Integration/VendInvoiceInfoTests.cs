@@ -309,7 +309,8 @@ public class VendInvoiceInfoTests
         {
             Type[] types = [typeof(PurchTable), typeof(PurchLine), typeof(VendTable),
                 typeof(VendInvoiceJour), typeof(VendInvoiceInfoTable), typeof(VendInvoiceInfoLine), typeof(VendInvoiceInfoSubLine), typeof(VendInvoiceInfoSubTable),
-                typeof(SourceDocumentHeader), typeof(SourceDocumentLine), typeof(VendPackingSlipTrans), typeof(VendInvoicePackingSlipQuantityMatch)];
+                typeof(SourceDocumentHeader), typeof(SourceDocumentLine), typeof(VendPackingSlipTrans), typeof(VendInvoicePackingSlipQuantityMatch),
+                typeof(InventModelGroup), typeof(InventModelGroupItem)];
 
             // VendTable reaches the party and address graph, so everything not named here is
             // ignored outright rather than discovered one failure at a time.

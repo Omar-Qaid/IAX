@@ -71,6 +71,8 @@ public sealed partial class InventoryCycleTests
         SeedLedgerAndPosting(db);
         SeedPurchaseMasterData(db);
         if (taxable) SeedPurchaseTax(db);
+        // D365 "Receiving requirements" = Yes: invoicing more than received is refused below.
+        db.Set<InventModelGroup>().Local.Single().MandatoryReceive = NoYes.Yes;
         db.Set<PaymTerm>().Add(new PaymTerm { DataAreaId = "dat", PaymTermId = "Monthly", NumOfMonths = 1, PaymMethod = PaymMethod.Net });
         db.Set<VendTable>().Local.Single().PaymTermId = "Monthly";
         await db.SaveChangesAsync();
@@ -145,6 +147,45 @@ public sealed partial class InventoryCycleTests
         var ledger = await db.Set<GeneralJournalAccountEntry>().ToListAsync();
         Assert.Equal(0m, ledger.Sum(x => x.AccountingCurrencyAmount));                     // balanced
         Assert.Equal(taxable ? 5750m : 5000m, ledger.Where(x => x.AccountingCurrencyAmount > 0).Sum(x => x.AccountingCurrencyAmount));
+    }
+
+    [Fact]
+    public async Task Without_receiving_requirements_an_unreceived_quantity_is_invoiced_directly()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var db = fixture.Db;
+        SeedLedgerAndPosting(db);
+        SeedPurchaseMasterData(db);
+        db.Set<InventModelGroup>().Local.Single().MandatoryReceive = NoYes.No;
+        await db.SaveChangesAsync();
+        var (orders, _, receipts, invoices) = PurchaseServices(db);
+        Assert.Equal(200, (await orders.CreateAsync(new PurchOrderCreateDto("V-0001", null, "SAR", new DateTime(2026, 10, 28), "S01", "WH-01", null), default)).StatusCode);
+        var po = await db.Set<PurchTable>().SingleAsync();
+        Assert.Equal(200, (await orders.AddLineAsync(po.RecId, new PurchLineInputDto("ITEM-001", 100, "PCS", 50, 1, null, null, null, null), default)).StatusCode);
+        var line = await db.Set<PurchLine>().SingleAsync();
+
+        // Receive 60, then invoice all 100: 60 from the receipt, 40 straight from ordered.
+        Assert.Equal(200, (await receipts.PostAsync(po.RecId, new ProductReceiptPostDto("PR-0001", new DateTime(2026, 10, 28), [new(line.RecId, 60)]), default)).StatusCode);
+        var invoiced = await invoices.PostAsync(po.RecId, new VendorInvoicePostDto("INV-0001", new DateTime(2026, 10, 29), [new(line.RecId, 100)]), default);
+        Assert.Equal(200, invoiced.StatusCode);
+
+        line = await db.Set<PurchLine>().SingleAsync();
+        var sum = await db.Set<InventSum>().SingleAsync();
+        Assert.Equal(0m, line.RemainPurchPhysical);
+        Assert.Equal(0m, line.RemainPurchFinancial);
+        Assert.Equal(PurchStatus.Invoiced, (await db.Set<PurchTable>().SingleAsync()).PurchStatus);
+        Assert.Equal(100m, sum.PhysicalInvent);
+        Assert.Equal(100m, sum.PostedQty);
+        Assert.Equal(0m, sum.Ordered);
+        Assert.Equal(0m, sum.Received);
+        Assert.Equal(5000m, sum.PostedValue);
+        var trans = await db.Set<InventTrans>().ToListAsync();
+        Assert.All(trans, t => Assert.Equal(StatusReceipt.Purchased, t.StatusReceipt));
+        Assert.Equal(5000m, trans.Sum(t => t.CostAmountPosted));
+        // Only the received 60 is matched to a product receipt.
+        Assert.Equal(60m, (await db.Set<VendInvoicePackingSlipQuantityMatch>().ToListAsync()).Sum(x => x.InventQuantity));
+        Assert.Single(await db.Set<VendPackingSlipJour>().ToListAsync());
+        Assert.Equal(0m, (await db.Set<GeneralJournalAccountEntry>().ToListAsync()).Sum(x => x.AccountingCurrencyAmount));
     }
 
     /// <summary>

@@ -901,7 +901,8 @@ public sealed class FullExampleCycleTests
             new InventModelGroup
             {
                 RecId = 1, DataAreaId = "dat", ModelGroupId = "WAVG", InventModel = InventModel.WeightedAvg, StockedProduct = NoYes.Yes,
-                PostOnHandPhysical = NoYes.Yes, PostOnHandFinancial = NoYes.Yes, PostPhysicalPurchase = NoYes.Yes, PostPhysicalRevenue = NoYes.Yes
+                PostOnHandPhysical = NoYes.Yes, PostOnHandFinancial = NoYes.Yes, PostPhysicalPurchase = NoYes.Yes, PostPhysicalRevenue = NoYes.Yes,
+                MandatoryReceive = NoYes.Yes // the reference cycle refuses invoicing more than received
             },
             new InventModelGroup { PostOnHandFinancial = NoYes.Yes, RecId = 2, DataAreaId = "dat", ModelGroupId = "SRV", InventModel = InventModel.WeightedAvg, StockedProduct = NoYes.No });
         db.Set<InventModelGroupItem>().AddRange(
