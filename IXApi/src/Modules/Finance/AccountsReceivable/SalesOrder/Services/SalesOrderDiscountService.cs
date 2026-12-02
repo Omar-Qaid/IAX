@@ -42,6 +42,33 @@ public sealed class SalesOrderDiscountService : ISalesOrderDiscountService
             .Where(module => module.DataAreaId == order.DataAreaId && module.ModuleType == ModuleInventPurchSales.Sales
                 && lines.Select(line => line.ItemId).Contains(module.ItemId))
             .ToListAsync(cancellationToken);
+        // D365 multiline discount: lines whose items share a multiline discount group are summed,
+        // and the agreement found for the total quantity applies to each of those lines.
+        if (parameters?.PriceDiscSearchMultilineDisc != NoYes.No)
+        {
+            var grouped = lines
+                .Select(line => (Line: line, Group: modules.FirstOrDefault(row => row.ItemId == line.ItemId)?.MultiLineDisc ?? string.Empty))
+                .Where(x => x.Group.Length > 0)
+                .GroupBy(x => x.Group);
+            foreach (var group in grouped)
+            {
+                var agreement = await FindSalesDiscountAsync(order, string.Empty, group.Key,
+                    group.Sum(x => x.Line.SalesQty), string.Empty, null,
+                    PriceType.MultilineDiscSales, order.MultiLineDisc, cancellationToken);
+                foreach (var (line, _) in group)
+                {
+                    var gross = Math.Max(0m, line.LineAmount);
+                    var percent = Math.Clamp(agreement?.Percent1 ?? 0m, 0m, 100m);
+                    var discount = agreement == null ? 0m
+                        : percent > 0m ? gross * percent / 100m
+                        : Math.Min(gross, Math.Max(0m, agreement.Amount * line.SalesQty));
+                    line.MultiLnDisc = Math.Min(gross, decimal.Round(discount, 2, MidpointRounding.AwayFromZero));
+                    line.MultiLnPercent = gross > 0m
+                        ? decimal.Round(line.MultiLnDisc / gross * 100m, 4, MidpointRounding.AwayFromZero) : 0m;
+                }
+            }
+        }
+
         if (parameters?.PriceDiscSearchLineDisc != NoYes.No)
         {
             foreach (var line in lines)

@@ -16,6 +16,10 @@ public sealed class ReleasedProductListDto
     public decimal PurchasePriceQuantity { get; init; } = 1;
     public string SalesTaxItemGroupId { get; init; } = string.Empty;
     public string PurchaseTaxItemGroupId { get; init; } = string.Empty;
+    /// <summary>D365 sales line / multiline discount groups and total discount (InventTableModule, sales).</summary>
+    public string SalesLineDiscountGroup { get; init; } = string.Empty;
+    public string SalesMultilineDiscountGroup { get; init; } = string.Empty;
+    public bool SalesTotalDiscount { get; init; }
     public decimal CostPrice { get; init; }
     public string ItemGroupId { get; init; } = string.Empty;
     public string ModelGroupId { get; init; } = string.Empty;
@@ -57,6 +61,10 @@ public sealed class ReleasedProductCommercialAssignmentDto
     public decimal SalesPrice { get; init; }
     public decimal SalesPriceQuantity { get; init; } = 1;
     public string SalesTaxItemGroupId { get; init; } = string.Empty;
+    /// <summary>Null keeps the stored value (older clients do not send these).</summary>
+    public string? SalesLineDiscountGroup { get; init; }
+    public string? SalesMultilineDiscountGroup { get; init; }
+    public bool? SalesTotalDiscount { get; init; }
 }
 
 public sealed class CreateSharedProductDto

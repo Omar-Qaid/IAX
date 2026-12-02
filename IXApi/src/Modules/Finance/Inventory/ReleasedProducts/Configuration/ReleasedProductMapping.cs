@@ -28,7 +28,10 @@ public sealed record ReleasedProductMappingSource(
     decimal PurchaseToInventoryFactor = 0,
     decimal SalesToInventoryFactor = 0,
     ReleasedProductDefaultOrderSettingsDto? DefaultOrderSettings = null,
-    string ProductLifecycleStateId = "");
+    string ProductLifecycleStateId = "",
+    string SalesLineDiscountGroup = "",
+    string SalesMultilineDiscountGroup = "",
+    bool SalesTotalDiscount = false);
 
 public sealed class ReleasedProductMapping : IRegister
 {

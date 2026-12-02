@@ -15,10 +15,11 @@ Review date: 2026-12-02.
 |---|---|---|---|
 | 14 fields read by AR operations | ✅ | — | — |
 | `CreditLimitCheck` with customer `CreditMax` / `MandatoryCreditLimit` | ✅ | Credit limit checked at sales order confirmation (`SalesOrderConfirmationService`) — re-checked 2026-12-02 | — |
-| `CreditLimit` (decimal) | ❌ | D365 meaning not verified — do not implement until confirmed | — |
-| `PriceDiscJournalNamePrice`, `…LineDisc`, `…MultilineDisc`, `…TotalDisc` | ❌ | Trade agreement journals default their journal name by relation | Medium |
-| `PriceDiscSearchMultilineDisc`, `PriceDiscMandatory` | ❌ | Trade agreement search options | Low |
-| `InvoiceJournalName`, `PackingSlipJournalName`, `SalesOrderType`, `CustNumSeqGroup`, `DlvReasonId` | ❌ | Document defaults | Low |
+| `CreditLimit` (decimal) | 🔒 (2026-12-02) | Not a D365 CustParameters field; no operation reads it. Read-only; the API refuses a value other than 0. | — |
+| `PriceDiscJournalNamePrice`, `…LineDisc`, `…MultilineDisc`, `…TotalDisc` | 🔒 (2026-12-02) | Not D365 CustParameters fields (D365 keeps trade agreement journal defaults elsewhere). Read-only; the API refuses a value. | — |
+| `PriceDiscSearchMultilineDisc` | ✅ (2026-12-02) | Multiline discount implemented: lines whose items share a multiline discount group (new D365 field `InventTableModule.MultiLineDisc`, set on the released product) sum their quantity and take the `MultilineDiscSales` agreement; No switches the search off. | — |
+| `PriceDiscMandatory` | 🔒 (2026-12-02) | Meaning not verified; read-only, the API refuses Yes. | — |
+| `InvoiceJournalName`, `PackingSlipJournalName`, `CustNumSeqGroup`, `DlvReasonId` | 🔒 (2026-12-02) | Not D365 CustParameters fields; no operation reads them. Read-only; the API refuses a value. `SalesOrderType` is not exposed. | — |
 
 ## 2. Customer posting profiles (`CustLedger`, `CustLedgerAccounts`)
 
@@ -83,3 +84,11 @@ Review date: 2026-12-02.
 | Collections, credit card, direct debit / SEPA, bills of exchange, interest, Tax Accounting Management (TAM), ER format mappings, project, retail (MCR), `*_W` / `*_RU` / other localization fields | 🔒 | Out of basic scope. |
 
 Our fields that are **not** D365 `CustParameters` fields: `CreditLimit`, `PaymTermId`, `PaymMode`, `DlvMode`, `DlvReasonId`, `CurrencyCode`, `PriceDisc*`, `SalesOrderType`, `Reservation`, `TaxGroup`, `InvoiceJournalName`, `PackingSlipJournalName`, `CustNumSeqGroup`. In D365 these live in other tables (`SalesParameters.ORDERTYPE` / `RESERVATION`, `PriceParameters`, customer defaults). Moving them is a later alignment step.
+
+## 7. Item discount groups (released product, sales) — 2026-12-02
+
+| Field | Status | Note |
+|---|---|---|
+| `InventTableModule.LineDisc` | ✅ | Now editable on the released product (Sell: line discount group); line discount agreements by item group apply. |
+| `InventTableModule.MultiLineDisc` | ✅ | Added (migration `InventTableModuleMultiLineDisc`); multiline discount agreements apply. |
+| `InventTableModule.EndDisc` | ✅ | Now editable (total discount); the item counts toward the total discount. |

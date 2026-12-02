@@ -61,6 +61,39 @@ public sealed class SalesOrderConfirmationTests
         Assert.IsType<OkObjectResult>(await fixture.Controller.Post(1, new(), default));
     }
 
+    /// <summary>
+    /// D365 multiline discount: the item's multiline discount group selects the agreement, and the
+    /// AR parameter can switch the search off (the stored multiline discount is then kept).
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Multiline_discount_comes_from_the_item_group_agreement_when_the_search_is_on(bool searchOn)
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var line = await fixture.Db.Set<SalesLine>().SingleAsync();
+        line.MultiLnDisc = 0m;
+        fixture.Db.Set<InventTableModule>().Add(new InventTableModule {
+            RecId = 10, DataAreaId = "dat", ItemId = "ITEM-A",
+            ModuleType = ModuleInventPurchSales.Sales, MultiLineDisc = "ML"
+        });
+        fixture.Db.Set<PriceDiscTable>().Add(new PriceDiscTable {
+            RecId = 10, DataAreaId = "dat", Module = ModuleInventCustVend.Cust,
+            Relation = PriceType.MultilineDiscSales, AccountCode = PriceDiscPartyCodeType.All,
+            ItemCode = PriceDiscProductCodeType.GroupId, ItemRelation = "ML",
+            Currency = "SAR", Percent1 = 10m, UnitAppliesToAll = 1
+        });
+        fixture.Db.Set<CustParameters>().Add(new CustParameters { DataAreaId = "dat",
+            PriceDiscSearchMultilineDisc = searchOn ? NoYes.Yes : NoYes.No });
+        await fixture.Db.SaveChangesAsync();
+
+        var result = await new SalesOrderDiscountService(new TestUnitOfWork(fixture.Db), new TestCompany())
+            .RecalculateAsync(1, default);
+
+        Assert.Equal(SalesDiscountRecalculationStatus.Recalculated, result.Status);
+        Assert.Equal(searchOn ? decimal.Round(line.LineAmount * 0.10m, 2) : 0m, line.MultiLnDisc);
+    }
+
     [Fact]
     public async Task Percentage_charge_follows_line_net_and_zero_does_not_fall_back_to_rate()
     {

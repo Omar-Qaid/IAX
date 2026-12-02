@@ -15,6 +15,22 @@ import {
   type CustomerParametersRecord,
 } from '../api/customerParametersApi';
 
+/**
+ * Fields that are not D365 CustParameters fields and that no operation reads: read-only, and the
+ * API refuses a value (see the AR GAP-IMPLEMENTATION-SETTINGS.md).
+ */
+const unsupportedFields = new Set<string>([
+  'dlvReasonId',
+  'invoiceJournalName',
+  'packingSlipJournalName',
+  'custNumSeqGroup',
+  'priceDiscJournalNamePrice',
+  'priceDiscJournalNameLineDisc',
+  'priceDiscJournalNameMultilineDisc',
+  'priceDiscJournalNameTotalDisc',
+  'priceDiscMandatory',
+]);
+
 export function CustParametersPage(): React.ReactElement {
   const company = useCompanyStore((state) => state.currentCompany);
   return <CompanyParameters key={company} company={company} />;
@@ -67,6 +83,7 @@ function ParametersForm({
         name,
         label: t(`customerParameterSettings.fields.${name}`),
         type: 'text' as const,
+        disabled: unsupportedFields.has(name),
       }));
     return [
       {
@@ -78,6 +95,7 @@ function ParametersForm({
             name: 'creditLimit',
             label: t('customerParameterSettings.fields.creditLimit'),
             type: 'number',
+            disabled: true,
           },
           {
             name: 'taxOnPrepayment',
@@ -106,6 +124,7 @@ function ParametersForm({
             name,
             label: t(`customerParameterSettings.fields.${name}`),
             type: 'boolean' as const,
+            disabled: unsupportedFields.has(name),
           })),
           ...text(parameterTextFields.slice(11)),
         ],

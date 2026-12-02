@@ -20676,6 +20676,11 @@ namespace IAX.IXApi.Infrastructure.Migrations
                     b.Property<int>("ModuleType")
                         .HasColumnType("int");
 
+                    b.Property<string>("MultiLineDisc")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<decimal>("OverDeliveryPct")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");

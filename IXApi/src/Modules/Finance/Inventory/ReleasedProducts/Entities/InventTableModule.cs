@@ -60,6 +60,10 @@ namespace IAX.IXApi.Modules.Finance.Entities
         [StringLength(FieldLengths.LineDisc)]
         public string LineDisc { get; set; } = string.Empty; // Item discount group string link
 
+        /// <summary>D365 MultiLineDisc: the item multiline discount group (sales module).</summary>
+        [StringLength(FieldLengths.LineDisc)]
+        public string MultiLineDisc { get; set; } = string.Empty;
+
         [Required]
         [StringLength(FieldLengths.TaxItemGroupId)]
         public string TaxItemGroupId { get; set; } = string.Empty;

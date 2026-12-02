@@ -290,6 +290,11 @@ public sealed class ReleasedProductListService : BaseService<ReleasedItem>, IRel
             var taxGroups = new[] { commercial.PurchaseTaxItemGroupId.Trim(), commercial.SalesTaxItemGroupId.Trim() }.Where(x => x.Length > 0).Distinct().ToList();
             if (taxGroups.Count > 0 && await Db.Set<TaxItemGroupHeading>().CountAsync(x => x.DataAreaId == companyId && taxGroups.Contains(x.TaxItemGroup), ct) != taxGroups.Count)
                 return (null, "Purchase and sales item tax groups must reference existing setup records.");
+            // D365: an item's sales discount groups are price/discount groups of the item (Invent) module.
+            foreach (var (group, type, label) in new[] { (commercial.SalesLineDiscountGroup, PriceType.LineDiscSales, "line discount"), (commercial.SalesMultilineDiscountGroup, PriceType.MultilineDiscSales, "multiline discount") })
+                if (!string.IsNullOrWhiteSpace(group) && !await Db.Set<IAX.IXApi.Modules.Finance.AccountsReceivable.PriceDiscGroup>().AnyAsync(x => x.DataAreaId == companyId
+                        && x.GroupId == group.Trim() && x.Module == ModuleInventCustVend.Invent && x.Type == type, ct))
+                    return (null, $"The item {label} group '{group.Trim()}' does not exist.");
         }
         if (input.DefaultOrderSettings is not null)
         {
@@ -326,6 +331,10 @@ public sealed class ReleasedProductListService : BaseService<ReleasedItem>, IRel
             var commercial = input.Commercial;
             SetCommercial(modules, ModuleInventPurchSales.Purchase, commercial.PurchasePrice, commercial.PurchasePriceQuantity, commercial.PurchaseTaxItemGroupId);
             SetCommercial(modules, ModuleInventPurchSales.Sales, commercial.SalesPrice, commercial.SalesPriceQuantity, commercial.SalesTaxItemGroupId);
+            var sales = modules.Single(x => x.ModuleType == ModuleInventPurchSales.Sales);
+            if (commercial.SalesLineDiscountGroup is not null) sales.LineDisc = commercial.SalesLineDiscountGroup.Trim();
+            if (commercial.SalesMultilineDiscountGroup is not null) sales.MultiLineDisc = commercial.SalesMultilineDiscountGroup.Trim();
+            if (commercial.SalesTotalDiscount is not null) sales.EndDisc = commercial.SalesTotalDiscount.Value ? NoYes.Yes : NoYes.No;
         }
         await ApplyItemGroupTaxDefaultsAsync(modules, companyId, item.ItemId, ct);
         if (input.DefaultOrderSettings is not null)
@@ -736,7 +745,10 @@ public sealed class ReleasedProductListService : BaseService<ReleasedItem>, IRel
                 ConversionFactor(conversions, unitRows, x.ProductRecId, Unit(modules, x.ItemId, ModuleInventPurchSales.Purchase), Unit(modules, x.ItemId, ModuleInventPurchSales.Inventory)),
                 ConversionFactor(conversions, unitRows, x.ProductRecId, Unit(modules, x.ItemId, ModuleInventPurchSales.Sales), Unit(modules, x.ItemId, ModuleInventPurchSales.Inventory)),
                 OrderSettings(x.ItemId, purchaseSetups, salesSetups, inventorySetups, supplyTypes, defaultDimensions),
-                x.ProductLifecycleStateId))
+                x.ProductLifecycleStateId,
+                Module(modules, x.ItemId, ModuleInventPurchSales.Sales)?.LineDisc ?? string.Empty,
+                Module(modules, x.ItemId, ModuleInventPurchSales.Sales)?.MultiLineDisc ?? string.Empty,
+                Module(modules, x.ItemId, ModuleInventPurchSales.Sales)?.EndDisc == NoYes.Yes))
             .Adapt<List<ReleasedProductListDto>>();
     }
 

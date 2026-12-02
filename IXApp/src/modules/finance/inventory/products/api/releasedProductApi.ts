@@ -16,6 +16,10 @@ export interface ReleasedProductRecord {
   purchasePriceQuantity: number;
   salesTaxItemGroupId: string;
   purchaseTaxItemGroupId: string;
+  /** D365 sales line / multiline discount group and total discount (InventTableModule, sales). */
+  salesLineDiscountGroup: string;
+  salesMultilineDiscountGroup: string;
+  salesTotalDiscount: boolean;
   costPrice: number;
   itemGroupId: string;
   modelGroupId: string;
@@ -52,6 +56,9 @@ export interface ReleasedProductCommercialAssignment {
   salesPrice: number;
   salesPriceQuantity: number;
   salesTaxItemGroupId: string;
+  salesLineDiscountGroup?: string;
+  salesMultilineDiscountGroup?: string;
+  salesTotalDiscount?: boolean;
 }
 
 export interface CreateSharedProductInput {
