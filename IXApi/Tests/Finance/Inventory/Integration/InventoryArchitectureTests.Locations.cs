@@ -134,7 +134,7 @@ public sealed partial class InventoryArchitectureTests
         var service = new InventParametersService(new TestUnitOfWork(db), identity);
 
         var invalidWarehouse = await service.SaveAsync(new InventParametersDto { DefaultUnitId = "pcs", MultiSiteDefaultInventSiteId = "JED", MultiSiteDefaultInventLocationId = "WRONG" });
-        Assert.Contains("must belong", invalidWarehouse.Error);
+        Assert.Contains("multisite activation", invalidWarehouse.Error);
         var invalidJournal = await service.SaveAsync(new InventParametersDto { MovementJournalNameId = "COUNT" });
         Assert.Contains("does not exist for Movement", invalidJournal.Error);
         var orderedReservation = await service.SaveAsync(new InventParametersDto { ReserveOnOrdered = true });
@@ -142,12 +142,11 @@ public sealed partial class InventoryArchitectureTests
 
         var saved = await service.SaveAsync(new InventParametersDto
         {
-            DefaultUnitId = "pcs", MultiSiteDefaultInventSiteId = "jed", MultiSiteDefaultInventLocationId = "main",
+            DefaultUnitId = "pcs",
             MovementJournalNameId = " mov ", CountJournalNameId = " count ", MandatoryItemTaxGroup = true,
         });
         Assert.Null(saved.Error);
-        Assert.Equal("JED", saved.Value!.MultiSiteDefaultInventSiteId);
-        Assert.Equal("MAIN", saved.Value.MultiSiteDefaultInventLocationId);
+        Assert.Equal("", saved.Value!.MultiSiteDefaultInventSiteId);
         Assert.Equal("MOV", saved.Value.MovementJournalNameId);
         Assert.Equal("COUNT", saved.Value.CountJournalNameId);
         Assert.False(saved.Value.ReserveOnOrdered);

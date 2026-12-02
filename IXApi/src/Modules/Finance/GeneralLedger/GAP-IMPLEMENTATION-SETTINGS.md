@@ -17,10 +17,10 @@ outside its own CRUD service, DTOs, seeders and validators; key findings were co
 | Journal type, voucher series, new voucher, number allocation at posting, fixed offset account, offset account type, currency, fixed rate, detail level, amounts include sales tax | ✅ | Read by journal entry and posting | — |
 | `OffsetLedgerDimension` (offset account), `DefaultDimension` | ✅ | New lines default the offset account and dimensions (re-checked 2026-12-02: the first scan matched the commented-out navigation properties) | — |
 | `ApproveActive`, `ApproveGroupId` | 🔒 (2026-12-02) | Approval groups need D365 user groups (System administration), which do not exist. Fields are read-only on the journal names page; posting and the setup check **refuse** a journal whose name has Approval active. Workflow approval status is now also enforced at posting. | — |
-| `DelayTaxCalculation` | ❌ | Tax calculated once at posting instead of per line | Low |
+| `DelayTaxCalculation` | 🔒 | Not exposed by the API or any page; stays No (journal tax is refused anyway). | — |
 | `TaxHideAmountFields` | ❌ | UI only: hide the tax amount fields on journal lines | Low |
-| `RemoveLineAfterPosting` | ❌ | Lines that fail posting are moved to a new journal | Low |
-| `EndBalanceControl` | ❌ | Check the journal end balance against the offset | Low |
+| `RemoveLineAfterPosting` | 🔒 | Not exposed; stays No (a journal posts all lines or none). | — |
+| `EndBalanceControl` | 🔒 | Not exposed; posting already requires every voucher to balance. | — |
 | `WorkflowApproval` | 🔒 | Workflow approval engine — out of basic scope | — |
 | `IsAdvancedPayment`, `LedgerJournalFeePosting`, `TaxBookTypeJournal` | 🔒 | Advance payment / fee / tax book localisations | — |
 
@@ -57,9 +57,9 @@ outside its own CRUD service, DTOs, seeders and validators; key findings were co
 |---|---|---|---|
 | Tax code values, ledger posting group, tax groups / item tax groups | ✅ | Tax is resolved and posted | — |
 | `TaxRoundOff`, `TaxRoundOffType` | ⚠️ (2026-12-02) | 0.01 normal rounding (the D365 default) is calculated; any other precision or type is **refused at posting by name** instead of posting a wrong amount. Per-code rounding is not calculated. | Low |
-| `TaxGroupRounding` (group) | ❌ | Round tax by group total instead of per line | Medium |
-| `TaxReverseOnCashDisc` (group) | ❌ | Cash discount also reverses the tax on the discount | Medium |
-| `TaxIncludeInTax`, `NegativeTax` | ❌ | Tax on tax; allow negative tax amounts | Low |
+| `TaxGroupRounding` (group) | ⚠️ (2026-12-02) | Only None (per-line rounding) is calculated; any other value is **refused at posting by name**. | Low |
+| `TaxReverseOnCashDisc` (group) | ⚠️ (2026-12-02) | Not calculated; Yes is **refused at posting by name**. | Medium |
+| `TaxIncludeInTax`, `NegativeTax` | ✅ / ⚠️ (2026-12-02) | `NegativeTax` enforced: a negative rate posts only on a code that allows it. `TaxIncludeInTax` = Yes is refused at posting by name. | — |
 | `UnrealizedTax` | 🔒 | Conditional sales tax | — |
 | `RepField*`, `*_W`, `TaxPackagingTax`, Intrastat, EU sales list | 🔒 | Tax reporting codes / localisation | — |
 

@@ -61,7 +61,8 @@ public sealed partial class InventoryCycleTests
             (x => x.TaxLimitBase = TaxLimitBase.Line, "has a Line tax limit"),
             (x => x.TaxOnTax = "OTHER", "is compounded on tax code 'OTHER'"),
             (x => x.TaxRoundOff = 1m, "only 0.01 normal rounding is calculated"),
-            (x => x.TaxRoundOffType = RoundingType.RoundUp, "only 0.01 normal rounding is calculated")
+            (x => x.TaxRoundOffType = RoundingType.RoundUp, "only 0.01 normal rounding is calculated"),
+            (x => x.TaxIncludeInTax = NoYes.Yes, "includes tax in tax")
         })
         {
             await using var fixture = await Fixture.CreateAsync();
@@ -88,5 +89,35 @@ public sealed partial class InventoryCycleTests
             new VendorInvoicePostDto("INV-1", new DateTime(2026, 10, 29), [new(line.RecId, 100)]), default)).StatusCode);
         // 5000 net at 15% of net.
         Assert.Equal(750m, (await db.Set<TaxTrans>().SingleAsync()).TaxAmount);
+    }
+
+    [Fact]
+    public async Task A_negative_rate_needs_the_code_to_allow_negative_tax()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var db = fixture.Db;
+        var (invoices, po, line) = await ReceivedOrderForTaxAsync(db, _ => { });
+        (await db.Set<TaxData>().SingleAsync()).TaxValue = -5m;
+        await db.SaveChangesAsync();
+        var refused = await invoices.PostAsync(po.RecId, new VendorInvoicePostDto("INV-1", new DateTime(2026, 10, 29), [new(line.RecId, 100)]), default);
+        Assert.Equal(422, refused.StatusCode);
+        Assert.Contains("does not allow a negative sales tax percentage", refused.Message);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Uncalculated_sales_tax_group_options_are_refused_by_name(bool groupRounding)
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var db = fixture.Db;
+        var (invoices, po, line) = await ReceivedOrderForTaxAsync(db, _ => { });
+        db.Add(new TaxGroupHeading { DataAreaId = "dat", TaxGroup = "VAT15",
+            TaxGroupRounding = groupRounding ? TaxGroupRounding.RoundUp : TaxGroupRounding.None,
+            TaxReverseOnCashDisc = groupRounding ? NoYes.No : NoYes.Yes });
+        await db.SaveChangesAsync();
+        var refused = await invoices.PostAsync(po.RecId, new VendorInvoicePostDto("INV-1", new DateTime(2026, 10, 29), [new(line.RecId, 100)]), default);
+        Assert.Equal(422, refused.StatusCode);
+        Assert.Contains(groupRounding ? "rounds by group" : "reverses tax on cash discount", refused.Message);
     }
 }

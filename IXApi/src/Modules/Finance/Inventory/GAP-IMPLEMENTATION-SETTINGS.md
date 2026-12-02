@@ -43,7 +43,7 @@ Review date: 2026-12-02.
 | Discount (sales / purchase) | ❌ | Separate discount posting needs the AR/AP discount-posting parameter |
 | Fixed receipt price profit/loss, purchase price variance | ❌ | Depends on Fixed receipt price |
 | Fixed asset receipt, inter-unit, standard cost variance rows | 🔒 | Read-only on the page |
-| Item group `TaxItemGroupIdSales`, `TaxItemGroupIdPurch` | ❌ | Should default to released products assigned to the group — Medium |
+| Item group `TaxItemGroupIdSales`, `TaxItemGroupIdPurch` | ✅ (2026-12-02) | Default the released product's empty sales/purchase item sales tax group when the item group is set; a chosen value is never overwritten. | — |
 | Item group `RevRecRevenueType` | 🔒 | Revenue recognition |
 
 ## 3. Inventory parameters (`InventParameters`)
@@ -52,8 +52,8 @@ Review date: 2026-12-02.
 |---|---|---|---|
 | `DefaultUnitId` | ✅ | — | — |
 | `MovementJournalNameId`, `LossProfitJournalNameId`, `TransferJournalNameId`, `CountJournalNameId` | ✅ (2026-12-02) | New journals default their name by type (API `JournalType`, lookups `DefaultJournalNames`, movement create dialog). Other journal pages still to use it. | — |
-| `MultiSiteDefaultInventSiteId`, `MultiSiteDefaultInventLocationId` | ❌ | Default site/warehouse on new documents | Medium |
-| `MandatoryItemTaxGroup` | ❌ | Released product requires item sales tax groups | Medium |
+| `MultiSiteDefaultInventSiteId`, `MultiSiteDefaultInventLocationId` | 🔒 (2026-12-02) | In D365 these hold the values chosen at multisite activation; they are **not** document defaults (documents take site/warehouse from the item default order settings and the customer). Read-only on the page; the API refuses a change. | — |
+| `MandatoryItemTaxGroup` | ✅ (2026-12-02) | Released product save refuses a missing sales/purchase item sales tax group when Yes. | — |
 | `ReserveOnOrdered` | 🔒 | Reservation against ordered supply — refused | — |
 
 ## 4. Inventory journal names (`InventJournalName`)
@@ -73,3 +73,13 @@ Review date: 2026-12-02.
 4. ~~Item sales reservation as the D365 enum~~ — done 2026-12-02 (Retail, read-only).
 6. Fixed receipt price (with its posting accounts) — only if confirmed in scope.
 7. Reservation ordering (FIFO/FEFO date-controlled) — only if confirmed in scope (needs batch expiry data).
+
+## Default order settings (`InventItemSalesSetup`, `InventItemPurchSetup`, `InventItemInventSetup`) — 2026-12-02
+
+| Field | Status | Note |
+|---|---|---|
+| `Stopped` (default row) | ✅ | `ProductLifecyclePolicy.ValidateAsync` refuses a stopped item for that process (sales lines, packing slip, picking, inventory journals, transfer orders, purchase lines). A site-specific row does not stop the item. |
+| `InventDimIdDefault` (default site / warehouse) | ⚠️ | Validated on the released product; not yet copied to new order lines. The D365 precedence between the order header and the item default must be confirmed first. |
+| `LowestQty`, `HighestQty`, `MultipleQty`, `StandardQty` | ❌ | Validated on save; not checked on order lines. Whether D365 treats min/max as an error or a warning must be confirmed. |
+| `MandatoryInventSite`, `MandatoryInventLocation`, `Override` | ❌ | Site-specific order settings; not applied. |
+| `LeadTime`, `CalendarDays`, ATP fields | 🔒 | Delivery date control / ATP — out of basic scope. |

@@ -61,6 +61,8 @@ export function InventParametersPage(): React.ReactElement {
             name: 'multiSiteDefaultInventSiteId',
             label: t('inventParameters.fields.defaultSite', 'Default site'),
             type: 'select',
+            // D365: multisite activation value, not a document default.
+            disabled: true,
             options: [
               { value: '', label: '' },
               ...(lookups.data?.sites.map((x) => option(x.id, x.name)) ?? []),
@@ -70,6 +72,7 @@ export function InventParametersPage(): React.ReactElement {
             name: 'multiSiteDefaultInventLocationId',
             label: t('inventParameters.fields.defaultWarehouse', 'Default warehouse'),
             type: 'select',
+            disabled: true,
             options: [
               { value: '', label: '' },
               ...(lookups.data?.warehouses.map((x) => option(x.id, x.name, ` (${x.siteId})`)) ??

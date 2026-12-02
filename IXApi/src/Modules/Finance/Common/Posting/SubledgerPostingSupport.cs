@@ -399,6 +399,26 @@ internal sealed class SubledgerPostingSupport(DbContext db)
             .Where(x => x.Row != null)
             .Select(x => (x.Code, exempt.Contains(x.Code) ? 0m : x.Row!.TaxValue)).ToList();
         await RefuseUncalculatedTaxOriginAsync(area, applicable.Select(x => x.Code).ToList(), ct);
+        // D365 "Allow negative sales tax percentage" (TaxTable.NegativeTax): a negative rate is only
+        // valid on a code that allows it.
+        var negative = applicable.Where(x => x.Item2 < 0).Select(x => x.Code).ToList();
+        if (negative.Count > 0)
+        {
+            var allowed = await db.Set<TaxTable>().AsNoTracking()
+                .Where(x => x.DataAreaId == area && negative.Contains(x.TaxCode) && x.NegativeTax == NoYes.Yes)
+                .Select(x => x.TaxCode).ToListAsync(ct);
+            var refused = negative.Except(allowed).FirstOrDefault();
+            if (refused != null)
+                throw new SubledgerPostingException($"Tax code '{refused}' has a negative rate, and the code does not allow a negative sales tax percentage.");
+        }
+        // Sales tax group options that change the amount are not calculated; refuse them by name.
+        var heading = await db.Set<TaxGroupHeading>().AsNoTracking()
+            .Where(x => x.DataAreaId == area && x.TaxGroup == taxGroup)
+            .Select(x => new { x.TaxGroupRounding, x.TaxReverseOnCashDisc }).FirstOrDefaultAsync(ct);
+        if (heading?.TaxGroupRounding is { } rounding && rounding != TaxGroupRounding.None)
+            throw new SubledgerPostingException($"Sales tax group '{taxGroup}' rounds by group ({rounding}), and only per-line 0.01 rounding is calculated.");
+        if (heading?.TaxReverseOnCashDisc == NoYes.Yes)
+            throw new SubledgerPostingException($"Sales tax group '{taxGroup}' reverses tax on cash discount, which is not calculated.");
         return applicable;
     }
 
@@ -414,7 +434,7 @@ internal sealed class SubledgerPostingSupport(DbContext db)
         if (codes.Count == 0) return;
         var configured = await db.Set<TaxTable>().AsNoTracking()
             .Where(x => x.DataAreaId == area && codes.Contains(x.TaxCode))
-            .Select(x => new { x.TaxCode, x.TaxBase, x.TaxCalcMethod, x.TaxLimitBase, x.TaxOnTax, x.TaxRoundOff, x.TaxRoundOffType })
+            .Select(x => new { x.TaxCode, x.TaxBase, x.TaxCalcMethod, x.TaxLimitBase, x.TaxOnTax, x.TaxRoundOff, x.TaxRoundOffType, x.TaxIncludeInTax })
             .ToListAsync(ct);
         foreach (var row in configured)
         {
@@ -432,6 +452,8 @@ internal sealed class SubledgerPostingSupport(DbContext db)
             if (row.TaxRoundOff is not (0m or 0.01m) || row.TaxRoundOffType != RoundingType.None)
                 throw new SubledgerPostingException($"Tax code '{row.TaxCode}' rounds to {row.TaxRoundOff} ({row.TaxRoundOffType}), "
                     + "and only 0.01 normal rounding is calculated.");
+            if (row.TaxIncludeInTax == NoYes.Yes)
+                throw new SubledgerPostingException($"Tax code '{row.TaxCode}' includes tax in tax, which is not calculated.");
             if (!string.IsNullOrWhiteSpace(row.TaxOnTax))
                 throw new SubledgerPostingException($"Tax code '{row.TaxCode}' is compounded on tax code "
                     + $"'{row.TaxOnTax}', and tax on tax is not calculated.");

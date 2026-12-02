@@ -149,6 +149,13 @@ public sealed class InventParametersService : BaseService<InventParametersEntity
         input.LossProfitJournalNameId = input.LossProfitJournalNameId.Trim().ToUpperInvariant();
         input.TransferJournalNameId = input.TransferJournalNameId.Trim().ToUpperInvariant();
         input.CountJournalNameId = input.CountJournalNameId.Trim().ToUpperInvariant();
+        // D365 MultiSiteDefaultInventSiteId / MultiSiteDefaultInventLocationId hold the values chosen at
+        // multisite activation; they are not document defaults (documents take site and warehouse from
+        // the item order settings and the customer). Read-only: a change is refused.
+        var current = await Db.Set<InventParameters>().AsNoTracking().SingleOrDefaultAsync(x => x.DataAreaId == companyId, ct);
+        if (!string.Equals(input.MultiSiteDefaultInventSiteId, current?.MultiSiteDefaultInventSiteId ?? string.Empty, StringComparison.OrdinalIgnoreCase)
+            || !string.Equals(input.MultiSiteDefaultInventLocationId, current?.MultiSiteDefaultInventLocationId ?? string.Empty, StringComparison.OrdinalIgnoreCase))
+            return (null, "Default site and warehouse are the multisite activation values in D365, not document defaults; they are read-only.");
         if (input.DefaultUnitId.Length > 0 && !await Db.Set<UnitOfMeasure>().AnyAsync(x => x.Symbol == input.DefaultUnitId, ct)) return (null, "Default unit was not found.");
         if (input.MultiSiteDefaultInventSiteId.Length > 0 && !await Db.Set<InventSite>().AnyAsync(x => x.DataAreaId == companyId && x.SiteId == input.MultiSiteDefaultInventSiteId, ct)) return (null, "Default site was not found in the selected company.");
         if (input.MultiSiteDefaultInventLocationId.Length > 0 && !await Db.Set<InventLocation>().AnyAsync(x => x.DataAreaId == companyId && x.InventLocationId == input.MultiSiteDefaultInventLocationId && x.InventSiteId == input.MultiSiteDefaultInventSiteId, ct)) return (null, "Default warehouse must belong to the default site in the selected company.");
