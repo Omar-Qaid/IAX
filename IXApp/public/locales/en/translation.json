@@ -9,6 +9,7 @@
     "invalidCreditLimit": "Enter a valid credit limit.",
     "fields": {
       "postingProfile": "Customer posting profile",
+      "autoSettle": "Automatic settlement",
       "mandatoryTaxGroup": "Sales tax group mandatory",
       "prepaymentPostingProfile": "Prepayment posting profile",
       "taxOnPrepayment": "Sales tax on prepayments",

@@ -909,13 +909,14 @@ public sealed class ReleasedProductListService : BaseService<ReleasedItem>, IRel
         {
             DefaultOrderType = supplyRows.FirstOrDefault(x => x.ItemId == itemId)?.DefaultOrderType ?? 1,
             Purchase = ToOrderSettings(purchase?.InventDimIdDefault, purchase?.StandardQty, purchase?.LowestQty, purchase?.HighestQty, purchase?.MultipleQty, purchase?.LeadTime, purchase?.Stopped, dimensions),
-            Sales = ToOrderSettings(sales?.InventDimIdDefault, sales?.StandardQty, sales?.LowestQty, sales?.HighestQty, sales?.MultipleQty, sales?.LeadTime, sales?.Stopped, dimensions),
+            Sales = ToOrderSettings(sales?.InventDimIdDefault, sales?.StandardQty, sales?.LowestQty, sales?.HighestQty, sales?.MultipleQty, sales?.LeadTime, sales?.Stopped, dimensions, sales?.MandatoryInventSite, sales?.MandatoryInventLocation),
             Inventory = ToOrderSettings(inventory?.InventDimIdDefault, inventory?.StandardQty, inventory?.LowestQty, inventory?.HighestQty, inventory?.MultipleQty, inventory?.LeadTime, inventory?.Stopped, dimensions),
         };
     }
 
     private static ReleasedProductOrderModuleSettingsDto ToOrderSettings(string? dimensionId, decimal? standard, decimal? minimum,
-        decimal? maximum, decimal? multiple, int? leadTime, int? stopped, Dictionary<string, InventDim> dimensions)
+        decimal? maximum, decimal? multiple, int? leadTime, int? stopped, Dictionary<string, InventDim> dimensions,
+        int? mandatorySite = null, int? mandatoryWarehouse = null)
     {
         var dimension = !string.IsNullOrWhiteSpace(dimensionId) && dimensions.TryGetValue(dimensionId, out var value) ? value : null;
         return new ReleasedProductOrderModuleSettingsDto
@@ -923,6 +924,7 @@ public sealed class ReleasedProductListService : BaseService<ReleasedItem>, IRel
             SiteId = dimension?.InventSiteId ?? string.Empty, WarehouseId = dimension?.InventLocationId ?? string.Empty,
             StandardQuantity = standard ?? 0, MinimumQuantity = minimum ?? 0, MaximumQuantity = maximum ?? 0,
             MultipleQuantity = multiple ?? 0, LeadTimeDays = leadTime ?? 0, Stopped = stopped == 1,
+            MandatorySite = mandatorySite == 1, MandatoryWarehouse = mandatoryWarehouse == 1,
         };
     }
 
@@ -986,6 +988,7 @@ public sealed class ReleasedProductListService : BaseService<ReleasedItem>, IRel
         row.InventDimIdDefault = dimensionId; row.StandardQty = settings.StandardQuantity; row.MultipleQty = settings.MultipleQuantity;
         row.LowestQty = settings.MinimumQuantity; row.HighestQty = settings.MaximumQuantity > 0 ? settings.MaximumQuantity : null;
         row.LeadTime = settings.LeadTimeDays; row.Stopped = settings.Stopped ? 1 : 0;
+        row.MandatoryInventSite = settings.MandatorySite ? 1 : 0; row.MandatoryInventLocation = settings.MandatoryWarehouse ? 1 : 0;
     }
     private static void ApplyOrderModule(InventItemInventSetup row, string? dimensionId, ReleasedProductOrderModuleSettingsDto settings)
     {

@@ -29,6 +29,7 @@ export const parameterBooleanFields = [
   'priceDiscSearchTotalDisc',
   'priceDiscMandatory',
   'mandatoryTaxGroup',
+  'autoSettle',
 ] as const;
 export interface CustomerParametersRecord extends Record<string, unknown> {
   recId: number;

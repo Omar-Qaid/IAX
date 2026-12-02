@@ -28,7 +28,7 @@ outside its own CRUD service, DTOs, seeders and validators; key findings were co
 
 | Item | Status | Note |
 |---|---|---|
-| Enum values | ⚠️ in progress | Corrected to the D365 platform values (Bank = **6**, Fixed assets = 5, RU types 12–15), confirmed against the AOT. Migration `LedgerJournalACTypeD365Values` rewrites the 11 stored columns. Pending: full test run, apply to databases. |
+| Enum values | ✅ (2026-12-02) | D365 platform values (Bank = **6**, Fixed assets = 5, RU types 12–15), confirmed against the AOT; migration `LedgerJournalACTypeD365Values` applied. |
 
 ## 3. General ledger parameters (`LedgerParameters`)
 
@@ -48,7 +48,7 @@ outside its own CRUD service, DTOs, seeders and validators; key findings were co
 | `RoundOffSales`, `RoundOffTypeSales` | ⚠️ (2026-12-02) | 0 or 0.01 with Ordinary (the D365 default, identical to the implemented 0.01 rounding) is accepted; any other rule or method (RoundOffType: Ordinary 0 / RoundDown 1 / RoundUp 2) is **refused by the currency API by name** — the round-off total and its round-off posting are not implemented. Method fields read-only. | Low |
 | `RoundOffPurch`, `RoundOffTypePurch` | ⚠️ (2026-12-02) | 0 or 0.01 with Ordinary (the D365 default, identical to the implemented 0.01 rounding) is accepted; any other rule or method (RoundOffType: Ordinary 0 / RoundDown 1 / RoundUp 2) is **refused by the currency API by name** — the round-off total and its round-off posting are not implemented. Method fields read-only. | Low |
 | `RoundOffPrice`, `RoundOffTypePrice` | ⚠️ (2026-12-02) | 0 or 0.01 with Ordinary (the D365 default, identical to the implemented 0.01 rounding) is accepted; any other rule or method (RoundOffType: Ordinary 0 / RoundDown 1 / RoundUp 2) is **refused by the currency API by name** — the round-off total and its round-off posting are not implemented. Method fields read-only. | Low |
-| `CurrencyCodeIso` | ❌ | Reporting / bank files only | Low |
+| `CurrencyCodeIso` | 🔒 | Used by bank files / reporting only (out of basic scope); stored and required on the currency page. | — |
 | `IsEuro`, `LtmRoundOff*` | 🔒 | EMU triangulation / localisation; `LtmRoundOff*` read-only and refused unless 0 / Ordinary | — |
 
 ## 5. Sales tax (`TaxTable`, `TaxGroupHeading`) — shared setup

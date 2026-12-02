@@ -184,6 +184,8 @@ export function EcoResProductDetailsPage(): React.ReactElement {
         salesStandardQuantity: product.defaultOrderSettings.sales.standardQuantity,
         salesLeadTimeDays: product.defaultOrderSettings.sales.leadTimeDays,
         salesStopped: product.defaultOrderSettings.sales.stopped,
+        salesMandatorySite: Boolean(product.defaultOrderSettings.sales.mandatorySite),
+        salesMandatoryWarehouse: Boolean(product.defaultOrderSettings.sales.mandatoryWarehouse),
         inventoryDefaultSiteId: product.defaultOrderSettings.inventory.siteId,
         inventoryDefaultWarehouseId: product.defaultOrderSettings.inventory.warehouseId,
         inventoryMinimumQuantity: product.defaultOrderSettings.inventory.minimumQuantity,
@@ -244,6 +246,8 @@ export function EcoResProductDetailsPage(): React.ReactElement {
             standardQuantity: Number(values.salesStandardQuantity ?? 0),
             leadTimeDays: Number(values.salesLeadTimeDays ?? 0),
             stopped: Boolean(values.salesStopped),
+            mandatorySite: Boolean(values.salesMandatorySite),
+            mandatoryWarehouse: Boolean(values.salesMandatoryWarehouse),
           },
           inventory: {
             siteId: String(values.inventoryDefaultSiteId ?? ''),
@@ -652,6 +656,16 @@ export function EcoResProductDetailsPage(): React.ReactElement {
                 {
                   name: 'salesStopped',
                   label: t('releasedProduct.fields.stopped', 'Stopped'),
+                  type: 'boolean',
+                },
+                {
+                  name: 'salesMandatorySite',
+                  label: t('releasedProduct.fields.mandatorySite', 'Mandatory site'),
+                  type: 'boolean',
+                },
+                {
+                  name: 'salesMandatoryWarehouse',
+                  label: t('releasedProduct.fields.mandatoryWarehouse', 'Mandatory warehouse'),
                   type: 'boolean',
                 },
               ],

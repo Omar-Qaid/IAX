@@ -20,6 +20,7 @@ import type { ColumnDef } from '@shared/components/data-grid/types';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { custPaymentApi } from '../api/custPaymentApi';
+import { customerParametersApi } from '../../setup/api/customerParametersApi';
 import { custOpenTransApi, type CustOpenTransRow } from '../../settlement/api/custOpenTransApi';
 import { customerPaymentQueryKeys } from '../../queries/accountsReceivableQueryKeys';
 
@@ -52,6 +53,13 @@ export function CustPaymentJournalDialog({
   const [amount, setAmount] = useState('');
   const [paymentDate, setPaymentDate] = useState(dateToday);
   const [settleAutomatically, setSettleAutomatically] = useState(true);
+  // D365 AutoSettle: the AR parameter is the default for a new payment.
+  const parametersQuery = useQuery({
+    queryKey: ['accounts-receivable', 'customer-parameters', company],
+    queryFn: ({ signal }) => customerParametersApi.get(company, signal),
+  });
+  const autoSettleDefault = parametersQuery.data ? parametersQuery.data.autoSettle !== 0 : true;
+  useEffect(() => setSettleAutomatically(autoSettleDefault), [autoSettleDefault]);
   const [prepayment, setPrepayment] = useState(false);
   const [settleInvoiceId, setSettleInvoiceId] = useState('');
   const [posting, setPosting] = useState(false);

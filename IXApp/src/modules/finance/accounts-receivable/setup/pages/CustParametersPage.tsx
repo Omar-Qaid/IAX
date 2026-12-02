@@ -110,6 +110,11 @@ function ParametersForm({
         fields: [
           ...text(parameterTextFields.slice(7, 11)),
           {
+            name: 'autoSettle',
+            label: t('customerParameterSettings.fields.autoSettle', 'Automatic settlement'),
+            type: 'boolean',
+          },
+          {
             name: 'mandatoryTaxGroup',
             label: t('customerParameterSettings.fields.mandatoryTaxGroup', 'Sales tax group mandatory'),
             type: 'boolean',

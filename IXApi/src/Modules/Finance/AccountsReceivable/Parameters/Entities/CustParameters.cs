@@ -23,6 +23,12 @@ namespace IAX.IXApi.Modules.Finance.AccountsReceivable
         /// <summary>D365 MandatoryTaxGroup: a customer invoice line must carry a sales tax group.</summary>
         public NoYes MandatoryTaxGroup { get; set; }
 
+        /// <summary>
+        /// D365 AutoSettle: a payment settles the customer's open transactions when it is posted. Yes
+        /// is the stored default here because payments settled automatically before this field existed.
+        /// </summary>
+        public NoYes AutoSettle { get; set; } = NoYes.Yes;
+
         [Column(TypeName = "decimal(32, 6)")]
         public decimal CreditLimit { get; set; }
 

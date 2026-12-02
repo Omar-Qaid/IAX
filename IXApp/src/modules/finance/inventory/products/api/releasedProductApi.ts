@@ -104,6 +104,9 @@ export interface ReleasedProductOrderModuleSettings {
   multipleQuantity: number;
   leadTimeDays: number;
   stopped: boolean;
+  /** D365 mandatory site / warehouse (sales lines must use the default). */
+  mandatorySite?: boolean;
+  mandatoryWarehouse?: boolean;
 }
 export interface ReleasedProductDefaultOrderSettings {
   defaultOrderType: number;

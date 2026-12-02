@@ -77,7 +77,7 @@ Review date: 2026-12-02.
 |---|---|---|
 | `POSTINGPROFILE` | ✅ | Our `CustPostingProfile` renamed to the D365 name `PostingProfile` (migration `ParametersPostingProfileD365Name`, a column rename — data kept). |
 | `MANDATORYTAXGROUP` | ✅ (2026-12-02) | Added. Yes: a sales order or free text invoice line without a sales tax group is refused at posting (`SubledgerPostingSupport.RequireTaxGroupAsync`). Editable on the customer parameters page. |
-| `AUTOSETTLE` | ❌ | Payments today settle open invoices unless the request says on-account (D365 behaviour with AutoSettle = Yes). Making it follow the parameter changes every payment default; needs a decision on the migration default. |
+| `AUTOSETTLE` | ✅ (2026-12-02) | Added as D365 `AutoSettle`. A customer payment that does not say whether to settle follows the parameter (Yes: settles open invoices; No: stays on account). The migration sets existing companies to **Yes**, which is how payments already behaved. Editable on the customer parameters page; the payment dialog takes it as its default. |
 | `MAXMSTDIFF`, `MAXMSTOVERUNDER` | ❌ | Penny difference / over-under payment on settlement; needs the penny-difference system account. |
 | `CREDITMAXCHECK` | ⚠️ | Ours is `CreditLimitCheck` (int). Needs the D365 enum name and values to align. |
 | `CANCELPAYMENTREASONREQ`, `TRANSREVERSALREASONREQ`, `CREDITNOTEREASONREQ`, `RETURNORDERSREASONREQ` | ❌ | Reason required; no D365 reason code table (`ReasonTable`) exists yet. |

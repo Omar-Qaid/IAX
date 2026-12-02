@@ -153,6 +153,13 @@ public sealed class SalesOrderLineService : ISalesOrderLineService
             };
             var inventSiteId = string.IsNullOrWhiteSpace(input.InventSiteId) ? order.InventSiteId : input.InventSiteId.Trim();
             var inventLocationId = string.IsNullOrWhiteSpace(input.InventLocationId) ? order.InventLocationId : input.InventLocationId.Trim();
+            // D365: after the line and the header, the item's sales default order settings; its
+            // mandatory site / warehouse stop another one.
+            var itemDefaults = await Inventory.ItemOrderSetup.ItemOrderSiteDefaults.ResolveSalesAsync(_dbContext.Context,
+                order.DataAreaId, item.ItemId, inventSiteId ?? string.Empty, inventLocationId ?? string.Empty, cancellationToken);
+            if (itemDefaults.Error != null) return new SalesLineWriteResult(SalesLineWriteStatus.Invalid, itemDefaults.Error);
+            inventSiteId = itemDefaults.SiteId;
+            inventLocationId = itemDefaults.WarehouseId;
             var dimensionError = await _validation.ValidateSiteWarehouseAsync(inventSiteId, inventLocationId, cancellationToken);
             if (dimensionError != null) return new SalesLineWriteResult(SalesLineWriteStatus.Invalid, dimensionError);
             if (!string.IsNullOrWhiteSpace(input.BatchNumber)
@@ -416,6 +423,11 @@ public sealed class SalesOrderLineService : ISalesOrderLineService
                 var inventLocationId = string.IsNullOrWhiteSpace(input.InventLocationId)
                     ? currentDimension?.InventLocationId ?? order.InventLocationId
                     : input.InventLocationId.Trim();
+                var itemDefaults = await Inventory.ItemOrderSetup.ItemOrderSiteDefaults.ResolveSalesAsync(_dbContext.Context,
+                    line.DataAreaId, line.ItemId, inventSiteId ?? string.Empty, inventLocationId ?? string.Empty, cancellationToken);
+                if (itemDefaults.Error != null) return new SalesLineWriteResult(SalesLineWriteStatus.Invalid, itemDefaults.Error);
+                inventSiteId = itemDefaults.SiteId;
+                inventLocationId = itemDefaults.WarehouseId;
                 var dimensionError = await _validation.ValidateSiteWarehouseAsync(inventSiteId, inventLocationId, cancellationToken);
                 if (dimensionError != null)
                     return new SalesLineWriteResult(SalesLineWriteStatus.Invalid, dimensionError);

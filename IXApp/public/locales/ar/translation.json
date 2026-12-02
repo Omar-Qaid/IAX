@@ -9,6 +9,7 @@
     "invalidCreditLimit": "أدخل حدًا ائتمانيًا صالحًا.",
     "fields": {
       "postingProfile": "ملف تعريف ترحيل العملاء",
+      "autoSettle": "التسوية التلقائية",
       "mandatoryTaxGroup": "مجموعة ضريبة المبيعات إلزامية",
       "prepaymentPostingProfile": "ملف تعريف ترحيل الدفعات المقدمة",
       "taxOnPrepayment": "ضريبة المبيعات على الدفعات المقدمة",

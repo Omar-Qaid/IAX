@@ -124,6 +124,29 @@ public partial class CashDiscountSettlementTests
         Assert.Equal((decimal)expectedDiscount, settlement.UtilizedCashDisc);
     }
 
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 980)]
+    public async Task The_AutoSettle_parameter_decides_when_the_request_does_not(bool autoSettle, int settled)
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = await NewContextAsync(connection);
+        // D365 AR parameter AutoSettle.
+        var parameters = await db.Set<CustParameters>().FirstOrDefaultAsync(x => x.DataAreaId == "dat");
+        if (parameters == null) db.Add(parameters = new CustParameters { DataAreaId = "dat" });
+        parameters.AutoSettle = autoSettle ? NoYes.Yes : NoYes.No;
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        var result = await NewService(db).PostAsync(
+            new CustPaymentPostDto("C-001", "BANK-1", 980m, new DateTime(2026, 1, 12)), default);
+
+        Assert.Equal(200, result.StatusCode);
+        var invoice = await db.Set<CustTrans>().AsNoTracking().SingleAsync(x => x.RecId == 10);
+        Assert.Equal((decimal)settled, invoice.SettleAmountCur);
+    }
+
     [Fact]
     public async Task A_part_payment_that_cannot_clear_the_invoice_earns_nothing()
     {

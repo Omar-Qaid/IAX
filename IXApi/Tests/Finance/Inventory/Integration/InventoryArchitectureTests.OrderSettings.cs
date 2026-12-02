@@ -54,4 +54,32 @@ public sealed partial class InventoryArchitectureTests
         if (expected is null) Assert.Null(warning);
         else Assert.Contains(expected, warning);
     }
+
+    /// <summary>
+    /// D365: an order line with no site/warehouse (and none on the header) takes the item's sales
+    /// default; a mandatory site refuses another site.
+    /// </summary>
+    [Fact]
+    public async Task Sales_line_site_comes_from_the_item_default_and_a_mandatory_site_refuses_another()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new InventoryContext(new DbContextOptionsBuilder<InventoryContext>().UseSqlite(connection).Options);
+        await db.Database.EnsureCreatedAsync();
+        db.AddRange(
+            new InventDim { DataAreaId = "dat", InventDimId = "DIM-JED", InventSiteId = "JED", InventLocationId = "MAIN" },
+            new InventItemSalesSetup { DataAreaId = "dat", ItemDataAreaId = "dat", ItemId = "ITEM", InventDimId = "",
+                InventDimIdDefault = "DIM-JED", MandatoryInventSite = 0 });
+        await db.SaveChangesAsync();
+
+        var defaulted = await ItemOrderSiteDefaults.ResolveSalesAsync(db, "dat", "ITEM", "", "", default);
+        Assert.Equal(("JED", "MAIN", (string?)null), defaulted);
+        var header = await ItemOrderSiteDefaults.ResolveSalesAsync(db, "dat", "ITEM", "RUH", "", default);
+        Assert.Equal(("RUH", "", (string?)null), header);
+
+        (await db.Set<InventItemSalesSetup>().SingleAsync()).MandatoryInventSite = 1;
+        await db.SaveChangesAsync();
+        var refused = await ItemOrderSiteDefaults.ResolveSalesAsync(db, "dat", "ITEM", "RUH", "", default);
+        Assert.Contains("must be sold from site 'JED'", refused.Error);
+    }
 }

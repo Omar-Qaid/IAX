@@ -122,6 +122,9 @@ public sealed class ReleasedProductOrderModuleSettingsDto
     public decimal MultipleQuantity { get; init; }
     public int LeadTimeDays { get; init; }
     public bool Stopped { get; init; }
+    /// <summary>D365 MandatoryInventSite / MandatoryInventLocation (applied to sales lines).</summary>
+    public bool MandatorySite { get; init; }
+    public bool MandatoryWarehouse { get; init; }
 }
 
 public sealed class ReleasedProductValidationDto

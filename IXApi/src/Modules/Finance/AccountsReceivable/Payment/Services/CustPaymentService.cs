@@ -204,7 +204,11 @@ public sealed partial class CustPaymentService : BaseService<CustTrans>, ICustPa
                                           && !input.Prepayment && trans.Prepayment == NoYes.No && open.AmountCur > 0
                                           && trans.CurrencyCode == currency
                                       select new { Open = open, Trans = trans }).ToListAsync(ct);
-            if (!input.SettleAutomatically) openInvoices.Clear();
+            // D365 AutoSettle: the request decides when it says; otherwise the AR parameter does.
+            var settleAutomatically = input.SettleAutomatically
+                ?? await Db.Set<CustParameters>().AsNoTracking().Where(x => x.DataAreaId == area)
+                    .Select(x => (NoYes?)x.AutoSettle).FirstOrDefaultAsync(ct) != NoYes.No;
+            if (!settleAutomatically) openInvoices.Clear();
             else if (!string.IsNullOrWhiteSpace(input.SettleInvoiceId))
             {
                 openInvoices = openInvoices.Where(x => x.Trans.Invoice == input.SettleInvoiceId).ToList();
