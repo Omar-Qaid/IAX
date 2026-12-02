@@ -95,13 +95,11 @@ function ParametersForm({
         id: 'pricing',
         title: t('customerParameterSettings.pricing'),
         fields: [
-          ...parameterBooleanFields
-            .slice(1)
-            .map((name) => ({
-              name,
-              label: t(`customerParameterSettings.fields.${name}`),
-              type: 'boolean' as const,
-            })),
+          ...parameterBooleanFields.slice(1).map((name) => ({
+            name,
+            label: t(`customerParameterSettings.fields.${name}`),
+            type: 'boolean' as const,
+          })),
           ...text(parameterTextFields.slice(11)),
         ],
       },

@@ -31,7 +31,20 @@ public sealed partial class VendPaymentService(IUnitOfWork work, ICurrentUserSer
         {
             await support.LockAsync($"VendPaymentRequest:{area}:{input.RequestId}", ct);
             await support.LockAsync($"VendPayment:{area}:{input.VendAccount}", ct);
-            var bank = await Db.Set<BankAccountTable>().AsNoTracking().SingleOrDefaultAsync(x => x.DataAreaId == area && x.AccountId == input.BankAccountId, ct);
+
+            // D365: a Bank-type method of payment supplies the bank
+            // (its payment account) when the request names none. An explicit bank still wins.
+            var bankAccountId = input.BankAccountId;
+            if (!string.IsNullOrWhiteSpace(input.PaymMode))
+            {
+                var method = await Db.Set<VendPaymModeTable>().AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.DataAreaId == area && x.PaymMode == input.PaymMode, ct);
+                // An unknown method is refused below, with the vendor default applied.
+                if (method != null && string.IsNullOrWhiteSpace(bankAccountId))
+                    bankAccountId = await support.PaymModeBankAccountAsync(area, method.AccountType, method.PaymentLedgerDimension, ct)
+                        ?? string.Empty;
+            }
+            var bank = await Db.Set<BankAccountTable>().AsNoTracking().SingleOrDefaultAsync(x => x.DataAreaId == area && x.AccountId == bankAccountId, ct);
             var previous = await Db.Set<LedgerJournalTrans>().AsNoTracking().SingleOrDefaultAsync(x => x.DataAreaId == area
                 && x.AccountType == LedgerJournalACType.Vend && x.PaymReference == input.RequestId
                 && !Db.Set<LedgerJournalTable>().Any(h => h.DataAreaId == area && h.JournalNum == x.JournalNum && h.OriginalJournalNum != ""), ct);
@@ -40,7 +53,7 @@ public sealed partial class VendPaymentService(IUnitOfWork work, ICurrentUserSer
                 var bankMovement = await Db.Set<BankAccountTrans>().AsNoTracking().SingleOrDefaultAsync(x => x.DataAreaId == area
                     && x.SourceTableId == FinanceTableNumbers.LedgerJournalTrans && x.SourceRecId == previous.RecId, ct);
                 if (previous.LedgerDimensionName != input.VendAccount || previous.AmountCurDebit != input.Amount
-                    || bank == null || previous.OffsetLedgerDimension != bank.LedgerDimension || bankMovement?.AccountId != input.BankAccountId
+                    || bank == null || previous.OffsetLedgerDimension != bank.LedgerDimension || bankMovement?.AccountId != bankAccountId
                     || (input.PaymentDate.HasValue && previous.TransDate.Date != input.PaymentDate.Value.Date)
                     || (input.PaymMode != null && previous.PaymMode != input.PaymMode)
                     || (input.SettleInvoiceId != null && previous.MarkedInvoice != input.SettleInvoiceId))

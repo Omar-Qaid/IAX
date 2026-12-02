@@ -564,18 +564,22 @@ namespace IAX.IXApi.Modules.Finance.Common
 
         SalesPrepayment = 41
     }
+    /// <summary>
+    /// D365 F&amp;O LedgerJournalACType with its platform enum values (AOT: Bank = 6). The values are
+    /// not sequential; data imported from D365 depends on them matching.
+    /// </summary>
     public enum LedgerJournalACType
     {
         Ledger = 0,
         Cust = 1,
         Vend = 2,
         Project = 3,
-        FixedAssets = 4,
-        Bank = 5,
-        FixedAssetsRu = 6,
-        EmployeeRu = 7,
-        RDeferrals = 8,
-        RCash = 9
+        FixedAssets = 5,
+        Bank = 6,
+        FixedAssetsRu = 12,
+        EmployeeRu = 13,
+        RDeferrals = 14,
+        RCash = 15
     }
     public enum LedgerJournalType
     {

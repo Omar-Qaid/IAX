@@ -28,6 +28,8 @@ describe.each(['terms', 'methods'] as const)('customer payment %s adapter', (kin
       ...dto,
       [term ? 'numOfDays' : 'discGraceDays']: 45,
       [term ? 'description' : 'name']: 'Updated',
+      // A method of payment also carries its D365 account type and payment account.
+      ...(term ? {} : { accountType: 0, paymentLedgerDimension: null }),
     });
   });
 });

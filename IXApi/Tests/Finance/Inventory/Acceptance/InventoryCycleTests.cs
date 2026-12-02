@@ -177,6 +177,8 @@ public sealed partial class InventoryCycleTests
     private static void SeedSalesMasterData(CycleContext db)
     {
         db.Set<CustTable>().Add(new CustTable { RecId = 1, DataAreaId = "dat", AccountNum = "C-001", CustGroupId = "DOM", CurrencyCode = "SAR" });
+        // The customer payments name this method of payment; D365 refuses an unknown one.
+        db.Set<CustPaymModeTable>().Add(new CustPaymModeTable { DataAreaId = "dat", PaymMode = "BANK", Name = "Bank transfer" });
         db.Set<MainAccount>().AddRange(
             new MainAccount { RecId = 4, DataAreaId = "dat", MainAccountId = "220100" },  // output VAT
             new MainAccount { RecId = 5, DataAreaId = "dat", MainAccountId = "410100" },  // sales revenue

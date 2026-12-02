@@ -1,0 +1,76 @@
+# Inventory — settings gap implementation
+
+Scope: basic D365 F&O parity for **AP, AR, General ledger and Inventory** only (see the
+`implement-erp-settings` skill). A setting outside that scope stays **visible but read-only** on
+its page, is **refused by the API**, and is listed here as out of scope — never hidden, never faked.
+
+Status key: ✅ wired (an operation reads it) · ⚠️ partly wired · ❌ saved but no operation reads it ·
+🔒 out of scope (read-only).
+
+Review date: 2026-12-02.
+
+## 1. Item model groups (`InventModelGroup`) — page: Inventory › Setup › Item model groups
+
+| Setting | Status | Where it is read | Notes |
+|---|---|---|---|
+| Stocked product | ✅ | Purchase/sales demand, receipt, invoices | — |
+| Inventory model | ✅ | Inventory close | FIFO, LIFO, Weighted average, **Weighted avg. date** (daily settlement, 2026-12-02). LIFO date, Standard cost, Moving average refused. |
+| Include physical value | ✅ | Running average cost | Weighted average only |
+| Include physical value in weighted average recalculation | 🔒→❌ | — | Refused on save |
+| Fixed receipt price | ❌ | — | Refused on save; needs fixed receipt price profit/loss posting |
+| Post physical inventory | ✅ | Packing slip / product receipt physical posting | — |
+| Post financial inventory | ✅ | Vendor/sales invoice, journals, close | No: inventory value not posted to ledger |
+| Post to deferred revenue on sales delivery | ✅ | Packing slip | — |
+| Accrue liability on product receipt | ✅ | Product receipt | — |
+| Physical negative inventory | ✅ | Packing slip, direct sales invoice, inventory journals | **Gap:** transfer orders still refuse negative stock |
+| Financial negative inventory | ✅ | Sales invoice | — |
+| Quarantine management | 🔒 | — | WMS / quality |
+| Registration / Receiving / Picking / Deduction requirements | ✅ | Receipt, vendor invoice, packing slip, sales invoice | All four, Yes and No |
+| FIFO date-controlled, Backward from ship date, Same batch, Consolidate, FEFO, Pick criteria | ❌ | — | Reservation ordering by date/expiry; read-only, refused on save |
+| Item sales reservation | ❌ | — | Stored as Yes/No; D365 is Default/Manual/Automatic/Explosion |
+| Batch disposition code | ❌ | — | Needs batch disposition master |
+| Vendor batch purchase registration, Approved vendor check | ❌ | — | Approved vendor check needs the D365 three-value enum |
+| Validate batch expiration, Override production reservation, Reservation | 🔒 | — | Production |
+
+## 2. Item groups / inventory posting (`InventItemGroup`, `InventPosting`) — pages: Item groups, Posting
+
+| Setting | Status | Notes |
+|---|---|---|
+| Posting rules (Table → Group → All, customer/vendor axis, tax group, category) | ✅ | `SubledgerPostingSupport.ResolveInventPostingAsync`; ambiguous equal rules refused (2026-12-02) |
+| Sales: revenue, COGS/issue invoiced, delivered pair | ✅ | — |
+| Purchase: receipt, expenditure for product/expense, accrual pair, prepayment | ✅ | — |
+| Inventory: receipt, issue, profit, loss | ✅ | Journals and close |
+| Discount (sales / purchase) | ❌ | Separate discount posting needs the AR/AP discount-posting parameter |
+| Fixed receipt price profit/loss, purchase price variance | ❌ | Depends on Fixed receipt price |
+| Fixed asset receipt, inter-unit, standard cost variance rows | 🔒 | Read-only on the page |
+| Item group `TaxItemGroupIdSales`, `TaxItemGroupIdPurch` | ❌ | Should default to released products assigned to the group — Medium |
+| Item group `RevRecRevenueType` | 🔒 | Revenue recognition |
+
+## 3. Inventory parameters (`InventParameters`)
+
+| Field | Status | D365 behavior / gap | Priority |
+|---|---|---|---|
+| `DefaultUnitId` | ✅ | — | — |
+| `MovementJournalNameId`, `LossProfitJournalNameId`, `TransferJournalNameId`, `CountJournalNameId` | ✅ (2026-12-02) | New journals default their name by type (API `JournalType`, lookups `DefaultJournalNames`, movement create dialog). Other journal pages still to use it. | — |
+| `MultiSiteDefaultInventSiteId`, `MultiSiteDefaultInventLocationId` | ❌ | Default site/warehouse on new documents | Medium |
+| `MandatoryItemTaxGroup` | ❌ | Released product requires item sales tax groups | Medium |
+| `ReserveOnOrdered` | 🔒 | Reservation against ordered supply — refused | — |
+
+## 4. Inventory journal names (`InventJournalName`)
+
+| Field | Status | D365 behavior / gap | Priority |
+|---|---|---|---|
+| Journal type, voucher series, detail/summary, delete posted lines | ✅ | — | — |
+| `LedgerDimension` (default ledger account) | ✅ | Movement lines without an offset take it (`InventJournalService` line validation; re-checked 2026-12-02) | — |
+| `VoucherDraw`, `VoucherChange` | ❌ | Voucher allocated at line entry vs posting; change rule | Low |
+| `CountingStatusRegistrationPolicy` | ❌ | Counting by status | Low |
+| `ExcludeWarehouseInventoryUpdateLogs`, `RetailInventJournalPosAdjustmentType` | 🔒 | WMS / retail | — |
+
+## Implementation order
+
+2. Item group tax item groups → released product defaults; `MandatoryItemTaxGroup` validation.
+3. Default site/warehouse from parameters.
+4. Item sales reservation as the D365 enum (with AR).
+5. Transfer orders with physical negative inventory.
+6. Fixed receipt price (with its posting accounts) — only if confirmed in scope.
+7. Reservation ordering (FIFO/FEFO date-controlled) — only if confirmed in scope (needs batch expiry data).

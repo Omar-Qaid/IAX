@@ -111,7 +111,7 @@ public sealed partial class LedgerJournalPostingTests
         await db.SaveChangesAsync();
         var rows = await new LedgerJournalTableService(new TestUnitOfWork(db), new TestUser()).OffsetAccountsAsync(default);
         Assert.Contains(rows, row => row.Id == 1 && row.AccountType == 0);
-        Assert.Contains(rows, row => row.Id == 10 && row.AccountType == 5 && row.Code == "BANK-1");
+        Assert.Contains(rows, row => row.Id == 10 && row.AccountType == 6 && row.Code == "BANK-1");
         Assert.DoesNotContain(rows, row => row.Id is 11 or 12 or 13);
     }
 

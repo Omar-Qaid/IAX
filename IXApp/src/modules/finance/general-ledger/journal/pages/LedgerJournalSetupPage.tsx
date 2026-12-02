@@ -14,6 +14,7 @@ import { currencyApi } from '@modules/finance/foundation/currency/api/currencyAp
 import { FOUNDATION_ROUTE_PATHS } from '@modules/finance/foundation/routes/foundationRoutePaths';
 import { ledgerJournalApiFor } from '../api/ledgerJournalApi';
 import { ledgerJournalNameApi, type LedgerJournalNameRecord } from '../api/ledgerJournalNameApi';
+import { LEDGER_JOURNAL_AC_TYPE } from '../ledgerJournalAccountType';
 
 /** LedgerJournalType values the API accepts (D365 numbering). */
 const JOURNAL_TYPES = [
@@ -30,7 +31,7 @@ const ACCOUNT_TYPES = [
   { value: '0', key: 'ledger', label: 'Ledger' },
   { value: '1', key: 'customer', label: 'Customer' },
   { value: '2', key: 'vendor', label: 'Vendor' },
-  { value: '5', key: 'bank', label: 'Bank' },
+  { value: String(LEDGER_JOURNAL_AC_TYPE.Bank), key: 'bank', label: 'Bank' },
 ] as const;
 
 /** Same section grid as the customer details form: five fluid columns of titled groups. */
@@ -81,8 +82,10 @@ export function LedgerJournalSetupPage(): React.ReactElement {
   });
 
   const config = useMemo<EnterpriseListDetailsConfig<LedgerJournalNameRecord>>(() => {
-    const label = (key: string, fallback: string) => t(`ledgerJournalSetup.fields.${key}`, fallback);
-    const heading = (key: string, fallback: string) => t(`ledgerJournalSetup.groups.${key}`, fallback);
+    const label = (key: string, fallback: string) =>
+      t(`ledgerJournalSetup.fields.${key}`, fallback);
+    const heading = (key: string, fallback: string) =>
+      t(`ledgerJournalSetup.groups.${key}`, fallback);
 
     const sections = ({ record }: { record: LedgerJournalNameRecord }): DetailSectionConfig[] => [
       {
@@ -152,7 +155,10 @@ export function LedgerJournalSetupPage(): React.ReactElement {
                 label: label('newVoucher', 'New voucher'),
                 type: 'select',
                 options: [
-                  { value: '0', label: t('ledgerJournalSetup.newVoucher.one', 'One voucher number only') },
+                  {
+                    value: '0',
+                    label: t('ledgerJournalSetup.newVoucher.one', 'One voucher number only'),
+                  },
                   {
                     value: '1',
                     label: t('ledgerJournalSetup.newVoucher.balance', 'In connection with balance'),
@@ -216,7 +222,10 @@ export function LedgerJournalSetupPage(): React.ReactElement {
                 label: label('feesPosting', 'Fees posting'),
                 type: 'select',
                 options: [
-                  { value: '0', label: t('ledgerJournalSetup.feePosting.keep', 'Keep fees in journal') },
+                  {
+                    value: '0',
+                    label: t('ledgerJournalSetup.feePosting.keep', 'Keep fees in journal'),
+                  },
                   { value: '1', label: t('ledgerJournalSetup.feePosting.post', 'Post fees') },
                 ],
               },
@@ -275,7 +284,9 @@ export function LedgerJournalSetupPage(): React.ReactElement {
                 label: label('defaultDimension', 'Default dimension set'),
                 type: 'display',
                 formatValue: (value) =>
-                  Number(value) > 0 ? String(value) : t('ledgerJournalSetup.noDefault', 'No default'),
+                  Number(value) > 0
+                    ? String(value)
+                    : t('ledgerJournalSetup.noDefault', 'No default'),
               },
             ],
           },
@@ -336,7 +347,9 @@ export function LedgerJournalSetupPage(): React.ReactElement {
           offsetAccountType,
           // An account chosen for one account type does not carry over when the type changes.
           offsetLedgerDimension:
-            offsetAccountType === x.offsetAccountType ? Number(values.offsetLedgerDimension) || 0 : 0,
+            offsetAccountType === x.offsetAccountType
+              ? Number(values.offsetLedgerDimension) || 0
+              : 0,
           detailSummary: Number(values.detailSummary) || 0,
           fixedExchRate: noYes(values.fixedExchRate),
           currencyCode: String(values.currencyCode ?? ''),

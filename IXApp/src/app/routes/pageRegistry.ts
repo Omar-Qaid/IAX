@@ -255,6 +255,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'vendor-payment-methods',
+    path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_PAYMENT_METHODS,
+    permission: PERMISSIONS.VENDOR_PAYMENT_METHOD_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/accounts-receivable/setup/pages/VendPaymModePage'),
+      (module) => module.VendPaymMode
+    ),
+  },
+  {
     id: 'customer-payment-methods',
     path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_PAYMENT_METHODS,
     permission: PERMISSIONS.PAYMENT_METHOD_VIEW,
@@ -467,7 +476,8 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     path: ROUTE_PATHS.INVENTORY.MOVEMENT_JOURNAL_DETAILS,
     permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
     component: lazyPage(
-      () => import('@modules/finance/inventory/journal/pages/InventJournalTransMovementDetailsPage'),
+      () =>
+        import('@modules/finance/inventory/journal/pages/InventJournalTransMovementDetailsPage'),
       (module) => module.InventJournalTransMovementDetailsPage
     ),
   },

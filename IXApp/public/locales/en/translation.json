@@ -482,7 +482,8 @@
     "batchJobs": "Batch jobs",
     "batchGroups": "Batch groups",
     "batchJobActivePeriods": "Batch job active periods",
-    "inquiriesAndReports": "Inquiries and reports"
+    "inquiriesAndReports": "Inquiries and reports",
+    "vendorPaymentMethods": "Vendor methods of payment"
   },
   "pages": {
     "login": {
@@ -650,6 +651,9 @@
       "timeRange": "Time values must be whole seconds between 0 and 86399.",
       "utcOrder": "From time UTC cannot be later than To time UTC.",
       "localOrder": "From time local cannot be later than To time local."
+    },
+    "vendorPaymentMethods": {
+      "title": "Vendor methods of payment"
     }
   },
   "inventSite": {
@@ -2367,7 +2371,8 @@
       "file": "File",
       "posting": "Posting",
       "invoiceUpdate": "Invoice update",
-      "fileFormats": "File formats"
+      "fileFormats": "File formats",
+      "paymentAccount": "PAYMENT ACCOUNT"
     },
     "options": {
       "ledger": "Ledger",
@@ -2409,6 +2414,10 @@
       "importFormat": "Import format",
       "returnFormat": "Return format",
       "remittanceFormat": "Remittance format"
+    },
+    "accountTypes": {
+      "ledger": "Ledger",
+      "bank": "Bank"
     }
   },
   "paymentTerms": {

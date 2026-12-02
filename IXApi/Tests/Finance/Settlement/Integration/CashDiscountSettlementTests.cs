@@ -124,6 +124,44 @@ public partial class CashDiscountSettlementTests
     }
 
     [Fact]
+    public async Task A_bank_type_method_of_payment_supplies_the_bank_when_none_is_given()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = await NewContextAsync(connection);
+        // D365: a Bank-type method stores its bank as a dynamic-account combination whose display
+        // value is the bank account id (no main account).
+        db.AddRange(
+            new DimensionAttributeValueCombination { RecId = 500, DataAreaId = "dat", DisplayValue = "BANK-1" },
+            new CustPaymModeTable { DataAreaId = "dat", PaymMode = "CHEQUE", Name = "Cheque",
+                AccountType = LedgerJournalACType.Bank, PaymentLedgerDimension = 500 });
+        var invoice = await db.Set<CustTrans>().SingleAsync(x => x.RecId == 10);
+        invoice.CashDiscCode = string.Empty;
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        var result = await NewService(db).PostAsync(
+            new CustPaymentPostDto("C-001", "", 1000m, new DateTime(2026, 1, 10), PaymMode: "CHEQUE"), default);
+
+        Assert.Equal(200, result.StatusCode);
+        Assert.Equal("BANK-1", (await db.Set<BankAccountTrans>().AsNoTracking().SingleAsync()).AccountId);
+    }
+
+    [Fact]
+    public async Task An_unknown_method_of_payment_is_refused()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = await NewContextAsync(connection);
+
+        var result = await NewService(db).PostAsync(
+            new CustPaymentPostDto("C-001", "BANK-1", 1000m, new DateTime(2026, 1, 10), PaymMode: "NOPE"), default);
+
+        Assert.Equal(422, result.StatusCode);
+        Assert.Contains("Method of payment", result.Message);
+    }
+
+    [Fact]
     public async Task An_invoice_with_no_discount_code_settles_exactly_as_before()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -451,7 +489,7 @@ public partial class CashDiscountSettlementTests
         protected override void OnModelCreating(ModelBuilder builder)
         {
             Type[] types = [typeof(CustTrans), typeof(CustTransOpen), typeof(CustSettlement), typeof(CustTable),
-                typeof(CustParameters), typeof(CustLedgerAccounts), typeof(CashDisc),
+                typeof(CustParameters), typeof(CustLedgerAccounts), typeof(CashDisc), typeof(CustPaymModeTable),
                 typeof(VendTrans), typeof(VendTransOpen), typeof(VendSettlement), typeof(VendInvoiceJour), typeof(VendTable),
                 typeof(VendLedgerAccounts),
                 typeof(VendParameters),

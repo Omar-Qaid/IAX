@@ -482,7 +482,8 @@
     "batchJobs": "المهام الدفعية",
     "batchGroups": "المجموعات الدفعية",
     "batchJobActivePeriods": "فترات تنشيط المهام الدفعية",
-    "inquiriesAndReports": "الاستعلامات والتقارير"
+    "inquiriesAndReports": "الاستعلامات والتقارير",
+    "vendorPaymentMethods": "طرق الدفع للموردين"
   },
   "pages": {
     "login": {
@@ -650,6 +651,9 @@
       "timeRange": "يجب أن تكون قيم الوقت بالثواني الكاملة بين 0 و86399.",
       "utcOrder": "لا يمكن أن يكون وقت البداية بالتوقيت العالمي لاحقًا لوقت النهاية.",
       "localOrder": "لا يمكن أن يكون وقت البداية المحلي لاحقًا لوقت النهاية المحلي."
+    },
+    "vendorPaymentMethods": {
+      "title": "طرق الدفع للموردين"
     }
   },
   "inventSite": {
@@ -2367,7 +2371,8 @@
       "file": "الملف",
       "posting": "الترحيل",
       "invoiceUpdate": "تحديث الفاتورة",
-      "fileFormats": "تنسيقات الملفات"
+      "fileFormats": "تنسيقات الملفات",
+      "paymentAccount": "حساب الدفع"
     },
     "options": {
       "ledger": "دفتر الأستاذ",
@@ -2409,6 +2414,10 @@
       "importFormat": "تنسيق الاستيراد",
       "returnFormat": "تنسيق الإرجاع",
       "remittanceFormat": "تنسيق التحويل"
+    },
+    "accountTypes": {
+      "ledger": "دفتر الأستاذ",
+      "bank": "بنك"
     }
   },
   "paymentTerms": {

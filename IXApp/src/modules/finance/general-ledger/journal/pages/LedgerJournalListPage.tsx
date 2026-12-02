@@ -22,6 +22,7 @@ import {
   usePaymentJournalActions,
 } from '../components/JournalShared';
 import type { LedgerJournalKind } from '../config/journalKinds';
+import { LEDGER_JOURNAL_AC_TYPE } from '../ledgerJournalAccountType';
 
 /** The journal list (LedgerJournalTable) of one journal type: customer/vendor payment or general. */
 export function LedgerJournalListPage({ kind }: { kind: LedgerJournalKind }) {
@@ -122,7 +123,10 @@ function JournalList({ company, kind }: { company: string; kind: LedgerJournalKi
         {
           title: 'Offset account',
           fields: [
-            { label: 'Account type', value: row.offsetAccountType === 5 ? 'Bank' : 'Ledger' },
+            {
+              label: 'Account type',
+              value: row.offsetAccountType === LEDGER_JOURNAL_AC_TYPE.Bank ? 'Bank' : 'Ledger',
+            },
             { label: 'Offset account', value: offsetLabel(row) },
           ],
         },

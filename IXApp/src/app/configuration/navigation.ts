@@ -329,6 +329,11 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_JOURNAL_SETUP,
             permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
           },
+          {
+            label: 'nav.vendorPaymentMethods',
+            path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_PAYMENT_METHODS,
+            permission: PERMISSIONS.VENDOR_PAYMENT_METHOD_VIEW,
+          },
         ],
       },
       {

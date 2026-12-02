@@ -1,11 +1,13 @@
 import React from 'react';
 import { useMediaQuery, useTheme } from '@mui/material';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
 import type { EnterpriseListDetailsConfig } from '@patterns/list-details/types';
+import { ledgerJournalApiFor } from '@modules/finance/general-ledger/journal/api/ledgerJournalApi';
+import { LEDGER_JOURNAL_AC_TYPE } from '@modules/finance/general-ledger/journal/ledgerJournalAccountType';
 import {
   customerPaymentSetupApi,
   type CustomerPaymentSetupKind,
@@ -23,6 +25,13 @@ export function CustomerPaymentSetupPage({
   const client = useQueryClient();
   const term = kind === 'terms';
   const api = React.useMemo(() => customerPaymentSetupApi(kind), [kind]);
+  // Payment accounts: ledger accounts and bank accounts (dynamic accounts), as the journal lists them.
+  const paymentAccounts = useQuery({
+    queryKey: ['accounts-receivable', 'payment-method-accounts', company],
+    queryFn: ({ signal }) => ledgerJournalApiFor(0).offsets(signal),
+    enabled: !term,
+    staleTime: 300000,
+  });
   const prefix = term ? 'paymentTerms' : 'paymentMethods';
   const codeLabel = t(prefix + (term ? '.fields.term' : '.fields.method'));
   const descriptionLabel = t(prefix + '.fields.description');
@@ -33,6 +42,8 @@ export function CustomerPaymentSetupPage({
     description: '',
     days: 0,
     months: 0,
+    accountType: LEDGER_JOURNAL_AC_TYPE.Ledger,
+    paymentLedgerDimension: 0,
     source: {},
   });
   const invalidate = async () => {
@@ -46,7 +57,11 @@ export function CustomerPaymentSetupPage({
     ]);
   };
   const config: EnterpriseListDetailsConfig<CustomerPaymentSetupRecord> = {
-    recordTableName: term ? 'PaymTerm' : 'CustPaymModeTable',
+    recordTableName: term
+      ? 'PaymTerm'
+      : kind === 'vendorMethods'
+        ? 'VendPaymModeTable'
+        : 'CustPaymModeTable',
     getAuditRecordId: (record) => record.recId,
     dataSource: {
       type: 'remote',
@@ -70,12 +85,26 @@ export function CustomerPaymentSetupPage({
     createRecord: fresh,
     getPrimaryText: (record) => record.code,
     getSecondaryText: (record) => record.description,
-    getValues: (record) => ({ days: record.days, months: record.months }),
-    setValues: (record, values) => ({
-      ...record,
-      days: Number(values.days),
-      months: Number(values.months),
+    getValues: (record) => ({
+      days: record.days,
+      months: record.months,
+      accountType: String(record.accountType),
+      paymentLedgerDimension: record.paymentLedgerDimension
+        ? String(record.paymentLedgerDimension)
+        : '',
     }),
+    setValues: (record, values) => {
+      const accountType = Number(values.accountType ?? record.accountType);
+      return {
+        ...record,
+        days: Number(values.days),
+        months: Number(values.months),
+        accountType,
+        // A payment account of the other type no longer applies.
+        paymentLedgerDimension:
+          accountType === record.accountType ? Number(values.paymentLedgerDimension || 0) : 0,
+      };
+    },
     headerFields: [
       {
         id: 'code',
@@ -90,7 +119,7 @@ export function CustomerPaymentSetupPage({
         setValue: (record, value) => ({ ...record, description: String(value) }),
       },
     ],
-    sections: [
+    sections: ({ record }) => [
       {
         id: 'general',
         title: t(term ? 'paymentTerms.sections.setup' : 'paymentMethods.sections.general'),
@@ -114,6 +143,42 @@ export function CustomerPaymentSetupPage({
               },
             ],
           },
+          ...(term
+            ? []
+            : [
+                {
+                  id: 'payment-account',
+                  title: t('paymentMethods.groups.paymentAccount', 'PAYMENT ACCOUNT'),
+                  fields: [
+                    {
+                      name: 'accountType',
+                      label: t('paymentMethods.fields.accountType', 'Account type'),
+                      type: 'select' as const,
+                      options: [
+                        {
+                          value: String(LEDGER_JOURNAL_AC_TYPE.Ledger),
+                          label: t('paymentMethods.accountTypes.ledger', 'Ledger'),
+                        },
+                        {
+                          value: String(LEDGER_JOURNAL_AC_TYPE.Bank),
+                          label: t('paymentMethods.accountTypes.bank', 'Bank'),
+                        },
+                      ],
+                    },
+                    {
+                      name: 'paymentLedgerDimension',
+                      label: t('paymentMethods.fields.paymentAccount', 'Payment account'),
+                      type: 'select' as const,
+                      options: (paymentAccounts.data ?? [])
+                        .filter((account) => account.accountType === record.accountType)
+                        .map((account) => ({
+                          value: String(account.id),
+                          label: account.name ? `${account.code} - ${account.name}` : account.code,
+                        })),
+                    },
+                  ],
+                },
+              ]),
         ],
       },
     ],
@@ -140,19 +205,33 @@ export function CustomerPaymentSetupPage({
           edit: PERMISSIONS.PAYMENT_TERM_EDIT,
           delete: PERMISSIONS.PAYMENT_TERM_DELETE,
         }
-      : {
-          view: PERMISSIONS.PAYMENT_METHOD_VIEW,
-          create: PERMISSIONS.PAYMENT_METHOD_CREATE,
-          edit: PERMISSIONS.PAYMENT_METHOD_EDIT,
-          delete: PERMISSIONS.PAYMENT_METHOD_DELETE,
-        },
+      : kind === 'vendorMethods'
+        ? {
+            view: PERMISSIONS.VENDOR_PAYMENT_METHOD_VIEW,
+            create: PERMISSIONS.VENDOR_PAYMENT_METHOD_CREATE,
+            edit: PERMISSIONS.VENDOR_PAYMENT_METHOD_EDIT,
+            delete: PERMISSIONS.VENDOR_PAYMENT_METHOD_DELETE,
+          }
+        : {
+            view: PERMISSIONS.PAYMENT_METHOD_VIEW,
+            create: PERMISSIONS.PAYMENT_METHOD_CREATE,
+            edit: PERMISSIONS.PAYMENT_METHOD_EDIT,
+            delete: PERMISSIONS.PAYMENT_METHOD_DELETE,
+          },
     presentation: { mode: 'list', listInitiallyVisible: !compact },
   };
   return (
     <ListDetailsPage
       key={kind + ':' + company}
       variant="enterprise"
-      title={t(term ? 'pages.paymentTerms.title' : 'pages.paymentMethods.title')}
+      title={t(
+        term
+          ? 'pages.paymentTerms.title'
+          : kind === 'vendorMethods'
+            ? 'pages.vendorPaymentMethods.title'
+            : 'pages.paymentMethods.title',
+        kind === 'vendorMethods' ? 'Vendor methods of payment' : undefined
+      )}
       config={config}
     />
   );

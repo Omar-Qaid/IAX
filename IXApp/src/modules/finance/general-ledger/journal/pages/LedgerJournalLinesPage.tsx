@@ -1,3 +1,4 @@
+import { LEDGER_JOURNAL_AC_TYPE } from '../ledgerJournalAccountType';
 import React, { useMemo, useState } from 'react';
 import {
   Alert,
@@ -321,7 +322,8 @@ function JournalLines({
         return String(row[field] ?? '').slice(0, 10);
       if (field === 'offsetLedgerDimension') return offsetLabel(row);
       if (field === 'ledgerDimensionName') return accountCode(row);
-      if (field === 'offsetAccountType') return row.offsetAccountType === 5 ? 'Bank' : 'Ledger';
+      if (field === 'offsetAccountType')
+        return row.offsetAccountType === LEDGER_JOURNAL_AC_TYPE.Bank ? 'Bank' : 'Ledger';
       if (field === 'amountCurDebit' || field === 'amountCurCredit')
         return row[field] ? money(row[field]) : '';
       return String(row[field] ?? '');
@@ -380,7 +382,11 @@ function JournalLines({
           const accountType = Number(method?.source.accountType || 0);
           change({
             paymMode: String(value),
-            ...(!header?.fixedOffsetAccount && dimension && [0, 5].includes(accountType)
+            ...(!header?.fixedOffsetAccount &&
+            dimension &&
+            ([LEDGER_JOURNAL_AC_TYPE.Ledger, LEDGER_JOURNAL_AC_TYPE.Bank] as number[]).includes(
+              accountType
+            )
               ? { offsetLedgerDimension: dimension, offsetAccountType: accountType }
               : {}),
           });

@@ -1,0 +1,71 @@
+# General ledger — settings gap implementation
+
+Scope: basic D365 F&O parity for **AP, AR, General ledger and Inventory** only (see the
+`implement-erp-settings` skill). A setting outside that scope stays **visible but read-only** on
+its page, is **refused by the API**, and is listed here as out of scope — never hidden, never faked.
+
+Status key: ✅ wired (an operation reads it) · ⚠️ partly wired · ❌ saved but no operation reads it ·
+🔒 out of scope (read-only).
+
+Review date: 2026-12-02. Method: every field of each settings table was checked for a reader
+outside its own CRUD service, DTOs, seeders and validators; key findings were confirmed by hand.
+
+## 1. Journal names (`LedgerJournalName`) — page: General ledger › Journal setup › Journal names
+
+| Field | Status | D365 behavior / gap | Priority |
+|---|---|---|---|
+| Journal type, voucher series, new voucher, number allocation at posting, fixed offset account, offset account type, currency, fixed rate, detail level, amounts include sales tax | ✅ | Read by journal entry and posting | — |
+| `OffsetLedgerDimension` (offset account), `DefaultDimension` | ✅ | New lines default the offset account and dimensions (re-checked 2026-12-02: the first scan matched the commented-out navigation properties) | — |
+| `ApproveActive`, `ApproveGroupId` | ❌ | Basic journal approval: a journal must be approved by the approval group before posting | Medium |
+| `DelayTaxCalculation` | ❌ | Tax calculated once at posting instead of per line | Low |
+| `TaxHideAmountFields` | ❌ | UI only: hide the tax amount fields on journal lines | Low |
+| `RemoveLineAfterPosting` | ❌ | Lines that fail posting are moved to a new journal | Low |
+| `EndBalanceControl` | ❌ | Check the journal end balance against the offset | Low |
+| `WorkflowApproval` | 🔒 | Workflow approval engine — out of basic scope | — |
+| `IsAdvancedPayment`, `LedgerJournalFeePosting`, `TaxBookTypeJournal` | 🔒 | Advance payment / fee / tax book localisations | — |
+
+## 2. Account type numbering (`LedgerJournalACType`)
+
+| Item | Status | Note |
+|---|---|---|
+| Enum values | ⚠️ in progress | Corrected to the D365 platform values (Bank = **6**, Fixed assets = 5, RU types 12–15), confirmed against the AOT. Migration `LedgerJournalACTypeD365Values` rewrites the 11 stored columns. Pending: full test run, apply to databases. |
+
+## 3. General ledger parameters (`LedgerParameters`)
+
+| Field | Status | D365 behavior / gap | Priority |
+|---|---|---|---|
+| Posting/period/voucher fields read by journal posting (11 fields) | ✅ | — | — |
+| `ReverseOppositeSignAmounts` | ❌ | Reversal posts with opposite sign on the same side instead of the other side | Low |
+| `DimensionValuesUsedForSummaryAccount` | ❌ | Which dimensions are kept on subledger summary accounts | Low |
+| `PeriodClosingPosting`, `DeleteOpening`, `OpeningVoucher`, `OpeningWithoutBudget` | 🔒 | Year-end close / opening balances | — |
+| `AdvancedLedgerSettlement`, `EnableLedgerSettlement*` (5 fields) | 🔒 | Advanced ledger settlement | — |
+
+## 4. Currencies (`Currency`) — shared setup
+
+| Field | Status | D365 behavior / gap | Priority |
+|---|---|---|---|
+| Code, name, symbol, general rounding | ✅ | — | — |
+| `RoundOffSales`, `RoundOffTypeSales` | ❌ | Sales amounts round to the currency's sales rule | Medium |
+| `RoundOffPurch`, `RoundOffTypePurch` | ❌ | Purchase amounts round to the currency's purchase rule | Medium |
+| `RoundOffPrice`, `RoundOffTypePrice` | ❌ | Unit prices round to the currency's price rule | Medium |
+| `CurrencyCodeIso` | ❌ | Reporting / bank files only | Low |
+| `IsEuro`, `LtmRoundOff*` | 🔒 | EMU triangulation / localisation | — |
+
+## 5. Sales tax (`TaxTable`, `TaxGroupHeading`) — shared setup
+
+| Field | Status | D365 behavior / gap | Priority |
+|---|---|---|---|
+| Tax code values, ledger posting group, tax groups / item tax groups | ✅ | Tax is resolved and posted | — |
+| `TaxRoundOff`, `TaxRoundOffType` | ❌ | Tax amounts round per the tax code | Medium |
+| `TaxGroupRounding` (group) | ❌ | Round tax by group total instead of per line | Medium |
+| `TaxReverseOnCashDisc` (group) | ❌ | Cash discount also reverses the tax on the discount | Medium |
+| `TaxIncludeInTax`, `NegativeTax` | ❌ | Tax on tax; allow negative tax amounts | Low |
+| `UnrealizedTax` | 🔒 | Conditional sales tax | — |
+| `RepField*`, `*_W`, `TaxPackagingTax`, Intrastat, EU sales list | 🔒 | Tax reporting codes / localisation | — |
+
+## Implementation order
+
+1. Finish `LedgerJournalACType` (tests, apply migration).
+3. Currency rounding (sales / purchase / price) and tax rounding (code + group).
+4. Journal approval (`ApproveActive` / `ApproveGroupId`).
+5. Make every ❌ field that will not be built read-only on its page and refused by the API; mark every 🔒 field read-only.

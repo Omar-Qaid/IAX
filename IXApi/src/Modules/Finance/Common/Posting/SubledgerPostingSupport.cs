@@ -206,6 +206,25 @@ internal sealed class SubledgerPostingSupport(DbContext db)
     }
 
     /// <summary>
+    /// The bank account a Bank-type method of payment points at. D365 stores a method's payment
+    /// account as a dynamic account in PaymentLedgerDimension; for a bank that is a combination with
+    /// no main account whose display value is the bank account id (the same shape the journal offset
+    /// lookup lists). Null when the method is not Bank-type or has no payment account.
+    /// </summary>
+    public async Task<string?> PaymModeBankAccountAsync(string area, LedgerJournalACType accountType,
+        long? paymentLedgerDimension, CancellationToken ct)
+    {
+        if (accountType != LedgerJournalACType.Bank || paymentLedgerDimension is not > 0) return null;
+        var combination = await db.Set<DimensionAttributeValueCombination>().AsNoTracking()
+            .FirstOrDefaultAsync(x => x.RecId == paymentLedgerDimension && x.DataAreaId == area, ct)
+            ?? throw new SubledgerPostingException("The method of payment's payment account was not found in this company.");
+        var bankId = combination.DisplayValue;
+        if (!await db.Set<BankAccountTable>().AsNoTracking().AnyAsync(x => x.DataAreaId == area && x.AccountId == bankId, ct))
+            throw new SubledgerPostingException($"The method of payment's bank account '{bankId}' was not found.");
+        return bankId;
+    }
+
+    /// <summary>
     /// D365 "Post financial inventory": whether the financial update of this item posts inventory
     /// value to the ledger. When it is No, the invoice still posts revenue / the vendor liability,
     /// but no inventory issue, cost of goods sold or inventory receipt value, and the inventory

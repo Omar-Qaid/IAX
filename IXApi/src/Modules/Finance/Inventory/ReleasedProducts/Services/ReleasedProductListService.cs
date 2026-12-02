@@ -206,6 +206,7 @@ public sealed class ReleasedProductListService : BaseService<ReleasedItem>, IRel
         SetModule(modules, item.ItemId, companyId, ModuleInventPurchSales.Sales, input.SalesUnit, input.SalesPrice, input.PriceUnit, input.SalesTaxItemGroupId);
         await UpsertAsync<InventItemGroupItem>(x => x.ItemId == item.ItemId && x.ItemDataAreaId == companyId, () => new() { ItemId = item.ItemId, ItemDataAreaId = companyId, ItemGroupDataAreaId = companyId }, x => x.ItemGroupId = input.ItemGroupId.Trim(), ct);
         await UpsertAsync<InventModelGroupItem>(x => x.ItemId == item.ItemId && x.ItemDataAreaId == companyId, () => new() { ItemId = item.ItemId, ItemDataAreaId = companyId, ModelGroupDataAreaId = companyId }, x => x.ModelGroupId = input.ModelGroupId.Trim(), ct);
+        await ApplyItemGroupTaxDefaultsAsync(modules, companyId, item.ItemId, ct);
         var storageGroup = await Db.Set<EcoResStorageDimensionGroup>().SingleAsync(x => x.Name == input.StorageDimensionGroupId.Trim(), ct);
         var trackingGroup = await Db.Set<EcoResTrackingDimensionGroup>().SingleAsync(x => x.Name == input.TrackingDimensionGroupId.Trim(), ct);
         await UpsertAsync<EcoResStorageDimensionGroupItem>(x => x.ItemId == item.ItemId && x.ItemDataAreaId == companyId, () => new() { ItemId = item.ItemId, ItemDataAreaId = companyId }, x => x.StorageDimensionGroup = storageGroup.RecId, ct);
@@ -326,6 +327,7 @@ public sealed class ReleasedProductListService : BaseService<ReleasedItem>, IRel
             SetCommercial(modules, ModuleInventPurchSales.Purchase, commercial.PurchasePrice, commercial.PurchasePriceQuantity, commercial.PurchaseTaxItemGroupId);
             SetCommercial(modules, ModuleInventPurchSales.Sales, commercial.SalesPrice, commercial.SalesPriceQuantity, commercial.SalesTaxItemGroupId);
         }
+        await ApplyItemGroupTaxDefaultsAsync(modules, companyId, item.ItemId, ct);
         if (input.DefaultOrderSettings is not null)
             await ApplyOrderSettingsAsync(item.ItemId, companyId, input.DefaultOrderSettings, ct);
         var conversions = await Db.Set<UnitOfMeasureConversion>().Where(x => x.Product == item.Product).ToListAsync(ct);
@@ -420,6 +422,10 @@ public sealed class ReleasedProductListService : BaseService<ReleasedItem>, IRel
         var modules = await Db.Set<InventTableModule>().AsNoTracking().Where(x => x.DataAreaId == companyId && x.ItemId == item.ItemId).ToListAsync(ct);
         var units = await Db.Set<UnitOfMeasure>().AsNoTracking().ToListAsync(ct);
         var unitSymbols = units.Select(x => x.Symbol).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // D365 InventParameters "Mandatory item sales tax group": purchase and sales need one.
+        var mandatoryTaxGroup = await Db.Set<InventParameters>().AsNoTracking()
+            .AnyAsync(x => x.DataAreaId == companyId && x.MandatoryItemTaxGroup == NoYes.Yes, ct);
+        var unitSymbols = units.Select(x => x.Symbol).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var type in new[] { ModuleInventPurchSales.Inventory, ModuleInventPurchSales.Purchase, ModuleInventPurchSales.Sales })
         {
             var module = modules.SingleOrDefault(x => x.ModuleType == type);
@@ -430,6 +436,8 @@ public sealed class ReleasedProductListService : BaseService<ReleasedItem>, IRel
             if (module is not null && !string.IsNullOrWhiteSpace(module.TaxItemGroupId) &&
                 !await Db.Set<TaxItemGroupHeading>().AnyAsync(x => x.DataAreaId == companyId && x.TaxItemGroup == module.TaxItemGroupId, ct))
                 errors.Add($"{type} item sales tax group does not reference an existing setup record.");
+            if (mandatoryTaxGroup && type != ModuleInventPurchSales.Inventory && string.IsNullOrWhiteSpace(module?.TaxItemGroupId))
+                errors.Add($"{type} item sales tax group is required by the inventory parameters.");
         }
 
         var inventoryUnit = modules.SingleOrDefault(x => x.ModuleType == ModuleInventPurchSales.Inventory)?.UnitId ?? string.Empty;
@@ -739,6 +747,29 @@ public sealed class ReleasedProductListService : BaseService<ReleasedItem>, IRel
     private static string TaxItemGroup(IEnumerable<InventTableModule> rows, string itemId, ModuleInventPurchSales type) => Module(rows, itemId, type)?.TaxItemGroupId ?? string.Empty;
     private static string Unit(IEnumerable<InventTableModule> rows, string itemId, ModuleInventPurchSales type) => rows.FirstOrDefault(x => x.ItemId == itemId && x.ModuleType == type)?.UnitId ?? string.Empty;
     private void SetUnit(List<InventTableModule> modules, string itemId, string companyId, ModuleInventPurchSales type, string unit) { var row = modules.SingleOrDefault(x => x.ModuleType == type) ?? new InventTableModule { ItemId = itemId, DataAreaId = companyId, ModuleType = type, PriceUnit = 1 }; if (Db.Entry(row).State == EntityState.Detached) Db.Add(row); row.UnitId = unit.Trim(); }
+    /// <summary>
+    /// D365: the item group's item sales tax groups (sales and purchase) are the defaults for a
+    /// released product in that group. Only an empty module value takes the default; a value the
+    /// user chose is never overwritten.
+    /// </summary>
+    private async Task ApplyItemGroupTaxDefaultsAsync(List<InventTableModule> modules, string companyId, string itemId, CancellationToken ct)
+    {
+        var itemGroupId = Db.ChangeTracker.Entries<InventItemGroupItem>().Select(x => x.Entity)
+                .FirstOrDefault(x => x.ItemDataAreaId == companyId && x.ItemId == itemId)?.ItemGroupId
+            ?? await Db.Set<InventItemGroupItem>().AsNoTracking()
+                .Where(x => x.ItemDataAreaId == companyId && x.ItemId == itemId).Select(x => x.ItemGroupId).FirstOrDefaultAsync(ct);
+        if (string.IsNullOrWhiteSpace(itemGroupId)) return;
+        var group = await Db.Set<InventItemGroup>().AsNoTracking()
+            .FirstOrDefaultAsync(x => x.DataAreaId == companyId && x.ItemGroupId == itemGroupId, ct);
+        if (group is null) return;
+        foreach (var (type, defaultTax) in new[] { (ModuleInventPurchSales.Sales, group.TaxItemGroupIdSales), (ModuleInventPurchSales.Purchase, group.TaxItemGroupIdPurch) })
+        {
+            var module = modules.FirstOrDefault(x => x.ModuleType == type);
+            if (module is not null && string.IsNullOrWhiteSpace(module.TaxItemGroupId) && !string.IsNullOrWhiteSpace(defaultTax))
+                module.TaxItemGroupId = defaultTax.Trim();
+        }
+    }
+
     private static void SetCommercial(List<InventTableModule> modules, ModuleInventPurchSales type, decimal price, decimal priceQuantity, string taxItemGroupId) { var row = modules.Single(x => x.ModuleType == type); row.Price = price; row.PriceUnit = priceQuantity; row.TaxItemGroupId = taxItemGroupId.Trim(); row.PriceDate = DateTime.UtcNow; }
     private void SetConversion(List<UnitOfMeasureConversion> rows, List<UnitOfMeasure> units, long product, string fromSymbol, string toSymbol, decimal factor)
     {

@@ -35,7 +35,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.LedgerJournalTable
                 join bank in db.Set<BankAccountTable>().AsNoTracking().Where(x => x.DataAreaId == area && !x.IsDeleted)
                     on dimension.DisplayValue equals bank.AccountId
                 where dimension.MainAccount == 0 && dimension.MainAccountValue == ""
-                select new LedgerJournalOffsetAccountDto(dimension.RecId, bank.AccountId, bank.Name, 5))
+                select new LedgerJournalOffsetAccountDto(dimension.RecId, bank.AccountId, bank.Name, (int)LedgerJournalACType.Bank))
                 .ToListAsync(ct);
             return ledger.Concat(banks).OrderBy(x => x.Code).ToList();
         }

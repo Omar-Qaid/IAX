@@ -1,0 +1,70 @@
+# Accounts receivable — settings gap implementation
+
+Scope: basic D365 F&O parity for **AP, AR, General ledger and Inventory** only (see the
+`implement-erp-settings` skill). A setting outside that scope stays **visible but read-only** on
+its page, is **refused by the API**, and is listed here as out of scope — never hidden, never faked.
+
+Status key: ✅ wired (an operation reads it) · ⚠️ partly wired · ❌ saved but no operation reads it ·
+🔒 out of scope (read-only).
+
+Review date: 2026-12-02.
+
+## 1. Accounts receivable parameters (`CustParameters`)
+
+| Field | Status | D365 behavior / gap | Priority |
+|---|---|---|---|
+| 14 fields read by AR operations | ✅ | — | — |
+| `CreditLimitCheck` with customer `CreditMax` / `MandatoryCreditLimit` | ✅ | Credit limit checked at sales order confirmation (`SalesOrderConfirmationService`) — re-checked 2026-12-02 | — |
+| `CreditLimit` (decimal) | ❌ | D365 meaning not verified — do not implement until confirmed | — |
+| `PriceDiscJournalNamePrice`, `…LineDisc`, `…MultilineDisc`, `…TotalDisc` | ❌ | Trade agreement journals default their journal name by relation | Medium |
+| `PriceDiscSearchMultilineDisc`, `PriceDiscMandatory` | ❌ | Trade agreement search options | Low |
+| `InvoiceJournalName`, `PackingSlipJournalName`, `SalesOrderType`, `CustNumSeqGroup`, `DlvReasonId` | ❌ | Document defaults | Low |
+
+## 2. Customer posting profiles (`CustLedger`, `CustLedgerAccounts`)
+
+| Field | Status | Note |
+|---|---|---|
+| Summary account, prepayment, Table/Group/All resolution | ✅ | Invoice, payment, settlement |
+| `Interest` | 🔒 | Interest notes — out of basic scope |
+
+## 3. Methods of payment (`CustPaymModeTable`) — page: Accounts receivable › Setup › Methods of payment
+
+| Field | Status | D365 behavior / gap | Priority |
+|---|---|---|---|
+| Code, name | ✅ | — | — |
+| `AccountType`, `PaymentLedgerDimension` | ✅ (2026-12-02) | Ledger type defaults the journal offset. **Bank** type: `SubledgerPostingSupport.PaymModeBankAccountAsync` resolves the dynamic-account combination (no main account, display value = bank id) to the bank; customer and vendor payments use it when no bank is given, and an unknown method is refused. The customer methods page edits account type and payment account (filtered by type). | — |
+| `PaymJournalNameId` | ❌ | Payment journal default name | Medium |
+| `PaymStatus`, `PaymSumBy`, `DiscGraceDays`, `PaymGenerationLineLimit`, `PaymentType` | ❌ | Payment proposal behaviour | Low |
+| `InterCompanyLedgerDimension` | 🔒 | Intercompany | — |
+| ER / SEPA / class ids / `UseGer*` / `BankCustPaymIdTable` / `DirectDebit` / `PdcClearingPosting` / `ExportOnInvoice` / `PaymOnInvoice` / `FurtherPosting` / `BridgingAccountByBank` / `ExportRefund` / `*_W` / `Dim*` | 🔒 | Bank file export, direct debit, PDC, localisation | — |
+
+## 4. Item model group policies used by AR (owned by Inventory)
+
+| Setting | Status | Operation |
+|---|---|---|
+| Deduction requirements | ✅ (2026-12-02) | Yes: invoice limited to delivered qty. No: an explicit invoice line may include undelivered qty, delivered by the invoice itself. Gap: the invoice-all action still invoices delivered qty only. |
+| Picking requirements | ✅ | Packing slip (and direct invoice delivery) only against picked quantity |
+| Physical negative inventory | ✅ | Packing slip / direct delivery below on-hand at item cost price |
+| Financial negative inventory | ✅ | No: sales invoice refused when site financial on-hand does not cover it |
+| Post to deferred revenue on sales delivery (`PostPhysicalRevenue`) | ✅ | Packing slip physical posting, reversed at invoice |
+| Post financial inventory | ✅ | No: invoice posts revenue only (no COGS / issue) |
+| Item sales reservation (Default / Manual / Automatic / Explosion) | ❌ | Stored as Yes/No; reservation default on new sales lines not applied | Medium |
+| Same batch selection, consolidate requirement, FEFO / FIFO date-controlled | 🔒→❌ | Batch reservation order — not implemented; read-only |
+
+## 5. Payment terms, cash discounts, charges (shared setup)
+
+| Setting | Status | Note |
+|---|---|---|
+| Payment terms: due date fields, payment schedule | ✅ | — |
+| Payment terms: `Cash`, `CashLedgerDimension`, `PostOffsettingAr` | ❌ | Cash terms post payment with the invoice — Low |
+| Cash discount codes | ✅ | Settlement reads them (`DiscPct` unused field is a duplicate of the percentage) |
+| Charges debit/credit types and accounts | ✅ | Sales charges post by type |
+| Delivery modes / terms: `McrExpedite`, `DomPriority`, ship-carrier, Intrastat fields | 🔒 | — |
+
+## Implementation order
+
+1. Methods of payment (shared design with AP): page fields, Bank-type resolution, server default + validation in customer payments.
+3. Item sales reservation default on new sales lines (needs the D365 enum, not Yes/No).
+4. Trade agreement journal name defaults.
+5. Invoice-all with Deduction requirements = No.
+6. Read-only + API refusal for every 🔒 field.

@@ -80,16 +80,24 @@ export const ledgerJournalNameApi = {
   async create(x: LedgerJournalNameRecord): Promise<LedgerJournalNameRecord> {
     return toRecord(
       requireData(
-        (await apiClient.post<ApiResponse<LedgerJournalNameDto>>(endpoint, { ...payload(x), recId: 0 }))
-          .data
+        (
+          await apiClient.post<ApiResponse<LedgerJournalNameDto>>(endpoint, {
+            ...payload(x),
+            recId: 0,
+          })
+        ).data
       )
     );
   },
   async update(x: LedgerJournalNameRecord): Promise<LedgerJournalNameRecord> {
     return toRecord(
       requireData(
-        (await apiClient.put<ApiResponse<LedgerJournalNameDto>>(`${endpoint}/${x.recId}`, payload(x)))
-          .data
+        (
+          await apiClient.put<ApiResponse<LedgerJournalNameDto>>(
+            `${endpoint}/${x.recId}`,
+            payload(x)
+          )
+        ).data
       )
     );
   },

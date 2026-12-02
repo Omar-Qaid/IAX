@@ -91,19 +91,33 @@ public sealed partial class CustPaymentService : BaseService<CustTrans>, ICustPa
             var customer = await Db.Set<CustTable>().AsNoTracking()
                 .FirstOrDefaultAsync(x => x.DataAreaId == area && x.AccountNum == input.CustAccount, ct);
             await support.LockCustomerSettlementAsync(area, customer?.AccountNum ?? input.CustAccount, ct);
+
+            // D365: the method of payment must exist, and a Bank-type method supplies the bank
+            // (its payment account) when the request names none. An explicit bank still wins.
+            var bankAccountId = input.BankAccountId;
+            if (!string.IsNullOrWhiteSpace(input.PaymMode))
+            {
+                var method = await Db.Set<CustPaymModeTable>().AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.DataAreaId == area && x.PaymMode == input.PaymMode, ct);
+                if (method == null)
+                    return await Fail(422, $"Method of payment '{input.PaymMode}' was not found in this company.", ct);
+                if (string.IsNullOrWhiteSpace(bankAccountId))
+                    bankAccountId = await support.PaymModeBankAccountAsync(area, method.AccountType, method.PaymentLedgerDimension, ct)
+                        ?? string.Empty;
+            }
             if (!string.IsNullOrWhiteSpace(input.RequestId))
             {
                 var previous = await Db.Set<LedgerJournalTrans>().AsNoTracking().FirstOrDefaultAsync(x => x.DataAreaId == area
                     && x.AccountType == LedgerJournalACType.Cust && x.PaymReference == input.RequestId, ct);
                 if (previous != null)
                 {
-                    var priorBank = await Db.Set<BankAccountTable>().AsNoTracking().SingleOrDefaultAsync(x => x.DataAreaId == area && x.AccountId == input.BankAccountId, ct);
+                    var priorBank = await Db.Set<BankAccountTable>().AsNoTracking().SingleOrDefaultAsync(x => x.DataAreaId == area && x.AccountId == bankAccountId, ct);
                     var priorMovement = await Db.Set<BankAccountTrans>().AsNoTracking().SingleOrDefaultAsync(x => x.DataAreaId == area
                         && x.SourceTableId == FinanceTableNumbers.LedgerJournalTrans && x.SourceRecId == previous.RecId, ct);
                     if (previous.LedgerDimensionName != input.CustAccount || previous.AmountCurCredit != input.Amount
                         || previous.Prepayment != (input.Prepayment ? NoYes.Yes : NoYes.No)
                         || priorBank == null || previous.OffsetLedgerDimension != priorBank.LedgerDimension
-                        || priorMovement?.AccountId != input.BankAccountId
+                        || priorMovement?.AccountId != bankAccountId
                         || (input.PaymentDate.HasValue && previous.TransDate.Date != input.PaymentDate.Value.Date)
                         || (input.PaymMode != null && previous.PaymMode != input.PaymMode)
                         || (input.SettleInvoiceId != null && previous.MarkedInvoice != input.SettleInvoiceId))
@@ -118,7 +132,7 @@ public sealed partial class CustPaymentService : BaseService<CustTrans>, ICustPa
             if (customer.Blocked == CustVendorBlocked.All)
                 return await Fail(422, "Payments are blocked for this customer.", ct);
             var bank = await Db.Set<BankAccountTable>().AsNoTracking()
-                .FirstOrDefaultAsync(x => x.DataAreaId == area && x.AccountId == input.BankAccountId, ct);
+                .FirstOrDefaultAsync(x => x.DataAreaId == area && x.AccountId == bankAccountId, ct);
             if (bank == null || bank.LedgerDimension == 0)
                 return await Fail(422, "The bank account was not found or has no ledger account.", ct);
             if (bank.BankAccountStatus != BankAccountStatus.Active)
