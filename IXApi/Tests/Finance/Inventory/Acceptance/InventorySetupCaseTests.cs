@@ -159,7 +159,7 @@ public sealed partial class InventoryCycleTests
         }
 
         Assert.NotEqual(200, status);
-        Assert.Equal("Inventory posting setup is missing for SalesPackingSlip and item 'ITEM-001'.", message);
+        Assert.StartsWith("Inventory posting setup is missing for SalesPackingSlip: item 'ITEM-001', item group ", message);
 
         // Nothing partial: no packing slip, no movement, no voucher, and on-hand untouched.
         db.ChangeTracker.Clear();

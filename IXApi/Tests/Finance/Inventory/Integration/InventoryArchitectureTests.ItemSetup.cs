@@ -305,12 +305,36 @@ public sealed partial class InventoryArchitectureTests
         var advanced = new InventModelGroupRecordDto
         {
             ModelGroupId = "FIFO-ADV", Name = "Advanced FIFO", InventModel = (int)InventModel.FIFO,
-            StockedProduct = true, PostOnHandFinancial = true, MandatoryPick = true
+            StockedProduct = true, PostOnHandFinancial = true, QuarantineControl = true
         };
 
         Assert.Null((await service.CreateAsync(valid, default)).Error);
         Assert.Contains("outside the basic inventory scope", (await service.CreateAsync(advanced, default)).Error);
         Assert.Equal(1, await db.Set<InventModelGroup>().CountAsync());
+    }
+
+    [Fact]
+    public async Task Item_model_group_saves_the_policies_that_posting_honours()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new InventoryContext(new DbContextOptionsBuilder<InventoryContext>().UseSqlite(connection).Options);
+        await db.Database.EnsureCreatedAsync();
+        var service = new InventModelGroupService(new TestUnitOfWork(db), new TestIdentity(), new TestIdentity());
+
+        // D365 lets each of these be chosen per group; posting reads them at the operation.
+        var configured = new InventModelGroupRecordDto
+        {
+            ModelGroupId = "STD", Name = "Standard", InventModel = (int)InventModel.WeightedAvg,
+            StockedProduct = true, PostOnHandFinancial = false,
+            MandatoryRegister = true, MandatoryReceive = true, MandatoryPick = true, MandatoryDeduct = true
+        };
+
+        Assert.Null((await service.CreateAsync(configured, default)).Error);
+        var saved = await db.Set<InventModelGroup>().SingleAsync();
+        Assert.Equal(NoYes.No, saved.PostOnHandFinancial);
+        Assert.Equal(NoYes.Yes, saved.MandatoryRegister);
+        Assert.Equal(NoYes.Yes, saved.MandatoryPick);
     }
 
     [Fact]
@@ -359,7 +383,7 @@ public sealed partial class InventoryArchitectureTests
         await using var db = new InventoryContext(new DbContextOptionsBuilder<InventoryContext>().UseSqlite(connection).Options);
         await db.Database.EnsureCreatedAsync();
         db.Set<InventModelGroup>().Add(new InventModelGroup
-        {
+        { PostOnHandFinancial = NoYes.Yes,
             DataAreaId = "dat", ModelGroupId = "FIFO", Name = "FIFO", InventModel = InventModel.FIFO,
             StockedProduct = NoYes.Yes
         });

@@ -903,7 +903,7 @@ public sealed class FullExampleCycleTests
                 RecId = 1, DataAreaId = "dat", ModelGroupId = "WAVG", InventModel = InventModel.WeightedAvg, StockedProduct = NoYes.Yes,
                 PostOnHandPhysical = NoYes.Yes, PostOnHandFinancial = NoYes.Yes, PostPhysicalPurchase = NoYes.Yes, PostPhysicalRevenue = NoYes.Yes
             },
-            new InventModelGroup { RecId = 2, DataAreaId = "dat", ModelGroupId = "SRV", InventModel = InventModel.WeightedAvg, StockedProduct = NoYes.No });
+            new InventModelGroup { PostOnHandFinancial = NoYes.Yes, RecId = 2, DataAreaId = "dat", ModelGroupId = "SRV", InventModel = InventModel.WeightedAvg, StockedProduct = NoYes.No });
         db.Set<InventModelGroupItem>().AddRange(
             new InventModelGroupItem { RecId = 1, ItemDataAreaId = "dat", ModelGroupDataAreaId = "dat", ModelGroupId = "WAVG", ItemId = "ITEM-01" },
             new InventModelGroupItem { RecId = 2, ItemDataAreaId = "dat", ModelGroupDataAreaId = "dat", ModelGroupId = "SRV", ItemId = "SRV-MAINT" },

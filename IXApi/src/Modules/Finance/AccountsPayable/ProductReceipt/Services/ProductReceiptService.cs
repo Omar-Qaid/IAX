@@ -126,6 +126,10 @@ public sealed partial class ProductReceiptService : BaseService<VendPackingSlipJ
                     .OrderByDescending(x => x.StatusReceipt == StatusReceipt.Registered).ThenBy(x => x.RecId).ToList();
                 if (ordered.Sum(x => x.Qty) < inventQty)
                     return await Fail(422, $"Ordered inventory does not cover the receipt for item {line.ItemId}.", ct);
+                // D365 "Registration requirements": the receipt is posted only against registered quantity.
+                if (model.MandatoryRegister == NoYes.Yes
+                    && ordered.Where(x => x.StatusReceipt == StatusReceipt.Registered).Sum(x => x.Qty) < inventQty)
+                    return await Fail(422, $"Item {line.ItemId} requires registration before the product receipt.", ct);
 
                 var left = inventQty;
                 var allocatedCost = 0m;

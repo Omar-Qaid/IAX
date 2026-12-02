@@ -37,7 +37,7 @@ public sealed partial class InventoryCycleTests
         db.Set<InventDim>().AddRange(
             new InventDim { RecId = 1, DataAreaId = "dat", InventDimId = "SOURCE", InventSiteId = "S1", InventLocationId = "WH1" },
             new InventDim { RecId = 2, DataAreaId = "dat", InventDimId = "TRANSIT", InventSiteId = "S1", InventLocationId = "TRANSIT" });
-        db.Set<InventModelGroup>().Add(new InventModelGroup { RecId = 1, DataAreaId = "dat", ModelGroupId = "FIFO", InventModel = InventModel.FIFO });
+        db.Set<InventModelGroup>().Add(new InventModelGroup { PostOnHandFinancial = NoYes.Yes, RecId = 1, DataAreaId = "dat", ModelGroupId = "FIFO", InventModel = InventModel.FIFO });
         db.Set<InventModelGroupItem>().Add(new InventModelGroupItem { RecId = 1, ItemDataAreaId = "dat", ModelGroupDataAreaId = "dat", ModelGroupId = "FIFO", ItemId = "ITEM" });
         db.Set<InventItemGroupItem>().Add(new InventItemGroupItem { RecId = 1, ItemDataAreaId = "dat", ItemId = "ITEM", ItemGroupId = "TRADE" });
         db.Set<InventTransOrigin>().AddRange(
@@ -71,7 +71,7 @@ public sealed partial class InventoryCycleTests
         var db = fixture.Db;
         SeedLedgerAndPosting(db);
         db.Set<InventDim>().Add(new InventDim { RecId = 1, DataAreaId = "dat", InventDimId = "DIM", InventSiteId = "S1", InventLocationId = "WH" });
-        db.Set<InventModelGroup>().Add(new InventModelGroup { RecId = 1, DataAreaId = "dat", ModelGroupId = "FIFO", InventModel = InventModel.FIFO });
+        db.Set<InventModelGroup>().Add(new InventModelGroup { PostOnHandFinancial = NoYes.Yes, RecId = 1, DataAreaId = "dat", ModelGroupId = "FIFO", InventModel = InventModel.FIFO });
         db.Set<InventModelGroupItem>().Add(new InventModelGroupItem { RecId = 1, ItemDataAreaId = "dat", ModelGroupDataAreaId = "dat", ModelGroupId = "FIFO", ItemId = "ITEM" });
         db.Set<InventItemGroupItem>().Add(new InventItemGroupItem { RecId = 1, ItemDataAreaId = "dat", ItemId = "ITEM", ItemGroupId = "TRADE" });
         // Two financially posted receipts and one provisional-cost issue (running average 2200/200 = 11).
@@ -135,7 +135,7 @@ public sealed partial class InventoryCycleTests
         var db = fixture.Db;
         SeedLedgerAndPosting(db);
         db.Set<InventDim>().Add(new InventDim { RecId = 1, DataAreaId = "dat", InventDimId = "DIM", InventSiteId = "S1", InventLocationId = "WH" });
-        db.Set<InventModelGroup>().Add(new InventModelGroup { RecId = 1, DataAreaId = "dat", ModelGroupId = "FIFO", InventModel = InventModel.FIFO });
+        db.Set<InventModelGroup>().Add(new InventModelGroup { PostOnHandFinancial = NoYes.Yes, RecId = 1, DataAreaId = "dat", ModelGroupId = "FIFO", InventModel = InventModel.FIFO });
         db.Set<InventModelGroupItem>().Add(new InventModelGroupItem { RecId = 1, ItemDataAreaId = "dat", ModelGroupDataAreaId = "dat", ModelGroupId = "FIFO", ItemId = "ITEM" });
         db.Set<InventItemGroupItem>().Add(new InventItemGroupItem { RecId = 1, ItemDataAreaId = "dat", ItemId = "ITEM", ItemGroupId = "TRADE" });
         await db.SaveChangesAsync();
@@ -150,6 +150,36 @@ public sealed partial class InventoryCycleTests
 
         var backdated = await service.CloseAsync(new DateTime(2026, 5, 31), default); // before last close
         Assert.NotNull(backdated.Error);
+    }
+
+    [Fact]
+    public async Task Weighted_average_date_settles_each_day_at_that_day_average()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var db = fixture.Db;
+        SeedLedgerAndPosting(db);
+        SeedMarkablePool(db);
+        db.Set<InventModelGroup>().Local.Single().InventModel = InventModel.WeightedAvg_Date;
+        // June 1: receive 100 at 10 and issue 50. June 2: receive 100 at 12 and issue 50.
+        db.Set<InventTrans>().Local.Single(x => x.RecId == 3).DateFinancial = new DateTime(2026, 6, 1);
+        db.Add(new InventTransOrigin { RecId = 4, DataAreaId = "dat", InventTransId = "I2", ItemId = "ITEM", ReferenceId = "IJ4", ReferenceCategory = InventRefType.InventoryJournal });
+        db.Add(new InventTrans { RecId = 4, DataAreaId = "dat", ItemId = "ITEM", InventDimId = "DIM", InventTransOrigin = 4,
+            Qty = -50m, StatusIssue = StatusIssue.Sold, CostAmountPosted = -550m, Voucher = "ISSUE-2",
+            DateFinancial = new DateTime(2026, 6, 2), ValueOpen = InventTransOpen.Yes });
+        db.Add(new InventTransPosting { DataAreaId = "dat", InventTransOrigin = 4, ItemId = "ITEM", Voucher = "ISSUE-2",
+            InventTransPostingType = InventTransPostingType.Financial, IsPosted = NoYes.Yes, LedgerDimension = 1,
+            OffsetLedgerDimension = 2, PostingType = LedgerPostingType.InventIssue, PostingTypeOffset = LedgerPostingType.InventLoss, ProjId = "" });
+        db.Set<InventSum>().Local.Single().PostedValue = 1100m;
+        await db.SaveChangesAsync();
+
+        var result = await new InventCloseService(new TestUnitOfWork(db), new TestCompany(), new TestUser(), Sequence())
+            .CloseItemAsync("ITEM", new DateTime(2026, 6, 30));
+
+        Assert.Null(result.Error);
+        // June 1 average: 1,000 / 100 = 10, so 50 cost 500 (the period average would be 11).
+        Assert.Equal(-500m, (await db.Set<InventTrans>().SingleAsync(x => x.RecId == 3)).CostAmountSettled);
+        // June 2 average: (500 carried + 1,200) / 150 = 11.3333, so 50 cost 566.67.
+        Assert.Equal(-566.67m, (await db.Set<InventTrans>().SingleAsync(x => x.RecId == 4)).CostAmountSettled);
     }
 
     [Fact]

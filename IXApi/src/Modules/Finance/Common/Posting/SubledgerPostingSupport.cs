@@ -206,6 +206,15 @@ internal sealed class SubledgerPostingSupport(DbContext db)
     }
 
     /// <summary>
+    /// D365 "Post financial inventory": whether the financial update of this item posts inventory
+    /// value to the ledger. When it is No, the invoice still posts revenue / the vendor liability,
+    /// but no inventory issue, cost of goods sold or inventory receipt value, and the inventory
+    /// close adjusts the subledger only. An item without a model group is refused upstream.
+    /// </summary>
+    public async Task<bool> PostsFinancialInventoryAsync(string area, string itemId, CancellationToken ct) =>
+        (await ResolveItemModelPolicyAsync(area, itemId, ct))?.PostOnHandFinancial != NoYes.No;
+
+    /// <summary>
     /// Inventory posting setup. A rule is scoped on two axes: the item (Table -> Group -> All) and
     /// the customer or vendor (Table -> Group -> All). The most specific rule matching both axes
     /// wins, item axis first, which is how the setup page is organised.
@@ -218,7 +227,8 @@ internal sealed class SubledgerPostingSupport(DbContext db)
     /// <param name="custVendGroup">That vendor's or customer's group, when the caller already loaded it.</param>
     public async Task<DimensionAttributeValueCombination> ResolveInventPostingAsync(string area, string itemId,
         InventAccountType type, CancellationToken ct, string? itemGroupId = null,
-        string? custVendAccount = null, string? custVendGroup = null, long? categoryRecId = null)
+        string? custVendAccount = null, string? custVendGroup = null, long? categoryRecId = null,
+        string? taxGroupId = null)
     {
         var itemGroup = itemGroupId ?? await db.Set<InventItemGroupItem>().AsNoTracking()
             .Where(x => x.ItemDataAreaId == area && x.ItemId == itemId).Select(x => x.ItemGroupId).FirstOrDefaultAsync(ct) ?? string.Empty;
@@ -233,21 +243,37 @@ internal sealed class SubledgerPostingSupport(DbContext db)
             TableGroupAll.Group => !string.IsNullOrEmpty(group) && relation == group ? 1 : -1,
             _ => 0
         };
+        // A rule restricted to a sales tax group matches only that group and beats an unrestricted one.
+        static int TaxRank(string ruleTaxGroup, string? taxGroup) =>
+            string.IsNullOrEmpty(ruleTaxGroup) ? 0
+            : !string.IsNullOrEmpty(taxGroup) && string.Equals(ruleTaxGroup, taxGroup, StringComparison.OrdinalIgnoreCase) ? 1 : -1;
 
-        var rule = rules
+        // Match order (most specific first): category, item axis (Table, Group, All), then the
+        // customer/vendor axis (Table, Group, All), then the sales tax group.
+        var ranked = rules
             .Select(x => new
             {
                 Rule = x,
+                Category = categoryRecId != null && x.CategoryRelation == categoryRecId,
                 ItemRank = Rank(x.ItemCode, x.ItemRelation, itemId, itemGroup),
-                CustVendRank = Rank(x.CustVendCode, x.CustVendRelation, custVendAccount, custVendGroup)
+                CustVendRank = Rank(x.CustVendCode, x.CustVendRelation, custVendAccount, custVendGroup),
+                TaxRank = TaxRank(x.TaxGroupId, taxGroupId)
             })
-            .Where(x => x.ItemRank >= 0 && x.CustVendRank >= 0)
-            .OrderByDescending(x => categoryRecId != null && x.Rule.CategoryRelation == categoryRecId)
-            .ThenByDescending(x => x.ItemRank).ThenByDescending(x => x.CustVendRank).ThenBy(x => x.Rule.RecId)
-            .Select(x => x.Rule)
-            .FirstOrDefault();
-        if (rule == null || rule.LedgerDimension == 0)
-            throw new SubledgerPostingException($"Inventory posting setup is missing for {type} and item '{itemId}'.");
+            .Where(x => x.ItemRank >= 0 && x.CustVendRank >= 0 && x.TaxRank >= 0)
+            .OrderByDescending(x => x.Category).ThenByDescending(x => x.ItemRank)
+            .ThenByDescending(x => x.CustVendRank).ThenByDescending(x => x.TaxRank)
+            .ToList();
+        var best = ranked.FirstOrDefault();
+        if (best == null || best.Rule.LedgerDimension == 0)
+            throw new SubledgerPostingException(
+                $"Inventory posting setup is missing for {type}: item '{itemId}', item group '{itemGroup}', company '{area}'.");
+        // Two rules equally specific for this transaction would make the account depend on row order.
+        if (ranked.Count > 1 && ranked[1].Category == best.Category && ranked[1].ItemRank == best.ItemRank
+            && ranked[1].CustVendRank == best.CustVendRank && ranked[1].TaxRank == best.TaxRank
+            && ranked[1].Rule.LedgerDimension != best.Rule.LedgerDimension)
+            throw new SubledgerPostingException(
+                $"Inventory posting setup is ambiguous for {type}: item '{itemId}', item group '{itemGroup}', company '{area}' matches more than one rule.");
+        var rule = best.Rule;
         return await LoadDimensionAsync(area, rule.LedgerDimension, type.ToString(), ct);
     }
 

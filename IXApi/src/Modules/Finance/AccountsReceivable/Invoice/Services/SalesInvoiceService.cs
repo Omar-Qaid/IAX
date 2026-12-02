@@ -300,15 +300,17 @@ public sealed class SalesInvoiceService : BaseService<CustInvoiceJour>, ISalesIn
                 var customerScope = await support.CustomerScopeAsync(area,
                     order.InvoiceAccount.Length > 0 ? order.InvoiceAccount : order.CustAccount, ct);
                 var revenueAccount = await support.ResolveInventPostingAsync(area, line.ItemId, InventAccountType.SalesRevenue, ct,
-                    custVendAccount: customerScope.Account, custVendGroup: customerScope.Group);
+                    custVendAccount: customerScope.Account, custVendGroup: customerScope.Group, taxGroupId: line.TaxGroup);
                 Db.Add(translation.AccountEntry(area, entry.RecId, revenueAccount, LedgerPostingType.SalesRevenue, -revenue,
                     $"Sales {order.SalesId} item {line.ItemId}", -inventQty));
-                if (cogs != 0m)
+                // D365 "Post financial inventory" = No: the invoice posts revenue only; the issue
+                // cost stays in the inventory subledger.
+                if (cogs != 0m && await support.PostsFinancialInventoryAsync(area, line.ItemId, ct))
                 {
                     var consumption = await support.ResolveInventPostingAsync(area, line.ItemId, InventAccountType.SalesConsump, ct,
-                        custVendAccount: customerScope.Account, custVendGroup: customerScope.Group);
+                        custVendAccount: customerScope.Account, custVendGroup: customerScope.Group, taxGroupId: line.TaxGroup);
                     var issueAccount = await support.ResolveInventPostingAsync(area, line.ItemId, InventAccountType.SalesIssue, ct,
-                        custVendAccount: customerScope.Account, custVendGroup: customerScope.Group);
+                        custVendAccount: customerScope.Account, custVendGroup: customerScope.Group, taxGroupId: line.TaxGroup);
                     Db.AddRange(
                         SubledgerPostingSupport.AccountEntry(area, entry.RecId, consumption, LedgerPostingType.SalesConsump, cogs,
                             $"Cost of {line.ItemId} invoiced on {invoiceId}", inventQty, currency),
@@ -467,7 +469,20 @@ public sealed class SalesInvoiceService : BaseService<CustInvoiceJour>, ISalesIn
 
         var site = await Db.Set<InventDim>().AsNoTracking().Where(x => x.DataAreaId == area && x.InventDimId == line.InventDimId)
             .Select(x => x.InventSiteId).FirstOrDefaultAsync(ct) ?? string.Empty;
-        var unitCost = await IAX.IXApi.Modules.Finance.Inventory.InventoryMovement.SiteRunningAverageCostAsync(Db, area, line.ItemId, site, ct);
+        // D365 "Financial negative inventory" = No: a sale is invoiced only against stock whose
+        // purchase is already financially updated (InventSum.PostedQty at the site).
+        var financialPolicy = await new SubledgerPostingSupport(Db).ResolveItemModelPolicyAsync(area, line.ItemId, ct);
+        if (financialPolicy?.NegativeFinancial != NoYes.Yes)
+        {
+            // Tracked rows, so an earlier line of this same invoice is already counted.
+            var financialOnHand = (await Db.Set<InventSum>()
+                .Where(x => x.DataAreaId == area && x.ItemId == line.ItemId && x.InventSiteId == site)
+                .ToListAsync(ct)).Sum(x => x.PostedQty);
+            if (financialOnHand < inventQty)
+                throw new SubledgerPostingException(
+                    $"Financial inventory for item {line.ItemId} is {financialOnHand}; the item model group does not allow financial negative inventory.");
+        }
+        var unitCost =await IAX.IXApi.Modules.Finance.Inventory.InventoryMovement.SiteRunningAverageCostAsync(Db, area, line.ItemId, site, ct);
         // The cost of goods sold is rounded once, on the whole invoiced quantity, because that single
         // amount is what the ledger entry and InventSum.PostedValue carry. The per-transaction
         // CostAmountPosted rows below are then allocated out of it cumulatively, so the last row

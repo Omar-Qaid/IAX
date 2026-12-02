@@ -151,7 +151,7 @@ public sealed partial class InventoryArchitectureTests
         await db.Database.EnsureCreatedAsync();
         var date = new DateTime(2026, 9, 30);
         db.AddRange(
-            new InventModelGroup { RecId = 501, DataAreaId = "dat", ModelGroupId = "FIFO", InventModel = InventModel.FIFO },
+            new InventModelGroup { PostOnHandFinancial = NoYes.Yes, RecId = 501, DataAreaId = "dat", ModelGroupId = "FIFO", InventModel = InventModel.FIFO },
             new InventModelGroupItem { RecId = 502, DataAreaId = "dat", ItemDataAreaId = "dat", ItemId = "PAPER", ModelGroupDataAreaId = "dat", ModelGroupId = "FIFO" },
             new InventDim { RecId = 503, DataAreaId = "dat", InventDimId = "DIM-A", InventSiteId = "JED", InventLocationId = "MAIN" },
             new InventDim { RecId = 504, DataAreaId = "dat", InventDimId = "DIM-B", InventSiteId = "JED", InventLocationId = "SHOP" },

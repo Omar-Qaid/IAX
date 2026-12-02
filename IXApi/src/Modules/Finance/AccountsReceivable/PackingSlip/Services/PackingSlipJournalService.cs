@@ -354,8 +354,14 @@ public sealed partial class PackingSlipJournalService : BaseService<CustPackingS
                     return new PackingSlipJournalResult(422, null, $"Open inventory demand does not cover the delivery quantity for item {line.ItemId}.");
                 // Available to this source = free stock plus this source's own physical reservation.
                 var ownPicked = sourceTransactions.Where(row => row.StatusIssue == StatusIssue.Picked).Sum(row => -row.Qty);
+                // D365 "Picking requirements": the delivery is posted only against picked quantity.
+                var pickPolicy = await new SubledgerPostingSupport(Db).ResolveItemModelPolicyAsync(order.DataAreaId, line.ItemId, ct);
+                if (pickPolicy?.MandatoryPick == NoYes.Yes && ownPicked < inventQuantity)
+                    return new PackingSlipJournalResult(422, null, $"Item {line.ItemId} requires picking before the packing slip.");
                 var ownReserved = sourceTransactions.Where(row => row.StatusIssue == StatusIssue.ReservPhysical).Sum(row => -row.Qty);
-                if (inventory.PhysicalInvent - inventory.ReservPhysical - inventory.Picked + ownReserved + ownPicked < inventQuantity)
+                // D365 "Physical negative inventory": a group that allows it may deliver below on-hand.
+                var belowOnHand = inventory.PhysicalInvent - inventory.ReservPhysical - inventory.Picked + ownReserved + ownPicked < inventQuantity;
+                if (belowOnHand && pickPolicy?.NegativePhysical != NoYes.Yes)
                     return new PackingSlipJournalResult(422, null,
                         $"Available physical stock excluding other reservations is insufficient for item {line.ItemId}.");
 
@@ -363,6 +369,11 @@ public sealed partial class PackingSlipJournalService : BaseService<CustPackingS
                 decimal postedCatchWeightQuantity = 0;
                 var unitCost = await IAX.IXApi.Modules.Finance.Inventory.InventoryMovement
                     .SiteRunningAverageCostAsync(Db, order.DataAreaId, line.ItemId, dimension.InventSiteId, ct);
+                // Below on-hand there is no average to issue from; the item cost price is used, and
+                // without one the issue cannot be valued.
+                if (belowOnHand && unitCost <= 0)
+                    return new PackingSlipJournalResult(422, null,
+                        $"Item {line.ItemId} needs a cost price to be delivered below on-hand.");
                 var physicalCost = 0m;
                 foreach (var source in sourceTransactions)
                 {

@@ -372,7 +372,7 @@ public sealed class GeneralLedgerCycleTests
             new InventTableModule { RecId = 3, DataAreaId = "dat", ItemId = "SRV-01", ModuleType = ModuleInventPurchSales.Sales, UnitId = "PCS" });
         db.Set<UnitOfMeasure>().Add(new UnitOfMeasure { RecId = 1, Symbol = "PCS", DecimalPrecision = 0 });
         // The reference costs this example with weighted average.
-        db.Set<InventModelGroup>().Add(new InventModelGroup { RecId = 1, DataAreaId = "dat", ModelGroupId = "WAVG", InventModel = InventModel.WeightedAvg, StockedProduct = NoYes.Yes });
+        db.Set<InventModelGroup>().Add(new InventModelGroup { PostOnHandFinancial = NoYes.Yes, RecId = 1, DataAreaId = "dat", ModelGroupId = "WAVG", InventModel = InventModel.WeightedAvg, StockedProduct = NoYes.Yes });
         db.Set<InventModelGroupItem>().Add(new InventModelGroupItem { RecId = 1, ItemDataAreaId = "dat", ModelGroupDataAreaId = "dat", ModelGroupId = "WAVG", ItemId = "ITEM-001" });
         db.Set<InventItemGroupItem>().Add(new InventItemGroupItem { RecId = 1, ItemDataAreaId = "dat", ItemId = "ITEM-001", ItemGroupId = "FINISHED" });
     }

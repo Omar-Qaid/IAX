@@ -7,10 +7,13 @@ import type { InventItemGroupPosting, InventItemGroupRecord } from '../api/inven
 export interface PostingRowDefinition {
   accountType: number;
   label: string;
+  /** Outside the basic AP / AR / GL / Inventory scope: shown, but not editable. */
+  readOnly?: boolean;
 }
 
 interface PostingRow extends InventItemGroupPosting {
   accountLabel: string;
+  readOnly: boolean;
 }
 
 export function InventItemGroupPostingGrid({
@@ -34,6 +37,7 @@ export function InventItemGroupPostingGrid({
       id: posting?.id ?? `account-type-${definition.accountType}`,
       accountType: definition.accountType,
       accountLabel: definition.label,
+      readOnly: definition.readOnly === true,
       ledgerDimension: posting?.ledgerDimension ?? '0',
       mainAccount: posting?.mainAccount ?? '',
     };
@@ -63,7 +67,7 @@ export function InventItemGroupPostingGrid({
       minWidth: 220,
       flex: 1,
       renderCell: ({ row }) =>
-        editing ? (
+        editing && !row.readOnly ? (
           <TextField
             select
             variant="standard"

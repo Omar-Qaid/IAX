@@ -123,11 +123,12 @@ public sealed partial class InventoryArchitectureTests
         await using var db = new InventoryContext(new DbContextOptionsBuilder<InventoryContext>().UseSqlite(connection).Options);
         await db.Database.EnsureCreatedAsync();
         db.AddRange(
-            new InventModelGroup { RecId = 1, DataAreaId = "dat", ModelGroupId = "FIFO", Name = "FIFO stocked items",
-                InventModel = InventModel.FIFO, StockedProduct = NoYes.Yes },
+            // Legacy: a moving-average group, which the basic close does not settle.
+            new InventModelGroup { PostOnHandFinancial = NoYes.Yes, RecId = 1, DataAreaId = "dat", ModelGroupId = "FIFO", Name = "FIFO stocked items",
+                InventModel = InventModel.MovingAverage, StockedProduct = NoYes.Yes },
             new InventModelGroup { RecId = 2, DataAreaId = "dat", ModelGroupId = "FIFO-READY", Name = "Ready",
                 InventModel = InventModel.FIFO, StockedProduct = NoYes.Yes, PostOnHandFinancial = NoYes.Yes },
-            new InventModelGroup { RecId = 3, DataAreaId = "other", ModelGroupId = "HIDDEN", Name = "Other company" });
+            new InventModelGroup { PostOnHandFinancial = NoYes.Yes, RecId = 3, DataAreaId = "other", ModelGroupId = "HIDDEN", Name = "Other company" });
         await db.SaveChangesAsync();
         var service = new ReleasedProductListService(new TestUnitOfWork(db), new TestIdentity(), null!, null!);
 

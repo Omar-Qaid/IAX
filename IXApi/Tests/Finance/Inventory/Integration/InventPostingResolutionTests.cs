@@ -137,6 +137,52 @@ public class InventPostingResolutionTests
             support.ResolveInventPostingAsync(Area, "ITEM", InventAccountType.PurchReceipt,
                 default, custVendAccount: "V-002"));
         Assert.Contains("Inventory posting setup is missing", error.Message);
+        Assert.Contains("company 'dat'", error.Message);
+    }
+
+    [Fact]
+    public async Task A_tax_group_rule_applies_only_to_its_tax_group_and_beats_the_unrestricted_rule()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = await NewContextAsync(connection);
+        AddRule(db, recId: 1, ItemCode: TableGroupAll.All, itemRelation: "",
+            custVendCode: TableGroupAll.All, custVendRelation: "", dimension: 1);
+        db.Add(new InventPosting
+        {
+            RecId = 2, DataAreaId = Area, InventAccountType = InventAccountType.PurchReceipt,
+            ItemCode = TableGroupAll.All, CustVendCode = TableGroupAll.All, TaxGroupId = "EXEMPT", LedgerDimension = 2
+        });
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        var support = new SubledgerPostingSupport(db);
+
+        Assert.Equal(2L, (await support.ResolveInventPostingAsync(Area, "ITEM", InventAccountType.PurchReceipt,
+            default, taxGroupId: "EXEMPT")).RecId);
+        Assert.Equal(1L, (await support.ResolveInventPostingAsync(Area, "ITEM", InventAccountType.PurchReceipt,
+            default, taxGroupId: "STD")).RecId);
+        // Without a tax group in context, the tax-restricted rule never applies.
+        Assert.Equal(1L, (await support.ResolveInventPostingAsync(Area, "ITEM", InventAccountType.PurchReceipt, default)).RecId);
+    }
+
+    [Fact]
+    public async Task Two_equally_specific_rules_with_different_accounts_are_refused()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = await NewContextAsync(connection);
+        // Two vendor-group rules: the vendor belongs to neither by account, both match by group.
+        AddRule(db, recId: 1, ItemCode: TableGroupAll.All, itemRelation: "",
+            custVendCode: TableGroupAll.Group, custVendRelation: "VG", dimension: 1);
+        AddRule(db, recId: 2, ItemCode: TableGroupAll.All, itemRelation: "",
+            custVendCode: TableGroupAll.Group, custVendRelation: "VG", dimension: 2);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        var error = await Assert.ThrowsAsync<SubledgerPostingException>(() =>
+            new SubledgerPostingSupport(db).ResolveInventPostingAsync(Area, "ITEM", InventAccountType.PurchReceipt,
+                default, custVendAccount: "V-001", custVendGroup: "VG"));
+        Assert.Contains("ambiguous", error.Message);
     }
 
     private static void AddRule(PostingContext db, long recId, TableGroupAll ItemCode, string itemRelation,

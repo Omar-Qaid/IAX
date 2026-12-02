@@ -39,7 +39,7 @@ const purchaseRows: PostingRowDefinition[] = [
   { accountType: 27, label: 'Fixed receipt price profit' },
   { accountType: 28, label: 'Fixed receipt price loss' },
   { accountType: 39, label: 'Purchase price variance' },
-  { accountType: 48, label: 'Fixed asset receipt' },
+  { accountType: 48, label: 'Fixed asset receipt', readOnly: true },
   { accountType: 58, label: 'Prepayment' },
   { accountType: 59, label: 'Purchase expenditure for expense' },
 ];
@@ -48,11 +48,11 @@ const inventoryRows: PostingRowDefinition[] = [
   { accountType: 10, label: 'Inventory expenditure, profit' },
   { accountType: 7, label: 'Inventory issue' },
   { accountType: 8, label: 'Inventory expenditure, loss' },
-  { accountType: 38, label: 'Inventory cost revaluation' },
-  { accountType: 41, label: 'Inter-unit payable' },
-  { accountType: 42, label: 'Inter-unit receivable' },
-  { accountType: 43, label: 'Cost change variance' },
-  { accountType: 47, label: 'Inventory rounding variance' },
+  { accountType: 38, label: 'Inventory cost revaluation', readOnly: true },
+  { accountType: 41, label: 'Inter-unit payable', readOnly: true },
+  { accountType: 42, label: 'Inter-unit receivable', readOnly: true },
+  { accountType: 43, label: 'Cost change variance', readOnly: true },
+  { accountType: 47, label: 'Inventory rounding variance', readOnly: true },
 ];
 
 export function InventItemGroupPage(): React.ReactElement {

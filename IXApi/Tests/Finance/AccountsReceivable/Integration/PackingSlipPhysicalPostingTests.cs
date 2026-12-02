@@ -127,7 +127,7 @@ public class PackingSlipPhysicalPostingTests
                 StartDate = new DateTime(2026, 1, 1), EndDate = new DateTime(2026, 1, 31) },
             new LedgerFiscalCalendarPeriod { RecId = 1, Ledger = 1, FiscalCalendarPeriod = 1, Status = FiscalPeriodStatus.Open },
             new InventTransOrigin { RecId = 1, DataAreaId = "dat", InventTransId = "ORG-000001", ItemId = "ITEM-001" },
-            new InventModelGroup { RecId = 1, DataAreaId = "dat", ModelGroupId = "FIFO", PostOnHandPhysical = NoYes.Yes,
+            new InventModelGroup { PostOnHandFinancial = NoYes.Yes, RecId = 1, DataAreaId = "dat", ModelGroupId = "FIFO", PostOnHandPhysical = NoYes.Yes,
                 PostPhysicalRevenue = postPhysicalRevenue },
             new InventModelGroupItem { RecId = 1, ItemId = "ITEM-001", ItemDataAreaId = "dat", ModelGroupId = "FIFO", ModelGroupDataAreaId = "dat" },
             new MainAccount { RecId = 1, DataAreaId = "dat", MainAccountId = "140100" },

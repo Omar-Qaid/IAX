@@ -109,21 +109,19 @@ public sealed partial class InventoryArchitectureTests
     }
 
     [Fact]
-    public async Task Inventory_readiness_does_not_accept_a_model_group_requiring_unimplemented_receiving()
+    public async Task Inventory_readiness_accepts_a_model_group_requiring_receipt_before_invoice()
     {
+        // D365 "Receiving requirements" = Yes: the vendor invoice already requires a product receipt
+        // for stocked items, so a group that asks for it is a supported setup.
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
         await using var db = new InventoryContext(new DbContextOptionsBuilder<InventoryContext>().UseSqlite(connection).Options);
         await db.Database.EnsureCreatedAsync();
-        var model = new InventModelGroup { RecId = 1, DataAreaId = "dat", ModelGroupId = "FIFO",
+        db.Add(new InventModelGroup { RecId = 1, DataAreaId = "dat", ModelGroupId = "FIFO",
             InventModel = InventModel.FIFO, StockedProduct = NoYes.Yes, PostOnHandFinancial = NoYes.Yes,
-            MandatoryReceive = NoYes.Yes };
-        db.Add(model);
+            MandatoryReceive = NoYes.Yes });
         await db.SaveChangesAsync();
         var service = new InventParametersService(new TestUnitOfWork(db), new TestIdentity());
-        Assert.Contains((await service.GetReadinessAsync())!.Issues, x => x.Code == "MISSING_MODEL_GROUP");
-        model.MandatoryReceive = NoYes.No;
-        await db.SaveChangesAsync();
         Assert.DoesNotContain((await service.GetReadinessAsync())!.Issues, x => x.Code == "MISSING_MODEL_GROUP");
     }
 
@@ -158,6 +156,67 @@ public sealed partial class InventoryArchitectureTests
     }
 
     [Fact]
+    public async Task Journal_posting_without_financial_inventory_posting_moves_stock_but_posts_no_ledger()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new InventoryContext(new DbContextOptionsBuilder<InventoryContext>().UseSqlite(connection).Options);
+        await db.Database.EnsureCreatedAsync();
+        var date = DateTime.Today;
+        db.AddRange(
+            new InventJournalTable
+            {
+                RecId = 1, DataAreaId = "dat", JournalId = "J-1", JournalNameId = "MOV",
+                JournalType = InventJournalType.Movement, VoucherNumberSequenceTable = 4,
+                DetailSummary = DetailSummary.Summary
+            },
+            // Two receipts on the same accounts: summary posting must total them into one entry.
+            new InventJournalTrans
+            {
+                RecId = 2, DataAreaId = "dat", JournalId = "J-1", JournalType = InventJournalType.Movement,
+                ItemId = "ITEM-1", InventDimId = "DIM-1", Unit = "pcs", Qty = 2, CostPrice = 10,
+                TransDate = date, LedgerDimension = 18
+            },
+            new InventJournalTrans
+            {
+                RecId = 17, DataAreaId = "dat", JournalId = "J-1", JournalType = InventJournalType.Movement,
+                ItemId = "ITEM-1", InventDimId = "DIM-1", Unit = "pcs", Qty = 3, CostPrice = 10,
+                TransDate = date, LedgerDimension = 18
+            },
+            new InventJournalName { RecId = 3, DataAreaId = "dat", JournalNameId = "MOV", JournalType = InventJournalType.Movement, VoucherNumberSequenceTable = 4, DetailSummary = DetailSummary.Summary },
+            new SysNumberSequence { RecId = 4, DataAreaId = "dat", NumberSequence = "INV-VOUCHER", Txt = "Inventory voucher", Format = "IV-#####", AnnotatedFormat = "IV-{SEQ}", InUse = 1, IsActive = true, NextRec = 1, Highest = 99999 },
+            new ReleasedItem { RecId = 5, DataAreaId = "dat", ItemId = "ITEM-1", Product = 6 },
+            new InventTableModule { RecId = 16, DataAreaId = "dat", ItemId = "ITEM-1", ModuleType = ModuleInventPurchSales.Inventory, UnitId = "pcs" },
+            new InventModelGroup { PostOnHandFinancial = NoYes.No, RecId = 7, DataAreaId = "dat", ModelGroupId = "FIFO", Name = "FIFO", InventModel = InventModel.FIFO, StockedProduct = NoYes.Yes },
+            new InventModelGroupItem { RecId = 8, DataAreaId = "dat", ItemId = "ITEM-1", ItemDataAreaId = "dat", ModelGroupId = "FIFO", ModelGroupDataAreaId = "dat" },
+            new EcoResTrackingDimensionGroupItem { RecId = 9, DataAreaId = "dat", ItemId = "ITEM-1", ItemDataAreaId = "dat", TrackingDimensionGroup = 10 },
+            new EcoResTrackingDimensionGroup { RecId = 10, Name = "No tracking" },
+            new InventDim { RecId = 11, DataAreaId = "dat", InventDimId = "DIM-1", InventSiteId = "JED", InventLocationId = "MAIN" },
+            new Ledger { RecId = 12, DataAreaId = "dat", FiscalCalendar = 13, AccountingCurrency = "SAR", ReportingCurrency = "SAR" },
+            new FiscalCalendarPeriod { RecId = 14, DataAreaId = "dat", FiscalCalendar = 13, StartDate = date.AddDays(-1), EndDate = date.AddDays(1), Type = FiscalPeriodType.Operating },
+            new LedgerFiscalCalendarPeriod { RecId = 15, DataAreaId = "dat", Ledger = 12, FiscalCalendarPeriod = 14, Status = FiscalPeriodStatus.Open },
+            new MainAccount { RecId = 19, DataAreaId = "dat", MainAccountId = "130100" },
+            new MainAccount { RecId = 20, DataAreaId = "dat", MainAccountId = "510100" },
+            new DimensionAttributeValueCombination { RecId = 21, DataAreaId = "dat", MainAccount = 19, DisplayValue = "130100" },
+            new DimensionAttributeValueCombination { RecId = 18, DataAreaId = "dat", MainAccount = 20, DisplayValue = "510100" },
+            new InventPosting { RecId = 22, DataAreaId = "dat", InventAccountType = InventAccountType.InventReceipt, ItemCode = TableGroupAll.All, CustVendCode = TableGroupAll.All, LedgerDimension = 21 });
+        await db.SaveChangesAsync();
+        var identity = new TestIdentity();
+        var unitOfWork = new TestUnitOfWork(db);
+        var posting = new InventJournalPostingService(unitOfWork, identity, identity,
+            new SysNumberSequenceService(unitOfWork, identity), new TestSalesInventoryNumbers());
+
+        var result = await posting.PostAsync("J-1", default);
+
+        // D365 "Post financial inventory" = No: inventory value is updated, the ledger is not.
+        Assert.Null(result.Error);
+        Assert.Equal(2, result.Result!.InventoryTransactionsCreated);
+        Assert.Equal(0, result.Result.LedgerEntriesCreated);
+        Assert.Empty(await db.Set<GeneralJournalEntry>().ToListAsync());
+        Assert.Empty(await db.Set<GeneralJournalAccountEntry>().ToListAsync());
+    }
+
+    [Fact]
     public async Task Summary_journal_posting_uses_one_voucher_and_one_totalled_ledger_entry()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -189,7 +248,7 @@ public sealed partial class InventoryArchitectureTests
             new SysNumberSequence { RecId = 4, DataAreaId = "dat", NumberSequence = "INV-VOUCHER", Txt = "Inventory voucher", Format = "IV-#####", AnnotatedFormat = "IV-{SEQ}", InUse = 1, IsActive = true, NextRec = 1, Highest = 99999 },
             new ReleasedItem { RecId = 5, DataAreaId = "dat", ItemId = "ITEM-1", Product = 6 },
             new InventTableModule { RecId = 16, DataAreaId = "dat", ItemId = "ITEM-1", ModuleType = ModuleInventPurchSales.Inventory, UnitId = "pcs" },
-            new InventModelGroup { RecId = 7, DataAreaId = "dat", ModelGroupId = "FIFO", Name = "FIFO", InventModel = InventModel.FIFO, StockedProduct = NoYes.Yes },
+            new InventModelGroup { PostOnHandFinancial = NoYes.Yes, RecId = 7, DataAreaId = "dat", ModelGroupId = "FIFO", Name = "FIFO", InventModel = InventModel.FIFO, StockedProduct = NoYes.Yes },
             new InventModelGroupItem { RecId = 8, DataAreaId = "dat", ItemId = "ITEM-1", ItemDataAreaId = "dat", ModelGroupId = "FIFO", ModelGroupDataAreaId = "dat" },
             new EcoResTrackingDimensionGroupItem { RecId = 9, DataAreaId = "dat", ItemId = "ITEM-1", ItemDataAreaId = "dat", TrackingDimensionGroup = 10 },
             new EcoResTrackingDimensionGroup { RecId = 10, Name = "No tracking" },
@@ -264,7 +323,7 @@ public sealed partial class InventoryArchitectureTests
             new SysNumberSequence { RecId = 4, DataAreaId = "dat", NumberSequence = "INV-VOUCHER", Txt = "Inventory voucher", Format = "IV-#####", AnnotatedFormat = "IV-{SEQ}", InUse = 1, IsActive = true, NextRec = 1, Highest = 99999 },
             new ReleasedItem { RecId = 5, DataAreaId = "dat", ItemId = "ITEM-1", Product = 6 },
             new InventTableModule { RecId = 16, DataAreaId = "dat", ItemId = "ITEM-1", ModuleType = ModuleInventPurchSales.Inventory, UnitId = "pcs" },
-            new InventModelGroup { RecId = 7, DataAreaId = "dat", ModelGroupId = "FIFO", Name = "FIFO", InventModel = InventModel.FIFO, StockedProduct = NoYes.Yes },
+            new InventModelGroup { PostOnHandFinancial = NoYes.Yes, RecId = 7, DataAreaId = "dat", ModelGroupId = "FIFO", Name = "FIFO", InventModel = InventModel.FIFO, StockedProduct = NoYes.Yes },
             new InventModelGroupItem { RecId = 8, DataAreaId = "dat", ItemId = "ITEM-1", ItemDataAreaId = "dat", ModelGroupId = "FIFO", ModelGroupDataAreaId = "dat" },
             new EcoResTrackingDimensionGroupItem { RecId = 9, DataAreaId = "dat", ItemId = "ITEM-1", ItemDataAreaId = "dat", TrackingDimensionGroup = 10 },
             new EcoResTrackingDimensionGroup { RecId = 10, Name = "No tracking" },

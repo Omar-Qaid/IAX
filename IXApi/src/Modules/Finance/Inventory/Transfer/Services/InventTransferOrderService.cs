@@ -165,7 +165,7 @@ public sealed class InventTransferOrderService(
                 .FirstOrDefaultAsync(ct);
         if (model?.StockedProduct != NoYes.Yes)
             throw new InvalidOperationException($"Item '{itemId}' requires a stocked item model group for inventory transfer.");
-        if (model.InventModel is not (InventModel.FIFO or InventModel.LIFO or InventModel.WeightedAvg))
+        if (model.InventModel is not (InventModel.FIFO or InventModel.LIFO or InventModel.WeightedAvg or InventModel.WeightedAvg_Date))
             throw new InvalidOperationException("Inventory transfer requires FIFO, LIFO, or weighted average costing in the basic inventory cycle.");
     }
 

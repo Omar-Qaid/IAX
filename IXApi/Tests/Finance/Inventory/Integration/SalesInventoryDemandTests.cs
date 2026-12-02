@@ -70,7 +70,7 @@ public sealed class SalesInventoryDemandTests
         var dimensions = new InventDimensionResolver(unitOfWork, numbers);
         var service = new SalesInventoryDemandService(unitOfWork, numbers, dimensions);
         db.Set<InventModelGroup>().Add(new InventModelGroup
-        {
+        { PostOnHandFinancial = NoYes.Yes,
             DataAreaId = "DAT", ModelGroupId = "SERVICE", StockedProduct = NoYes.No
         });
         db.Set<InventModelGroupItem>().Add(new InventModelGroupItem

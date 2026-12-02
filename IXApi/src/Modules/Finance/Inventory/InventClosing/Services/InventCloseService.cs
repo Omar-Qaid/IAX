@@ -41,7 +41,7 @@ public sealed partial class InventCloseService : IInventCloseService
 
     /// <summary>The inventory models this engine settles. Other models are rejected, not approximated.</summary>
     private static readonly InventModel[] SupportedModels =
-        [InventModel.FIFO, InventModel.LIFO, InventModel.WeightedAvg];
+        [InventModel.FIFO, InventModel.LIFO, InventModel.WeightedAvg, InventModel.WeightedAvg_Date];
 
     public InventCloseService(IUnitOfWork unitOfWork, ICompanyExecutionContext company,
         ICurrentUserService user, ISysNumberSequenceService numbers)
@@ -198,8 +198,14 @@ public sealed partial class InventCloseService : IInventCloseService
             var run = new RunTotals();
 
             foreach (var pool in pools)
-                await SettlePoolAsync(companyId, pool, isClose, voucher, cutoffDate, context,
-                    salesReturns, vendorReturns, run, ct);
+            {
+                if (pool.Model == InventModel.WeightedAvg_Date)
+                    await SettleByDayAsync(companyId, pool, isClose, voucher, cutoffDate, context,
+                        salesReturns, vendorReturns, run, ct);
+                else
+                    await SettlePoolAsync(companyId, pool, isClose, voucher, cutoffDate, context,
+                        salesReturns, vendorReturns, run, ct);
+            }
 
             var closing = new InventClosing
             {
@@ -240,6 +246,29 @@ public sealed partial class InventCloseService : IInventCloseService
     /// against every financially posted receipt of the period and not only against those that
     /// happen to precede it; this is what makes a periodic close different from posting-time cost.
     /// </summary>
+    /// <summary>
+    /// D365 weighted average date: each day is its own weighted-average period. The issues of a day
+    /// are settled at (value carried into the day + the receipts of that day) / quantity, so the pool
+    /// for a day is every receipt financially posted up to that day plus the issues of that day. Days
+    /// run in order, so each day carries forward what earlier days settled (the weighted-average
+    /// branch reads settlements already written in this run). An issue with no receipt available by
+    /// its day stays unsettled, as in the period model.
+    /// </summary>
+    private async Task SettleByDayAsync(string companyId, Pool pool, bool isClose, string voucher,
+        DateTime cutoffDate, LedgerContext context, IReadOnlyDictionary<string, (string OriginId, string? InvoiceId)> salesReturns,
+        IReadOnlyDictionary<string, (string OriginId, string? InvoiceId)> vendorReturns, RunTotals run, CancellationToken ct)
+    {
+        var days = pool.Rows.Where(x => x.Transaction.Qty < 0).Select(x => x.Transaction.DateFinancial.Date)
+            .Distinct().OrderBy(x => x).ToList();
+        foreach (var day in days)
+        {
+            var rows = pool.Rows.Where(x => x.Transaction.Qty > 0 && x.Transaction.DateFinancial.Date <= day
+                || x.Transaction.Qty < 0 && x.Transaction.DateFinancial.Date == day).ToList();
+            await SettlePoolAsync(companyId, new Pool(pool.ItemId, pool.Site, pool.ItemGroupId, InventModel.WeightedAvg, rows),
+                isClose, voucher, cutoffDate, context, salesReturns, vendorReturns, run, ct);
+        }
+    }
+
     private async Task SettlePoolAsync(string companyId, Pool pool, bool isClose, string voucher,
         DateTime cutoffDate, LedgerContext context, IReadOnlyDictionary<string, (string OriginId, string? InvoiceId)> salesReturns,
         IReadOnlyDictionary<string, (string OriginId, string? InvoiceId)> vendorReturns, RunTotals run, CancellationToken ct)
@@ -340,9 +369,8 @@ public sealed partial class InventCloseService : IInventCloseService
                 {
                     trans.CostAmountAdjustment += returnAdjustment;
                     await AdjustInventorySummaryAsync(companyId, trans.ItemId, trans.InventDimId, returnAdjustment, ct);
-                    await CreateLedgerCorrectionAsync(companyId, voucher, trans, row.InventTransId, row.Category,
-                        pool.ItemGroupId, returnAdjustment, context, ct);
-                    run.LedgerEntriesCreated++;
+                    if (await CreateLedgerCorrectionAsync(companyId, voucher, trans, row.InventTransId, row.Category,
+                        pool.ItemGroupId, returnAdjustment, context, ct)) run.LedgerEntriesCreated++;
                     run.TotalAdjustment += returnAdjustment;
                     // The adjustment is recorded so cancelling this run can reverse it exactly.
                     await AddSettlementAsync(companyId, voucher, cutoffDate, pool, trans, row.InventTransId,
@@ -580,9 +608,8 @@ public sealed partial class InventCloseService : IInventCloseService
             {
                 // Settlement moves value between cost of goods sold and remaining inventory.
                 await AdjustInventorySummaryAsync(companyId, trans.ItemId, trans.InventDimId, adjustment, ct);
-                await CreateLedgerCorrectionAsync(companyId, voucher, trans, row.InventTransId, row.Category,
-                    pool.ItemGroupId, adjustment, context, ct);
-                run.LedgerEntriesCreated++;
+                if (await CreateLedgerCorrectionAsync(companyId, voucher, trans, row.InventTransId, row.Category,
+                    pool.ItemGroupId, adjustment, context, ct)) run.LedgerEntriesCreated++;
             }
         }
     }
@@ -719,9 +746,11 @@ public sealed partial class InventCloseService : IInventCloseService
         sum.LastUpdDatePhysical = DateTime.UtcNow;
     }
 
-    private async Task CreateLedgerCorrectionAsync(string companyId, string voucher, InventTrans issue,
+    private async Task<bool> CreateLedgerCorrectionAsync(string companyId, string voucher, InventTrans issue,
         string inventTransId, InventRefType category, string itemGroupId, decimal adjustment, LedgerContext context, CancellationToken ct)
     {
+        // D365 "Post financial inventory" = No: the settlement adjusts the subledger only.
+        if (!await Support.PostsFinancialInventoryAsync(companyId, issue.ItemId, ct)) return false;
         // Journal, sales and purchase postings record the accounts and voucher used at posting
         // time; the adjustment reuses that pair, so a later profile change cannot move the
         // correction to different accounts.
@@ -763,6 +792,7 @@ public sealed partial class InventCloseService : IInventCloseService
             DataAreaId = companyId, GeneralJournalEntry = entry.RecId, Voucher = voucher,
             VoucherDataAreaId = companyId, AccountingDate = context.AccountingDate
         });
+        return true;
     }
 
     /// <summary>

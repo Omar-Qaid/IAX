@@ -471,9 +471,9 @@ public sealed class ReleasedProductListService : BaseService<ReleasedItem>, IRel
         var modelGroupId = await Db.Set<InventModelGroupItem>().AsNoTracking().Where(x => x.ItemDataAreaId == companyId && x.ItemId == item.ItemId).Select(x => x.ModelGroupId).FirstOrDefaultAsync(ct);
         if (!string.IsNullOrWhiteSpace(modelGroupId) && !await Db.Set<InventModelGroupEntity>().AnyAsync(x => x.DataAreaId == companyId && x.ModelGroupId == modelGroupId
                 && x.StockedProduct == NoYes.Yes
-                && (x.InventModel == InventModel.FIFO || x.InventModel == InventModel.LIFO || x.InventModel == InventModel.WeightedAvg)
-                && x.NegativePhysical == NoYes.No && x.NegativeFinancial == NoYes.No, ct))
-            errors.Add("The item model group must use a supported stocked inventory model with negative inventory disabled.");
+                && (x.InventModel == InventModel.FIFO || x.InventModel == InventModel.LIFO || x.InventModel == InventModel.WeightedAvg || x.InventModel == InventModel.WeightedAvg_Date)
+                , ct))
+            errors.Add("The item model group must use a supported stocked inventory model.");
         var purchaseSetup = await Db.Set<InventItemPurchSetup>().AsNoTracking().FirstOrDefaultAsync(x => x.ItemDataAreaId == companyId && x.ItemId == item.ItemId && x.InventDimId == string.Empty, ct);
         var salesSetup = await Db.Set<InventItemSalesSetup>().AsNoTracking().FirstOrDefaultAsync(x => x.ItemDataAreaId == companyId && x.ItemId == item.ItemId && x.InventDimId == string.Empty, ct);
         var inventorySetup = await Db.Set<InventItemInventSetup>().AsNoTracking().FirstOrDefaultAsync(x => x.ItemDataAreaId == companyId && x.ItemId == item.ItemId && x.InventDimId == string.Empty, ct);
@@ -802,11 +802,8 @@ public sealed class ReleasedProductListService : BaseService<ReleasedItem>, IRel
     {
         var problems = new List<string>();
         if (group.StockedProduct != NoYes.Yes) problems.Add("Stocked product must be Yes");
-        if (group.InventModel is not (InventModel.FIFO or InventModel.LIFO or InventModel.WeightedAvg))
-            problems.Add("Inventory model must be FIFO, LIFO, or weighted average");
-        if (group.NegativePhysical != NoYes.No) problems.Add("Negative physical inventory must be No");
-        if (group.NegativeFinancial != NoYes.No) problems.Add("Negative financial inventory must be No");
-        if (group.PostOnHandFinancial != NoYes.Yes) problems.Add("Post financial inventory must be Yes");
+        if (group.InventModel is not (InventModel.FIFO or InventModel.LIFO or InventModel.WeightedAvg or InventModel.WeightedAvg_Date))
+            problems.Add("Inventory model must be FIFO, LIFO, weighted average or weighted average date");
         return problems.Count == 0 ? null : string.Join("; ", problems) + ".";
     }
     private async Task UpsertAsync<T>(System.Linq.Expressions.Expression<Func<T, bool>> predicate, Func<T> create, Action<T> update, CancellationToken ct) where T : class { var row = await Db.Set<T>().FirstOrDefaultAsync(predicate, ct) ?? create(); update(row); if (Db.Entry(row).State == EntityState.Detached) Db.Add(row); }

@@ -101,7 +101,7 @@ public sealed class InventModelGroupService : BaseService<InventModelGroupEntity
     /// InventCloseService so a group cannot be created whose cost could never be settled.
     /// </summary>
     private static readonly InventModel[] SettledModels =
-        [InventModel.FIFO, InventModel.LIFO, InventModel.WeightedAvg];
+        [InventModel.FIFO, InventModel.LIFO, InventModel.WeightedAvg, InventModel.WeightedAvg_Date];
 
     private static NoYes YesNo(bool value) => value ? NoYes.Yes : NoYes.No;
     private static bool Bool(NoYes value) => value == NoYes.Yes;
@@ -111,12 +111,9 @@ public sealed class InventModelGroupService : BaseService<InventModelGroupEntity
         !SettledModels.Contains((InventModel)input.InventModel)
             ? $"The basic inventory release settles {string.Join(", ", SettledModels)} only." :
         !input.StockedProduct ? "The basic inventory model group must contain stocked products." :
-        input.NegativePhysical || input.NegativeFinancial ? "Negative physical and financial inventory are disabled in the basic release." :
         input.InclPhysicalValueInCost && (InventModel)input.InventModel != InventModel.WeightedAvg
             ? "Include physical value is supported for periodic weighted average only; FIFO/LIFO physical close adjustments are not implemented." :
-        !input.PostOnHandFinancial ? "Financial inventory posting is required in the basic release." :
         input.StandardCost || input.MandatoryWmsOrder || input.QuarantineControl || input.PdsCheck ||
-        input.MandatoryRegister || input.MandatoryReceive || input.MandatoryPick || input.MandatoryDeduct ||
         input.IncludePhysicalValueForAverage || input.ItemProdReservationActive ||
         input.ItemProdReservation != (int)ItemProdReservation.None || input.ReserveByDate ||
         input.ReserveReversed || input.McrReservation || !string.IsNullOrWhiteSpace(input.PdsDispositionCode) ||

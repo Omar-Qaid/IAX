@@ -150,7 +150,9 @@ public sealed partial class InventJournalPostingService : IInventJournalPostingS
 
                 await ValidateTrackingDimensionsAsync(item, fromDim, signedQty, ct);
 
-                if (signedQty < 0 && fromSum.PhysicalInvent - fromSum.ReservPhysical - fromSum.Picked + signedQty < 0)
+                // D365 "Physical negative inventory": a model group that allows it may issue below on-hand.
+                if (signedQty < 0 && item.Model.NegativePhysical != NoYes.Yes
+                    && fromSum.PhysicalInvent - fromSum.ReservPhysical - fromSum.Picked + signedQty < 0)
                     throw new PostingValidationException($"Line {line.LineNum} exceeds available physical inventory for item '{item.ItemId}'.");
 
                 if (signedQty == 0)
@@ -205,12 +207,14 @@ public sealed partial class InventJournalPostingService : IInventJournalPostingS
                     InventoryMovement.ApplySummary(fromSum, signedQty, unitCost);
                     line.CostAmount = costAmount;
                     var accounts = await ResolveAccountsAsync(companyId, item.ItemId, signedQty, line.LedgerDimension, header.JournalType, ct);
-                    if (summarize)
+                    // D365 "Post financial inventory" = No: the movement updates inventory value only.
+                    var postsLedger = item.Model.PostOnHandFinancial == NoYes.Yes;
+                    if (postsLedger && summarize)
                     {
                         Accumulate(summaryLines!, accounts.Inventory, accounts.InventoryPostingType, costAmount, line.Qty);
                         Accumulate(summaryLines!, accounts.Offset, accounts.OffsetPostingType, -costAmount, line.Qty);
                     }
-                    else
+                    else if (postsLedger)
                     {
                         await CreateLedgerEntryAsync(companyId, header, line, voucher, costAmount, accounts, ledgerContext!, ct);
                         result.LedgerEntriesCreated++;
@@ -296,9 +300,9 @@ public sealed partial class InventJournalPostingService : IInventJournalPostingS
         // inventory close, which settles them. The date-based variants have no settlement engine,
         // so they are rejected rather than posted at a cost nothing will ever correct. Model-group
         // setup rejects them too; this guard keeps the posting side independent of that.
-        if (item.Model.InventModel is InventModel.WeightedAvg_Date or InventModel.LIFO_Date)
+        if (item.Model.InventModel is InventModel.LIFO_Date)
             throw new PostingValidationException(
-                $"Inventory model '{item.Model.InventModel}' has no settlement engine, so a journal cannot be posted for it. Use FIFO, LIFO or Weighted average.");
+                $"Inventory model '{item.Model.InventModel}' has no settlement engine, so a journal cannot be posted for it. Use FIFO, LIFO, Weighted average or Weighted average date.");
 
         if (item.Model.InventModel == InventModel.StandardCost)
         {

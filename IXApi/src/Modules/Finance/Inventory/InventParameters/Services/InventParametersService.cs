@@ -58,11 +58,10 @@ public sealed class InventParametersService : BaseService<InventParametersEntity
         if (itemGroupIds.Count == 0)
             Add("MISSING_ITEM_GROUP", "Configure an item group.");
         if (!await Db.Set<IAX.IXApi.Modules.Finance.Entities.InventModelGroup>().AsNoTracking().AnyAsync(x => x.DataAreaId == companyId
-                && (x.InventModel == InventModel.FIFO || x.InventModel == InventModel.LIFO || x.InventModel == InventModel.WeightedAvg)
-                && x.StockedProduct == NoYes.Yes && x.NegativePhysical == NoYes.No
-                && x.NegativeFinancial == NoYes.No && (x.InclPhysicalValueInCost == NoYes.No || x.InventModel == InventModel.WeightedAvg) && x.PostOnHandFinancial == NoYes.Yes
-                && x.MandatoryReceive == NoYes.No, ct))
-            Add("MISSING_MODEL_GROUP", "Configure a supported stocked item model group with financial posting and negative inventory disabled.");
+                && (x.InventModel == InventModel.FIFO || x.InventModel == InventModel.LIFO || x.InventModel == InventModel.WeightedAvg || x.InventModel == InventModel.WeightedAvg_Date)
+                && x.StockedProduct == NoYes.Yes
+                && (x.InclPhysicalValueInCost == NoYes.No || x.InventModel == InventModel.WeightedAvg), ct))
+            Add("MISSING_MODEL_GROUP", "Configure a supported stocked item model group.");
 
         var readyForItemSetup = issues.Count == 0;
         var ledger = await Db.Set<Ledger>().AsNoTracking().FirstOrDefaultAsync(x => x.DataAreaId == companyId, ct);

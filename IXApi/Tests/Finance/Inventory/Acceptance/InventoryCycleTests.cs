@@ -339,7 +339,7 @@ public sealed partial class InventoryCycleTests
             new InventTableModule { RecId = 2, DataAreaId = "dat", ItemId = "ITEM-001", ModuleType = ModuleInventPurchSales.Purchase, UnitId = "PCS" });
         db.Set<UnitOfMeasure>().Add(new UnitOfMeasure { RecId = 1, Symbol = "PCS", DecimalPrecision = 0 });
         if (!db.Set<InventModelGroup>().Local.Any())
-            db.Set<InventModelGroup>().Add(new InventModelGroup { RecId = 1, DataAreaId = "dat", ModelGroupId = "FIFO", InventModel = InventModel.FIFO, StockedProduct = NoYes.Yes });
+            db.Set<InventModelGroup>().Add(new InventModelGroup { PostOnHandFinancial = NoYes.Yes, RecId = 1, DataAreaId = "dat", ModelGroupId = "FIFO", InventModel = InventModel.FIFO, StockedProduct = NoYes.Yes });
         db.Set<InventModelGroupItem>().Add(new InventModelGroupItem { RecId = 1, ItemDataAreaId = "dat", ModelGroupDataAreaId = "dat", ModelGroupId = "FIFO", ItemId = "ITEM-001" });
         db.Set<InventItemGroupItem>().Add(new InventItemGroupItem { RecId = 1, ItemDataAreaId = "dat", ItemId = "ITEM-001", ItemGroupId = "FINISHED" });
         // Purchase inventory receipt -> inventory asset 130100; vendor summary -> AP 210100.
@@ -350,7 +350,8 @@ public sealed partial class InventoryCycleTests
         // can reuse the pair instead of the current profile.
         db.Set<MainAccount>().Add(new MainAccount { RecId = 90, DataAreaId = "dat", MainAccountId = "600180" });
         db.Set<DimensionAttributeValueCombination>().Add(new DimensionAttributeValueCombination { RecId = 90, DataAreaId = "dat", MainAccount = 90, DisplayValue = "600180" });
-        db.Set<InventPosting>().Add(new InventPosting { RecId = 90, DataAreaId = "dat", InventAccountType = InventAccountType.PurchConsump, ItemCode = TableGroupAll.All, CustVendCode = TableGroupAll.All, LedgerDimension = 90 });
+        if (!db.Set<InventPosting>().Local.Any(x => x.InventAccountType == InventAccountType.PurchConsump))
+            db.Set<InventPosting>().Add(new InventPosting { RecId = 90, DataAreaId = "dat", InventAccountType = InventAccountType.PurchConsump, ItemCode = TableGroupAll.All, CustVendCode = TableGroupAll.All, LedgerDimension = 90 });
         db.Set<VendLedgerAccounts>().Add(new VendLedgerAccounts { RecId = 1, DataAreaId = "dat", PostingProfile = "GEN", AccountCode = AccountCode.All, SummaryLedgerDimension = 3 });
     }
 
@@ -388,11 +389,15 @@ public sealed partial class InventoryCycleTests
             new DimensionAttributeValueCombination { RecId = 2, DataAreaId = "dat", MainAccount = 2, DisplayValue = "510100" });
         db.Set<InventPosting>().AddRange(
             new InventPosting { RecId = 1, DataAreaId = "dat", InventAccountType = InventAccountType.InventReceipt, ItemCode = TableGroupAll.All, CustVendCode = TableGroupAll.All, LedgerDimension = 1 },
-            new InventPosting { RecId = 2, DataAreaId = "dat", InventAccountType = InventAccountType.InventIssue, ItemCode = TableGroupAll.All, CustVendCode = TableGroupAll.All, LedgerDimension = 2 },
-            // The purchase pair: a purchase-related cost adjustment never uses the Inventory tab
-            // accounts, which apply only to transactions unrelated to sales, purchases or production.
-            new InventPosting { RecId = 91, DataAreaId = "dat", InventAccountType = InventAccountType.PurchReceipt, ItemCode = TableGroupAll.All, CustVendCode = TableGroupAll.All, LedgerDimension = 1 },
-            new InventPosting { RecId = 92, DataAreaId = "dat", InventAccountType = InventAccountType.PurchConsump, ItemCode = TableGroupAll.All, CustVendCode = TableGroupAll.All, LedgerDimension = 2 });
+            new InventPosting { RecId = 2, DataAreaId = "dat", InventAccountType = InventAccountType.InventIssue, ItemCode = TableGroupAll.All, CustVendCode = TableGroupAll.All, LedgerDimension = 2 });
+        // The purchase pair: a purchase-related cost adjustment never uses the Inventory tab
+        // accounts, which apply only to transactions unrelated to sales, purchases or production.
+        // Added only when the purchase setup has not already configured it: two equally specific
+        // rules with different accounts are refused as ambiguous, as the rules service does on save.
+        if (!db.Set<InventPosting>().Local.Any(x => x.InventAccountType == InventAccountType.PurchConsump))
+            db.Set<InventPosting>().AddRange(
+                new InventPosting { RecId = 91, DataAreaId = "dat", InventAccountType = InventAccountType.PurchReceipt, ItemCode = TableGroupAll.All, CustVendCode = TableGroupAll.All, LedgerDimension = 1 },
+                new InventPosting { RecId = 92, DataAreaId = "dat", InventAccountType = InventAccountType.PurchConsump, ItemCode = TableGroupAll.All, CustVendCode = TableGroupAll.All, LedgerDimension = 2 });
     }
 
     private static ISysNumberSequenceService Sequence() =>
@@ -559,7 +564,7 @@ public sealed partial class InventoryCycleTests
     private static void SeedMarkablePool(CycleContext db)
     {
         db.Set<InventDim>().Add(new InventDim { RecId = 1, DataAreaId = "dat", InventDimId = "DIM", InventSiteId = "S1", InventLocationId = "WH" });
-        db.Set<InventModelGroup>().Add(new InventModelGroup { RecId = 1, DataAreaId = "dat", ModelGroupId = "FIFO", InventModel = InventModel.FIFO });
+        db.Set<InventModelGroup>().Add(new InventModelGroup { PostOnHandFinancial = NoYes.Yes, RecId = 1, DataAreaId = "dat", ModelGroupId = "FIFO", InventModel = InventModel.FIFO });
         db.Set<InventModelGroupItem>().Add(new InventModelGroupItem { RecId = 1, ItemDataAreaId = "dat", ModelGroupDataAreaId = "dat", ModelGroupId = "FIFO", ItemId = "ITEM" });
         db.Set<InventItemGroupItem>().Add(new InventItemGroupItem { RecId = 1, ItemDataAreaId = "dat", ItemId = "ITEM", ItemGroupId = "TRADE" });
         db.Set<InventTransOrigin>().AddRange(
@@ -592,7 +597,7 @@ public sealed partial class InventoryCycleTests
         });
         db.Set<UnitOfMeasure>().Add(new UnitOfMeasure { RecId = 1, Symbol = "EA", DecimalPrecision = 2 });
         db.Set<InventModelGroup>().Add(new InventModelGroup
-        {
+        { PostOnHandFinancial = NoYes.Yes,
             RecId = 1, DataAreaId = "dat", ModelGroupId = "FIFO",
             InventModel = InventModel.FIFO, StockedProduct = NoYes.Yes
         });

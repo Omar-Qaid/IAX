@@ -14,34 +14,39 @@ const num = (value: DetailValue | undefined): number => Number(value) || 0;
 const str = (value: DetailValue | undefined): string => String(value ?? '');
 const option = (value: number, label: string) => ({ value: String(value), label });
 
-const isBasicFifo = (x: InventModelGroupRecord): boolean =>
-  x.inventModel === 0 &&
-  x.stockedProduct &&
-  x.postOnHandFinancial &&
-  !x.negativePhysical &&
-  !x.negativeFinancial &&
-  !x.inclPhysicalValueInCost &&
-  !x.standardCost &&
-  !x.mandatoryWmsOrder &&
-  !x.quarantineControl &&
-  !x.pdsCheck &&
-  !x.mandatoryRegister &&
-  !x.mandatoryReceive &&
-  !x.mandatoryPick &&
-  !x.mandatoryDeduct &&
-  !x.includePhysicalValueForAverage &&
-  !x.itemProdReservationActive &&
-  x.itemProdReservation === 0 &&
-  !x.reserveByDate &&
-  !x.reserveReversed &&
-  !x.mcrReservation &&
-  !x.pdsDispositionCode.trim() &&
-  !x.pdsConsReq &&
-  !x.pdsReqVendBatchDetail &&
-  !x.pdsSameLot &&
-  !x.pdsVendorCheckItem &&
-  x.pdsPickCriteria === 0 &&
-  x.pickingListBatchExpirationDateValidationRule === 0;
+/** The inventory models the API's cost settlement supports (InventModelGroupService.SettledModels). */
+const SETTLED_MODELS = [0, 1, 3, 4];
+
+/** Mirrors the API validation, so an unsupported setup is refused before Save. */
+const basicSetupError = (x: InventModelGroupRecord): string | null => {
+  if (!SETTLED_MODELS.includes(x.inventModel))
+    return 'The basic inventory release settles FIFO, LIFO, Weighted average and Weighted avg. date only.';
+  if (!x.stockedProduct) return 'The basic inventory model group must contain stocked products.';
+  if (x.inclPhysicalValueInCost && x.inventModel !== 3)
+    return 'Include physical value is supported for weighted average only.';
+  const advanced =
+    x.standardCost ||
+    x.mandatoryWmsOrder ||
+    x.quarantineControl ||
+    x.pdsCheck ||
+    x.includePhysicalValueForAverage ||
+    x.itemProdReservationActive ||
+    x.itemProdReservation !== 0 ||
+    x.reserveByDate ||
+    x.reserveReversed ||
+    x.mcrReservation ||
+    x.pdsDispositionCode.trim() !== '' ||
+    x.pdsConsReq ||
+    x.pdsReqVendBatchDetail ||
+    x.pdsSameLot ||
+    x.pdsVendorCheckItem ||
+    x.pdsPickCriteria !== 0 ||
+    x.pickingListBatchExpirationDateValidationRule !== 0;
+  return advanced ? 'Advanced inventory policies are not supported in the basic release.' : null;
+};
+
+/** D365 lays these fast tabs out in fixed-width columns of titled groups. */
+const SECTION_COLUMNS = 'repeat(5, minmax(170px, 225px))';
 
 const emptyGroup = (): InventModelGroupRecord => ({
   id: `new-${crypto.randomUUID()}`,
@@ -115,7 +120,15 @@ const valueKeys: Array<keyof InventModelGroupRecord> = [
 export function InventModelGroupPage(): React.ReactElement {
   const { t } = useAppTranslation();
   const config = useMemo<EnterpriseListDetailsConfig<InventModelGroupRecord>>(() => {
-    const modelOptions = [option(0, 'FIFO')];
+    const modelOptions = [
+      option(0, 'FIFO'),
+      option(1, 'LIFO'),
+      option(2, 'LIFO date'),
+      option(3, 'Weighted average'),
+      option(4, 'Weighted avg. date'),
+      option(5, 'Standard cost'),
+      option(6, 'Moving average'),
+    ];
     const getValues = (record: InventModelGroupRecord): DetailValues => {
       const values: DetailValues = {};
       for (const key of valueKeys) values[key] = record[key] as DetailValue;
@@ -195,7 +208,7 @@ export function InventModelGroupPage(): React.ReactElement {
         {
           id: 'name',
           label: t('inventModelGroup.fields.name', 'Name'),
-          width: 'minmax(320px, 520px)',
+          width: 180,
           getValue: (record) => record.name,
           setValue: (record, value) => ({ ...record, name: str(value) }),
         },
@@ -205,7 +218,7 @@ export function InventModelGroupPage(): React.ReactElement {
           id: 'costing',
           title: t('inventModelGroup.sections.costing', 'Costing method & cost recognition'),
           defaultExpanded: true,
-          columns: 4,
+          gridTemplateColumns: SECTION_COLUMNS,
           groups: [
             {
               id: 'inventory-policy',
@@ -215,6 +228,7 @@ export function InventModelGroupPage(): React.ReactElement {
                   name: 'stockedProduct',
                   label: t('inventModelGroup.fields.stockedProduct', 'Stocked product'),
                   type: 'boolean',
+                  booleanVariant: 'checkbox',
                   disabled: true,
                 },
                 {
@@ -222,7 +236,7 @@ export function InventModelGroupPage(): React.ReactElement {
                   label: t('inventModelGroup.fields.inventModel', 'Inventory model'),
                   type: 'select',
                   options: modelOptions,
-                  disabled: true,
+                  sectionTitle: t('inventModelGroup.groups.inventoryModel', 'INVENTORY MODEL'),
                 },
               ],
             },
@@ -237,12 +251,13 @@ export function InventModelGroupPage(): React.ReactElement {
                     'Include physical value'
                   ),
                   type: 'boolean',
-                  disabled: true,
+                  booleanVariant: 'checkbox',
                 },
                 {
                   name: 'standardCost',
                   label: t('inventModelGroup.fields.fixedReceiptPrice', 'Fixed receipt price'),
                   type: 'boolean',
+                  booleanVariant: 'checkbox',
                   disabled: true,
                 },
                 {
@@ -252,6 +267,7 @@ export function InventModelGroupPage(): React.ReactElement {
                     'Include physical value in weighted average recalculation'
                   ),
                   type: 'boolean',
+                  booleanVariant: 'checkbox',
                   disabled: true,
                 },
               ],
@@ -267,6 +283,7 @@ export function InventModelGroupPage(): React.ReactElement {
                     'Post physical inventory'
                   ),
                   type: 'boolean',
+                  booleanVariant: 'checkbox',
                 },
                 {
                   name: 'postOnHandFinancial',
@@ -275,7 +292,7 @@ export function InventModelGroupPage(): React.ReactElement {
                     'Post financial inventory'
                   ),
                   type: 'boolean',
-                  disabled: true,
+                  booleanVariant: 'checkbox',
                 },
               ],
             },
@@ -290,6 +307,7 @@ export function InventModelGroupPage(): React.ReactElement {
                     'Post to Deferred Revenue Account on Sales Delivery'
                   ),
                   type: 'boolean',
+                  booleanVariant: 'checkbox',
                 },
                 {
                   name: 'postPhysicalPurchase',
@@ -298,6 +316,7 @@ export function InventModelGroupPage(): React.ReactElement {
                     'Accrue liability on product receipt'
                   ),
                   type: 'boolean',
+                  booleanVariant: 'checkbox',
                 },
               ],
             },
@@ -307,7 +326,7 @@ export function InventModelGroupPage(): React.ReactElement {
           id: 'policies',
           title: t('inventModelGroup.sections.policies', 'Inventory policies'),
           defaultExpanded: true,
-          columns: 5,
+          gridTemplateColumns: SECTION_COLUMNS,
           groups: [
             {
               id: 'negative',
@@ -320,7 +339,7 @@ export function InventModelGroupPage(): React.ReactElement {
                     'Physical negative inventory'
                   ),
                   type: 'boolean',
-                  disabled: true,
+                  booleanVariant: 'checkbox',
                 },
                 {
                   name: 'negativeFinancial',
@@ -329,7 +348,15 @@ export function InventModelGroupPage(): React.ReactElement {
                     'Financial negative inventory'
                   ),
                   type: 'boolean',
+                  booleanVariant: 'checkbox',
+                },
+                {
+                  name: 'quarantineControl',
+                  label: t('inventModelGroup.fields.quarantine', 'Quarantine management'),
+                  type: 'boolean',
+                  booleanVariant: 'checkbox',
                   disabled: true,
+                  sectionTitle: t('inventModelGroup.groups.warehouse', 'WAREHOUSE MANAGEMENT'),
                 },
               ],
             },
@@ -341,30 +368,31 @@ export function InventModelGroupPage(): React.ReactElement {
                   name: 'mandatoryRegister',
                   label: t('inventModelGroup.fields.registration', 'Registration requirements'),
                   type: 'boolean',
-                  disabled: true,
+                  booleanVariant: 'checkbox',
                 },
                 {
                   name: 'mandatoryReceive',
                   label: t('inventModelGroup.fields.receiving', 'Receiving requirements'),
                   type: 'boolean',
-                  disabled: true,
+                  booleanVariant: 'checkbox',
                 },
                 {
                   name: 'mandatoryPick',
                   label: t('inventModelGroup.fields.picking', 'Picking requirements'),
                   type: 'boolean',
-                  disabled: true,
+                  booleanVariant: 'checkbox',
                 },
                 {
                   name: 'mandatoryDeduct',
                   label: t('inventModelGroup.fields.deduction', 'Deduction requirements'),
                   type: 'boolean',
-                  disabled: true,
+                  booleanVariant: 'checkbox',
                 },
                 {
                   name: 'reserveByDate',
                   label: t('inventModelGroup.fields.fifoDate', 'FIFO date-controlled'),
                   type: 'boolean',
+                  booleanVariant: 'checkbox',
                   disabled: true,
                   sectionTitle: t('inventModelGroup.groups.reservation', 'RESERVATION'),
                 },
@@ -377,6 +405,108 @@ export function InventModelGroupPage(): React.ReactElement {
                   name: 'reserveReversed',
                   label: t('inventModelGroup.fields.backwardShipDate', 'Backward from ship date'),
                   type: 'boolean',
+                  booleanVariant: 'checkbox',
+                  disabled: true,
+                },
+                {
+                  name: 'mcrReservation',
+                  label: t(
+                    'inventModelGroup.fields.itemSalesReservation',
+                    'Automatic item sales reservation'
+                  ),
+                  type: 'boolean',
+                  booleanVariant: 'checkbox',
+                  disabled: true,
+                },
+                {
+                  name: 'pdsSameLot',
+                  label: t('inventModelGroup.fields.sameBatch', 'Same batch selection'),
+                  type: 'boolean',
+                  booleanVariant: 'checkbox',
+                  disabled: true,
+                },
+                {
+                  name: 'pdsConsReq',
+                  label: t('inventModelGroup.fields.consolidate', 'Consolidate requirement'),
+                  type: 'boolean',
+                  booleanVariant: 'checkbox',
+                  disabled: true,
+                },
+                {
+                  name: 'pdsCheck',
+                  label: t('inventModelGroup.fields.fefoDate', 'FEFO date-controlled'),
+                  type: 'boolean',
+                  booleanVariant: 'checkbox',
+                  disabled: true,
+                },
+              ],
+            },
+            {
+              id: 'batch',
+              fields: [
+                {
+                  name: 'pdsPickCriteria',
+                  label: t('inventModelGroup.fields.pickCriteria', 'Pick criteria'),
+                  type: 'select',
+                  options: [option(0, 'None'), option(1, 'Expiration date')],
+                  disabled: true,
+                },
+                {
+                  name: 'pickingListBatchExpirationDateValidationRule',
+                  label: t(
+                    'inventModelGroup.fields.validateBatchExpiration',
+                    'Validate batch expiration'
+                  ),
+                  type: 'select',
+                  options: [option(0, 'None'), option(1, 'Validate')],
+                  disabled: true,
+                },
+                {
+                  name: 'pdsDispositionCode',
+                  label: t('inventModelGroup.fields.dispositionCode', 'Batch disposition code'),
+                  type: 'text',
+                  disabled: true,
+                  sectionTitle: t(
+                    'inventModelGroup.groups.dispositionCode',
+                    'BATCH DISPOSITION CODE'
+                  ),
+                },
+              ],
+            },
+            {
+              id: 'vendor',
+              title: t('inventModelGroup.groups.vendorBatch', 'VENDOR BATCH'),
+              fields: [
+                {
+                  name: 'pdsReqVendBatchDetail',
+                  label: t('inventModelGroup.fields.purchaseRegistration', 'Purchase registration'),
+                  type: 'boolean',
+                  booleanVariant: 'checkbox',
+                  disabled: true,
+                },
+                {
+                  name: 'pdsVendorCheckItem',
+                  label: t('inventModelGroup.fields.approvedVendorCheck', 'Approved vendor check'),
+                  type: 'boolean',
+                  booleanVariant: 'checkbox',
+                  disabled: true,
+                  sectionTitle: t('inventModelGroup.groups.approvedVendor', 'APPROVED VENDOR LIST'),
+                },
+                {
+                  name: 'itemProdReservationActive',
+                  label: t(
+                    'inventModelGroup.fields.overrideProdReservation',
+                    'Override item production reservation'
+                  ),
+                  type: 'boolean',
+                  booleanVariant: 'checkbox',
+                  disabled: true,
+                },
+                {
+                  name: 'itemProdReservation',
+                  label: t('inventModelGroup.fields.prodReservation', 'Reservation'),
+                  type: 'select',
+                  options: [option(0, 'Manual'), option(1, 'Automatic')],
                   disabled: true,
                 },
               ],
@@ -401,14 +531,16 @@ export function InventModelGroupPage(): React.ReactElement {
         ...(!record.name.trim()
           ? { name: t('validation.required', { field: t('inventModelGroup.fields.name', 'Name') }) }
           : {}),
-        ...(!isBasicFifo(record)
-          ? {
-              inventModel:
-                'Basic inventory requires stocked FIFO, financial posting, and no advanced or negative inventory controls.',
-            }
-          : {}),
+        ...(basicSetupError(record) ? { inventModel: basicSetupError(record)! } : {}),
       }),
-      presentation: { mode: 'list', listWidth: 275, listResizable: true },
+      presentation: {
+        mode: 'list',
+        listWidth: 232,
+        listMinWidth: 200,
+        listMaxWidth: 360,
+        listResizable: true,
+        recordHeaderMinHeight: 96,
+      },
     };
   }, [t]);
 

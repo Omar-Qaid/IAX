@@ -238,9 +238,12 @@ public sealed partial class VendorInvoiceService : BaseService<VendInvoiceJour>,
                 if (line.RemainPurchFinancial <= 0 && line.RemainPurchPhysical <= 0) line.PurchStatus = PurchStatus.Invoiced;
 
                 var vendorScope = await support.VendorScopeAsync(area, order.InvoiceAccount.Length > 0 ? order.InvoiceAccount : order.OrderAccount, ct);
+                // D365: a stocked item posts the invoice to inventory only when the model group posts
+                // financial inventory; otherwise, like a non-stocked item, to purchase expenditure.
+                var postsInventoryValue = model.StockedProduct == NoYes.Yes && model.PostOnHandFinancial == NoYes.Yes;
                 var inventoryAccount = await support.ResolveInventPostingAsync(area, line.ItemId,
-                    model.StockedProduct == NoYes.Yes ? InventAccountType.PurchReceipt : InventAccountType.PurchConsump, ct,
-                    custVendAccount: vendorScope.Account, custVendGroup: vendorScope.Group);
+                    postsInventoryValue ? InventAccountType.PurchReceipt : InventAccountType.PurchConsump, ct,
+                    custVendAccount: vendorScope.Account, custVendGroup: vendorScope.Group, taxGroupId: line.TaxGroup);
                 Db.Add(translation.AccountEntry(area, entry.RecId, inventoryAccount, LedgerPostingType.PurchReceipt, amount,
                     $"Purchase {order.PurchId} item {line.ItemId}", inventQty));
 
