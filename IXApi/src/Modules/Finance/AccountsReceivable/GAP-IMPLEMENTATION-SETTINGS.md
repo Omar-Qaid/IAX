@@ -33,7 +33,7 @@ Review date: 2026-12-02.
 |---|---|---|---|
 | Code, name | ✅ | — | — |
 | `AccountType`, `PaymentLedgerDimension` | ✅ (2026-12-02) | Ledger type defaults the journal offset. **Bank** type: `SubledgerPostingSupport.PaymModeBankAccountAsync` resolves the dynamic-account combination (no main account, display value = bank id) to the bank; customer and vendor payments use it when no bank is given, and an unknown method is refused. The customer methods page edits account type and payment account (filtered by type). | — |
-| `PaymJournalNameId` | ❌ | Payment journal default name | Medium |
+| `PaymJournalNameId` | ✅ (2026-12-02) | Customer payment journal takes the method's journal name and its voucher series; a name that is not an active customer payment journal is refused naming the method. Without one the payment keeps the standard `CustPaym` journal. | — |
 | `PaymStatus`, `PaymSumBy`, `DiscGraceDays`, `PaymGenerationLineLimit`, `PaymentType` | ❌ | Payment proposal behaviour | Low |
 | `InterCompanyLedgerDimension` | 🔒 | Intercompany | — |
 | ER / SEPA / class ids / `UseGer*` / `BankCustPaymIdTable` / `DirectDebit` / `PdcClearingPosting` / `ExportOnInvoice` / `PaymOnInvoice` / `FurtherPosting` / `BridgingAccountByBank` / `ExportRefund` / `*_W` / `Dim*` | 🔒 | Bank file export, direct debit, PDC, localisation | — |

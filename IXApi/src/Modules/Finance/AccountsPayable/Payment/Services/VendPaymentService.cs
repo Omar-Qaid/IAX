@@ -69,9 +69,15 @@ public sealed partial class VendPaymentService(IUnitOfWork work, ICurrentUserSer
             // as the free text invoice does with the customer's. An unknown method is refused
             // rather than stored as a string pointing at nothing.
             var paymMode = (input.PaymMode ?? vendor.PaymMode).Trim();
-            if (paymMode.Length > 0 && !await Db.Set<VendPaymModeTable>().AsNoTracking()
-                    .AnyAsync(x => x.DataAreaId == area && x.PaymMode == paymMode, ct))
-                return await Fail("The method of payment was not found in the selected company.", ct);
+            var methodJournalName = string.Empty;
+            if (paymMode.Length > 0)
+            {
+                var paymMethod = await Db.Set<VendPaymModeTable>().AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.DataAreaId == area && x.PaymMode == paymMode, ct);
+                if (paymMethod == null)
+                    return await Fail("The method of payment was not found in the selected company.", ct);
+                methodJournalName = paymMethod.PaymJournalNameId?.Trim() ?? string.Empty;
+            }
             if (bank == null || bank.LedgerDimension == 0 || bank.BankAccountStatus != BankAccountStatus.Active)
                 return await Fail("An active bank account with a ledger account is required.", ct);
             var ledger = await support.LoadLedgerContextAsync(area, date,
@@ -140,11 +146,15 @@ public sealed partial class VendPaymentService(IUnitOfWork work, ICurrentUserSer
             var journalNum = (await numbers.NextAsync("LedgerJournalTable", area, ct)).Code;
             LedgerJournalName? journalSetup = null;
             var voucherSequence = "Voucher";
-            if (!string.IsNullOrWhiteSpace(bank.VendPaymentJournalName))
+            // D365: the method of payment's payment journal name comes first, then the bank's.
+            var journalNameId = methodJournalName.Length > 0 ? methodJournalName : bank.VendPaymentJournalName;
+            if (!string.IsNullOrWhiteSpace(journalNameId))
             {
-                journalSetup = await Db.Set<LedgerJournalName>().SingleOrDefaultAsync(x => x.DataAreaId == area && x.JournalName == bank.VendPaymentJournalName && !x.IsDeleted && x.IsActive, ct);
+                journalSetup = await Db.Set<LedgerJournalName>().SingleOrDefaultAsync(x => x.DataAreaId == area && x.JournalName == journalNameId && !x.IsDeleted && x.IsActive, ct);
                 if (journalSetup == null || journalSetup.JournalType != LedgerJournalType.Payment)
-                    return await Fail("The bank vendor-payment journal name must be an active vendor disbursement journal.", ct);
+                    return await Fail(methodJournalName.Length > 0
+                        ? $"The payment journal name '{journalNameId}' of method of payment '{paymMode}' must be an active vendor disbursement journal."
+                        : "The bank vendor-payment journal name must be an active vendor disbursement journal.", ct);
                 var configuredSequence = await Db.Set<SysNumberSequence>().SingleOrDefaultAsync(x => x.DataAreaId == area && x.RecId == journalSetup.NumberSequenceTable && !x.IsDeleted && x.IsActive, ct);
                 if (configuredSequence == null) return await Fail("The vendor-payment journal voucher sequence is unavailable.", ct);
                 voucherSequence = configuredSequence.NumberSequence;

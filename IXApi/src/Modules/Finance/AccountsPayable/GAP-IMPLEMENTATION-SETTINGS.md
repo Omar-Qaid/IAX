@@ -27,8 +27,8 @@ Review date: 2026-12-02.
 | Field | Status | D365 behavior / gap | Priority |
 |---|---|---|---|
 | Code, name | ✅ | — | — |
-| `AccountType`, `PaymentLedgerDimension` | ✅ (2026-12-02) | Ledger type defaults the journal offset. **Bank** type: `SubledgerPostingSupport.PaymModeBankAccountAsync` resolves the dynamic-account combination (no main account, display value = bank id) to the bank; customer and vendor payments use it when no bank is given, and an unknown method is refused. The customer methods page edits account type and payment account (filtered by type). **Gap:** there is no vendor methods of payment page in IXApp yet. | **High** (page) |
-| `PaymJournalNameId` | ❌ | Payment proposal / journal creation defaults its journal name from the method | Medium |
+| `AccountType`, `PaymentLedgerDimension` | ✅ (2026-12-02) | Ledger type defaults the journal offset. **Bank** type: `SubledgerPostingSupport.PaymModeBankAccountAsync` resolves the dynamic-account combination (no main account, display value = bank id) to the bank; customer and vendor payments use it when no bank is given, and an unknown method is refused. The customer methods page edits account type and payment account (filtered by type). The vendor methods of payment page (General ledger setup › Vendor methods of payment) edits them. | — |
+| `PaymJournalNameId` | ✅ (2026-12-02) | Vendor payment uses the method's journal name (and its voucher series) before the bank's vendor-payment journal name; a name that is not an active vendor disbursement journal is refused naming the method. | — |
 | `PaymStatus`, `PaymSumBy`, `DiscGraceDays`, `PaymGenerationLineLimit`, `AllowPaymentCopies` | ❌ | Payment proposal behaviour (status required, summarise by, grace days for discount, line limit) | Low |
 | `LastSequenceNumber*` | ❌ | Bank file sequence numbering | Low |
 | `InterCompanyLedgerDimension` | 🔒 | Intercompany | — |
@@ -61,6 +61,6 @@ Review date: 2026-12-02.
 ## Implementation order
 
 1. Methods of payment: page fields (account type, payment account with ledger/bank lookup), Bank-type resolution, server-side default + validation in vendor payments.
-2. `PaymJournalNameId` default for payment journals.
+2. ~~`PaymJournalNameId` default for payment journals~~ — done 2026-12-02.
 3. `PostingProfileClose` on settlement.
 4. Read-only + API refusal for every 🔒 field on the methods page.

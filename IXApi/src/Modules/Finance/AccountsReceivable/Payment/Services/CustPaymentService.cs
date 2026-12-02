@@ -95,12 +95,14 @@ public sealed partial class CustPaymentService : BaseService<CustTrans>, ICustPa
             // D365: the method of payment must exist, and a Bank-type method supplies the bank
             // (its payment account) when the request names none. An explicit bank still wins.
             var bankAccountId = input.BankAccountId;
+            var methodJournalName = string.Empty;
             if (!string.IsNullOrWhiteSpace(input.PaymMode))
             {
                 var method = await Db.Set<CustPaymModeTable>().AsNoTracking()
                     .FirstOrDefaultAsync(x => x.DataAreaId == area && x.PaymMode == input.PaymMode, ct);
                 if (method == null)
                     return await Fail(422, $"Method of payment '{input.PaymMode}' was not found in this company.", ct);
+                methodJournalName = method.PaymJournalNameId?.Trim() ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(bankAccountId))
                     bankAccountId = await support.PaymModeBankAccountAsync(area, method.AccountType, method.PaymentLedgerDimension, ct)
                         ?? string.Empty;
@@ -162,8 +164,22 @@ public sealed partial class CustPaymentService : BaseService<CustTrans>, ICustPa
             // the sales invoice uses. The invoice translated at its date's rate, so settling a
             // foreign-currency invoice realizes the difference between the two.
             var translation = await SubledgerCurrencyTranslation.LoadAsync(Db, area, ledger.Ledger, currency, date, ct);
+            // D365: the method of payment's payment journal name names the journal and its voucher series.
+            var journalName = "CustPaym";
+            var voucherSequence = "Voucher";
+            if (methodJournalName.Length > 0)
+            {
+                var journalSetup = await Db.Set<LedgerJournalName>().AsNoTracking().SingleOrDefaultAsync(x => x.DataAreaId == area && x.JournalName == methodJournalName && !x.IsDeleted && x.IsActive, ct);
+                if (journalSetup == null || journalSetup.JournalType != LedgerJournalType.CustPayment)
+                    return await Fail(422, $"The payment journal name '{methodJournalName}' of method of payment '{input.PaymMode}' must be an active customer payment journal.", ct);
+                var sequence = await Db.Set<SysNumberSequence>().AsNoTracking().SingleOrDefaultAsync(x => x.DataAreaId == area && x.RecId == journalSetup.NumberSequenceTable && !x.IsDeleted && x.IsActive, ct);
+                if (sequence == null)
+                    return await Fail(422, $"The voucher series of payment journal name '{methodJournalName}' is unavailable.", ct);
+                journalName = journalSetup.JournalName;
+                voucherSequence = sequence.NumberSequence;
+            }
             var journalNum = (await numbers.NextAsync("LedgerJournalTable", area, ct)).Code;
-            var voucher = (await numbers.NextAsync("Voucher", area, ct)).Code;
+            var voucher = (await numbers.NextAsync(voucherSequence, area, ct)).Code;
 
             var paymentTrans = new CustTrans
             {
@@ -325,7 +341,7 @@ public sealed partial class CustPaymentService : BaseService<CustTrans>, ICustPa
             // Payment journal (posted) and its voucher: Dr Bank / Cr Customer summary.
             Db.Set<LedgerJournalTable>().Add(new LedgerJournalTable
             {
-                DataAreaId = area, JournalNum = journalNum, JournalName = "CustPaym", Name = $"Customer payment {customer.AccountNum}",
+                DataAreaId = area, JournalNum = journalNum, JournalName = journalName, Name = $"Customer payment {customer.AccountNum}",
                 JournalType = LedgerJournalType.CustPayment, NumOfLines = 1, CurrencyCode = currency,
                 JournalTotalCredit = input.Amount, JournalTotalDebit = input.Amount,
                 OffsetAccountType = LedgerJournalACType.Bank, OffsetLedgerDimension = bank.LedgerDimension,

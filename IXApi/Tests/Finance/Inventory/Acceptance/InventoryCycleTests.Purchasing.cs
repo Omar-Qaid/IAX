@@ -695,6 +695,34 @@ public sealed partial class InventoryCycleTests
         Assert.Empty(await db.Set<InventTrans>().ToListAsync());
     }
 
+    [Fact]
+    public async Task Vendor_payment_takes_the_method_of_payment_journal_name_and_refuses_a_wrong_one()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var db = fixture.Db;
+        SeedLedgerAndPosting(db);
+        SeedPurchaseMasterData(db);
+        db.Add(new MainAccount { RecId = 10, DataAreaId = "dat", MainAccountId = "BANK" });
+        db.Add(new DimensionAttributeValueCombination { RecId = 10, DataAreaId = "dat", MainAccount = 10, DisplayValue = "BANK" });
+        db.Add(new BankAccountTable { DataAreaId = "dat", AccountId = "BANK-1", LedgerDimension = 10, CurrencyCode = "SAR" });
+        db.Add(new SysNumberSequence { RecId = 77, DataAreaId = "dat", NumberSequence = "VPAYV", Txt = "Vendor payment vouchers", Format = "#", AnnotatedFormat = "#", IsActive = true });
+        db.Add(new LedgerJournalName { DataAreaId = "dat", JournalName = "VPAY", Name = "Vendor payments", JournalType = LedgerJournalType.Payment, NumberSequenceTable = 77, IsActive = true });
+        db.Add(new LedgerJournalName { DataAreaId = "dat", JournalName = "GEN", Name = "General", JournalType = LedgerJournalType.Daily, NumberSequenceTable = 77, IsActive = true });
+        db.Set<VendPaymModeTable>().Add(new VendPaymModeTable { RecId = 1, DataAreaId = "dat", PaymMode = "BANK", PaymJournalNameId = "GEN" });
+        await db.SaveChangesAsync();
+        var payments = new VendPaymentService(new TestUnitOfWork(db), new TestUser(), new TestCompany(), Sequence());
+        var request = new VendPaymentPostDto("V-0001", "BANK-1", 40, "VP1", new DateTime(2026, 10, 15), "BANK", null);
+
+        var refused = await payments.PostAsync(request, default);
+        Assert.Equal(422, refused.StatusCode);
+        Assert.Contains("method of payment 'BANK'", refused.Message);
+
+        (await db.Set<VendPaymModeTable>().SingleAsync()).PaymJournalNameId = "VPAY";
+        await db.SaveChangesAsync();
+        Assert.Equal(200, (await payments.PostAsync(request with { RequestId = "VP2" }, default)).StatusCode);
+        Assert.Equal("VPAY", (await db.Set<LedgerJournalTable>().SingleAsync()).JournalName);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
