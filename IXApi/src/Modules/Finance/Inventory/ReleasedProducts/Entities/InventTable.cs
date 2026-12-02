@@ -169,7 +169,7 @@ namespace IAX.IXApi.Modules.Finance.Entities
         // Basic Properties
 
         // Enum Properties
-        public NoYes PdsVendorCheckItem { get; set; }
+        public PdsVendorCheckItem PdsVendorCheckItem { get; set; }
         public PdsPotencyAttribRecording PdsPotencyAttribRecording { get; set; }
 
         // ==========================================================

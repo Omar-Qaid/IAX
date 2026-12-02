@@ -27,9 +27,9 @@ Review date: 2026-12-02.
 | Quarantine management | 🔒 | — | WMS / quality |
 | Registration / Receiving / Picking / Deduction requirements | ✅ | Receipt, vendor invoice, packing slip, sales invoice | All four, Yes and No |
 | FIFO date-controlled, Backward from ship date, Same batch, Consolidate, FEFO, Pick criteria | ❌ | — | Reservation ordering by date/expiry; read-only, refused on save |
-| Item sales reservation | ❌ | — | Stored as Yes/No; D365 is Default/Manual/Automatic/Explosion |
+| Item sales reservation | 🔒 | — | D365 `MCRReservation` is the Retail/call-center enum `MCRItemReservation` (SalesDefault 0, Automatic 1, Explosion 2, Manual 3). Now stored as that enum (2026-12-02); out of basic scope, so read-only and the API accepts SalesDefault only. |
 | Batch disposition code | ❌ | — | Needs batch disposition master |
-| Vendor batch purchase registration, Approved vendor check | ❌ | — | Approved vendor check needs the D365 three-value enum |
+| Vendor batch purchase registration, Approved vendor check | 🔒 | — | D365 `PdsVendorCheckItem` (NoCheck 0, WarningOnly 1, NotAllowed 2) needs the approved vendor list (process industries). Now stored as that enum (2026-12-02); read-only, the API accepts NoCheck only. |
 | Validate batch expiration, Override production reservation, Reservation | 🔒 | — | Production |
 
 ## 2. Item groups / inventory posting (`InventItemGroup`, `InventPosting`) — pages: Item groups, Posting
@@ -70,6 +70,6 @@ Review date: 2026-12-02.
 
 2. Item group tax item groups → released product defaults; `MandatoryItemTaxGroup` validation.
 3. Default site/warehouse from parameters.
-4. Item sales reservation as the D365 enum (with AR).
+4. ~~Item sales reservation as the D365 enum~~ — done 2026-12-02 (Retail, read-only).
 6. Fixed receipt price (with its posting accounts) — only if confirmed in scope.
 7. Reservation ordering (FIFO/FEFO date-controlled) — only if confirmed in scope (needs batch expiry data).

@@ -43,7 +43,7 @@ Review date: 2026-12-02.
 | Accrue liability on product receipt (`PostPhysicalPurchase`) | ✅ | Product receipt accrual; reversed by the invoice |
 | Post financial inventory | ✅ | No: vendor invoice debits *Purchase expenditure for product* instead of inventory |
 | Stocked product | ✅ | Non-stocked lines post to expense |
-| Approved vendor check method | 🔒→❌ | Stored as Yes/No; D365 is No check / Warning only / Not allowed. Not enforced. |
+| Approved vendor check method | 🔒 | D365 `PdsVendorCheckItem` (NoCheck 0, WarningOnly 1, NotAllowed 2) needs the approved vendor list (process industries). Now stored as that enum (2026-12-02); read-only, the API accepts NoCheck only. |
 | Vendor batch purchase registration | 🔒 | Batch registration on receipt |
 
 ## 5. Payment terms and charges (shared setup, used by AP)

@@ -1650,6 +1650,21 @@ namespace IAX.IXApi.Modules.Finance.Common
         Standard = 0,
         Custom = 1
     }
+    /// <summary>D365 MCRItemReservation (Retail): the item sales reservation policy of an item model group.</summary>
+    /// <summary>D365 PdsVendorCheckItem: approved vendor check method (process industries).</summary>
+    public enum PdsVendorCheckItem
+    {
+        NoCheck = 0,
+        WarningOnly = 1,
+        NotAllowed = 2
+    }
+    public enum MCRItemReservation
+    {
+        SalesDefault = 0,
+        Automatic = 1,
+        Explosion = 2,
+        Manual = 3
+    }
     public enum ItemReservation
     {
         None = 0,

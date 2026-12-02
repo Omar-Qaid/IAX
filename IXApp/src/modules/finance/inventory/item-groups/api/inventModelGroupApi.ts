@@ -27,13 +27,15 @@ export interface InventModelGroupRecord {
   itemProdReservation: number;
   reserveByDate: boolean;
   reserveReversed: boolean;
-  mcrReservation: boolean;
+  /** D365 MCRItemReservation: 0 SalesDefault, 1 Automatic, 2 Explosion, 3 Manual (Retail; read-only). */
+  mcrReservation: number;
   pdsDispositionCode: string;
   pdsCheck: boolean;
   pdsConsReq: boolean;
   pdsReqVendBatchDetail: boolean;
   pdsSameLot: boolean;
-  pdsVendorCheckItem: boolean;
+  /** D365 PdsVendorCheckItem: 0 NoCheck, 1 WarningOnly, 2 NotAllowed (read-only). */
+  pdsVendorCheckItem: number;
   pdsPickCriteria: number;
   pickingListBatchExpirationDateValidationRule: number;
 }

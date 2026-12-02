@@ -60,7 +60,7 @@ namespace IAX.IXApi.Modules.Finance.Entities
         public ItemProdReservation ItemProdReservation { get; set; }
         public NoYes ReserveByDate { get; set; }
         public NoYes ReserveReversed { get; set; }
-        public NoYes McrReservation { get; set; } // Commerce/Call center auto-reservation policy
+        public MCRItemReservation McrReservation { get; set; } // D365 MCRReservation (Retail): item sales reservation; basic scope keeps SalesDefault
 
         // ==========================================================
         // Process Manufacturing (PDS) Batch & Expiry Directives
@@ -75,7 +75,7 @@ namespace IAX.IXApi.Modules.Finance.Entities
         public NoYes PdsConsReq { get; set; }
         public NoYes PdsReqVendBatchDetail { get; set; }
         public NoYes PdsSameLot { get; set; }
-        public NoYes PdsVendorCheckItem { get; set; }
+        public PdsVendorCheckItem PdsVendorCheckItem { get; set; }
         public PdsPickCriteria PdsPickCriteria { get; set; } // FEFO Date criteria tracking (e.g., Expiry, Best before)
         public PickingListBatchExpirationDateValidationRule PickingListBatchExpirationDateValidationRule { get; set; }
     }

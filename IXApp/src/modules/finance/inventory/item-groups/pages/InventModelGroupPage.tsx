@@ -34,12 +34,12 @@ const basicSetupError = (x: InventModelGroupRecord): string | null => {
     x.itemProdReservation !== 0 ||
     x.reserveByDate ||
     x.reserveReversed ||
-    x.mcrReservation ||
+    x.mcrReservation !== 0 ||
     x.pdsDispositionCode.trim() !== '' ||
     x.pdsConsReq ||
     x.pdsReqVendBatchDetail ||
     x.pdsSameLot ||
-    x.pdsVendorCheckItem ||
+    x.pdsVendorCheckItem !== 0 ||
     x.pdsPickCriteria !== 0 ||
     x.pickingListBatchExpirationDateValidationRule !== 0;
   return advanced ? 'Advanced inventory policies are not supported in the basic release.' : null;
@@ -73,13 +73,13 @@ const emptyGroup = (): InventModelGroupRecord => ({
   itemProdReservation: 0,
   reserveByDate: false,
   reserveReversed: false,
-  mcrReservation: false,
+  mcrReservation: 0,
   pdsDispositionCode: '',
   pdsCheck: false,
   pdsConsReq: false,
   pdsReqVendBatchDetail: false,
   pdsSameLot: false,
-  pdsVendorCheckItem: false,
+  pdsVendorCheckItem: 0,
   pdsPickCriteria: 0,
   pickingListBatchExpirationDateValidationRule: 0,
 });
@@ -166,13 +166,13 @@ export function InventModelGroupPage(): React.ReactElement {
       itemProdReservation: num(values.itemProdReservation),
       reserveByDate: bool(values.reserveByDate),
       reserveReversed: bool(values.reserveReversed),
-      mcrReservation: bool(values.mcrReservation),
+      mcrReservation: num(values.mcrReservation),
       pdsDispositionCode: str(values.pdsDispositionCode),
       pdsCheck: bool(values.pdsCheck),
       pdsConsReq: bool(values.pdsConsReq),
       pdsReqVendBatchDetail: bool(values.pdsReqVendBatchDetail),
       pdsSameLot: bool(values.pdsSameLot),
-      pdsVendorCheckItem: bool(values.pdsVendorCheckItem),
+      pdsVendorCheckItem: num(values.pdsVendorCheckItem),
       pdsPickCriteria: num(values.pdsPickCriteria),
       pickingListBatchExpirationDateValidationRule: num(
         values.pickingListBatchExpirationDateValidationRule
@@ -410,12 +410,14 @@ export function InventModelGroupPage(): React.ReactElement {
                 },
                 {
                   name: 'mcrReservation',
-                  label: t(
-                    'inventModelGroup.fields.itemSalesReservation',
-                    'Automatic item sales reservation'
-                  ),
-                  type: 'boolean',
-                  booleanVariant: 'checkbox',
+                  label: t('inventModelGroup.fields.itemSalesReservation', 'Item sales reservation'),
+                  type: 'select',
+                  options: [
+                    option(0, 'Default'),
+                    option(1, 'Automatic'),
+                    option(2, 'Explosion'),
+                    option(3, 'Manual'),
+                  ],
                   disabled: true,
                 },
                 {
@@ -486,9 +488,9 @@ export function InventModelGroupPage(): React.ReactElement {
                 },
                 {
                   name: 'pdsVendorCheckItem',
-                  label: t('inventModelGroup.fields.approvedVendorCheck', 'Approved vendor check'),
-                  type: 'boolean',
-                  booleanVariant: 'checkbox',
+                  label: t('inventModelGroup.fields.approvedVendorCheck', 'Approved vendor check method'),
+                  type: 'select',
+                  options: [option(0, 'No check'), option(1, 'Warning only'), option(2, 'Not allowed')],
                   disabled: true,
                   sectionTitle: t('inventModelGroup.groups.approvedVendor', 'APPROVED VENDOR LIST'),
                 },

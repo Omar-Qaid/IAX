@@ -116,8 +116,8 @@ public sealed class InventModelGroupService : BaseService<InventModelGroupEntity
         input.StandardCost || input.MandatoryWmsOrder || input.QuarantineControl || input.PdsCheck ||
         input.IncludePhysicalValueForAverage || input.ItemProdReservationActive ||
         input.ItemProdReservation != (int)ItemProdReservation.None || input.ReserveByDate ||
-        input.ReserveReversed || input.McrReservation || !string.IsNullOrWhiteSpace(input.PdsDispositionCode) ||
-        input.PdsConsReq || input.PdsReqVendBatchDetail || input.PdsSameLot || input.PdsVendorCheckItem ||
+        input.ReserveReversed || input.McrReservation != (int)MCRItemReservation.SalesDefault || !string.IsNullOrWhiteSpace(input.PdsDispositionCode) ||
+        input.PdsConsReq || input.PdsReqVendBatchDetail || input.PdsSameLot || input.PdsVendorCheckItem != (int)PdsVendorCheckItem.NoCheck ||
         input.PdsPickCriteria != (int)PdsPickCriteria.None ||
         input.PickingListBatchExpirationDateValidationRule != (int)PickingListBatchExpirationDateValidationRule.None
             ? "Advanced reservation, warehouse, production, and batch controls are outside the basic inventory scope." : null;
@@ -135,10 +135,10 @@ public sealed class InventModelGroupService : BaseService<InventModelGroupEntity
         row.InventCostRecalculationIncludePhysicalValueForAverageModel = YesNo(x.IncludePhysicalValueForAverage);
         row.ItemProdReservationActive = YesNo(x.ItemProdReservationActive); row.ItemProdReservation = (ItemProdReservation)x.ItemProdReservation;
         row.ReserveByDate = YesNo(x.ReserveByDate); row.ReserveReversed = YesNo(x.ReserveReversed);
-        row.McrReservation = YesNo(x.McrReservation); row.PdsDispositionCode = x.PdsDispositionCode.Trim();
+        row.McrReservation = (MCRItemReservation)x.McrReservation; row.PdsDispositionCode = x.PdsDispositionCode.Trim();
         row.PdsCheck = YesNo(x.PdsCheck); row.PdsConsReq = YesNo(x.PdsConsReq);
         row.PdsReqVendBatchDetail = YesNo(x.PdsReqVendBatchDetail); row.PdsSameLot = YesNo(x.PdsSameLot);
-        row.PdsVendorCheckItem = YesNo(x.PdsVendorCheckItem); row.PdsPickCriteria = (PdsPickCriteria)x.PdsPickCriteria;
+        row.PdsVendorCheckItem = (PdsVendorCheckItem)x.PdsVendorCheckItem; row.PdsPickCriteria = (PdsPickCriteria)x.PdsPickCriteria;
         row.PickingListBatchExpirationDateValidationRule = (PickingListBatchExpirationDateValidationRule)x.PickingListBatchExpirationDateValidationRule;
     }
 
@@ -153,10 +153,10 @@ public sealed class InventModelGroupService : BaseService<InventModelGroupEntity
         QuarantineControl = Bool(x.QuarantineControl), InclPhysicalValueInCost = Bool(x.InclPhysicalValueInCost),
         IncludePhysicalValueForAverage = Bool(x.InventCostRecalculationIncludePhysicalValueForAverageModel),
         ItemProdReservationActive = Bool(x.ItemProdReservationActive), ItemProdReservation = (int)x.ItemProdReservation,
-        ReserveByDate = Bool(x.ReserveByDate), ReserveReversed = Bool(x.ReserveReversed), McrReservation = Bool(x.McrReservation),
+        ReserveByDate = Bool(x.ReserveByDate), ReserveReversed = Bool(x.ReserveReversed), McrReservation = (int)x.McrReservation,
         PdsDispositionCode = x.PdsDispositionCode, PdsCheck = Bool(x.PdsCheck), PdsConsReq = Bool(x.PdsConsReq),
         PdsReqVendBatchDetail = Bool(x.PdsReqVendBatchDetail), PdsSameLot = Bool(x.PdsSameLot),
-        PdsVendorCheckItem = Bool(x.PdsVendorCheckItem), PdsPickCriteria = (int)x.PdsPickCriteria,
+        PdsVendorCheckItem = (int)x.PdsVendorCheckItem, PdsPickCriteria = (int)x.PdsPickCriteria,
         PickingListBatchExpirationDateValidationRule = (int)x.PickingListBatchExpirationDateValidationRule
     };
 }

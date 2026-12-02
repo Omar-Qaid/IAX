@@ -26,13 +26,13 @@ public sealed class InventModelGroupRecordDto
     public int ItemProdReservation { get; init; }
     public bool ReserveByDate { get; init; }
     public bool ReserveReversed { get; init; }
-    public bool McrReservation { get; init; }
+    public int McrReservation { get; init; }
     public string PdsDispositionCode { get; init; } = string.Empty;
     public bool PdsCheck { get; init; }
     public bool PdsConsReq { get; init; }
     public bool PdsReqVendBatchDetail { get; init; }
     public bool PdsSameLot { get; init; }
-    public bool PdsVendorCheckItem { get; init; }
+    public int PdsVendorCheckItem { get; init; }
     public int PdsPickCriteria { get; init; }
     public int PickingListBatchExpirationDateValidationRule { get; init; }
 }

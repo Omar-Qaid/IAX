@@ -48,7 +48,7 @@ Review date: 2026-12-02.
 | Financial negative inventory | ✅ | No: sales invoice refused when site financial on-hand does not cover it |
 | Post to deferred revenue on sales delivery (`PostPhysicalRevenue`) | ✅ | Packing slip physical posting, reversed at invoice |
 | Post financial inventory | ✅ | No: invoice posts revenue only (no COGS / issue) |
-| Item sales reservation (Default / Manual / Automatic / Explosion) | ❌ | Stored as Yes/No; reservation default on new sales lines not applied | Medium |
+| Item sales reservation | 🔒 | D365 `MCRReservation` is the Retail/call-center enum `MCRItemReservation` (SalesDefault 0, Automatic 1, Explosion 2, Manual 3). Now stored as that enum (2026-12-02); out of basic scope, so read-only and the API accepts SalesDefault only. |
 | Same batch selection, consolidate requirement, FEFO / FIFO date-controlled | 🔒→❌ | Batch reservation order — not implemented; read-only |
 
 ## 5. Payment terms, cash discounts, charges (shared setup)
@@ -64,7 +64,7 @@ Review date: 2026-12-02.
 ## Implementation order
 
 1. Methods of payment (shared design with AP): page fields, Bank-type resolution, server default + validation in customer payments.
-3. Item sales reservation default on new sales lines (needs the D365 enum, not Yes/No).
+3. ~~Item sales reservation~~ — Retail enum, out of basic scope (2026-12-02).
 4. Trade agreement journal name defaults.
 5. Invoice-all with Deduction requirements = No.
 6. Read-only + API refusal for every 🔒 field.
