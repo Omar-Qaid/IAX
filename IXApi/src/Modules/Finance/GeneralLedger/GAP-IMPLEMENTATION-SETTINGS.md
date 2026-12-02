@@ -45,11 +45,11 @@ outside its own CRUD service, DTOs, seeders and validators; key findings were co
 | Field | Status | D365 behavior / gap | Priority |
 |---|---|---|---|
 | Code, name, symbol, general rounding | ✅ | — | — |
-| `RoundOffSales`, `RoundOffTypeSales` | ❌ | Sales amounts round to the currency's sales rule | Medium |
-| `RoundOffPurch`, `RoundOffTypePurch` | ❌ | Purchase amounts round to the currency's purchase rule | Medium |
-| `RoundOffPrice`, `RoundOffTypePrice` | ❌ | Unit prices round to the currency's price rule | Medium |
+| `RoundOffSales`, `RoundOffTypeSales` | ⚠️ (2026-12-02) | 0 or 0.01 with Ordinary (the D365 default, identical to the implemented 0.01 rounding) is accepted; any other rule or method (RoundOffType: Ordinary 0 / RoundDown 1 / RoundUp 2) is **refused by the currency API by name** — the round-off total and its round-off posting are not implemented. Method fields read-only. | Low |
+| `RoundOffPurch`, `RoundOffTypePurch` | ⚠️ (2026-12-02) | 0 or 0.01 with Ordinary (the D365 default, identical to the implemented 0.01 rounding) is accepted; any other rule or method (RoundOffType: Ordinary 0 / RoundDown 1 / RoundUp 2) is **refused by the currency API by name** — the round-off total and its round-off posting are not implemented. Method fields read-only. | Low |
+| `RoundOffPrice`, `RoundOffTypePrice` | ⚠️ (2026-12-02) | 0 or 0.01 with Ordinary (the D365 default, identical to the implemented 0.01 rounding) is accepted; any other rule or method (RoundOffType: Ordinary 0 / RoundDown 1 / RoundUp 2) is **refused by the currency API by name** — the round-off total and its round-off posting are not implemented. Method fields read-only. | Low |
 | `CurrencyCodeIso` | ❌ | Reporting / bank files only | Low |
-| `IsEuro`, `LtmRoundOff*` | 🔒 | EMU triangulation / localisation | — |
+| `IsEuro`, `LtmRoundOff*` | 🔒 | EMU triangulation / localisation; `LtmRoundOff*` read-only and refused unless 0 / Ordinary | — |
 
 ## 5. Sales tax (`TaxTable`, `TaxGroupHeading`) — shared setup
 
