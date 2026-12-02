@@ -3670,6 +3670,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("MandatoryTaxGroup")
+                        .HasColumnType("int");
+
                     b.Property<int>("MatchingPolicy")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
@@ -3685,6 +3688,11 @@ namespace IAX.IXApi.Infrastructure.Migrations
 
                     b.Property<long>("Partition")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("PostingProfile")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<int>("RecVersion")
                         .HasColumnType("int");
@@ -3713,11 +3721,6 @@ namespace IAX.IXApi.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasDefaultValue(1);
-
-                    b.Property<string>("VendPostingProfile")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
 
                     b.HasKey("RecId");
 
@@ -7444,11 +7447,6 @@ namespace IAX.IXApi.Infrastructure.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
-                    b.Property<string>("CustPostingProfile")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
                     b.Property<string>("DataAreaId")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -7486,6 +7484,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("MandatoryTaxGroup")
+                        .HasColumnType("int");
+
                     b.Property<string>("OwnerAccountId")
                         .HasColumnType("nvarchar(max)");
 
@@ -7503,6 +7504,11 @@ namespace IAX.IXApi.Infrastructure.Migrations
                         .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("PaymTermId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("PostingProfile")
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");

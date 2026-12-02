@@ -150,7 +150,7 @@ public sealed class FreeTextInvoiceService(
             var postingProfile = input.PostingProfile?.Trim() ?? string.Empty;
             if (postingProfile.Length == 0)
                 postingProfile = await Db.Set<CustParameters>().AsNoTracking()
-                    .Where(x => x.DataAreaId == area).Select(x => x.CustPostingProfile).FirstOrDefaultAsync(ct)
+                    .Where(x => x.DataAreaId == area).Select(x => x.PostingProfile).FirstOrDefaultAsync(ct)
                     ?? string.Empty;
 
             header.InvoiceId = string.Empty;
@@ -515,6 +515,7 @@ public sealed class FreeTextInvoiceService(
         {
             var revenueAccount = await support.LoadDimensionAsync(area, line.LedgerDimension, "free text invoice line", ct);
             var amount = decimal.Round(line.Quantity * line.UnitPrice, 2, MidpointRounding.AwayFromZero);
+            await support.RequireTaxGroupAsync(area, true, line.TaxGroup, $"Free text invoice line {line.LineNum:0.##}", ct);
             var codes = await support.ApplicableTaxCodesAsync(area, line.TaxGroup, line.TaxItemGroup, header.InvoiceDate.Date, ct);
             var lineTax = decimal.Round(amount * codes.Sum(x => x.Rate) / 100m, 2, MidpointRounding.AwayFromZero);
             line.AmountCur = amount;

@@ -30,10 +30,13 @@ namespace IAX.IXApi.Modules.Finance.AccountsPayable
         /// a candidate and two posting profiles silently mix.
         /// </summary>
         [StringLength(FieldLengths.PostingProfile)]
-        public string VendPostingProfile { get; set; } = string.Empty;
+        public string PostingProfile { get; set; } = string.Empty;
 
         [StringLength(FieldLengths.PostingProfile)]
         public string AdvancePostingProfile { get; set; } = string.Empty;
+
+        /// <summary>D365 MandatoryTaxGroup: a vendor invoice line must carry a sales tax group.</summary>
+        public NoYes MandatoryTaxGroup { get; set; }
 
         /// <summary>
         /// D365 <c>TOTALPRICETOLERANCEPERCENTAGE</c> (price totals match tolerance), verified against

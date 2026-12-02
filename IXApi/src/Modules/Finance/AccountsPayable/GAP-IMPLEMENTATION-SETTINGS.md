@@ -64,3 +64,15 @@ Review date: 2026-12-02.
 2. ~~`PaymJournalNameId` default for payment journals~~ — done 2026-12-02.
 3. `PostingProfileClose` on settlement.
 4. Read-only + API refusal for every 🔒 field on the methods page.
+
+## 6. D365 `VendParameters` schema review (`IXApi/src/infoTables.md`, 2026-12-02)
+
+| D365 field | Status | Note |
+|---|---|---|
+| `POSTINGPROFILE` | ✅ | Our `VendPostingProfile` renamed to `PostingProfile` (column rename — data kept). |
+| `MANDATORYTAXGROUP` | ✅ (2026-12-02) | Added. Yes: a vendor invoice line without a sales tax group is refused at posting. API only (no AP parameters page yet — backend scope). |
+| `AUTOSETTLE` | ❌ | Same as AR: payments settle unless on-account is requested. |
+| `CHECKINVOICE` | ❌ | Duplicate vendor invoice number check; needs the D365 enum values. |
+| `MAXMSTDIFF`, `MAXMSTOVERUNDER` | ❌ | Penny difference / over-under payment. |
+| `PREPAYMENTPOSTINGPROFILE`, `TAXONPREPAYMENT` | ⚠️ | Ours: `AdvancePostingProfile`; tax on prepayment not stored for AP. |
+| Invoice automation, workflow, broker / royalty (MCR), PSN (public sector), ER mappings, 1099 / W9, localization | 🔒 | Out of basic scope. |

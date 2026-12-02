@@ -11,7 +11,7 @@ const record = {
   dataAreaId: 'USMF',
   rowVersion: 'AQ==',
   recVersion: 2,
-  custPostingProfile: 'GEN',
+  postingProfile: 'GEN',
   creditLimit: 250,
   taxOnPrepayment: 0,
   reservation: 2,
@@ -45,13 +45,13 @@ describe('customer parameters API', () => {
     });
     const saved = await customerParametersApi.save(record, {
       ...parameterValues(record),
-      custPostingProfile: 'NEW',
+      postingProfile: 'NEW',
       taxOnPrepayment: true,
     });
     expect(apiClient.put).toHaveBeenCalledWith(
       '/v1/CustParameters/4',
       expect.objectContaining({
-        custPostingProfile: 'NEW',
+        postingProfile: 'NEW',
         taxOnPrepayment: 1,
         rowVersion: 'AQ==',
         recVersion: 2,

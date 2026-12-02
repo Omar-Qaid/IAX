@@ -94,7 +94,7 @@ public sealed class AccountsReceivablePhaseOneValidator : ISeedValidator
             "the sales cash discount account is not an expense.");
         Check((await Dimension(discount.CashDiscLedgerDimension)).MainAccountId == GeneralLedgerSeedExample.SalesCashDiscount,
             "ARV2-2 cash discount points to a different expense account.");
-        var profileHeader = await c.RequireAsync<CustLedger>(x => x.PostingProfile == parameters.CustPostingProfile, ct);
+        var profileHeader = await c.RequireAsync<CustLedger>(x => x.PostingProfile == parameters.PostingProfile, ct);
         var warehouse = await c.RequireAsync<InventLocation>(x => x.InventLocationId == "APV2-WH", ct);
         await c.RequireAsync<InventSite>(x => x.SiteId == warehouse.InventSiteId, ct);
         Check(warehouse.InventSiteId == "APV2-SITE", $"InventLocation APV2-WH in {c.Company} belongs to a different site.");

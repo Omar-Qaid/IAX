@@ -22,7 +22,7 @@ public sealed class CustLedgerService : BaseService<CustLedger>, ICustLedgerServ
             && x.PostingProfile == entity.PostingProfile, cancellationToken))
             throw new ValidationException("A posting profile used by customer transactions cannot be deleted.");
         if (await _unitOfWork.Context.Set<CustParameters>().AnyAsync(x => x.DataAreaId == entity.DataAreaId
-            && (x.CustPostingProfile == entity.PostingProfile || x.PrepaymentPostingProfile == entity.PostingProfile), cancellationToken))
+            && (x.PostingProfile == entity.PostingProfile || x.PrepaymentPostingProfile == entity.PostingProfile), cancellationToken))
             throw new ValidationException("Change the default customer posting profile before deleting this profile.");
         await base.RemoveAsync(entity, cancellationToken);
     }

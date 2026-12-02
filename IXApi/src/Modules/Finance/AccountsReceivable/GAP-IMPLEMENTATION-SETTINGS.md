@@ -68,3 +68,18 @@ Review date: 2026-12-02.
 4. Trade agreement journal name defaults.
 5. Invoice-all with Deduction requirements = No.
 6. Read-only + API refusal for every 🔒 field.
+
+## 6. D365 `CustParameters` schema review (`IXApi/src/infoTables.md`, 2026-12-02)
+
+| D365 field | Status | Note |
+|---|---|---|
+| `POSTINGPROFILE` | ✅ | Our `CustPostingProfile` renamed to the D365 name `PostingProfile` (migration `ParametersPostingProfileD365Name`, a column rename — data kept). |
+| `MANDATORYTAXGROUP` | ✅ (2026-12-02) | Added. Yes: a sales order or free text invoice line without a sales tax group is refused at posting (`SubledgerPostingSupport.RequireTaxGroupAsync`). Editable on the customer parameters page. |
+| `AUTOSETTLE` | ❌ | Payments today settle open invoices unless the request says on-account (D365 behaviour with AutoSettle = Yes). Making it follow the parameter changes every payment default; needs a decision on the migration default. |
+| `MAXMSTDIFF`, `MAXMSTOVERUNDER` | ❌ | Penny difference / over-under payment on settlement; needs the penny-difference system account. |
+| `CREDITMAXCHECK` | ⚠️ | Ours is `CreditLimitCheck` (int). Needs the D365 enum name and values to align. |
+| `CANCELPAYMENTREASONREQ`, `TRANSREVERSALREASONREQ`, `CREDITNOTEREASONREQ`, `RETURNORDERSREASONREQ` | ❌ | Reason required; no D365 reason code table (`ReasonTable`) exists yet. |
+| `CASHDISC`, `CASHDISCFORPARTIALPAYM`, `CASHDISCFORCREDITNOTE` | ❌ | Cash discount administration options. |
+| Collections, credit card, direct debit / SEPA, bills of exchange, interest, Tax Accounting Management (TAM), ER format mappings, project, retail (MCR), `*_W` / `*_RU` / other localization fields | 🔒 | Out of basic scope. |
+
+Our fields that are **not** D365 `CustParameters` fields: `CreditLimit`, `PaymTermId`, `PaymMode`, `DlvMode`, `DlvReasonId`, `CurrencyCode`, `PriceDisc*`, `SalesOrderType`, `Reservation`, `TaxGroup`, `InvoiceJournalName`, `PackingSlipJournalName`, `CustNumSeqGroup`. In D365 these live in other tables (`SalesParameters.ORDERTYPE` / `RESERVATION`, `PriceParameters`, customer defaults). Moving them is a later alignment step.

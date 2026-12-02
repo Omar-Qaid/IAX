@@ -133,7 +133,7 @@ internal sealed class SubledgerPostingSupport(DbContext db)
         var profile = postingProfile;
         if (string.IsNullOrWhiteSpace(profile))
             profile = await db.Set<CustParameters>().AsNoTracking().Where(x => x.DataAreaId == area)
-                .Select(x => x.CustPostingProfile).FirstOrDefaultAsync(ct) ?? string.Empty;
+                .Select(x => x.PostingProfile).FirstOrDefaultAsync(ct) ?? string.Empty;
         var query = db.Set<CustLedgerAccounts>().AsNoTracking().Where(x => x.DataAreaId == area);
         if (!string.IsNullOrWhiteSpace(profile))
             query = query.Where(x => x.PostingProfile == profile);
@@ -167,7 +167,7 @@ internal sealed class SubledgerPostingSupport(DbContext db)
         // The company's default profile from VendParameters, the payable mirror of the customer
         // path. Without it every rule in the company is a candidate and two posting profiles mix.
         var profile = !string.IsNullOrWhiteSpace(postingProfile) ? postingProfile : await db.Set<VendParameters>().AsNoTracking().Where(x => x.DataAreaId == area)
-            .Select(x => x.VendPostingProfile).FirstOrDefaultAsync(ct) ?? string.Empty;
+            .Select(x => x.PostingProfile).FirstOrDefaultAsync(ct) ?? string.Empty;
         var rules = await db.Set<VendLedgerAccounts>().AsNoTracking().Where(x => x.DataAreaId == area).ToListAsync(ct);
         if (!string.IsNullOrWhiteSpace(profile) && !rules.Any(x => x.PostingProfile == profile))
             throw new SubledgerPostingException($"Vendor posting profile '{profile}' was not found in this company.");
@@ -364,6 +364,20 @@ internal sealed class SubledgerPostingSupport(DbContext db)
     /// distinguishable from an out-of-scope line, which shares no code and posts no row.
     /// </para>
     /// </summary>
+    /// <summary>
+    /// D365 Accounts receivable / Accounts payable parameter <c>MandatoryTaxGroup</c>: when Yes, an
+    /// invoice line without a sales tax group is refused instead of posting untaxed.
+    /// </summary>
+    public async Task RequireTaxGroupAsync(string area, bool customer, string? taxGroup, string lineLabel, CancellationToken ct)
+    {
+        if (!string.IsNullOrWhiteSpace(taxGroup)) return;
+        var mandatory = customer
+            ? await db.Set<CustParameters>().AsNoTracking().AnyAsync(x => x.DataAreaId == area && x.MandatoryTaxGroup == NoYes.Yes, ct)
+            : await db.Set<VendParameters>().AsNoTracking().AnyAsync(x => x.DataAreaId == area && x.MandatoryTaxGroup == NoYes.Yes, ct);
+        if (mandatory)
+            throw new SubledgerPostingException($"{lineLabel} has no sales tax group, and the {(customer ? "Accounts receivable" : "Accounts payable")} parameters make the sales tax group mandatory.");
+    }
+
     public async Task<List<(string Code, decimal Rate)>> ApplicableTaxCodesAsync(string area, string taxGroup,
         string taxItemGroup, DateTime date, CancellationToken ct)
     {

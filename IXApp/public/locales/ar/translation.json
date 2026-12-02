@@ -8,7 +8,8 @@
     "tooLong": "يجب ألا يتجاوز {{field}} عدد {{max}} من الأحرف.",
     "invalidCreditLimit": "أدخل حدًا ائتمانيًا صالحًا.",
     "fields": {
-      "custPostingProfile": "ملف تعريف ترحيل العملاء",
+      "postingProfile": "ملف تعريف ترحيل العملاء",
+      "mandatoryTaxGroup": "مجموعة ضريبة المبيعات إلزامية",
       "prepaymentPostingProfile": "ملف تعريف ترحيل الدفعات المقدمة",
       "taxOnPrepayment": "ضريبة المبيعات على الدفعات المقدمة",
       "creditLimit": "الحد الائتماني",

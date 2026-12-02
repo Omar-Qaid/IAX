@@ -18,8 +18,8 @@ public sealed class CustParametersSeeder : IDataSeeder
     public async Task SeedAsync(SeedContext c, CancellationToken ct)
     {
         var parameters = await c.EnsureAsync<CustParameters>(x => x.Key == 0,
-            new() { Key = 0, CustPostingProfile = "ARV2", PrepaymentPostingProfile = CustPostingSeeder.PrepaymentProfile }, ct,
-            nameof(CustParameters.CustPostingProfile));
+            new() { Key = 0, PostingProfile = "ARV2", PrepaymentPostingProfile = CustPostingSeeder.PrepaymentProfile }, ct,
+            nameof(CustParameters.PostingProfile));
         // A company seeded before the prepayment profile existed gets it; an operator's own choice is kept.
         if (string.IsNullOrWhiteSpace(parameters.PrepaymentPostingProfile))
         {

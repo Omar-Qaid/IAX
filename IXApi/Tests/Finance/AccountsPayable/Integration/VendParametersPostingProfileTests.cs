@@ -29,7 +29,7 @@ public class VendParametersPostingProfileTests
         // Both rules match the vendor by group. Only the profile tells them apart.
         AddRule(db, 1, "GEN", AccountCode.Group, "VG-1", dimension: 3);
         AddRule(db, 2, "ALT", AccountCode.Group, "VG-1", dimension: 4);
-        db.Add(new VendParameters { RecId = 1, DataAreaId = "dat", Key = 0, VendPostingProfile = "ALT" });
+        db.Add(new VendParameters { RecId = 1, DataAreaId = "dat", Key = 0, PostingProfile = "ALT" });
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
@@ -46,7 +46,7 @@ public class VendParametersPostingProfileTests
         await using var db = await NewContextAsync(connection);
         AddRule(db, 1, "GEN", AccountCode.Group, "VG-1", dimension: 3);
         AddRule(db, 2, "GEN", AccountCode.Table, "V-001", dimension: 4);
-        db.Add(new VendParameters { RecId = 1, DataAreaId = "dat", Key = 0, VendPostingProfile = "GEN" });
+        db.Add(new VendParameters { RecId = 1, DataAreaId = "dat", Key = 0, PostingProfile = "GEN" });
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
@@ -65,7 +65,7 @@ public class VendParametersPostingProfileTests
         await connection.OpenAsync();
         await using var db = await NewContextAsync(connection);
         AddRule(db, 1, "GEN", AccountCode.All, "", dimension: 3);
-        db.Add(new VendParameters { RecId = 1, DataAreaId = "dat", Key = 0, VendPostingProfile = "MISSING" });
+        db.Add(new VendParameters { RecId = 1, DataAreaId = "dat", Key = 0, PostingProfile = "MISSING" });
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
@@ -94,11 +94,11 @@ public class VendParametersPostingProfileTests
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
         await using var db = await NewContextAsync(connection);
-        db.Add(new VendParameters { RecId = 1, DataAreaId = "dat", Key = 0, VendPostingProfile = "GEN" });
+        db.Add(new VendParameters { RecId = 1, DataAreaId = "dat", Key = 0, PostingProfile = "GEN" });
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
-        db.Add(new VendParameters { RecId = 2, DataAreaId = "dat", Key = 0, VendPostingProfile = "ALT" });
+        db.Add(new VendParameters { RecId = 2, DataAreaId = "dat", Key = 0, PostingProfile = "ALT" });
 
         // The unique (DataAreaId, Key) index: a second row would make the default ambiguous.
         await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());

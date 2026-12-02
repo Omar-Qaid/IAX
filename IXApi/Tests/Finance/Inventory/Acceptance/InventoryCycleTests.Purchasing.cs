@@ -885,7 +885,7 @@ public sealed partial class InventoryCycleTests
         var category = new EcoResCategory { Name = "Purchase prepayment", IsActive = true };
         db.Add(category);
         await db.SaveChangesAsync();
-        db.Add(new VendParameters { DataAreaId = "dat", VendPostingProfile = "GEN", AdvancePostingProfile = "ADV" });
+        db.Add(new VendParameters { DataAreaId = "dat", PostingProfile = "GEN", AdvancePostingProfile = "ADV" });
         db.Add(new VendLedgerAccounts { DataAreaId = "dat", PostingProfile = "ADV", AccountCode = AccountCode.All, SummaryLedgerDimension = 2 });
         db.Add(new InventPosting { DataAreaId = "dat", InventAccountType = InventAccountType.PurchAdvance,
             ItemCode = TableGroupAll.All, CustVendCode = TableGroupAll.All, LedgerDimension = 3, CategoryRelation = category.RecId + 1 });

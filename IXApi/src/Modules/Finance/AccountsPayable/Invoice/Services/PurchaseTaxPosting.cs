@@ -36,6 +36,7 @@ internal sealed class PurchaseTaxPosting(DbContext db)
         }
         else
         {
+            await support.RequireTaxGroupAsync(area, false, line.TaxGroup, $"Vendor invoice line {line.LineNum:0.##} ({line.ItemId})", ct);
             var codes = await support.ApplicableTaxCodesAsync(area, line.TaxGroup, line.TaxItemGroup, line.InvoiceDate, ct);
             var total = decimal.Round(line.LineAmount * codes.Sum(x => x.Rate) / 100m, 2, MidpointRounding.AwayFromZero);
             taxes = SubledgerPostingSupport.AllocateTax(codes, total).Select(x => (x.Code, codes.Single(c => c.Code == x.Code).Rate, x.Tax)).ToList();

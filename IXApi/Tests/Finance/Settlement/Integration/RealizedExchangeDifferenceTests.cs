@@ -86,7 +86,7 @@ public class RealizedExchangeDifferenceTests
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
         await using var db = await NewContextAsync(connection, paymentRate: InvoiceRate);
-        db.Add(new CustParameters { DataAreaId = "dat", CustPostingProfile = "MISSING" });
+        db.Add(new CustParameters { DataAreaId = "dat", PostingProfile = "MISSING" });
         await db.SaveChangesAsync();
 
         var result = await NewService(db).PostAsync(new("C-001", "BANK-1", InvoiceUsd, PaymentDate), default);

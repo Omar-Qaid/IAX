@@ -89,13 +89,20 @@ function ParametersForm({
       {
         id: 'invoicing',
         title: t('customerParameterSettings.invoicing'),
-        fields: text(parameterTextFields.slice(7, 11)),
+        fields: [
+          ...text(parameterTextFields.slice(7, 11)),
+          {
+            name: 'mandatoryTaxGroup',
+            label: t('customerParameterSettings.fields.mandatoryTaxGroup', 'Sales tax group mandatory'),
+            type: 'boolean',
+          },
+        ],
       },
       {
         id: 'pricing',
         title: t('customerParameterSettings.pricing'),
         fields: [
-          ...parameterBooleanFields.slice(1).map((name) => ({
+          ...parameterBooleanFields.slice(1, 6).map((name) => ({
             name,
             label: t(`customerParameterSettings.fields.${name}`),
             type: 'boolean' as const,

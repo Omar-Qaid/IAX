@@ -5,7 +5,7 @@ import { requireApiData } from '@core/api/apiResponseData';
 type ParameterValues = Record<string, string | number | boolean>;
 
 export const parameterTextFields = [
-  'custPostingProfile',
+  'postingProfile',
   'prepaymentPostingProfile',
   'paymTermId',
   'paymMode',
@@ -28,6 +28,7 @@ export const parameterBooleanFields = [
   'priceDiscSearchMultilineDisc',
   'priceDiscSearchTotalDisc',
   'priceDiscMandatory',
+  'mandatoryTaxGroup',
 ] as const;
 export interface CustomerParametersRecord extends Record<string, unknown> {
   recId: number;

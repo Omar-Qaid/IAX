@@ -288,6 +288,7 @@ public sealed class SalesInvoiceService : BaseService<CustInvoiceJour>, ISalesIn
                 totalLineDiscount += lineDiscount + multiLineDiscount;
                 totalEndDiscount += endDiscount;
 
+                await support.RequireTaxGroupAsync(area, true, line.TaxGroup, $"Sales line {line.LineNum:0.##} ({line.ItemId})", ct);
                 var codes = await support.ApplicableTaxCodesAsync(area, line.TaxGroup, line.TaxItemGroup, date, ct);
                 var rate = codes.Sum(x => x.Rate);
                 var lineTax = order.InclTax && rate > 0

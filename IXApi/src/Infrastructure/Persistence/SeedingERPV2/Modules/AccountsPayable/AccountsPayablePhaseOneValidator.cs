@@ -81,7 +81,7 @@ public sealed class AccountsPayablePhaseOneValidator : ISeedValidator
             Check(term.PaymTermId == group.PaymTermId && term.NumOfDays == 30 && term.PaymMethod == PaymMethod.Net,
                 "vendor/group payment terms differ from the NET30 quotation.");
             await c.RequireAsync<Currency>(x => x.CurrencyCode == vendor.Currency, ct);
-            var profile = await c.RequireAsync<VendLedgerAccounts>(x => x.PostingProfile == parameters.VendPostingProfile
+            var profile = await c.RequireAsync<VendLedgerAccounts>(x => x.PostingProfile == parameters.PostingProfile
                 && x.AccountCode == AccountCode.Group && x.Num == group.VendGroupCode, ct);
             Check((await Dimension(profile.SummaryLedgerDimension)).Type == MainAccountType.Liability, "vendor control account is not a liability.");
             Check((await Dimension(profile.ClearingLedgerDimension)).Type == MainAccountType.Asset, "supplier advance account is not an asset.");

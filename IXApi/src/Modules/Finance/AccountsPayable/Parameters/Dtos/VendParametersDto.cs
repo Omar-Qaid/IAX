@@ -9,8 +9,9 @@ namespace IAX.IXApi.Modules.Finance.AccountsPayable
         public int Key { get; set; }
 
         [StringLength(FieldLengths.PostingProfile)]
-        public string VendPostingProfile { get; set; } = string.Empty;
+        public string PostingProfile { get; set; } = string.Empty;
         public string AdvancePostingProfile { get; set; } = string.Empty;
+        public IAX.IXApi.Modules.Finance.Common.NoYes MandatoryTaxGroup { get; set; }
 
         /// <summary>Zero requires an exact invoice price match, as before this field existed.</summary>
         public decimal TotalPriceTolerancePercentage { get; set; }

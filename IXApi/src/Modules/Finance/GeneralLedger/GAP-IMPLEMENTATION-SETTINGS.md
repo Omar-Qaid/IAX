@@ -69,3 +69,12 @@ outside its own CRUD service, DTOs, seeders and validators; key findings were co
 3. Currency rounding (sales / purchase / price) and tax rounding (code + group).
 4. (Journal approval: refused — needs user groups, out of scope.)
 5. Make every ❌ field that will not be built read-only on its page and refused by the API; mark every 🔒 field read-only.
+
+## D365 `LedgerParameters` schema review (`IXApi/src/infoTables.md`, 2026-12-02)
+
+60 of the 117 fields exist under their D365 names. Missing fields that matter for basic GL:
+
+| D365 field | Status | Note |
+|---|---|---|
+| `AllowMultipleTransactionsWithinOneVoucher` | ❌ | Not stored. The D365 rule set (what counts as one transaction per voucher) must be confirmed before it is enforced. |
+| Budget appropriation / encumbrance, revenue recognition (RevRec), public sector (PSN), ledger settlement, withholding tax, ER / e-ledger formats, localization | 🔒 | Out of basic scope. |

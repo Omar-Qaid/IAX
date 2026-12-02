@@ -14,7 +14,7 @@ namespace IAX.IXApi.Modules.Finance.AccountsPayable
             // company's posting profile default ambiguous.
             builder.HasIndex(x => new { x.DataAreaId, x.Key }).IsUnique();
 
-            builder.Property(x => x.VendPostingProfile).HasMaxLength(FieldLengths.PostingProfile);
+            builder.Property(x => x.PostingProfile).HasMaxLength(FieldLengths.PostingProfile);
             builder.Property(x => x.AdvancePostingProfile).HasMaxLength(FieldLengths.PostingProfile);
             builder.Property(x => x.TotalPriceTolerancePercentage).HasColumnType("decimal(32, 6)");
             // The column defaults mirror the entity initializers: a row written before these

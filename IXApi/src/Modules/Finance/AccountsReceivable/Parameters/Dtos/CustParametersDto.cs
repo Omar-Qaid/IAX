@@ -10,12 +10,13 @@ namespace IAX.IXApi.Modules.Finance.AccountsReceivable
 
         // Customer Defaults & Credit Rules
         [StringLength(10)]
-        public string CustPostingProfile { get; set; } = string.Empty;
+        public string PostingProfile { get; set; } = string.Empty;
 
         [StringLength(10)]
         public string PrepaymentPostingProfile { get; set; } = string.Empty;
 
         public NoYes TaxOnPrepayment { get; set; }
+        public NoYes MandatoryTaxGroup { get; set; }
 
         public decimal CreditLimit { get; set; }
 

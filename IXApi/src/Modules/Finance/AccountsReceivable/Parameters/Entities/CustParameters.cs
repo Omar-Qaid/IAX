@@ -13,12 +13,15 @@ namespace IAX.IXApi.Modules.Finance.AccountsReceivable
 
         // Customer Defaults & Credit Rules
         [StringLength(10)]
-        public string CustPostingProfile { get; set; } = string.Empty;
+        public string PostingProfile { get; set; } = string.Empty;
 
         [StringLength(10)]
         public string PrepaymentPostingProfile { get; set; } = string.Empty;
 
         public NoYes TaxOnPrepayment { get; set; }
+
+        /// <summary>D365 MandatoryTaxGroup: a customer invoice line must carry a sales tax group.</summary>
+        public NoYes MandatoryTaxGroup { get; set; }
 
         [Column(TypeName = "decimal(32, 6)")]
         public decimal CreditLimit { get; set; }

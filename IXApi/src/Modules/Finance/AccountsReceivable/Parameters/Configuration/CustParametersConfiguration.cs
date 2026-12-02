@@ -11,7 +11,7 @@ namespace IAX.IXApi.Modules.Finance.AccountsReceivable
             builder.HasIndex(x => new { x.DataAreaId, x.RecId }).IsUnique();
             builder.HasIndex(x => new { x.DataAreaId, x.Key }).IsUnique();
 
-            builder.Property(x => x.CustPostingProfile).HasMaxLength(10);
+            builder.Property(x => x.PostingProfile).HasMaxLength(10);
             builder.Property(x => x.CreditLimit).HasColumnType("decimal(32, 6)");
             builder.Property(x => x.PaymTermId).HasMaxLength(10);
             builder.Property(x => x.PaymMode).HasMaxLength(10);

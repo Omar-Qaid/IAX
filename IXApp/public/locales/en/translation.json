@@ -8,7 +8,8 @@
     "tooLong": "{{field}} must be at most {{max}} characters.",
     "invalidCreditLimit": "Enter a valid credit limit.",
     "fields": {
-      "custPostingProfile": "Customer posting profile",
+      "postingProfile": "Customer posting profile",
+      "mandatoryTaxGroup": "Sales tax group mandatory",
       "prepaymentPostingProfile": "Prepayment posting profile",
       "taxOnPrepayment": "Sales tax on prepayments",
       "creditLimit": "Credit limit",
