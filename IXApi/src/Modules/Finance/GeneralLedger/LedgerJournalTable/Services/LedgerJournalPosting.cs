@@ -79,6 +79,12 @@ internal sealed class LedgerJournalPosting(DbContext db, string userId = "sys")
 
         var journalName = await db.Set<LedgerJournalName>().AsNoTracking()
             .SingleAsync(x => x.DataAreaId == area && x.JournalName == header.JournalName, ct);
+        // D365 journal approval (Approval active + approval group) needs user groups, which this system
+        // does not have; posting an unapproved journal would ignore the setting, so it is refused.
+        if (journalName.ApproveActive == NoYes.Yes)
+            throw new SubledgerPostingException("The journal name requires approval by an approval group, which is not supported. Turn off Approval active on the journal name.");
+        if (journalName.WorkflowApproval == NoYes.Yes && header.WorkflowApprovalStatus != WorkflowApprovalStatus.Approved)
+            throw new SubledgerPostingException("Approve the journal through workflow before posting.");
         await LedgerJournalVoucherNumberSequence.AllocateForPostingAsync(db, area, header, journalName, lines, ct);
 
         var arithmetic = LedgerVoucherBalanceCheck.Check(lines);

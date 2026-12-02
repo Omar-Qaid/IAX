@@ -30,6 +30,10 @@ public sealed class LedgerJournalSetupCheck(DbContext db)
         else if (names[0].JournalType != header.JournalType) errors.Add("Journal type differs from the journal name setup.");
         else if (names[0].WorkflowApproval == NoYes.Yes && header.WorkflowApprovalStatus != WorkflowApprovalStatus.Approved)
             errors.Add("Approve the journal through workflow before posting.");
+        // D365 journal approval (Approval active + approval group) needs user groups, which this
+        // system does not have; posting unapproved would ignore the setting, so it is refused.
+        else if (names[0].ApproveActive == NoYes.Yes)
+            errors.Add("The journal name requires approval by an approval group, which is not supported. Turn off Approval active on the journal name.");
         var fixedByName = names.Count == 1 && names[0].FixedOffsetAccount == NoYes.Yes;
         var fixedOffset = fixedByName || header.FixedOffsetAccount == NoYes.Yes;
         var offsetDimension = fixedByName ? names[0].OffsetLedgerDimension : header.OffsetLedgerDimension;

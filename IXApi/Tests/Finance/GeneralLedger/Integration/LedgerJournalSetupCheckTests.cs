@@ -60,6 +60,12 @@ public class LedgerJournalSetupCheckTests
         Assert.Contains(unsupported.UnverifiedChecks, x => x.Contains("dynamic account"));
         Assert.Contains(unsupported.UnverifiedChecks, x => x.Contains("exchange rates"));
         Assert.DoesNotContain(unsupported.Errors, x => x.Contains("main account"));
+
+        // Journal approval by an approval group is not supported, so Approval active is refused.
+        var name = await db.Set<LedgerJournalName>().SingleAsync();
+        name.ApproveActive = NoYes.Yes;
+        await db.SaveChangesAsync();
+        Assert.Contains((await check.CheckAsync("dat", 1, default))!.Errors, x => x.Contains("approval group"));
     }
 
     [Fact]

@@ -22,7 +22,7 @@ Review date: 2026-12-02.
 | Post financial inventory | ✅ | Vendor/sales invoice, journals, close | No: inventory value not posted to ledger |
 | Post to deferred revenue on sales delivery | ✅ | Packing slip | — |
 | Accrue liability on product receipt | ✅ | Product receipt | — |
-| Physical negative inventory | ✅ | Packing slip, direct sales invoice, inventory journals | **Gap:** transfer orders still refuse negative stock |
+| Physical negative inventory | ✅ | Packing slip, direct sales invoice, inventory journals, transfer order shipment | Below on-hand at the item cost price; refused without one (2026-12-02) |
 | Financial negative inventory | ✅ | Sales invoice | — |
 | Quarantine management | 🔒 | — | WMS / quality |
 | Registration / Receiving / Picking / Deduction requirements | ✅ | Receipt, vendor invoice, packing slip, sales invoice | All four, Yes and No |
@@ -71,6 +71,5 @@ Review date: 2026-12-02.
 2. Item group tax item groups → released product defaults; `MandatoryItemTaxGroup` validation.
 3. Default site/warehouse from parameters.
 4. Item sales reservation as the D365 enum (with AR).
-5. Transfer orders with physical negative inventory.
 6. Fixed receipt price (with its posting accounts) — only if confirmed in scope.
 7. Reservation ordering (FIFO/FEFO date-controlled) — only if confirmed in scope (needs batch expiry data).

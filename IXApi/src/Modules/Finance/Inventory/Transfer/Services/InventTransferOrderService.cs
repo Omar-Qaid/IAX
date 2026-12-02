@@ -282,7 +282,12 @@ public sealed class InventTransferOrderService(
             }
             var fromSum = await Movement.GetOrCreateSummaryAsync(area, line.ItemId, fromDim, ct);
             var toSum = await Movement.GetOrCreateSummaryAsync(area, line.ItemId, toDim, ct);
-            if ((receive ? fromSum.PhysicalInvent : fromSum.AvailPhysical) < quantity)
+            // D365 "Physical negative inventory": a group that allows it may ship below on-hand;
+            // a receipt still needs the quantity in transit.
+            var belowOnHand = (receive ? fromSum.PhysicalInvent : fromSum.AvailPhysical) < quantity;
+            var negativeAllowed = !receive && (await new SubledgerPostingSupport(Db)
+                .ResolveItemModelPolicyAsync(area, line.ItemId, ct))?.NegativePhysical == NoYes.Yes;
+            if (belowOnHand && !negativeAllowed)
                 throw new InvalidOperationException(receive
                     ? $"Line {lineNum}: transit stock is insufficient."
                     : $"Line {lineNum}: available stock at the source warehouse is insufficient.");
@@ -292,6 +297,8 @@ public sealed class InventTransferOrderService(
             var unitCost = receive
                 ? await TransitUnitCostAsync(area, id, line.LineNum, line.ItemId, fromDim.InventDimId, quantity, ct)
                 : await InventoryMovement.SiteRunningAverageCostAsync(Db, area, line.ItemId, site, ct);
+            if (belowOnHand && unitCost <= 0)
+                throw new InvalidOperationException($"Line {lineNum}: item '{line.ItemId}' needs a cost price to be shipped below on-hand.");
             var currency = accountingCurrency;
             var issueTransId = string.Empty;
             var receiptTransId = string.Empty;

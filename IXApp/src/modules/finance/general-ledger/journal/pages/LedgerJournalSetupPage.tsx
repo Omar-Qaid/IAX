@@ -124,8 +124,14 @@ export function LedgerJournalSetupPage(): React.ReactElement {
             id: 'approval',
             title: heading('approval', 'Approval'),
             fields: [
-              { name: 'approveActive', label: label('approveActive', 'Active'), type: 'boolean' },
-              { name: 'approveGroupId', label: label('approve', 'Approve') },
+              // Approval groups (user groups) are not supported: read-only, and posting refuses Active.
+              {
+                name: 'approveActive',
+                label: label('approveActive', 'Active'),
+                type: 'boolean',
+                disabled: true,
+              },
+              { name: 'approveGroupId', label: label('approve', 'Approve'), disabled: true },
               {
                 name: 'workflowApproval',
                 label: label('workflowApproval', 'Approval workflow'),

@@ -59,7 +59,9 @@ public sealed partial class InventoryCycleTests
             (x => x.TaxCalcMethod = TaxCalcMethod.Total, "is calculated on the Total amount"),
             (x => x.TaxLimitBase = TaxLimitBase.Invoice, "has a Invoice tax limit"),
             (x => x.TaxLimitBase = TaxLimitBase.Line, "has a Line tax limit"),
-            (x => x.TaxOnTax = "OTHER", "is compounded on tax code 'OTHER'")
+            (x => x.TaxOnTax = "OTHER", "is compounded on tax code 'OTHER'"),
+            (x => x.TaxRoundOff = 1m, "only 0.01 normal rounding is calculated"),
+            (x => x.TaxRoundOffType = RoundingType.RoundUp, "only 0.01 normal rounding is calculated")
         })
         {
             await using var fixture = await Fixture.CreateAsync();

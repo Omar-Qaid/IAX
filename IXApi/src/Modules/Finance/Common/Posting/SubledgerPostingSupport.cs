@@ -400,7 +400,7 @@ internal sealed class SubledgerPostingSupport(DbContext db)
         if (codes.Count == 0) return;
         var configured = await db.Set<TaxTable>().AsNoTracking()
             .Where(x => x.DataAreaId == area && codes.Contains(x.TaxCode))
-            .Select(x => new { x.TaxCode, x.TaxBase, x.TaxCalcMethod, x.TaxLimitBase, x.TaxOnTax })
+            .Select(x => new { x.TaxCode, x.TaxBase, x.TaxCalcMethod, x.TaxLimitBase, x.TaxOnTax, x.TaxRoundOff, x.TaxRoundOffType })
             .ToListAsync(ct);
         foreach (var row in configured)
         {
@@ -413,6 +413,11 @@ internal sealed class SubledgerPostingSupport(DbContext db)
             if (row.TaxLimitBase != TaxLimitBase.None)
                 throw new SubledgerPostingException($"Tax code '{row.TaxCode}' has a {row.TaxLimitBase} "
                     + "tax limit, and minimum/maximum tax limits are not calculated.");
+            // Tax is rounded to 0.01, normal rounding (the D365 default). Another precision or type
+            // would post a different amount than the code asks for, so it is refused by name.
+            if (row.TaxRoundOff is not (0m or 0.01m) || row.TaxRoundOffType != RoundingType.None)
+                throw new SubledgerPostingException($"Tax code '{row.TaxCode}' rounds to {row.TaxRoundOff} ({row.TaxRoundOffType}), "
+                    + "and only 0.01 normal rounding is calculated.");
             if (!string.IsNullOrWhiteSpace(row.TaxOnTax))
                 throw new SubledgerPostingException($"Tax code '{row.TaxCode}' is compounded on tax code "
                     + $"'{row.TaxOnTax}', and tax on tax is not calculated.");

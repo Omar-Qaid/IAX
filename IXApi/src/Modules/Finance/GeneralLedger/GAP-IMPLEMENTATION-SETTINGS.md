@@ -16,7 +16,7 @@ outside its own CRUD service, DTOs, seeders and validators; key findings were co
 |---|---|---|---|
 | Journal type, voucher series, new voucher, number allocation at posting, fixed offset account, offset account type, currency, fixed rate, detail level, amounts include sales tax | ✅ | Read by journal entry and posting | — |
 | `OffsetLedgerDimension` (offset account), `DefaultDimension` | ✅ | New lines default the offset account and dimensions (re-checked 2026-12-02: the first scan matched the commented-out navigation properties) | — |
-| `ApproveActive`, `ApproveGroupId` | ❌ | Basic journal approval: a journal must be approved by the approval group before posting | Medium |
+| `ApproveActive`, `ApproveGroupId` | 🔒 (2026-12-02) | Approval groups need D365 user groups (System administration), which do not exist. Fields are read-only on the journal names page; posting and the setup check **refuse** a journal whose name has Approval active. Workflow approval status is now also enforced at posting. | — |
 | `DelayTaxCalculation` | ❌ | Tax calculated once at posting instead of per line | Low |
 | `TaxHideAmountFields` | ❌ | UI only: hide the tax amount fields on journal lines | Low |
 | `RemoveLineAfterPosting` | ❌ | Lines that fail posting are moved to a new journal | Low |
@@ -56,7 +56,7 @@ outside its own CRUD service, DTOs, seeders and validators; key findings were co
 | Field | Status | D365 behavior / gap | Priority |
 |---|---|---|---|
 | Tax code values, ledger posting group, tax groups / item tax groups | ✅ | Tax is resolved and posted | — |
-| `TaxRoundOff`, `TaxRoundOffType` | ❌ | Tax amounts round per the tax code | Medium |
+| `TaxRoundOff`, `TaxRoundOffType` | ⚠️ (2026-12-02) | 0.01 normal rounding (the D365 default) is calculated; any other precision or type is **refused at posting by name** instead of posting a wrong amount. Per-code rounding is not calculated. | Low |
 | `TaxGroupRounding` (group) | ❌ | Round tax by group total instead of per line | Medium |
 | `TaxReverseOnCashDisc` (group) | ❌ | Cash discount also reverses the tax on the discount | Medium |
 | `TaxIncludeInTax`, `NegativeTax` | ❌ | Tax on tax; allow negative tax amounts | Low |
@@ -67,5 +67,5 @@ outside its own CRUD service, DTOs, seeders and validators; key findings were co
 
 1. Finish `LedgerJournalACType` (tests, apply migration).
 3. Currency rounding (sales / purchase / price) and tax rounding (code + group).
-4. Journal approval (`ApproveActive` / `ApproveGroupId`).
+4. (Journal approval: refused — needs user groups, out of scope.)
 5. Make every ❌ field that will not be built read-only on its page and refused by the API; mark every 🔒 field read-only.
