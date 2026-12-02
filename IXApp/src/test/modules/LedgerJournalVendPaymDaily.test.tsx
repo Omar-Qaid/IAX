@@ -15,6 +15,7 @@ import {
   type PaymentJournal,
   type PaymentJournalLine,
 } from '@modules/finance/general-ledger/journal/api/ledgerJournalApi';
+import { VENDOR_PAYMENT_JOURNAL } from '@modules/finance/accounts-payable/payment/vendorPaymentJournal';
 import { vendorJournalApi } from '@modules/finance/accounts-payable/payment/api/vendorJournalApi';
 import { currencyApi } from '@modules/finance/foundation/currency/api/currencyApi';
 import { VendTrans } from '@modules/finance/accounts-payable/vendor/pages/VendTrans';
@@ -34,7 +35,8 @@ vi.mock('@core/company/useCompanyStore', () => ({
     select({ currentCompany: 'dat' }),
 }));
 
-const vendApi = ledgerJournalApiFor(2);
+// The vendor payment journal kind's own type (D365 LedgerJournalType Payment = 4).
+const vendApi = ledgerJournalApiFor(VENDOR_PAYMENT_JOURNAL.journalType);
 const dailyApi = ledgerJournalApiFor(0);
 const header = (journalType: 0 | 4): PaymentJournal => ({
   ...newPaymentJournal('dat', journalType),
