@@ -537,6 +537,39 @@ public partial class CashDiscountSettlementTests
         Assert.Equal(-200m, (await db.Set<VendTransOpen>().Where(x => x.AccountNum == "V-001" && x.RefRecId != 20).ToListAsync()).Sum(x => x.AmountCur));
     }
 
+    /// <summary>
+    /// Vendor side of reverse tax on cash discount, switched on by the sales tax group's own flag
+    /// (TaxGroupHeading.TaxReverseOnCashDisc): of the 20 discount on a 1000 invoice carrying 130.43
+    /// input tax, 2.61 is credited back to input tax and 17.39 to the cash discount account.
+    /// </summary>
+    [Fact]
+    public async Task Vendor_reverse_tax_on_cash_discount_from_the_tax_group_flag()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = await NewContextAsync(connection);
+        db.AddRange(
+            new MainAccount { RecId = 9, DataAreaId = "dat", LedgerChartOfAccounts = 10, MainAccountId = "130900" },
+            new DimensionAttributeValueCombination { RecId = 9, DataAreaId = "dat", MainAccount = 9, MainAccountValue = "130900", DisplayValue = "130900" },
+            new TaxLedgerAccountGroup { DataAreaId = "dat", TaxAccountGroup = "VATG", TaxIncomingLedgerDimension = 9 },
+            new TaxTable { DataAreaId = "dat", TaxCode = "VAT15", TaxAccountGroup = "VATG" },
+            new TaxGroupHeading { DataAreaId = "dat", TaxGroup = "PURCH", TaxReverseOnCashDisc = NoYes.Yes },
+            new TaxTrans { DataAreaId = "dat", Voucher = "VOU-VINV", TaxCode = "VAT15", TaxGroup = "PURCH", TaxValue = 15m,
+                TaxAmountCur = 130.43m, TaxBaseAmountCur = 869.57m, TaxAmount = 130.43m, TaxBaseAmount = 869.57m,
+                CurrencyCode = "SAR", TransDate = new DateTime(2026, 1, 1) });
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        var result = await NewVendService(db).PostAsync(
+            new VendPaymentPostDto("V-001", "BANK-1", 980m, "req-rev", new DateTime(2026, 1, 10)), default);
+
+        Assert.True(result.StatusCode == 200, result.Message);
+        var entries = await db.Set<GeneralJournalAccountEntry>().AsNoTracking().ToListAsync();
+        Assert.Equal(-2.61m, entries.Single(x => x.LedgerDimension == 9).AccountingCurrencyAmount);
+        Assert.Equal(-17.39m, entries.Single(x => x.LedgerDimension == 5).AccountingCurrencyAmount);
+        Assert.Equal(0m, entries.Sum(x => x.AccountingCurrencyAmount));
+    }
+
     // ---------- Fixture ----------
 
     private static VendPaymentService NewVendService(DbContext db) =>
@@ -635,7 +668,7 @@ public partial class CashDiscountSettlementTests
                 typeof(IAX.IXApi.Modules.Finance.Entities.LedgerParameters),
                 typeof(ExchangeRateType), typeof(ExchangeRateCurrencyPair), typeof(ExchangeRate),
                 typeof(Currency),
-                typeof(TaxTrans), typeof(TaxTable), typeof(TaxLedgerAccountGroup), typeof(TaxParameters),
+                typeof(TaxTrans), typeof(TaxTable), typeof(TaxLedgerAccountGroup), typeof(TaxParameters), typeof(TaxGroupHeading),
                 .. TestAccountStructures.Types];
 
             var included = new HashSet<Type>(types);

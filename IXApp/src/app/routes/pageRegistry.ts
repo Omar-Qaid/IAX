@@ -23,6 +23,11 @@ const lazyPage = <TModule extends object>(
 
 export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
   {
+    id: 'CashDiscountPage', path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CASH_DISCOUNTS,
+    permission: PERMISSIONS.PAYMENT_TERM_VIEW,
+    component: lazyPage(() => import('@modules/finance/accounts-receivable/setup/pages/CashDiscountPage'), (module) => module.CashDiscountPage),
+  },
+  {
     id: 'LedgerJournalListCustPaym',
     path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.LEDGER_JOURNAL_LIST_CUST_PAYM,
     permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,

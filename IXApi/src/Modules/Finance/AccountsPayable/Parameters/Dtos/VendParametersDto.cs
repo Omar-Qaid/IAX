@@ -12,6 +12,7 @@ namespace IAX.IXApi.Modules.Finance.AccountsPayable
         public string PostingProfile { get; set; } = string.Empty;
         public string AdvancePostingProfile { get; set; } = string.Empty;
         public IAX.IXApi.Modules.Finance.Common.NoYes MandatoryTaxGroup { get; set; }
+        public IAX.IXApi.Modules.Finance.Common.ReuseVoucher CheckInvoice { get; set; }
 
         /// <summary>Zero requires an exact invoice price match, as before this field existed.</summary>
         public decimal TotalPriceTolerancePercentage { get; set; }

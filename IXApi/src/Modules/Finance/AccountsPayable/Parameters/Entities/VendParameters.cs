@@ -38,6 +38,9 @@ namespace IAX.IXApi.Modules.Finance.AccountsPayable
         /// <summary>D365 MandatoryTaxGroup: a vendor invoice line must carry a sales tax group.</summary>
         public NoYes MandatoryTaxGroup { get; set; }
 
+        /// <summary>D365 CheckInvoice: what happens to a vendor invoice number already used.</summary>
+        public ReuseVoucher CheckInvoice { get; set; }
+
         /// <summary>
         /// D365 <c>TOTALPRICETOLERANCEPERCENTAGE</c> (price totals match tolerance), verified against
         /// real <c>VendParameters</c> metadata. Percentage by which a vendor invoice line's net amount

@@ -92,12 +92,11 @@ public sealed class VendInvoiceInfoService : BaseService<VendInvoiceInfoTable>, 
             if (vendor.Blocked is CustVendBlocked.All or CustVendBlocked.Invoicing)
                 return await Fail(422, "The vendor is blocked for invoicing.", ct);
 
-            // Duplicate invoice numbers are checked per vendor, not globally, as APTables.md
-            // section 8.1 requires. A configurable duplicate-invoice policy would live on
-            // VendParameters, which does not exist in this module.
-            if (await Db.Set<VendInvoiceJour>().AnyAsync(x => x.DataAreaId == area
-                && x.InvoiceAccount == order.InvoiceAccount && x.InvoiceId == number, ct))
-                return await Fail(422, $"Vendor invoice '{number}' has already been posted for this vendor.", ct);
+            // Duplicate invoice numbers are checked per vendor (APTables.md 8.1) under the D365
+            // VendParameters.CheckInvoice policy.
+            var numberCheck = await VendInvoiceNumberCheck.CheckAsync(Db, area, order.InvoiceAccount, number,
+                (input.DocumentDate ?? DateTime.UtcNow).Date, ct);
+            if (numberCheck.Refusal != null) return await Fail(422, numberCheck.Refusal, ct);
             if (await Db.Set<VendInvoiceInfoTable>().AnyAsync(x => x.DataAreaId == area
                 && x.InvoiceAccount == order.InvoiceAccount && x.Num == number, ct))
                 return await Fail(422, $"A pending vendor invoice '{number}' is already held for this vendor.", ct);

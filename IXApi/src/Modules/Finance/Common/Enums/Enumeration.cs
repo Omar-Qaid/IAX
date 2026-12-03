@@ -1713,6 +1713,20 @@ namespace IAX.IXApi.Modules.Finance.Common
         OpenTransOverdueLinked = 21,
         SalesOrder = 22
     }
+    /// <summary>D365 ReuseVoucher (VendParameters.CheckInvoice): reuse of a vendor invoice number.</summary>
+    public enum ReuseVoucher
+    {
+        NoDuplicate = 0,
+        NoDuplicateInYear = 1,
+        AcceptDuplicate = 2,
+        WarnDuplicate = 3
+    }
+    /// <summary>D365 ItemCust (CustParameters.AccountDisc): discount account by item or by customer.</summary>
+    public enum ItemCust
+    {
+        Item = 0,
+        Cust = 1
+    }
     public enum MCRItemReservation
     {
         SalesDefault = 0,

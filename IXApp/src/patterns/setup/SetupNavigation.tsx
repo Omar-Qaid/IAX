@@ -20,7 +20,7 @@ export function SetupNavigation({
       component="nav"
       aria-label={t('accessibility.setupSections')}
       sx={{
-        width: { xs: '100%', md: 238 },
+        width: { xs: '100%', md: 206 },
         flexShrink: 0,
         bgcolor: 'action.hover',
         overflowY: 'auto',
@@ -35,21 +35,22 @@ export function SetupNavigation({
           onClick={() => onSelect(item.id)}
           sx={{
             justifyContent: 'flex-start',
-            width: 'calc(100% - 12px)',
-            minHeight: 39,
-            mx: 0.75,
-            mb: 0.25,
+            width: '100%',
+            minHeight: 32,
+            mx: 0,
+            mb: 0,
             px: 1.5,
             py: 0.75,
-            borderRadius: 1.25,
+            borderRadius: 0,
+            borderInlineStart: '3px solid',
+            borderInlineStartColor: activeId === item.id ? 'primary.main' : 'transparent',
             color: activeId === item.id ? 'primary.main' : 'text.primary',
             fontSize: '0.75rem',
-            fontWeight: activeId === item.id ? 700 : 400,
-            bgcolor: activeId === item.id ? 'action.selected' : 'transparent',
-            boxShadow: activeId === item.id ? 'inset 0 0 0 1px currentColor' : 'none',
+            fontWeight: 400,
+            bgcolor: activeId === item.id ? 'background.paper' : 'transparent',
             transition: 'background-color 120ms ease, color 120ms ease, box-shadow 120ms ease',
             '&:hover': {
-              bgcolor: activeId === item.id ? 'action.selected' : 'action.hover',
+              bgcolor: activeId === item.id ? 'background.paper' : 'action.hover',
             },
           }}
         >

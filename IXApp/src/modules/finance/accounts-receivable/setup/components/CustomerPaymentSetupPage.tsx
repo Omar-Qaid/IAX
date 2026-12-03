@@ -8,6 +8,8 @@ import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
 import type { EnterpriseListDetailsConfig } from '@patterns/list-details/types';
 import { ledgerJournalApiFor } from '@modules/finance/general-ledger/journal/api/ledgerJournalApi';
 import { LEDGER_JOURNAL_AC_TYPE } from '@modules/finance/general-ledger/journal/ledgerJournalAccountType';
+import { paymentTermSections, paymentTermSource, paymentTermValues } from './paymentTermSections';
+import { customerPaymentMethodHeaders, customerPaymentMethodSource, customerPaymentMethodValues } from './customerPaymentMethodFields';
 import {
   customerPaymentSetupApi,
   type CustomerPaymentSetupKind,
@@ -86,6 +88,8 @@ export function CustomerPaymentSetupPage({
     getPrimaryText: (record) => record.code,
     getSecondaryText: (record) => record.description,
     getValues: (record) => ({
+      ...(term ? paymentTermValues(record.source) : {}),
+      ...(kind === 'methods' ? customerPaymentMethodValues(record.source) : {}),
       days: record.days,
       months: record.months,
       accountType: String(record.accountType),
@@ -97,6 +101,7 @@ export function CustomerPaymentSetupPage({
       const accountType = Number(values.accountType ?? record.accountType);
       return {
         ...record,
+        source: term ? paymentTermSource(record.source, values) : kind === 'methods' ? customerPaymentMethodSource(record.source, values) : record.source,
         days: Number(values.days),
         months: Number(values.months),
         accountType,
@@ -108,23 +113,32 @@ export function CustomerPaymentSetupPage({
     headerFields: [
       {
         id: 'code',
+        width: term ? 184 : 134,
         label: codeLabel,
         getValue: (record) => record.code,
         setValue: (record, value) => ({ ...record, code: String(value) }),
       },
       {
         id: 'description',
+        width: 184,
         label: descriptionLabel,
         getValue: (record) => record.description,
         setValue: (record, value) => ({ ...record, description: String(value) }),
       },
+      ...(kind === 'methods' ? customerPaymentMethodHeaders(t) : []),
     ],
-    sections: ({ record }) => [
+    sections: ({ record }) => term ? paymentTermSections(t) : [
       {
         id: 'general',
         title: t(term ? 'paymentTerms.sections.setup' : 'paymentMethods.sections.general'),
+        gridTemplateColumns: 'repeat(5, minmax(184px, 184px))',
+        columnGap: '41px',
         groups: [
-          {
+          ...(kind === 'methods' ? [{ id: 'file', title: t('paymentMethods.groups.file'), fields: [
+            { name: 'lastSequenceNumber', label: t('paymentMethods.fields.lastFileNumber'), type: 'number' as const, width: 86, disabled: true },
+            { name: 'lastSequenceNumToday', label: t('paymentMethods.fields.today'), type: 'number' as const, width: 86, disabled: true },
+            { name: 'lastSequenceNumDate', label: t('paymentMethods.fields.date'), type: 'date' as const, width: 134, disabled: true },
+          ] }] : [{
             id: 'period',
             fields: [
               ...(term
@@ -139,16 +153,16 @@ export function CustomerPaymentSetupPage({
               {
                 name: 'days',
                 label: t(term ? 'paymentTerms.fields.days' : 'paymentMethods.fields.gracePeriod'),
-                type: 'number',
+                type: 'number' as const,
               },
             ],
-          },
+          }]),
           ...(term
             ? []
             : [
                 {
                   id: 'payment-account',
-                  title: t('paymentMethods.groups.paymentAccount', 'PAYMENT ACCOUNT'),
+                  title: t('paymentMethods.groups.posting'),
                   fields: [
                     {
                       name: 'accountType',
@@ -179,8 +193,22 @@ export function CustomerPaymentSetupPage({
                   ],
                 },
               ]),
+          ...(kind === 'methods' ? [
+            { id: 'bridging', fields: [{ name: 'bridgingAccountByBank', label: t('paymentMethods.fields.bridgingByBank'), type: 'boolean' as const }] },
+            { id: 'sepa', title: 'SEPA', fields: [
+              { name: 'isSepa', label: t('paymentMethods.fields.requireMandate'), type: 'boolean' as const },
+              { name: 'typeOfDraft', label: t('paymentMethods.fields.draftType'), type: 'select' as const,
+                options: ['noDraft', 'noAcceptance', 'acceptance', 'promissory', 'bankAcceptance'].map((key, value) => ({ value: String(value), label: t(`paymentMethods.enumLabels.${key}`) })) },
+            ] },
+            { id: 'directDebit', fields: [{ name: 'directDebit', label: t('paymentMethods.fields.directDebit'), type: 'boolean' as const }] },
+          ] : []),
         ],
       },
+      ...(kind === 'methods' ? [{ id: 'fileFormats', title: t('paymentMethods.sections.fileFormats'), defaultExpanded: false,
+        gridTemplateColumns: 'repeat(2, minmax(184px, 184px))', columnGap: '41px', groups: [
+          { id: 'export', fields: [{ name: 'useGerConfiguration', label: t('paymentMethods.fields.genericExport'), type: 'boolean' as const }] },
+          { id: 'import', fields: [{ name: 'useGerImport', label: t('paymentMethods.fields.genericImport'), type: 'boolean' as const }] },
+        ] }] : []),
     ],
     matchesSearch: (record, query) =>
       (record.code + ' ' + record.description)
@@ -230,7 +258,7 @@ export function CustomerPaymentSetupPage({
           : kind === 'vendorMethods'
             ? 'pages.vendorPaymentMethods.title'
             : 'pages.paymentMethods.title',
-        kind === 'vendorMethods' ? 'Vendor methods of payment' : undefined
+        { defaultValue: kind === 'vendorMethods' ? 'Vendor methods of payment' : term ? 'Terms of payment' : 'Methods of payment - customers' }
       )}
       config={config}
     />

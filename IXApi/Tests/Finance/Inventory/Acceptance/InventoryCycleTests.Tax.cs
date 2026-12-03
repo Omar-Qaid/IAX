@@ -104,9 +104,9 @@ public sealed partial class InventoryCycleTests
         Assert.Contains("does not allow a negative sales tax percentage", refused.Message);
     }
 
+    // Group rounding is still refused; the group's reverse-on-cash-discount flag is applied at payment.
     [Theory]
     [InlineData(true)]
-    [InlineData(false)]
     public async Task Uncalculated_sales_tax_group_options_are_refused_by_name(bool groupRounding)
     {
         await using var fixture = await Fixture.CreateAsync();

@@ -107,7 +107,7 @@ export function CustReimbursementPage(): React.ReactElement {
       </Typography>
 
       <Section title={t('reimbursement.parameters', 'Parameters')}>
-        <Stack direction="row" spacing={4} flexWrap="wrap">
+        <Stack direction="row" spacing={4} sx={{ flexWrap: 'wrap' }}>
           <FormControlLabel
             control={<Switch checked={summarizeCustomer} onChange={(e) => setSummarizeCustomer(e.target.checked)} />}
             label={t('reimbursement.summarizeCustomer', 'Summarize customer')}
@@ -139,7 +139,7 @@ export function CustReimbursementPage(): React.ReactElement {
             label={t('reimbursement.date', 'Date')}
             value={transDate}
             onChange={(e) => setTransDate(e.target.value)}
-            InputLabelProps={{ shrink: true }}
+            slotProps={{ inputLabel: { shrink: true } }}
           />
         </Stack>
       </Section>
@@ -177,7 +177,7 @@ export function CustReimbursementPage(): React.ReactElement {
           {error}
         </Alert>
       )}
-      <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ mb: 2 }}>
+      <Stack direction="row" spacing={1} sx={{ mb: 2, justifyContent: 'flex-end' }}>
         <Button variant="contained" onClick={() => void run()} disabled={running || !journalName}>
           {t('common.ok', 'OK')}
         </Button>

@@ -18,6 +18,7 @@ import { deepEqual } from '@shared/utils/deepEqual';
 import type { SetupFieldConfig, SetupPageProps, SetupValue } from './types';
 import { LookupNavigationLabel } from '@shared/components/lookups/LookupNavigationLabel';
 import { RecordPreview } from '@shared/components/record-preview';
+import { enterpriseUiTokens } from '@shared/constants/enterpriseUiTokens';
 
 function SetupField({
   field,
@@ -33,7 +34,7 @@ function SetupField({
   onChange: (value: SetupValue) => void;
 }): React.ReactElement {
   const inputSx = {
-    width: field.width ?? '100%',
+    width: field.width ?? (field.type === 'number' ? 86 : 184),
     maxWidth: '100%',
     '& .MuiInputBase-root': { height: 29, borderRadius: 0.5, fontSize: '0.75rem' },
     '& .MuiInputBase-input': { px: 0.75, py: 0.5 },
@@ -57,9 +58,18 @@ function SetupField({
         <Typography
           title={field.label}
           noWrap
-          sx={{ mb: 0.25, color: 'text.secondary', fontSize: '0.6875rem', lineHeight: 1.3 }}
+          sx={{
+            mb: 0.25,
+            color: 'text.secondary',
+            fontSize: enterpriseUiTokens.labelFontSize,
+            lineHeight: 1.3,
+          }}
         >
-          <LookupNavigationLabel label={field.label} masterRoute={field.masterRoute} />
+          {field.masterRoute ? (
+            <LookupNavigationLabel label={field.label} masterRoute={field.masterRoute} />
+          ) : (
+            field.label
+          )}
         </Typography>
         {field.type === 'boolean' ? (
           <Box sx={{ display: 'flex', alignItems: 'center', minHeight: 29 }}>
@@ -123,6 +133,7 @@ function SetupField({
 
 export function SetupPage({
   title,
+  viewLabel,
   navigationItems,
   sections,
   initialValues,
@@ -166,7 +177,7 @@ export function SetupPage({
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const save = async () => {
-    if (!onSave || readOnly) return;
+    if (!onSave || readOnly || saving) return;
     setSaving(true);
     setSaveError(null);
     try {
@@ -236,7 +247,15 @@ export function SetupPage({
       </ActionPane>
 
       <Box sx={{ px: 2, pt: 0.5, pb: 1.25 }}>
-        <Typography component="h1" sx={{ fontSize: '1.35rem', fontWeight: 600, lineHeight: 1.35 }}>
+        {viewLabel && (
+          <Typography color="primary" sx={{ fontSize: enterpriseUiTokens.fontSize, mb: 0.5 }}>
+            {viewLabel}
+          </Typography>
+        )}
+        <Typography
+          component="h1"
+          sx={{ fontSize: enterpriseUiTokens.titleFontSize, fontWeight: 600, lineHeight: 1.3 }}
+        >
           {title}
         </Typography>
         {headerContent}
@@ -320,7 +339,7 @@ export function SetupPage({
                 {section.fields.map((field) => (
                   <SetupField
                     key={field.name}
-                    field={onSave && !readOnly ? field : { ...field, disabled: true }}
+                    field={onSave && !readOnly && !saving ? field : { ...field, disabled: true }}
                     value={values[field.name]}
                     yesLabel={yesLabel}
                     noLabel={noLabel}

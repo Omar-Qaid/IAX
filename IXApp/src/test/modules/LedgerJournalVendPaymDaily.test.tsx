@@ -47,7 +47,7 @@ const header = (journalType: 0 | 4): PaymentJournal => ({
   currencyCode: 'SAR',
   offsetLedgerDimension: 7,
 });
-const line = (journalType: 0 | 2, values: Partial<PaymentJournalLine>): PaymentJournalLine => ({
+const line = (journalType: 0 | 4, values: Partial<PaymentJournalLine>): PaymentJournalLine => ({
   ...newPaymentJournalLine(header(journalType), journalType === 4 ? 2 : 0),
   id: '51',
   recId: 51,

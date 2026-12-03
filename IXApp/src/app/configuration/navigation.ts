@@ -211,13 +211,14 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
           {
             label: 'nav.customerPaymentMethods',
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_PAYMENT_METHODS,
-            permission: PERMISSIONS.CUSTOMER_VIEW,
+            permission: PERMISSIONS.PAYMENT_METHOD_VIEW,
           },
           {
             label: 'nav.customerPaymentTerms',
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_PAYMENT_TERMS,
-            permission: PERMISSIONS.CUSTOMER_VIEW,
+            permission: PERMISSIONS.PAYMENT_TERM_VIEW,
           },
+          { label: 'nav.cashDiscounts', path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CASH_DISCOUNTS, permission: PERMISSIONS.PAYMENT_TERM_VIEW },
           {
             label: 'nav.tradeAgreementJournals',
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.TRADE_AGREEMENT_JOURNALS,

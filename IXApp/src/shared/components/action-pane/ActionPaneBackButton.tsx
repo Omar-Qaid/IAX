@@ -18,6 +18,8 @@ export function ActionPaneBackButton({
     <ActionPaneGroup>
       <ActionPaneButton
         label={label}
+        iconOnly
+        tooltip={label}
         icon={
           <ArrowBackIcon
             sx={{ transform: (theme) => (theme.direction === 'rtl' ? 'scaleX(-1)' : 'none') }}

@@ -230,6 +230,7 @@ public sealed partial class CustPaymentService : BaseService<CustTrans>, ICustPa
             var discountsByAccount = new Dictionary<long, decimal>();
             // D365 TaxParameters.ReverseOnCashDisc: the tax share of a cash discount reverses the invoice's sales tax.
             var reverseTaxOnDiscount = (await Tax.TaxParametersService.PeekAsync(Db, area, ct))?.ReverseOnCashDisc == NoYes.Yes;
+            var reversingGroups = await support.TaxGroupsReversingOnCashDiscAsync(area, ct);
             var taxReversals = new List<(string Code, string Group, string ItemGroup, decimal Rate, TaxDirection Direction, decimal Base, decimal Tax)>();
             // Accounting-currency totals, needed because the receivable clears at the invoice's
             // rate while the cash arrives at the payment's: the gap is the realized difference.
@@ -258,13 +259,13 @@ public sealed partial class CustPaymentService : BaseService<CustTrans>, ICustPa
                         return await Fail(422, $"Cash discount '{terms.Discount.CashDiscCode}' has no ledger account configured.", ct);
                     discount = terms.PossibleAmount;
                     var discountTax = 0m;
-                    if (reverseTaxOnDiscount && invoice.Trans.AmountCur != 0m)
+                    if ((reverseTaxOnDiscount || reversingGroups.Count > 0) && invoice.Trans.AmountCur != 0m)
                     {
                         // The invoice's sales tax rows carry its tax as credits (negative amounts).
                         var invoiceTax = await Db.Set<TaxTrans>().AsNoTracking()
                             .Where(x => x.DataAreaId == area && x.Voucher == invoice.Trans.Invoice && x.TaxAmountCur != 0m)
                             .ToListAsync(ct);
-                        foreach (var row in invoiceTax)
+                        foreach (var row in invoiceTax.Where(r => reverseTaxOnDiscount || reversingGroups.Contains(r.TaxGroup)))
                         {
                             var share = discount / invoice.Trans.AmountCur;
                             var tax = decimal.Round(-row.TaxAmountCur * share, 2, MidpointRounding.AwayFromZero);

@@ -79,7 +79,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           sx={{
             flexGrow: 1,
             minHeight: 0,
-            p: { xs: '4px', sm: '6px', md: '10px' },
+            p: { xs: '4px', sm: '6px' },
             paddingInlineEnd: 0,
             overflow: 'hidden',
             display: 'flex',

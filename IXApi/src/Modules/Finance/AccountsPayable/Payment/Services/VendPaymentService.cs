@@ -175,6 +175,7 @@ public sealed partial class VendPaymentService(IUnitOfWork work, ICurrentUserSer
             // Cash discount taken per discount account, so a voucher covering invoices on
             // different discount codes credits each configured account for its own share.
             var discountsByAccount = new Dictionary<long, decimal>();
+            var vendorTaxReversals = new List<(string Code, string Group, string ItemGroup, decimal Rate, TaxDirection Direction, decimal Base, decimal Tax)>();
             foreach (var invoice in invoices.OrderBy(x => x.Open.DueDate).ThenBy(x => x.Trans.RecId).ThenBy(x => x.Open.RecId))
             {
                 if (remaining == 0) break;
@@ -195,11 +196,28 @@ public sealed partial class VendPaymentService(IUnitOfWork work, ICurrentUserSer
                 {
                     if (terms.Discount!.CashDiscLedgerDimension == 0)
                         return await Fail($"Cash discount '{terms.Discount.CashDiscCode}' has no ledger account configured.", ct);
-                    if ((await Tax.TaxParametersService.PeekAsync(Db, area, ct))?.ReverseOnCashDisc == NoYes.Yes)
-                        return await Fail("Reverse sales tax on cash discount is not implemented for vendor payments yet.", ct);
                     discount = terms.PossibleAmount;
+                    // D365 TaxParameters.ReverseOnCashDisc: the tax share of the discount reverses the
+                    // invoice's input tax (its tax rows carry the invoice voucher, as debits).
+                    var discountTax = 0m;
+                    var reverseAll = (await Tax.TaxParametersService.PeekAsync(Db, area, ct))?.ReverseOnCashDisc == NoYes.Yes;
+                    var reversingGroups = await support.TaxGroupsReversingOnCashDiscAsync(area, ct);
+                    if ((reverseAll || reversingGroups.Count > 0) && openAmount != 0m)
+                    {
+                        var invoiceTax = await Db.Set<TaxTrans>().AsNoTracking()
+                            .Where(x => x.DataAreaId == area && x.Voucher == invoice.Trans.Voucher && x.TaxAmountCur != 0m).ToListAsync(ct);
+                        var invoiceAmount = -invoice.Trans.AmountCur;
+                        foreach (var row in invoiceTax.Where(r => reverseAll || reversingGroups.Contains(r.TaxGroup)))
+                        {
+                            var tax = decimal.Round(row.TaxAmountCur * discount / invoiceAmount, 2, MidpointRounding.AwayFromZero);
+                            var taxBase = decimal.Round(row.TaxBaseAmountCur * discount / invoiceAmount, 2, MidpointRounding.AwayFromZero);
+                            if (tax == 0m) continue;
+                            vendorTaxReversals.Add((row.TaxCode, row.TaxGroup, row.TaxItemGroup, row.TaxValue, row.TaxDirection, taxBase, tax));
+                            discountTax += tax;
+                        }
+                    }
                     discountsByAccount[terms.Discount.CashDiscLedgerDimension] =
-                        discountsByAccount.GetValueOrDefault(terms.Discount.CashDiscLedgerDimension) + discount;
+                        discountsByAccount.GetValueOrDefault(terms.Discount.CashDiscLedgerDimension) + discount - discountTax;
                 }
 
                 // The invoice is cleared by the full open amount; only the cash reduces what the
@@ -290,6 +308,32 @@ public sealed partial class VendPaymentService(IUnitOfWork work, ICurrentUserSer
                 Db.Add(SubledgerPostingSupport.AccountEntry(area, entry.RecId, discountAccount,
                     LedgerPostingType.CashDiscount, -discountAmount, discountAccounting, discountReporting,
                     $"Cash discount {vendor.AccountNum}", 0, currency));
+            }
+            // Tax share of the discount: credit the input tax account and record the reversal.
+            foreach (var reversal in vendorTaxReversals)
+            {
+                var table = await Db.Set<TaxTable>().AsNoTracking().SingleAsync(x => x.DataAreaId == area && x.TaxCode == reversal.Code, ct);
+                var group = await Db.Set<TaxLedgerAccountGroup>().AsNoTracking()
+                    .SingleOrDefaultAsync(x => x.DataAreaId == area && x.TaxAccountGroup == table.TaxAccountGroup, ct);
+                if (group?.TaxIncomingLedgerDimension is not > 0)
+                    return await Fail($"Purchase input tax account is missing for tax code '{reversal.Code}'.", ct);
+                var inputTax = await support.LoadDimensionAsync(area, group.TaxIncomingLedgerDimension.Value, "purchase input tax", ct);
+                var taxAccounting = -translation.ToAccounting(reversal.Tax);
+                var taxReporting = -translation.ToReporting(reversal.Tax);
+                plugAccounting += taxAccounting;
+                plugReporting += taxReporting;
+                Db.Add(SubledgerPostingSupport.AccountEntry(area, entry.RecId, inputTax, LedgerPostingType.Tax,
+                    -reversal.Tax, taxAccounting, taxReporting, $"Purchase input tax {reversal.Code} on cash discount", 0, currency));
+                Db.Add(new TaxTrans
+                {
+                    DataAreaId = area, TransDate = date, Voucher = voucher, TaxCode = reversal.Code, TaxGroup = reversal.Group,
+                    TaxItemGroup = reversal.ItemGroup, TaxValue = reversal.Rate, TaxDirection = reversal.Direction,
+                    SourceCurrencyCode = currency, CurrencyCode = currency,
+                    SourceBaseAmountCur = -reversal.Base, SourceTaxAmountCur = -reversal.Tax,
+                    TaxBaseAmountCur = -reversal.Base, TaxAmountCur = -reversal.Tax,
+                    TaxBaseAmount = -translation.ToAccounting(reversal.Base), TaxAmount = taxAccounting,
+                    TaxBaseAmountRep = -translation.ToReporting(reversal.Base), TaxAmountRep = taxReporting
+                });
             }
             // Derived from the posted lines rather than from the per-invoice differences, so the
             // voucher balances to the cent regardless of per-amount rounding. A positive plug means

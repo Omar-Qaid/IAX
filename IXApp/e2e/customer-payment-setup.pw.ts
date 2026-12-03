@@ -3,6 +3,7 @@ for (const kind of ['terms', 'methods'] as const)
   test('customer payment ' + kind + ' persist basic setup through the API', async ({ page }) => {
     test.setTimeout(100_000);
     page.setDefaultTimeout(15_000);
+    page.setDefaultNavigationTimeout(60_000);
     await page.addInitScript(() => localStorage.setItem('i18nextLng', 'en'));
     const term = kind === 'terms';
     const endpoint = term ? 'PaymTerm' : 'CustPaymMode';
@@ -40,6 +41,7 @@ for (const kind of ['terms', 'methods'] as const)
     });
     const path = '/accounts-receivable/customer-payment-' + kind;
     await page.goto(path);
+    await expect(page.getByRole('button', { name: 'New', exact: true })).toBeVisible({ timeout: 60_000 });
     await page.getByRole('button', { name: 'New', exact: true }).click();
     await page
       .getByRole('textbox', { name: term ? 'Terms of payment' : 'Method of payment', exact: true })

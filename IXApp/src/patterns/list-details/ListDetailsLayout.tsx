@@ -693,25 +693,20 @@ export function ListDetailsLayout({
                                         </Box>
                                       </FieldPresentationProvider>
                                     ) : field.type === 'boolean' ? (
-                                      !fieldEditing ? (
-                                        <EditableViewField
-                                          value={value ? yesLabel : noLabel}
-                                          label={fieldLabel}
-                                          onEdit={editField}
-                                          disabled={field.disabled}
-                                        />
-                                      ) : (
                                         <Box
                                           sx={{
                                             display: 'flex',
                                             alignItems: 'center',
                                             height: d365.fieldControlHeight,
+                                            '& .field-edit-action': { opacity: 0 },
+                                            '&:hover .field-edit-action, &:focus-within .field-edit-action': { opacity: 1 },
                                           }}
                                         >
                                           {field.booleanVariant === 'checkbox' ? (
                                             <Checkbox
                                               size="small"
                                               checked={Boolean(value)}
+                                              slotProps={{ input: { 'aria-label': fieldLabel } }}
                                               disabled={!editable}
                                               onChange={(_, checked) =>
                                                 onChange(field.name, checked)
@@ -722,6 +717,7 @@ export function ListDetailsLayout({
                                             <Switch
                                               size="small"
                                               checked={Boolean(value)}
+                                              slotProps={{ input: { 'aria-label': fieldLabel } }}
                                               disabled={!editable}
                                               onChange={(_, checked) =>
                                                 onChange(field.name, checked)
@@ -738,8 +734,8 @@ export function ListDetailsLayout({
                                           >
                                             {value ? yesLabel : noLabel}
                                           </Typography>
+                                          {editField && <IconButton className="field-edit-action" size="small" aria-label={`Edit ${fieldLabel}`} onClick={editField} sx={{ p: 0.25, color: 'primary.main' }}><EditOutlinedIcon sx={{ fontSize: 13 }} /></IconButton>}
                                         </Box>
-                                      )
                                     ) : editable && field.type === 'select' ? (
                                       <Box sx={legalEntity ? legalEntityFieldSx : editFieldSx}>
                                         <LookupField

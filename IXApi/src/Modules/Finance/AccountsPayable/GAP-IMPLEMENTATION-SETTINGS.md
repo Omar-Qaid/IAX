@@ -76,3 +76,12 @@ Review date: 2026-12-02.
 | `MAXMSTDIFF`, `MAXMSTOVERUNDER` | ❌ | Penny difference / over-under payment. |
 | `PREPAYMENTPOSTINGPROFILE`, `TAXONPREPAYMENT` | ⚠️ | Ours: `AdvancePostingProfile`; tax on prepayment not stored for AP. |
 | Invoice automation, workflow, broker / royalty (MCR), PSN (public sector), ER mappings, 1099 / W9, localization | 🔒 | Out of basic scope. |
+
+## 7. Reopened 2026-12-03
+
+| Field | Status | Note |
+|---|---|---|
+| `VendParameters.CheckInvoice` (`ReuseVoucher`: NoDuplicate 0 / NoDuplicateInYear 1 / AcceptDuplicate 2 / WarnDuplicate 3) | ✅ | Posted and pending vendor invoices: refuse a used number, refuse it within the same fiscal year (ledger fiscal calendar), or accept it (with a warning). Default NoDuplicate = previous behaviour. |
+| Tax after cash discount (`TaxParameters.TaxLessCashDisc`) on vendor invoices | ✅ | Tax base reduced by the purchase order cash discount %. |
+| Reverse tax on cash discount on vendor payments | ✅ | Tax share of the discount credited back to input tax and recorded as `TaxTrans`; company parameter or tax group flag. |
+| AP parameters page | ❌ | Awaiting confirmation to build the AP front end. |

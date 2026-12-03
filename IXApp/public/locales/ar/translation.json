@@ -491,7 +491,8 @@
     "reimbursement": "رد الأرصدة الدائنة للعملاء",
     "ledgerParameters": "معلمات دفتر الأستاذ العام",
     "financialReasons": "الأسباب المالية",
-    "vendorPaymentMethods": "طرق الدفع للموردين"
+    "vendorPaymentMethods": "طرق الدفع للموردين",
+    "cashDiscounts": "الخصومات النقدية"
   },
   "pages": {
     "login": {
@@ -2428,6 +2429,26 @@
     "accountTypes": {
       "ledger": "دفتر الأستاذ",
       "bank": "بنك"
+    },
+    "enumLabels": {
+      "none": "بلا",
+      "sent": "مرسل",
+      "received": "مستلم",
+      "confirmed": "مؤكد",
+      "rejected": "مرفوض",
+      "delete": "حذف",
+      "sentDelete": "مرسل للحذف",
+      "deleted": "محذوف",
+      "other": "أخرى",
+      "electronicPayment": "دفع إلكتروني",
+      "check": "شيك",
+      "billOfExchange": "كمبيالة",
+      "creditCard": "بطاقة ائتمان",
+      "noDraft": "بلا كمبيالة",
+      "noAcceptance": "دون قبول",
+      "acceptance": "قبول",
+      "promissory": "سند لأمر",
+      "bankAcceptance": "قبول مصرفي"
     }
   },
   "paymentTerms": {
@@ -2449,7 +2470,7 @@
       "term": "شروط الدفع",
       "description": "الوصف",
       "paymentMethod": "طريقة الدفع",
-      "cashPayment": "الدفع النقدي",
+      "cashPayment": "دفع نقدي",
       "months": "الأشهر",
       "days": "الأيام",
       "paymentSchedule": "جدول الدفع",
@@ -2461,6 +2482,18 @@
       "certifiedCompanyCheck": "شيك شركة معتمد",
       "paymentType": "نوع الدفع",
       "creditCheck": "فحص الائتمان"
+    },
+    "methods": {
+      "net": "صافي",
+      "currentMonth": "الشهر الحالي",
+      "cod": "الدفع عند الاستلام",
+      "cutOffDate": "تاريخ الإقفال"
+    },
+    "paymentTypes": {
+      "none": "بلا",
+      "authorize": "تفويض",
+      "payment": "دفع",
+      "refund": "استرداد"
     }
   },
   "currencyDetails": {
@@ -5048,5 +5081,14 @@
       "print": "طباعة",
       "transactions": "الحركات"
     }
+  },
+  "cashDiscounts": {
+    "title": "الخصومات النقدية",
+    "code": "الخصم النقدي",
+    "principle": "أساس الخصم",
+    "percentage": "نسبة الخصم",
+    "account": "حساب الخصم النقدي",
+    "percentageRange": "أدخل نسبة من 0 إلى 100.",
+    "nonNegativePeriod": "أدخل عدداً صحيحاً غير سالب."
   }
 }

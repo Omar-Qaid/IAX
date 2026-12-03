@@ -9,6 +9,8 @@ internal sealed class PurchaseTaxPosting(DbContext db)
     public async Task<decimal> PostAsync(string area, VendInvoiceTrans line, long entryId, SubledgerCurrencyTranslation translation, CancellationToken ct,
         long? originalInvoiceLine = null)
     {
+        var taxBaseFactor = 1m;
+        var taxBase = line.LineAmount;
         var support = new SubledgerPostingSupport(db);
         List<(string Code, decimal Rate, decimal Amount)> taxes;
         if (originalInvoiceLine.HasValue)
@@ -36,12 +38,20 @@ internal sealed class PurchaseTaxPosting(DbContext db)
         }
         else
         {
+            // D365 TaxParameters.TaxLessCashDisc: tax on the amount less the purchase order's cash discount.
             if (!string.IsNullOrWhiteSpace(line.TaxGroup)
                 && (await Tax.TaxParametersService.PeekAsync(db, area, ct))?.TaxLessCashDisc == NoYes.Yes)
-                throw new SubledgerPostingException("Sales tax after cash discount is not implemented for vendor invoices yet.");
+            {
+                var cashDisc = await db.Set<PurchTable>().AsNoTracking()
+                    .Where(x => x.DataAreaId == area && x.PurchId == line.PurchId).Select(x => x.CashDisc).FirstOrDefaultAsync(ct);
+                if (!string.IsNullOrWhiteSpace(cashDisc))
+                    taxBaseFactor = 1m - await db.Set<CashDisc>().AsNoTracking()
+                        .Where(x => x.DataAreaId == area && x.CashDiscCode == cashDisc).Select(x => x.DiscPct).FirstOrDefaultAsync(ct) / 100m;
+            }
             await support.RequireTaxGroupAsync(area, false, line.TaxGroup, $"Vendor invoice line {line.LineNum:0.##} ({line.ItemId})", ct);
             var codes = await support.ApplicableTaxCodesAsync(area, line.TaxGroup, line.TaxItemGroup, line.InvoiceDate, ct);
-            var total = decimal.Round(line.LineAmount * codes.Sum(x => x.Rate) / 100m, 2, MidpointRounding.AwayFromZero);
+            taxBase = decimal.Round(line.LineAmount * taxBaseFactor, 2, MidpointRounding.AwayFromZero);
+            var total = decimal.Round(taxBase * codes.Sum(x => x.Rate) / 100m, 2, MidpointRounding.AwayFromZero);
             taxes = SubledgerPostingSupport.AllocateTax(codes, total).Select(x => (x.Code, codes.Single(c => c.Code == x.Code).Rate, x.Tax)).ToList();
         }
         foreach (var (code, rate, amount) in taxes)
@@ -65,11 +75,11 @@ internal sealed class PurchaseTaxPosting(DbContext db)
                 TaxGroup = line.TaxGroup, TaxItemGroup = line.TaxItemGroup, TaxValue = rate,
                 TaxDirection = await support.TaxDirectionAsync(area, line.TaxGroup, code, sales: false, ct),
                 SourceCurrencyCode = line.CurrencyCode, CurrencyCode = translation.TransactionCurrency,
-                SourceBaseAmountCur = line.LineAmount, SourceTaxAmountCur = amount, TaxBaseAmountCur = line.LineAmount, TaxAmountCur = amount,
+                SourceBaseAmountCur = taxBase, SourceTaxAmountCur = amount, TaxBaseAmountCur = taxBase, TaxAmountCur = amount,
                 // The unsuffixed and Rep amounts are the accounting and reporting translations,
                 // which is what tax settlement sums.
-                TaxBaseAmount = translation.ToAccounting(line.LineAmount), TaxAmount = translation.ToAccounting(amount),
-                TaxBaseAmountRep = translation.ToReporting(line.LineAmount), TaxAmountRep = translation.ToReporting(amount) });
+                TaxBaseAmount = translation.ToAccounting(taxBase), TaxAmount = translation.ToAccounting(amount),
+                TaxBaseAmountRep = translation.ToReporting(taxBase), TaxAmountRep = translation.ToReporting(amount) });
         }
         line.TaxAmount = taxes.Sum(x => x.Amount);
         return line.TaxAmount;

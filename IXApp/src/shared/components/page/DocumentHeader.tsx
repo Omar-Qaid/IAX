@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
+import { enterpriseUiTokens } from '@shared/constants/enterpriseUiTokens';
 
 /** Common sales-order typography and spacing for enterprise document headers. */
 export function DocumentHeader({
@@ -23,7 +24,11 @@ export function DocumentHeader({
         </Typography>
       )}
       <Box sx={{ mb: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Typography component="h1" variant="h5">
+        <Typography
+          component="h1"
+          variant="h5"
+          sx={{ fontSize: enterpriseUiTokens.titleFontSize, lineHeight: 1.3 }}
+        >
           {title}
         </Typography>
         {status != null && (

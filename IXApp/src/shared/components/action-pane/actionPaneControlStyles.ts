@@ -3,13 +3,13 @@ import { d365 } from '@shared/constants/enterpriseUiTokens';
 
 export const actionPaneControlSx = {
   minWidth: 0,
-  minHeight: 31,
-  height: 31,
+  minHeight: 28,
+  height: 28,
   px: 1,
   py: 0,
   color: 'text.primary',
   fontFamily: d365.fontFamily,
-  fontSize: 14,
+  fontSize: d365.fontSize,
   fontWeight: 400,
   lineHeight: 1,
   textTransform: 'none',

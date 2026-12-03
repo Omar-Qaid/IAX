@@ -1,3 +1,4 @@
+using IAX.IXApi.Modules.Finance.AccountsPayable;
 using IAX.IXApi.Modules.Finance.Common;
 using IAX.IXApi.Modules.Finance.Entities;
 using IAX.IXApi.Modules.Finance.Tax;
@@ -59,5 +60,28 @@ public sealed partial class InventoryCycleTests
         var tax = await db.Set<TaxTrans>().SingleAsync(x => x.TaxCode == "VAT15C");
         Assert.Equal(-147m, tax.TaxAmountCur);
         Assert.Equal(-980m, tax.TaxBaseAmountCur);
+    }
+
+    /// <summary>
+    /// D365 VendParameters.CheckInvoice: by default (NoDuplicate) a vendor invoice number already
+    /// posted for the vendor is refused; AcceptDuplicate lets the second invoice post.
+    /// </summary>
+    [Theory]
+    [InlineData(ReuseVoucher.NoDuplicate, 422)]
+    [InlineData(ReuseVoucher.AcceptDuplicate, 200)]
+    [InlineData(ReuseVoucher.WarnDuplicate, 200)]
+    public async Task Vendor_invoice_number_reuse_follows_the_check_invoice_parameter(ReuseVoucher policy, int expected)
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var db = fixture.Db;
+        var (invoices, po, line) = await ReceivedOrderForTaxAsync(db, _ => { });
+        db.Add(new VendParameters { DataAreaId = "dat", CheckInvoice = policy });
+        await db.SaveChangesAsync();
+
+        Assert.Equal(200, (await invoices.PostAsync(po.RecId,
+            new VendorInvoicePostDto("INV-SAME", new DateTime(2026, 10, 29), [new(line.RecId, 50)]), default)).StatusCode);
+        var second = await invoices.PostAsync(po.RecId,
+            new VendorInvoicePostDto("INV-SAME", new DateTime(2026, 10, 30), [new(line.RecId, 50)]), default);
+        Assert.Equal(expected, second.StatusCode);
     }
 }

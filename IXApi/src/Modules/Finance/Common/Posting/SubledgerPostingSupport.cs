@@ -378,6 +378,17 @@ internal sealed class SubledgerPostingSupport(DbContext db)
             throw new SubledgerPostingException($"{lineLabel} has no sales tax group, and the {(customer ? "Accounts receivable" : "Accounts payable")} parameters make the sales tax group mandatory.");
     }
 
+    /// <summary>
+    /// D365 sales tax group "Reverse sales tax on cash discount" (TaxGroupHeading.TaxReverseOnCashDisc):
+    /// the groups whose tax is reversed when a cash discount is taken, in addition to every group when
+    /// TaxParameters.ReverseOnCashDisc is Yes.
+    /// </summary>
+    public async Task<HashSet<string>> TaxGroupsReversingOnCashDiscAsync(string area, CancellationToken ct) =>
+        db.Model.FindEntityType(typeof(TaxGroupHeading)) is null ? []
+            : (await db.Set<TaxGroupHeading>().AsNoTracking()
+                .Where(x => x.DataAreaId == area && x.TaxReverseOnCashDisc == NoYes.Yes)
+                .Select(x => x.TaxGroup).ToListAsync(ct)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
     public async Task<List<(string Code, decimal Rate)>> ApplicableTaxCodesAsync(string area, string taxGroup,
         string taxItemGroup, DateTime date, CancellationToken ct)
     {
@@ -417,8 +428,6 @@ internal sealed class SubledgerPostingSupport(DbContext db)
             .Select(x => new { x.TaxGroupRounding, x.TaxReverseOnCashDisc }).FirstOrDefaultAsync(ct);
         if (heading?.TaxGroupRounding is { } rounding && rounding != TaxGroupRounding.None)
             throw new SubledgerPostingException($"Sales tax group '{taxGroup}' rounds by group ({rounding}), and only per-line 0.01 rounding is calculated.");
-        if (heading?.TaxReverseOnCashDisc == NoYes.Yes)
-            throw new SubledgerPostingException($"Sales tax group '{taxGroup}' reverses tax on cash discount, which is not calculated.");
         return applicable;
     }
 

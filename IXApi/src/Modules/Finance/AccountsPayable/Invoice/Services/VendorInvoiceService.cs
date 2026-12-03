@@ -74,9 +74,10 @@ public sealed partial class VendorInvoiceService : BaseService<VendInvoiceJour>,
             await support.LockAsync($"PurchDocument:{area}:{order.PurchId}", ct);
             var vendorInvoiceId = input.InvoiceId.Trim();
             await support.LockAsync($"VendInvoice:{area}:{order.InvoiceAccount}:{vendorInvoiceId}".ToUpperInvariant(), ct);
-            if (await Db.Set<VendInvoiceJour>().AnyAsync(x => x.DataAreaId == area
-                && x.InvoiceAccount == order.InvoiceAccount && x.InvoiceId == vendorInvoiceId, ct))
-                return await Fail(422, $"Vendor invoice '{vendorInvoiceId}' has already been posted for this vendor.", ct);
+            // D365 VendParameters.CheckInvoice decides whether a used invoice number is refused.
+            var numberCheck = await VendInvoiceNumberCheck.CheckAsync(Db, area, order.InvoiceAccount, vendorInvoiceId,
+                (input.InvoiceDate ?? DateTime.UtcNow).Date, ct);
+            if (numberCheck.Refusal != null) return await Fail(422, numberCheck.Refusal, ct);
 
             var vendor = await Db.Set<VendTable>().AsNoTracking()
                 .FirstOrDefaultAsync(x => x.DataAreaId == area && x.AccountNum == order.InvoiceAccount, ct);

@@ -9,6 +9,7 @@ export interface ActionPaneButtonProps extends Omit<ActionDefinition, 'id'> {
   selected?: boolean;
   controlsId?: string;
   editCommand?: boolean;
+  iconOnly?: boolean;
 }
 
 export const ActionPaneButton: React.FC<ActionPaneButtonProps> = ({
@@ -23,6 +24,7 @@ export const ActionPaneButton: React.FC<ActionPaneButtonProps> = ({
   selected = false,
   controlsId,
   editCommand,
+  iconOnly = false,
 }) => {
   const { hasPermission } = usePermission(permission);
 
@@ -36,13 +38,16 @@ export const ActionPaneButton: React.FC<ActionPaneButtonProps> = ({
       aria-label={label}
       variant="text"
       size="small"
-      startIcon={loading ? <CircularProgress size={14} color="inherit" /> : icon}
+      startIcon={
+        iconOnly ? undefined : loading ? <CircularProgress size={14} color="inherit" /> : icon
+      }
       onClick={onClick}
       disabled={disabled || loading || !onClick}
       aria-expanded={controlsId ? selected : undefined}
       aria-controls={selected ? controlsId : undefined}
       sx={[
         actionPaneControlSx,
+        iconOnly ? { minWidth: 28, width: 28, px: 0, '& .MuiSvgIcon-root': { fontSize: 16 } } : {},
         selected
           ? {
               borderBottomColor: 'primary.main',
@@ -53,7 +58,7 @@ export const ActionPaneButton: React.FC<ActionPaneButtonProps> = ({
           : {},
       ]}
     >
-      {label}
+      {iconOnly ? loading ? <CircularProgress size={14} color="inherit" /> : icon : label}
     </Button>
   );
 

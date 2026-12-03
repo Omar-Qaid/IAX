@@ -491,7 +491,8 @@
     "reimbursement": "Reimbursement",
     "ledgerParameters": "General ledger parameters",
     "financialReasons": "Financial reasons",
-    "vendorPaymentMethods": "Vendor methods of payment"
+    "vendorPaymentMethods": "Vendor methods of payment",
+    "cashDiscounts": "Cash discounts"
   },
   "pages": {
     "login": {
@@ -2428,6 +2429,26 @@
     "accountTypes": {
       "ledger": "Ledger",
       "bank": "Bank"
+    },
+    "enumLabels": {
+      "none": "None",
+      "sent": "Sent",
+      "received": "Received",
+      "confirmed": "Confirmed",
+      "rejected": "Rejected",
+      "delete": "Delete",
+      "sentDelete": "Sent for deletion",
+      "deleted": "Deleted",
+      "other": "Other",
+      "electronicPayment": "Electronic payment",
+      "check": "Check",
+      "billOfExchange": "Bill of exchange",
+      "creditCard": "Credit card",
+      "noDraft": "No draft",
+      "noAcceptance": "No acceptance",
+      "acceptance": "Acceptance",
+      "promissory": "Promissory",
+      "bankAcceptance": "Bank acceptance"
     }
   },
   "paymentTerms": {
@@ -2461,6 +2482,18 @@
       "certifiedCompanyCheck": "Certified company check",
       "paymentType": "Payment type",
       "creditCheck": "Credit check"
+    },
+    "methods": {
+      "net": "Net",
+      "currentMonth": "Current month",
+      "cod": "Cash on delivery",
+      "cutOffDate": "Cutoff date"
+    },
+    "paymentTypes": {
+      "none": "None",
+      "authorize": "Authorize",
+      "payment": "Payment",
+      "refund": "Refund"
     }
   },
   "currencyDetails": {
@@ -5048,5 +5081,14 @@
       "print": "Print",
       "transactions": "Transactions"
     }
+  },
+  "cashDiscounts": {
+    "title": "Cash discounts",
+    "code": "Cash discount",
+    "principle": "DISCOUNT PRINCIPLE",
+    "percentage": "Discount percentage",
+    "account": "Cash discount account",
+    "percentageRange": "Enter a percentage from 0 to 100.",
+    "nonNegativePeriod": "Enter a non-negative whole number."
   }
 }

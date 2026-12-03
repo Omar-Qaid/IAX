@@ -4,6 +4,53 @@ import { SetupPage } from '@patterns/setup/SetupPage';
 import { FastTabsDialog } from '@patterns/dialog-fast-tabs/FastTabsDialog';
 
 describe('Setup and dialog shared sections', () => {
+  it('locks fields while saving, reports a failure and allows retrying the same draft', async () => {
+    let rejectSave!: (error: Error) => void;
+    const save = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((_, reject) => {
+            rejectSave = reject;
+          })
+      )
+      .mockResolvedValueOnce(undefined);
+    render(
+      <SetupPage
+        title="Parameters"
+        viewLabel="Standard view"
+        optionsLabel="Options"
+        saveLabel="Save settings"
+        yesLabel="Yes"
+        noLabel="No"
+        navigationItems={[]}
+        initialValues={{ name: 'Original' }}
+        onSave={save}
+        sections={[
+          {
+            id: 'general',
+            title: 'General',
+            fields: [{ name: 'name', label: 'Setting name', type: 'text' }],
+          },
+        ]}
+      />
+    );
+    expect(screen.getByText('Standard view')).toBeVisible();
+    const input = screen.getByRole('textbox', { name: 'Setting name' });
+    fireEvent.change(input, { target: { value: 'Draft' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
+    expect(input).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Save settings' })).toBeDisabled();
+    rejectSave(new Error('Save failed'));
+    await screen.findByText('Save failed');
+    expect(input).toBeEnabled();
+    expect(input).toHaveValue('Draft');
+    fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Save settings' })).toBeDisabled()
+    );
+  });
   it('does not offer editing or claim a save without a persistence action', () => {
     render(
       <SetupPage

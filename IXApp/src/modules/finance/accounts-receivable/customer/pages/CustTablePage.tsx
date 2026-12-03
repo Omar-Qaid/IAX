@@ -458,7 +458,7 @@ export function CustTablePage(): React.ReactElement {
       custCategory: record.custCategory,
       paymTermId: record.paymTermId,
       paymModeId: record.paymModeId,
-      vendAccount: record.vendAccount,
+      vendAccount: record.vendAccount ?? '',
       dlvModeId: record.dlvModeId,
       taxGroupId: record.taxGroupId,
       vatNum: record.vatNum,

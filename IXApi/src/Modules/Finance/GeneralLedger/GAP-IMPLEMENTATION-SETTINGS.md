@@ -58,7 +58,7 @@ outside its own CRUD service, DTOs, seeders and validators; key findings were co
 | Tax code values, ledger posting group, tax groups / item tax groups | ✅ | Tax is resolved and posted | — |
 | `TaxRoundOff`, `TaxRoundOffType` | ⚠️ (2026-12-02) | 0.01 normal rounding (the D365 default) is calculated; any other precision or type is **refused at posting by name** instead of posting a wrong amount. Per-code rounding is not calculated. | Low |
 | `TaxGroupRounding` (group) | ⚠️ (2026-12-02) | Only None (per-line rounding) is calculated; any other value is **refused at posting by name**. | Low |
-| `TaxReverseOnCashDisc` (group) | ⚠️ (2026-12-02) | Not calculated; Yes is **refused at posting by name**. | Medium |
+| `TaxReverseOnCashDisc` (group) | ✅ (2026-12-03) | A tax group with the flag reverses its tax on a cash discount taken by a customer or vendor payment (credit/debit back to the tax account, `TaxTrans` on the payment voucher), as `TaxParameters.ReverseOnCashDisc` does for every group. | — |
 | `TaxIncludeInTax`, `NegativeTax` | ✅ / ⚠️ (2026-12-02) | `NegativeTax` enforced: a negative rate posts only on a code that allows it. `TaxIncludeInTax` = Yes is refused at posting by name. | — |
 | `UnrealizedTax` | 🔒 | Conditional sales tax | — |
 | `RepField*`, `*_W`, `TaxPackagingTax`, Intrastat, EU sales list | 🔒 | Tax reporting codes / localisation | — |
