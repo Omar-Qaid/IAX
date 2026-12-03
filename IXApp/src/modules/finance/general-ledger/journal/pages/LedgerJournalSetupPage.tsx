@@ -15,6 +15,7 @@ import { FOUNDATION_ROUTE_PATHS } from '@modules/finance/foundation/routes/found
 import { ledgerJournalApiFor } from '../api/ledgerJournalApi';
 import { ledgerJournalNameApi, type LedgerJournalNameRecord } from '../api/ledgerJournalNameApi';
 import { LEDGER_JOURNAL_AC_TYPE } from '../ledgerJournalAccountType';
+import { taxParametersApi } from '@modules/finance/tax/api/taxParametersApi';
 
 /** LedgerJournalType values the API accepts (D365 numbering). */
 const JOURNAL_TYPES = [
@@ -76,6 +77,12 @@ export function LedgerJournalSetupPage(): React.ReactElement {
     queryKey: ['ledger-journal-setup', 'currencies'],
     queryFn: ({ signal }) => currencyApi.list(signal),
   });
+  // D365 TaxParameters.JournalInclTax: the default for a new journal name.
+  const taxParameters = useQuery({
+    queryKey: ['tax', 'parameters', 'journal-default'],
+    queryFn: ({ signal }) => taxParametersApi.get(signal),
+  });
+  const journalInclTax = taxParameters.data?.journalInclTax === 1 ? 1 : 0;
   const offsets = useQuery({
     queryKey: ['ledger-journal-setup', 'offset-accounts'],
     queryFn: ({ signal }) => ledgerJournalApiFor(0).offsets(signal),
@@ -310,7 +317,7 @@ export function LedgerJournalSetupPage(): React.ReactElement {
         update: ledgerJournalNameApi.update,
         delete: ledgerJournalNameApi.delete,
       },
-      createRecord: emptyRecord,
+      createRecord: () => ({ ...emptyRecord(), ledgerJournalInclTax: journalInclTax }),
       getPrimaryText: (x) => x.journalName,
       getSecondaryText: (x) => x.name,
       matchesSearch: (x, query) =>
@@ -427,7 +434,7 @@ export function LedgerJournalSetupPage(): React.ReactElement {
         recordHeaderMinHeight: 42,
       },
     };
-  }, [currencies.data, numberSequences.data, offsets.data, t]);
+  }, [currencies.data, numberSequences.data, offsets.data, t, journalInclTax]);
 
   return (
     <ListDetailsPage

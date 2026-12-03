@@ -1312,12 +1312,6 @@ namespace IAX.IXApi.Modules.Finance.Common
         PercentageOfNet = 2,
         PercentageOfGross = 3
     }
-    public enum TaxObligationCompany
-    {
-        None = 0,
-        Company = 1,
-        Vendor = 2
-    }
     public enum TaxLimitBase
     {
         None = 0,
@@ -1672,6 +1666,52 @@ namespace IAX.IXApi.Modules.Finance.Common
         Error = 0,
         Warning = 1,
         MCRReview = 2
+    }
+    /// <summary>D365 TaxCalculationDateType: the date that selects the sales tax rate.</summary>
+    public enum TaxCalculationDateType
+    {
+        InvoiceDate = 0,
+        DeliveryDate = 1,
+        DocumentDate = 2
+    }
+    /// <summary>D365 TaxObligationCompany (intercompany): which company owes the sales tax.</summary>
+    public enum TaxObligationCompany
+    {
+        Destination = 0,
+        Source = 1
+    }
+    /// <summary>D365 TaxCurConvPath: the currency sales tax amounts are converted through.</summary>
+    /// <summary>D365 TaxCalcPrin (TaxParameters.CalculatePrinciple): tax per line or on the total.</summary>
+    public enum TaxCalcPrin
+    {
+        Total = 0,
+        Line = 1
+    }
+    public enum TaxCurConvPath
+    {
+        AccountingCurrency = 0,
+        ReportingCurrency = 1
+    }
+    /// <summary>D365 CredManReason: why a sales order is on credit hold.</summary>
+    public enum CredManReason
+    {
+        None = 0,
+        Blocked = 1,
+        CreditExceeded = 2,
+        CODPayment = 3,
+        OpenTransOverdue = 4,
+        ReadyForRelease = 5,
+        AccountStatus = 6,
+        CreditLimitExpired = 7,
+        PaymTermIncreased = 8,
+        CashDiscIncreased = 9,
+        OverdueAmount = 10,
+        Margin = 11,
+        PaymentTermIncreased = 12,
+        CashDiscountIncreased = 13,
+        ForcedHold = 20,
+        OpenTransOverdueLinked = 21,
+        SalesOrder = 22
     }
     public enum MCRItemReservation
     {

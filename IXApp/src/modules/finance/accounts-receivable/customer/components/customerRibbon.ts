@@ -7,8 +7,10 @@ interface CustomerRibbonContext {
   onContacts: () => void;
   onViewContacts?: () => void;
   onNewContact?: () => void;
+  onChangePartyAssociation?: () => void;
   onBalance: () => void;
   onTransactions?: () => void;
+  onGlobalTransactions?: () => void;
   onOpenTransactions?: () => void;
   onAttachments: () => void;
 }
@@ -54,6 +56,19 @@ export function buildCustomerRibbonGroups(
               ]
             : undefined,
         },
+        ...(context.onChangePartyAssociation
+          ? [
+              {
+                id: 'change-party-association',
+                label: tr(
+                  'customerRibbon.actions.changePartyAssociation',
+                  'Change party association'
+                ),
+                disabled: !context.saved,
+                onClick: context.onChangePartyAssociation,
+              },
+            ]
+          : []),
       ],
     },
   ];
@@ -64,10 +79,20 @@ export function buildCustomerRibbonGroups(
       actions: [
         {
           id: 'transactions',
-          label: tr('customerRibbon.groups.transactions', 'Transactions'),
+          label: tr('customerRibbon.actions.transactions', 'Transactions'),
           disabled: !context.saved,
           onClick: context.onTransactions,
         },
+        ...(context.onGlobalTransactions
+          ? [
+              {
+                id: 'global-transactions',
+                label: tr('customerRibbon.actions.globalTransactions', 'Global transactions'),
+                disabled: !context.saved,
+                onClick: context.onGlobalTransactions,
+              },
+            ]
+          : []),
         {
           id: 'open-transactions',
           label: tr('partyBalance.openTransactions', 'Open transactions'),

@@ -3,6 +3,7 @@ using IAX.IXApi.Infrastructure.Persistence.Repositories;
 using IAX.IXApi.Infrastructure.Persistence.Services;
 using IAX.IXApi.Modules.Finance.Common;
 using IAX.IXApi.Modules.Finance.Entities;
+using IAX.IXApi.Shared.Application.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace IAX.IXApi.Modules.Finance.AccountsReceivable;
@@ -27,15 +28,74 @@ public class CustTransService : BaseService<CustTrans>, ICustTransService
                     dimension == null ? null : dimension.WorkerValue)).ToListAsync(ct);
     }
 
+    public async Task<CustGlobalTransactionsDto?> GetGlobalTransactionsAsync(
+        string accountNum, IReadOnlyCollection<string> companies, CancellationToken ct)
+    {
+        var area = _user.GetDataAreaId();
+        var db = _unitOfWork.Context;
+        var party = await db.Set<CustTable>().AsNoTracking()
+            .Where(c => c.AccountNum == accountNum)
+            .Select(c => (long?)c.Party)
+            .FirstOrDefaultAsync(ct);
+        if (party == null) return null;
+
+        // The party's customer accounts in every legal entity; without a party only this account counts.
+        var accounts = (await db.Set<CustTable>().IgnoreQueryFilters().AsNoTracking()
+                .Where(c => !c.IsDeleted && (party.Value != 0
+                    ? c.Party == party.Value
+                    : c.DataAreaId == area && c.AccountNum == accountNum))
+                .Select(c => new { c.DataAreaId, c.AccountNum })
+                .ToListAsync(ct))
+            .Where(c => CanReadCompany(c.DataAreaId))
+            .ToList();
+        var available = accounts.Select(c => c.DataAreaId)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(c => c, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        var requested = companies.Where(c => !string.IsNullOrWhiteSpace(c)).Select(c => c.Trim()).ToList();
+        var selected = requested.Count == 0
+            ? available
+            : available.Where(c => requested.Contains(c, StringComparer.OrdinalIgnoreCase)).ToList();
+        var keys = accounts.Where(c => selected.Contains(c.DataAreaId, StringComparer.OrdinalIgnoreCase))
+            .Select(c => (Company: c.DataAreaId.ToUpperInvariant(), c.AccountNum))
+            .ToHashSet();
+        if (keys.Count == 0) return new CustGlobalTransactionsDto(available, selected, []);
+
+        var numbers = keys.Select(k => k.AccountNum).Distinct().ToList();
+        var rows = await (from row in db.Set<CustTrans>().IgnoreQueryFilters().AsNoTracking()
+                          where !row.IsDeleted && selected.Contains(row.DataAreaId) && numbers.Contains(row.AccountNum)
+                          join dim in db.Set<DimensionAttributeValueSet>().IgnoreQueryFilters()
+                              on new { Company = row.DataAreaId, RecId = row.DefaultDimension }
+                              equals new { Company = dim.DataAreaId, dim.RecId } into dimensions
+                          from dimension in dimensions.DefaultIfEmpty()
+                          orderby row.TransDate descending, row.RecId descending
+                          select new CustGlobalTransRow(row.RecId, row.DataAreaId, row.AccountNum, row.Voucher,
+                              row.TransType.ToString(), row.TransDate, row.Invoice, row.Txt, row.AmountCur,
+                              row.AmountCur - row.SettleAmountCur, row.CurrencyCode, row.AmountMst,
+                              row.AmountMst - row.SettleAmountMst,
+                              dimension == null ? null : dimension.DepartmentValue,
+                              dimension == null ? null : dimension.CostCenterValue)).ToListAsync(ct);
+        // Account numbers are per company, so keep only the party's own account in each legal entity.
+        return new CustGlobalTransactionsDto(available, selected,
+            rows.Where(r => keys.Contains((r.DataAreaId.ToUpperInvariant(), r.AccountNum))).ToList());
+    }
+
+    private bool CanReadCompany(string dataAreaId) =>
+        _companies?.CanReadCompany(dataAreaId)
+        ?? string.Equals(dataAreaId, _user.GetDataAreaId(), StringComparison.OrdinalIgnoreCase);
+
     public Task<PartyOpenBalanceCurrencyDto?> GetBalanceCurrencyAsync(string accountNum, CancellationToken ct) =>
         PartyOpenBalanceCurrencyReader.ReadAsync(_unitOfWork.Context, _user.GetDataAreaId(), accountNum, false, ct);
 
     private readonly ICurrentUserService _user;
+    private readonly ICompanyExecutionContext? _companies;
 
-    public CustTransService(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
+    public CustTransService(IUnitOfWork unitOfWork, ICurrentUserService currentUser,
+        ICompanyExecutionContext? companies = null)
         : base(unitOfWork, currentUser)
     {
         _user = currentUser;
+        _companies = companies;
     }
 
     public async Task<CustAgingDto> GetAgingAsync(

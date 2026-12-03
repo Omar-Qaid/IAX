@@ -142,6 +142,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'CustTransGlobal',
+    path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUST_TRANS_GLOBAL,
+    permission: PERMISSIONS.CUSTOMER_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/accounts-receivable/customer/pages/CustTransGlobal'),
+      (module) => module.CustTransGlobal
+    ),
+  },
+  {
     id: 'customer-open-transactions',
     path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_OPEN_TRANSACTIONS,
     permission: PERMISSIONS.CUSTOMER_TRANSACTION_VIEW,
@@ -252,6 +261,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     component: lazyPage(
       () => import('@modules/finance/accounts-receivable/setup/pages/CustParametersPage'),
       (module) => module.CustParametersPage
+    ),
+  },
+  {
+    id: 'tax-parameters',
+    path: ROUTE_PATHS.TAX.TAX_PARAMETERS,
+    permission: PERMISSIONS.TAX_GROUP_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/tax/pages/TaxParametersPage'),
+      (module) => module.TaxParametersPage
     ),
   },
   {

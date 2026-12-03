@@ -36,6 +36,9 @@ internal sealed class PurchaseTaxPosting(DbContext db)
         }
         else
         {
+            if (!string.IsNullOrWhiteSpace(line.TaxGroup)
+                && (await Tax.TaxParametersService.PeekAsync(db, area, ct))?.TaxLessCashDisc == NoYes.Yes)
+                throw new SubledgerPostingException("Sales tax after cash discount is not implemented for vendor invoices yet.");
             await support.RequireTaxGroupAsync(area, false, line.TaxGroup, $"Vendor invoice line {line.LineNum:0.##} ({line.ItemId})", ct);
             var codes = await support.ApplicableTaxCodesAsync(area, line.TaxGroup, line.TaxItemGroup, line.InvoiceDate, ct);
             var total = decimal.Round(line.LineAmount * codes.Sum(x => x.Rate) / 100m, 2, MidpointRounding.AwayFromZero);

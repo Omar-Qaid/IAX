@@ -228,6 +228,9 @@ public sealed partial class CustPaymentService : BaseService<CustTrans>, ICustPa
             // Cash discount taken per discount account, so a voucher covering invoices on
             // different discount codes debits each configured account for its own share.
             var discountsByAccount = new Dictionary<long, decimal>();
+            // D365 TaxParameters.ReverseOnCashDisc: the tax share of a cash discount reverses the invoice's sales tax.
+            var reverseTaxOnDiscount = (await Tax.TaxParametersService.PeekAsync(Db, area, ct))?.ReverseOnCashDisc == NoYes.Yes;
+            var taxReversals = new List<(string Code, string Group, string ItemGroup, decimal Rate, TaxDirection Direction, decimal Base, decimal Tax)>();
             // Accounting-currency totals, needed because the receivable clears at the invoice's
             // rate while the cash arrives at the payment's: the gap is the realized difference.
             var settledAccounting = 0m;
@@ -254,8 +257,25 @@ public sealed partial class CustPaymentService : BaseService<CustTrans>, ICustPa
                     if (terms.Discount!.CashDiscLedgerDimension == 0)
                         return await Fail(422, $"Cash discount '{terms.Discount.CashDiscCode}' has no ledger account configured.", ct);
                     discount = terms.PossibleAmount;
+                    var discountTax = 0m;
+                    if (reverseTaxOnDiscount && invoice.Trans.AmountCur != 0m)
+                    {
+                        // The invoice's sales tax rows carry its tax as credits (negative amounts).
+                        var invoiceTax = await Db.Set<TaxTrans>().AsNoTracking()
+                            .Where(x => x.DataAreaId == area && x.Voucher == invoice.Trans.Invoice && x.TaxAmountCur != 0m)
+                            .ToListAsync(ct);
+                        foreach (var row in invoiceTax)
+                        {
+                            var share = discount / invoice.Trans.AmountCur;
+                            var tax = decimal.Round(-row.TaxAmountCur * share, 2, MidpointRounding.AwayFromZero);
+                            var taxBase = decimal.Round(-row.TaxBaseAmountCur * share, 2, MidpointRounding.AwayFromZero);
+                            if (tax == 0m) continue;
+                            taxReversals.Add((row.TaxCode, row.TaxGroup, row.TaxItemGroup, row.TaxValue, row.TaxDirection, taxBase, tax));
+                            discountTax += tax;
+                        }
+                    }
                     discountsByAccount[terms.Discount.CashDiscLedgerDimension] =
-                        discountsByAccount.GetValueOrDefault(terms.Discount.CashDiscLedgerDimension) + discount;
+                        discountsByAccount.GetValueOrDefault(terms.Discount.CashDiscLedgerDimension) + discount - discountTax;
                 }
 
                 // The invoice is cleared by the full open amount; only the cash reduces what the
@@ -409,6 +429,21 @@ public sealed partial class CustPaymentService : BaseService<CustTrans>, ICustPa
                 Db.Add(SubledgerPostingSupport.AccountEntry(area, entry.RecId, discountAccount,
                     LedgerPostingType.CashDiscount, discountAmount, discountAccounting, discountReporting,
                     $"Cash discount {customer.AccountNum}", 0m, currency));
+            }
+            // Tax share of the discount: debit the sales tax payable account and record the reversal.
+            foreach (var reversal in taxReversals)
+            {
+                var payable = await support.ResolveTaxPayableAsync(area, reversal.Code, ct);
+                var taxAccounting = translation.ToAccounting(reversal.Tax);
+                var taxReporting = translation.ToReporting(reversal.Tax);
+                plugAccounting += taxAccounting;
+                plugReporting += taxReporting;
+                Db.Add(SubledgerPostingSupport.AccountEntry(area, entry.RecId, payable, LedgerPostingType.Tax,
+                    reversal.Tax, taxAccounting, taxReporting, $"Sales tax {reversal.Code} on cash discount", 0m, currency));
+                Db.Set<TaxTrans>().Add(Invoice.SalesInvoiceService.TaxTransaction(area, date, voucher, reversal.Code,
+                    reversal.Group, reversal.ItemGroup, currency, currency, reversal.Base, reversal.Tax,
+                    translation.ToAccounting(reversal.Base), taxAccounting,
+                    translation.ToReporting(reversal.Base), taxReporting, reversal.Rate, reversal.Direction));
             }
             // The plug is derived from the posted lines, not from the per-invoice differences, so
             // the voucher balances to the cent regardless of per-amount rounding. The balancing

@@ -487,6 +487,7 @@
     "inquiriesAndReports": "الاستعلامات والتقارير",
     "creditLimitManagement": "إدارة حد الائتمان",
     "creditLimitParameters": "حدود الائتمان",
+    "taxParameters": "معلمات ضريبة المبيعات",
     "financialReasons": "الأسباب المالية",
     "vendorPaymentMethods": "طرق الدفع للموردين"
   },
@@ -3589,6 +3590,35 @@
       "reverseTransaction": "عكس الحركة",
       "reversalTrace": "تتبع العكس",
       "cashFlowForecasts": "توقعات التدفق النقدي"
+    },
+    "amount": "المبلغ",
+    "balance": "الرصيد",
+    "customerAccount": "حساب العميل",
+    "legalEntity": "الكيان القانوني",
+    "company": "الشركة",
+    "transTypes": {
+      "None": "لا شيء",
+      "Transfer": "تحويل",
+      "Sales": "أمر بيع",
+      "Cust": "عميل",
+      "ExchAdjustment": "تسوية سعر الصرف",
+      "Interest": "فائدة",
+      "Payment": "دفعة",
+      "Settlement": "تسوية",
+      "CashDiscount": "خصم نقدي",
+      "WriteOff": "شطب",
+      "GeneralJournal": "دفتر يومية عام",
+      "Fee": "رسوم",
+      "Tax": "ضريبة المبيعات",
+      "Bank": "بنك",
+      "Project": "مشروع",
+      "CollectionLetter": "خطاب تحصيل",
+      "BillOfExchange": "كمبيالة",
+      "PromissoryNote": "سند إذني",
+      "OverUnder": "زيادة/نقص",
+      "PennyDifference": "فرق الكسور",
+      "CrossCompanySettlement": "تسوية بين الشركات",
+      "Conversion": "تحويل عملة"
     }
   },
   "customerSellRibbon": {
@@ -4683,5 +4713,29 @@
       "serialNumber": "الرقم التسلسلي"
     },
     "newJournal": "يومية حركة جديدة"
+  },
+  "changePartyAssociation": {
+    "title": "تغيير ارتباط الطرف",
+    "ok": "موافق",
+    "noParty": "لا يوجد طرف",
+    "readOnly": "يمكنك عرض ارتباط الطرف لكن ليست لديك صلاحية تغييره.",
+    "notice": "يتغير الطرف المرتبط فقط. تبقى الحركات والأرصدة والطلبات والمستندات المرحّلة على الحساب {{account}}. لا تتم إعادة تسمية الطرف السابق أو دمجه أو حذفه.",
+    "roles": {
+      "customer": "العميل",
+      "vendor": "المورد"
+    },
+    "fields": {
+      "account": "الحساب",
+      "associatedParty": "الطرف المرتبط",
+      "partyNumber": "رقم الطرف",
+      "newPartyRecord": "سجل الطرف الجديد",
+      "newPartyName": "اسم الطرف الجديد"
+    },
+    "errors": {
+      "sameParty": "الحساب مرتبط بهذا الطرف بالفعل.",
+      "roleConflict": "هذا الطرف مرتبط بالفعل بحساب {{role}} {{account}}.",
+      "loadFailed": "تعذر تحميل ارتباط الطرف.",
+      "saveFailed": "فشل تغيير ارتباط الطرف."
+    }
   }
 }

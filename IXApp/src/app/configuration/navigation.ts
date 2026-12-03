@@ -244,6 +244,11 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
         title: 'nav.setup',
         links: [
           {
+            label: 'nav.taxParameters',
+            path: ROUTE_PATHS.TAX.TAX_PARAMETERS,
+            permission: PERMISSIONS.TAX_GROUP_VIEW,
+          },
+          {
             label: 'nav.salesTaxAuthorities',
             path: ROUTE_PATHS.TAX.TAX_AUTHORITIES,
             permission: PERMISSIONS.TAX_AUTHORITY_VIEW,

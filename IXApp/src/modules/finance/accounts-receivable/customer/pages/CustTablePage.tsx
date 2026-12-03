@@ -11,6 +11,7 @@ import type {
 } from '@patterns/list-details/types';
 import { CustOpenTrans } from '../../settlement/components/CustOpenTrans';
 import { CustReturnOrderDialog } from '../../return-order/components/CustReturnOrderDialog';
+import { ChangePartyAssociationDrawer } from '@shared/components/change-party-association/ChangePartyAssociationDrawer';
 import { SalesOrderQuickCreate } from '../../sales-order/components/SalesOrderQuickCreate';
 import { buildCustomerCommands } from '../components/customerCommands';
 import { useAuth } from '@core/auth/useAuth';
@@ -122,6 +123,11 @@ export function CustTablePage(): React.ReactElement {
     record: CustomerRecord;
   } | null>(null);
   React.useEffect(() => setReturnCustomer(null), [company]);
+  const [partyAssociationCustomer, setPartyAssociationCustomer] = React.useState<{
+    company: string;
+    record: CustomerRecord;
+  } | null>(null);
+  React.useEffect(() => setPartyAssociationCustomer(null), [company]);
   const [newOrderCustomer, setNewOrderCustomer] = React.useState<CustomerRecord | null>(null);
   React.useEffect(() => {
     setNewOrderCustomer(null);
@@ -509,6 +515,8 @@ export function CustTablePage(): React.ReactElement {
         onReturnOrder: (customer) => setReturnCustomer({ company, record: customer }),
         onSettleTransactions: (customer) => setSettlementCustomer({ company, record: customer }),
         onPaymentJournal: () => navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.LEDGER_JOURNAL_LIST_CUST_PAYM),
+        onChangePartyAssociation: (customer) =>
+          setPartyAssociationCustomer({ company, record: customer }),
       }),
     permissions: {
       view: PERMISSIONS.CUSTOMER_VIEW,
@@ -626,6 +634,15 @@ export function CustTablePage(): React.ReactElement {
               )}
               canPost={hasPermission(PERMISSIONS.RETURN_ORDER_POST)}
               onClose={() => setReturnCustomer(null)}
+            />
+          )}
+          {partyAssociationCustomer?.company === company && (
+            <ChangePartyAssociationDrawer
+              open
+              role="customer"
+              accountNum={partyAssociationCustomer.record.accountNumber}
+              canEdit={hasPermission(PERMISSIONS.CUSTOMER_UPDATE)}
+              onClose={() => setPartyAssociationCustomer(null)}
             />
           )}
           <SalesOrderQuickCreate

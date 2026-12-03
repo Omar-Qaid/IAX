@@ -35,6 +35,7 @@ export function buildCustomerCommands(
     onReturnOrder,
     onSettleTransactions,
     onPaymentJournal,
+    onChangePartyAssociation,
   }: {
     t: (key: string, fallback?: string) => string;
     hasPermission: (permission: string) => boolean;
@@ -44,6 +45,7 @@ export function buildCustomerCommands(
     onReturnOrder?: (record: CustomerRecord) => void;
     onSettleTransactions?: (record: CustomerRecord) => void;
     onPaymentJournal?: (record: CustomerRecord) => void;
+    onChangePartyAssociation?: (record: CustomerRecord) => void;
   }
 ): CustomerCommand[] {
   const commands: CustomerCommand[] = [
@@ -64,8 +66,18 @@ export function buildCustomerCommands(
           hasPermission(PERMISSIONS.CONTACT_VIEW) && hasPermission(PERMISSIONS.CONTACT_CREATE)
             ? () => record && navigate(accountContacts('customer', record.accountNumber, 'new'))
             : undefined,
+        onChangePartyAssociation:
+          onChangePartyAssociation && hasPermission(PERMISSIONS.CUSTOMER_UPDATE)
+            ? () => {
+                if (record && record.recId > 0) onChangePartyAssociation(record);
+              }
+            : undefined,
         onTransactions: () => {
           if (record) navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.custTrans(record.accountNumber));
+        },
+        onGlobalTransactions: () => {
+          if (record && record.recId > 0)
+            navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.custTransGlobal(record.accountNumber));
         },
         onOpenTransactions: () => {
           if (record && record.recId > 0)

@@ -93,3 +93,5 @@ missing**. Never approximate an advanced feature inside a basic path.
 - Report pre-existing failures as pre-existing, with the evidence that they are unrelated.
 - State plainly what of the cycle is done and what is not. Partial parity reported as complete is
   the failure mode this skill exists to prevent.
+
+

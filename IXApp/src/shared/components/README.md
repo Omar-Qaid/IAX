@@ -4,6 +4,7 @@
 | ---------------- | ---------------------------------------------------------------- | ---------------------------------- |
 | `action-pane`    | Permission-aware commands and enterprise CRUD actions            | [README](action-pane/README.md)    |
 | `data-grid`      | Custom virtualized responsive grid                               | [README](data-grid/README.md)      |
+| `change-party-association` | Customer/vendor Change party association drawer and API | [README](change-party-association/README.md) |
 | `dialogs`        | Dialog, confirmation, form, process, and history surfaces        | [README](dialogs/README.md)        |
 | `fast-tabs`      | Collapsible form sections                                        | [README](fast-tabs/README.md)      |
 | `feedback`       | Loading, empty, error, denied, and notification states           | [README](feedback/README.md)       |

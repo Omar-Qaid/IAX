@@ -274,6 +274,19 @@ public sealed class SalesInvoiceService : BaseService<CustInvoiceJour>, ISalesIn
 
             decimal totalRevenue = 0, totalTax = 0, totalQty = 0;
             decimal totalLineDiscount = 0, totalEndDiscount = 0;
+            // D365 TaxParameters.TaxLessCashDisc: sales tax is calculated on the amount less the
+            // order's cash discount percentage (the receivable stays gross).
+            var taxBaseFactor = 1m;
+            if ((await Tax.TaxParametersService.PeekAsync(Db, area, ct))?.TaxLessCashDisc == NoYes.Yes
+                && !string.IsNullOrWhiteSpace(order.CashDisc))
+            {
+                var cashDiscPct = await Db.Set<CashDisc>().AsNoTracking()
+                    .Where(x => x.DataAreaId == area && x.CashDiscCode == order.CashDisc)
+                    .Select(x => x.DiscPct).FirstOrDefaultAsync(ct);
+                if (cashDiscPct != 0m && order.InclTax)
+                    return await Fail(422, "Sales tax after cash discount is not calculated for amounts that include sales tax.", ct);
+                taxBaseFactor = 1m - cashDiscPct / 100m;
+            }
             var taxByCode = new Dictionary<string, (decimal Base, decimal Tax, decimal Rate, string Group, string ItemGroup)>();
             foreach (var (line, qty) in selection)
             {
@@ -297,12 +310,12 @@ public sealed class SalesInvoiceService : BaseService<CustInvoiceJour>, ISalesIn
                 var rate = codes.Sum(x => x.Rate);
                 var lineTax = order.InclTax && rate > 0
                     ? decimal.Round(net * rate / (100m + rate), 2, MidpointRounding.AwayFromZero)
-                    : decimal.Round(net * rate / 100m, 2, MidpointRounding.AwayFromZero);
+                    : decimal.Round(net * taxBaseFactor * rate / 100m, 2, MidpointRounding.AwayFromZero);
                 var revenue = order.InclTax ? net - lineTax : net;
                 foreach (var (code, codeTax) in SubledgerPostingSupport.AllocateTax(codes, lineTax))
                 {
                     var current = taxByCode.GetValueOrDefault(code);
-                    taxByCode[code] = (current.Base + revenue, current.Tax + codeTax,
+                    taxByCode[code] = (current.Base + decimal.Round(revenue * taxBaseFactor, 2, MidpointRounding.AwayFromZero), current.Tax + codeTax,
                         codes.Single(x => x.Code == code).Rate, line.TaxGroup, line.TaxItemGroup);
                 }
 

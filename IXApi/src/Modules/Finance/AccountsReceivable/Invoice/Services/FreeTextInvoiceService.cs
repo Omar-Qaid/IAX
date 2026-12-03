@@ -516,13 +516,19 @@ public sealed class FreeTextInvoiceService(
         decimal taxTotal = 0m;
         decimal signedVoucherTotal = 0m;
         var taxByGroup = new Dictionary<(string Code, string Group, string ItemGroup, decimal Rate), (decimal Base, decimal Tax)>();
+        // D365 TaxParameters.TaxLessCashDisc: tax on the amount less the invoice's cash discount percentage.
+        var taxBaseFactor = 1m;
+        if ((await Tax.TaxParametersService.PeekAsync(Db, area, ct))?.TaxLessCashDisc == NoYes.Yes && !string.IsNullOrWhiteSpace(header.CashDiscCode))
+            taxBaseFactor = 1m - await Db.Set<CashDisc>().AsNoTracking()
+                .Where(x => x.DataAreaId == area && x.CashDiscCode == header.CashDiscCode).Select(x => x.DiscPct).FirstOrDefaultAsync(ct) / 100m;
         foreach (var line in lines)
         {
             var revenueAccount = await support.LoadDimensionAsync(area, line.LedgerDimension, "free text invoice line", ct);
             var amount = decimal.Round(line.Quantity * line.UnitPrice, 2, MidpointRounding.AwayFromZero);
             await support.RequireTaxGroupAsync(area, true, line.TaxGroup, $"Free text invoice line {line.LineNum:0.##}", ct);
-            var codes = await support.ApplicableTaxCodesAsync(area, line.TaxGroup, line.TaxItemGroup, header.InvoiceDate.Date, ct);
-            var lineTax = decimal.Round(amount * codes.Sum(x => x.Rate) / 100m, 2, MidpointRounding.AwayFromZero);
+            var codes = await support.ApplicableTaxCodesAsync(area, line.TaxGroup, line.TaxItemGroup,
+                await Tax.TaxParametersService.RateDateAsync(Db, area, header.InvoiceDate, header.DocumentDate, ct), ct);
+            var lineTax = decimal.Round(amount * taxBaseFactor * codes.Sum(x => x.Rate) / 100m, 2, MidpointRounding.AwayFromZero);
             line.AmountCur = amount;
             line.TaxAmount = lineTax;
             Db.Add(translation.AccountEntry(area, entry.RecId, revenueAccount,
@@ -532,7 +538,7 @@ public sealed class FreeTextInvoiceService(
             {
                 var key = (code, line.TaxGroup, line.TaxItemGroup, codes.Single(x => x.Code == code).Rate);
                 var current = taxByGroup.GetValueOrDefault(key);
-                taxByGroup[key] = (current.Base + amount, current.Tax + codeTax);
+                taxByGroup[key] = (current.Base + decimal.Round(amount * taxBaseFactor, 2, MidpointRounding.AwayFromZero), current.Tax + codeTax);
             }
             Db.Set<CustInvoiceTrans>().Add(new CustInvoiceTrans
             {

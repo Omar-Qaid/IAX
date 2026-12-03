@@ -34,6 +34,7 @@ public static class FoundationExtendedSeedRegistration
   services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, TaxAuthorityAddressSeeder>());
   services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, TaxPeriodHeadSeeder>());
   services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, TaxReportPeriodSeeder>());
+  services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, TaxParametersSeeder>());
   services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, FoundationDimensionSeeder>());
   return services;
  }

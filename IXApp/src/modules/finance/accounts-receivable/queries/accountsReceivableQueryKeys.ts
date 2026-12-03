@@ -102,3 +102,21 @@ export const returnOrderQueryKeys = {
   returnLines: (company: string, recId: number | undefined) =>
     [...returnOrderQueryKeys.company(company), 'return-lines', recId ?? 0] as const,
 };
+
+/**
+ * Customer transactions inquiry keys: one customer's CustTrans in the current company,
+ * and its global transactions across the selected legal entities.
+ */
+export const customerTransactionQueryKeys = {
+  all: ['customerTransactions'] as const,
+  company: (company: string) => [...customerTransactionQueryKeys.all, company] as const,
+  list: (company: string, accountNum: string | undefined) =>
+    [...customerTransactionQueryKeys.company(company), 'list', accountNum ?? ''] as const,
+  global: (company: string, accountNum: string | undefined, companies: string[] | null) =>
+    [
+      ...customerTransactionQueryKeys.company(company),
+      'global',
+      accountNum ?? '',
+      companies ?? 'all',
+    ] as const,
+};

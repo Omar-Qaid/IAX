@@ -8,6 +8,7 @@
     "TaxItemGroupHeading",
     "TaxLedgerAccountGroup",
     "TaxOnItem",
+    "TaxParameters",
     "TaxPeriodHead",
     "TaxReportPeriod",
     "TaxTable"

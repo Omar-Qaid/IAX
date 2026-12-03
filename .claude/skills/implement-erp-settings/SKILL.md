@@ -131,3 +131,8 @@ Run project-required checks. Update the module's `GAPS.md` in the same change. R
 behavior, concise validation evidence, and remaining limitations honestly. Include the
 setting-to-operation mapping and relevant file links when useful. Do not claim completion if
 configuration is disconnected from operations.
+
+
+i need cover all gap impelemet settings  for all modules 
+
+give me file md for gap-implemention-settings for each modules 

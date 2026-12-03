@@ -31,6 +31,17 @@ public class CustTransController : BaseController<CustTrans, CustTransDto>
         return Ok(APIResponse<List<CustTransInquiryRow>>.Ok(await _custTransService.GetTransactionsAsync(accountNum.Trim(), ct)));
     }
 
+    /// <summary>The customer's transactions in every legal entity its party has an account in.</summary>
+    [HttpGet("global-transactions")]
+    public async Task<ActionResult<APIResponse<CustGlobalTransactionsDto>>> GlobalTransactions(
+        [FromQuery, BindRequired] string accountNum, [FromQuery] string[]? companies, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(accountNum)) return BadRequest();
+        var result = await _custTransService.GetGlobalTransactionsAsync(
+            accountNum.Trim(), companies ?? [], ct);
+        return result == null ? NotFound() : Ok(APIResponse<CustGlobalTransactionsDto>.Ok(result));
+    }
+
     /// <summary>The customer's open balance and the open transactions behind it.</summary>
     [HttpGet("balance-currency")]
     public async Task<ActionResult<APIResponse<Common.PartyOpenBalanceCurrencyDto>>> BalanceCurrency(

@@ -13,6 +13,7 @@ public static class TaxTableCatalog
         "TaxItemGroupHeading",
         "TaxLedgerAccountGroup",
         "TaxOnItem",
+        "TaxParameters",
         "TaxPeriodHead",
         "TaxReportPeriod",
         "TaxTable",

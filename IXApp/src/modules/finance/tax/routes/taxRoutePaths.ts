@@ -6,6 +6,8 @@ export const TAX_ROUTE_PATHS = {
   TAX_CODES: '/tax/codes',
   TAX_GROUPS: '/tax/groups',
   TAX_ITEM_GROUPS: '/tax/item-groups',
+  /** D365 sales tax parameters (TaxParameters). */
+  TAX_PARAMETERS: '/tax/parameters',
 } as const;
 
 // Saved links from before Tax became a separate module remain valid.

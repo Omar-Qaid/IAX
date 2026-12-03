@@ -38,6 +38,17 @@ public sealed partial class CompanyExecutionContext(IHttpContextAccessor httpCon
                 || GetAllowedCompanies(context.User).Contains(requested));
     }
 
+    public bool CanReadCompany(string dataAreaId)
+    {
+        if (string.IsNullOrWhiteSpace(dataAreaId) || !IsValidCompanyId(dataAreaId.Trim())) return false;
+        var company = dataAreaId.Trim();
+        var context = httpContextAccessor.HttpContext;
+        if (backgroundIdentity?.DataAreaId is not null || context?.User.Identity?.IsAuthenticated != true)
+            return string.Equals(company, GetDataAreaId(), StringComparison.OrdinalIgnoreCase);
+
+        return HasGlobalCompanyAccess(context.User) || GetAllowedCompanies(context.User).Contains(company);
+    }
+
     private static bool HasGlobalCompanyAccess(ClaimsPrincipal user) =>
         user.IsInRole("SystemAdmin") || user.IsInRole("Admin");
 

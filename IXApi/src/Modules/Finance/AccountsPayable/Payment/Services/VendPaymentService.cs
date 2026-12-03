@@ -195,6 +195,8 @@ public sealed partial class VendPaymentService(IUnitOfWork work, ICurrentUserSer
                 {
                     if (terms.Discount!.CashDiscLedgerDimension == 0)
                         return await Fail($"Cash discount '{terms.Discount.CashDiscCode}' has no ledger account configured.", ct);
+                    if ((await Tax.TaxParametersService.PeekAsync(Db, area, ct))?.ReverseOnCashDisc == NoYes.Yes)
+                        return await Fail("Reverse sales tax on cash discount is not implemented for vendor payments yet.", ct);
                     discount = terms.PossibleAmount;
                     discountsByAccount[terms.Discount.CashDiscLedgerDimension] =
                         discountsByAccount.GetValueOrDefault(terms.Discount.CashDiscLedgerDimension) + discount;

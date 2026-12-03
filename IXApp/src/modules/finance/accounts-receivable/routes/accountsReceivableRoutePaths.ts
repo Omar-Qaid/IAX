@@ -17,6 +17,9 @@ export const ACCOUNTS_RECEIVABLE_ROUTE_PATHS = {
   CUST_TRANS: '/accounts-receivable/CustTrans/:accountNum',
   custTrans: (accountNum: string) =>
     `/accounts-receivable/CustTrans/${encodeURIComponent(accountNum)}`,
+  CUST_TRANS_GLOBAL: '/accounts-receivable/CustTransGlobal/:accountNum',
+  custTransGlobal: (accountNum: string) =>
+    `/accounts-receivable/CustTransGlobal/${encodeURIComponent(accountNum)}`,
   CUSTOMER_OPEN_TRANSACTIONS: '/accounts-receivable/customer-open-transactions/:accountNum',
   customerOpenTransactions: (accountNum: string) =>
     `/accounts-receivable/customer-open-transactions/${encodeURIComponent(accountNum)}`,

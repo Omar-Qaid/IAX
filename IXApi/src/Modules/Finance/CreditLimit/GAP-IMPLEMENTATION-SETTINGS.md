@@ -16,3 +16,15 @@ Status key: ✅ wired · ⚠️ partly wired · ❌ not wired · 🔒 out of sco
 | `CustParameters.CreditLimit` (non-D365 field) | 🔒 | Read-only, refused (see AR gap file). |
 | D365 Credit management (blocking rules, credit holds, credit groups, risk) | 🔒 | Not in basic scope. |
 | `CustParameters.CredManGlobalParameter` | 🔒 | Enables D365 Credit management; not stored. |
+
+## D365 Credit management tables (entities added 2026-12-03)
+
+Added as backend entities with their D365 table and field names (from `infoTables.md`), with
+`IEntityTypeConfiguration` each: `CredManParameters`, `CredManStatusCheckSetup`, `CredManGroup`,
+`CredManReasonTable`, `CredManTable`, `CredManBlockReason`, `CredManCreditLimitAdjTable`,
+`CredManCreditLimitAdjTrans`. Enum `CredManReason` uses the D365 values; other enum columns are
+stored as their number until their AOT values are confirmed.
+
+They are **stored only**: the basic credit limit check does not read them (credit holds, blocking
+rules, groups and limit adjustments are D365 *Credit management*, the advanced feature). No API or
+page yet. `CredManCreditLimitAdvanced` and `CredManCreditLimitCustGroup` were not in the schema file.

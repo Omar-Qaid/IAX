@@ -147,6 +147,42 @@ public partial class CashDiscountSettlementTests
         Assert.Equal((decimal)settled, invoice.SettleAmountCur);
     }
 
+    /// <summary>
+    /// D365 TaxParameters.ReverseOnCashDisc: the tax share of the 20 discount on a 1000 invoice
+    /// carrying 130.43 sales tax (2%) is 2.61; it debits the tax payable account and is recorded as a
+    /// tax transaction, and only the net 17.39 goes to the cash discount account.
+    /// </summary>
+    [Fact]
+    public async Task Reverse_tax_on_cash_discount_splits_the_discount_into_net_and_tax()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = await NewContextAsync(connection);
+        db.AddRange(
+            new MainAccount { RecId = 9, DataAreaId = "dat", LedgerChartOfAccounts = 10, MainAccountId = "220100" },
+            new DimensionAttributeValueCombination { RecId = 9, DataAreaId = "dat", MainAccount = 9, MainAccountValue = "220100", DisplayValue = "220100" },
+            new TaxLedgerAccountGroup { DataAreaId = "dat", TaxAccountGroup = "VATG", TaxOutgoingLedgerDimension = 9 },
+            new TaxTable { DataAreaId = "dat", TaxCode = "VAT15", TaxAccountGroup = "VATG" },
+            new TaxParameters { DataAreaId = "dat", Key = 0, ReverseOnCashDisc = NoYes.Yes },
+            new TaxTrans { DataAreaId = "dat", Voucher = "INV-1", TaxCode = "VAT15", TaxValue = 15m,
+                TaxAmountCur = -130.43m, TaxBaseAmountCur = -869.57m, TaxAmount = -130.43m, TaxBaseAmount = -869.57m,
+                CurrencyCode = "SAR", TransDate = new DateTime(2026, 1, 1) });
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        var result = await NewService(db).PostAsync(
+            new CustPaymentPostDto("C-001", "BANK-1", 980m, new DateTime(2026, 1, 10)), default);
+
+        Assert.True(result.StatusCode == 200, result.Message);
+        var entries = await db.Set<GeneralJournalAccountEntry>().AsNoTracking().ToListAsync();
+        Assert.Equal(17.39m, entries.Single(x => x.LedgerDimension == 5).AccountingCurrencyAmount);
+        Assert.Equal(2.61m, entries.Single(x => x.LedgerDimension == 9).AccountingCurrencyAmount);
+        Assert.Equal(0m, entries.Sum(x => x.AccountingCurrencyAmount));
+        var reversal = await db.Set<TaxTrans>().AsNoTracking().SingleAsync(x => x.Voucher != "INV-1");
+        Assert.Equal(2.61m, reversal.TaxAmountCur);
+        Assert.Equal(17.39m, reversal.TaxBaseAmountCur);
+    }
+
     [Fact]
     public async Task A_part_payment_that_cannot_clear_the_invoice_earns_nothing()
     {
@@ -550,6 +586,7 @@ public partial class CashDiscountSettlementTests
                 typeof(IAX.IXApi.Modules.Finance.Entities.LedgerParameters),
                 typeof(ExchangeRateType), typeof(ExchangeRateCurrencyPair), typeof(ExchangeRate),
                 typeof(Currency),
+                typeof(TaxTrans), typeof(TaxTable), typeof(TaxLedgerAccountGroup), typeof(TaxParameters),
                 .. TestAccountStructures.Types];
 
             var included = new HashSet<Type>(types);

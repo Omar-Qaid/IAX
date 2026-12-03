@@ -235,7 +235,8 @@ public sealed class SalesOrderLineService : ISalesOrderLineService
                 Data: SalesOrderLinePresenter.Record(line, inventSiteId, inventLocationId,
                     productName: item.NameAlias),
                 Warning: await Inventory.ItemOrderSetup.ItemOrderQuantityCheck.SalesWarningAsync(
-                    _dbContext.Context, line.DataAreaId, line.ItemId, line.SalesQty, cancellationToken) ?? lineCredit.Message);
+                    _dbContext.Context, line.DataAreaId, line.ItemId, line.SalesQty, cancellationToken) ?? lineCredit.Message
+                    ?? await Tax.TaxIntersectionCheck.WarningAsync(_dbContext.Context, line.DataAreaId, line.TaxGroup, line.TaxItemGroup, cancellationToken));
         });
     }
 
@@ -504,7 +505,9 @@ public sealed class SalesOrderLineService : ISalesOrderLineService
             var quantityWarning = input == null ? null
                 : await Inventory.ItemOrderSetup.ItemOrderQuantityCheck.SalesWarningAsync(
                     _dbContext.Context, line.DataAreaId, line.ItemId, line.SalesQty, cancellationToken);
-            return new SalesLineWriteResult(SalesLineWriteStatus.Success, Warning: quantityWarning ?? lineCredit.Message,
+            var taxWarning = input == null ? null
+                : await Tax.TaxIntersectionCheck.WarningAsync(_dbContext.Context, line.DataAreaId, line.TaxGroup, line.TaxItemGroup, cancellationToken);
+            return new SalesLineWriteResult(SalesLineWriteStatus.Success, Warning: quantityWarning ?? lineCredit.Message ?? taxWarning,
                 Data: input == null
                     ? new { deleted = true }
                     : SalesOrderLinePresenter.Record(line, responseSiteId, responseLocationId,

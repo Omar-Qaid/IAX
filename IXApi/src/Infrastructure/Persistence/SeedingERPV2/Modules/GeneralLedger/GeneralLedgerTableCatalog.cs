@@ -51,7 +51,14 @@ public static class GeneralLedgerTableCatalog
     /// </summary>
     public static IReadOnlySet<string> OperatorConfiguredTypes { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
+        // Credit management setup (D365 advanced feature; entities only, configured by the operator).
+        "CredManGroup",
+        "CredManParameters",
+        "CredManReasonTable",
+        "CredManStatusCheckSetup",
         "LedgerPeriodModuleAccessControl",
         "MainAccountLegalEntity",
+        // Financial reasons: codes the operator defines.
+        "ReasonTable",
     };
 }

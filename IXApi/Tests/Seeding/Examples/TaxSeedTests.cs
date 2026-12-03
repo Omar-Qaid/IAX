@@ -38,7 +38,7 @@ public sealed class TaxSeedTests
         var examples = scope.ServiceProvider.GetRequiredService<TaxCycleSeeder>();
         var first = await examples.PrepareAsync(new TaxExampleOptions(2026, "tax-test"));
         Assert.False(first.TransactionsExecuted);
-        Assert.Equal(11, first.MasterData!.Tables.Count);
+        Assert.Equal(12, first.MasterData!.Tables.Count);
         Assert.Equal(10, first.MasterData.References.Count);
         Assert.Equal(first.CompletedSeeders, first.SeederSteps.Select(x => x.SeederId));
         Assert.Empty(await db.Set<TaxTrans>().ToListAsync());
@@ -88,7 +88,7 @@ public sealed class TaxSeedTests
         using var scope = provider.CreateScope();
         var examples = scope.ServiceProvider.GetRequiredService<TaxTransactionExamples>();
         var first = await examples.RunAsync(new(2026, "tax-test"));
-        Assert.Equal(11, first.Preparation.MasterData!.Tables.Count);
+        Assert.Equal(12, first.Preparation.MasterData!.Tables.Count);
         Assert.Single(first.InputTax.TaxJournalDetails);
         Assert.Single(first.InputTax.TaxAccountingAssociationIds);
         var output = Assert.Single(first.OutputTax.Scenarios);

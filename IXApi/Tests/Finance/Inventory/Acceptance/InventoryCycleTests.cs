@@ -135,7 +135,7 @@ public sealed partial class InventoryCycleTests
     // The sales side can be put in another currency to exercise translation; buying stays in the
     // accounting currency so the inventory cost is unambiguous.
     private static async Task<string> StockAndSellTenAsync(CycleContext db, TestInventNumbers numbers,
-        string salesCurrency = "SAR")
+        string salesCurrency = "SAR", string cashDisc = "")
     {
         var work = new TestUnitOfWork(db);
         var company = new TestCompany();
@@ -151,7 +151,7 @@ public sealed partial class InventoryCycleTests
         {
             DataAreaId = "dat", SalesId = "SO-0001", CustAccount = "C-001", InvoiceAccount = "C-001", CurrencyCode = salesCurrency,
             SalesStatus = SalesStatus.Backorder, SalesType = SalesType.Sales, InventSiteId = "S01", InventLocationId = "WH-01",
-            OrderDate = new DateTime(2026, 10, 5)
+            OrderDate = new DateTime(2026, 10, 5), CashDisc = cashDisc
         };
         db.Set<SalesTable>().Add(order);
         await db.SaveChangesAsync();
@@ -668,7 +668,7 @@ public sealed partial class InventoryCycleTests
             typeof(CustInvoiceTable), typeof(CustInvoiceLine), typeof(CustInvoiceJour), typeof(CustInvoiceTrans), typeof(CustRelatedInvoice), typeof(CustTrans), typeof(CustTransOpen), typeof(CustSettlement), typeof(CustLedgerAccounts),
             typeof(Currency), typeof(ExchangeRate), typeof(ExchangeRateType), typeof(ExchangeRateCurrencyPair),
             typeof(DirPartyTable), typeof(CustPaymModeTable), typeof(TaxGroupHeading), typeof(TaxItemGroupHeading),
-            typeof(TaxGroupData), typeof(TaxOnItem), typeof(TaxData), typeof(TaxTable), typeof(TaxLedgerAccountGroup), typeof(TaxTrans),
+            typeof(TaxGroupData), typeof(TaxOnItem), typeof(TaxData), typeof(TaxTable), typeof(TaxLedgerAccountGroup), typeof(TaxTrans), typeof(TaxParameters), typeof(CashDisc),
             typeof(InventTransOriginSalesLine), typeof(BankAccountTable), typeof(BankAccountTrans), typeof(LedgerJournalTable), typeof(LedgerJournalTrans), typeof(LedgerJournalName), typeof(SysNumberSequence),
             typeof(ReturnDispositionCode), typeof(ReturnReasonCode),
             // Purchase trade agreements are resolved when a purchase line opts in, and published

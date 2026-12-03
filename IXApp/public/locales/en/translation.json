@@ -487,6 +487,7 @@
     "inquiriesAndReports": "Inquiries and reports",
     "creditLimitManagement": "Credit limit management",
     "creditLimitParameters": "Credit limits",
+    "taxParameters": "Sales tax parameters",
     "financialReasons": "Financial reasons",
     "vendorPaymentMethods": "Vendor methods of payment"
   },
@@ -3589,6 +3590,35 @@
       "reverseTransaction": "Reverse transaction",
       "reversalTrace": "Reversal trace",
       "cashFlowForecasts": "Cash flow forecasts"
+    },
+    "amount": "Amount",
+    "balance": "Balance",
+    "customerAccount": "Customer account",
+    "legalEntity": "Legal entity",
+    "company": "Company",
+    "transTypes": {
+      "None": "None",
+      "Transfer": "Transfer",
+      "Sales": "Sales order",
+      "Cust": "Customer",
+      "ExchAdjustment": "Exchange adjustment",
+      "Interest": "Interest",
+      "Payment": "Payment",
+      "Settlement": "Settlement",
+      "CashDiscount": "Cash discount",
+      "WriteOff": "Write off",
+      "GeneralJournal": "General journal",
+      "Fee": "Fee",
+      "Tax": "Sales tax",
+      "Bank": "Bank",
+      "Project": "Project",
+      "CollectionLetter": "Collection letter",
+      "BillOfExchange": "Bill of exchange",
+      "PromissoryNote": "Promissory note",
+      "OverUnder": "Over/under",
+      "PennyDifference": "Penny difference",
+      "CrossCompanySettlement": "Cross-company settlement",
+      "Conversion": "Conversion"
     }
   },
   "customerSellRibbon": {
@@ -4683,5 +4713,29 @@
       "serialNumber": "Serial number"
     },
     "newJournal": "New movement journal"
+  },
+  "changePartyAssociation": {
+    "title": "Change party association",
+    "ok": "OK",
+    "noParty": "No party",
+    "readOnly": "You can view the party association but do not have permission to change it.",
+    "notice": "Only the linked party changes. Transactions, balances, orders and posted documents stay on account {{account}}. The previous party is not renamed, merged or deleted.",
+    "roles": {
+      "customer": "customer",
+      "vendor": "vendor"
+    },
+    "fields": {
+      "account": "Account",
+      "associatedParty": "Associated party",
+      "partyNumber": "Party number",
+      "newPartyRecord": "New party record",
+      "newPartyName": "New party name"
+    },
+    "errors": {
+      "sameParty": "The account is already associated with this party.",
+      "roleConflict": "This party is already associated with {{role}} account {{account}}.",
+      "loadFailed": "Unable to load the party association.",
+      "saveFailed": "Changing the party association failed."
+    }
   }
 }
