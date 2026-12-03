@@ -57,6 +57,11 @@ public sealed class SalesOrderLineService : ISalesOrderLineService
                 .FirstOrDefaultAsync(row => row.ItemId == item.ItemId && row.DataAreaId == order.DataAreaId && row.ModuleType == ModuleInventPurchSales.Sales, cancellationToken);
             if (module == null || string.IsNullOrWhiteSpace(module.UnitId))
                 return new SalesLineWriteResult(SalesLineWriteStatus.Invalid, "The item must have a sales unit configured.");
+            // D365 default order settings: a new line without a quantity takes the item's standard sales quantity.
+            if (input.Quantity <= 0m)
+                input.Quantity = await _dbContext.Context.Set<InventItemSalesSetup>().AsNoTracking()
+                    .Where(x => x.ItemDataAreaId == order.DataAreaId && x.ItemId == item.ItemId && x.InventDimId == string.Empty)
+                    .Select(x => x.StandardQty ?? 0m).FirstOrDefaultAsync(cancellationToken);
             var salesUnit = string.IsNullOrWhiteSpace(input.Unit) ? module.UnitId : input.Unit.Trim();
             var inventoryQuantity = await _units.ToInventoryQuantityAsync(item, salesUnit, input.Quantity, cancellationToken);
             if (inventoryQuantity == null)

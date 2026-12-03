@@ -13,6 +13,8 @@ export interface InventParametersRecord {
   countJournalNameId: string;
   reserveOnOrdered: boolean;
   mandatoryItemTaxGroup: boolean;
+  /** D365 LockCounting: items on an unposted counting journal are locked for other transactions. */
+  lockCounting: boolean;
 }
 
 export interface InventParametersLookup {

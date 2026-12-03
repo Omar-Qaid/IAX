@@ -16,4 +16,6 @@ public sealed class InventParameters : Entity<long>
     [StringLength(FieldLengths.JournalNameId)] public string CountJournalNameId { get; set; } = string.Empty;
     public NoYes ReserveOnOrdered { get; set; }
     public NoYes MandatoryItemTaxGroup { get; set; }
+    /// <summary>D365 LockCounting: items in an unposted counting journal are locked for other transactions.</summary>
+    public NoYes LockCounting { get; set; }
 }

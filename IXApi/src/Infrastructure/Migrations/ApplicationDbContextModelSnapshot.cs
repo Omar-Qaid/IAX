@@ -20415,6 +20415,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("LockCounting")
+                        .HasColumnType("int");
+
                     b.Property<string>("LossProfitJournalNameId")
                         .IsRequired()
                         .HasMaxLength(10)

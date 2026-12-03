@@ -41,6 +41,7 @@ namespace IAX.IXApi.Modules.Finance
             services.AddScoped<FluentValidation.IValidator<Foundation.Dimensions.AccountStructure.AccountStructureCreateDto>, Foundation.Dimensions.AccountStructure.Validation.AccountStructureCreateDtoValidator>();
             services.AddScoped<GeneralLedger.JournalEntry.ILedgerTrialBalanceService, GeneralLedger.JournalEntry.LedgerTrialBalanceService>();
             services.AddScoped<GeneralLedger.JournalEntry.ILedgerTransVoucherService, GeneralLedger.JournalEntry.LedgerTransVoucherService>();
+            services.AddScoped<GeneralLedger.JournalEntry.ITransactionOriginService, GeneralLedger.JournalEntry.TransactionOriginService>();
             services.AddScoped<GeneralLedger.LedgerParameters.ILedgerParametersService, GeneralLedger.LedgerParameters.LedgerParametersService>();
             services.AddScoped<GeneralLedger.LedgerJournalTable.ILedgerJournalTransService, GeneralLedger.LedgerJournalTable.LedgerJournalTransService>();
             services.AddScoped<GeneralLedger.LedgerJournalTable.ILedgerJournalNameService, GeneralLedger.LedgerJournalTable.LedgerJournalNameService>();
@@ -280,6 +281,7 @@ namespace IAX.IXApi.Modules.Finance
             services.AddScoped<Inventory.IInventoryMarkingService, Inventory.InventoryMarkingService>();
         services.AddScoped<Tax.ITaxSettlementService, Tax.TaxSettlementService>();
         services.AddScoped<Tax.ITaxReportService, Tax.TaxReportService>();
+        services.AddScoped<Tax.ITaxTransInquiryService, Tax.TaxTransInquiryService>();
             services.AddScoped<Inventory.IUnitOfMeasureService, Inventory.UnitOfMeasureService>();
             services.AddScoped<FluentValidation.IValidator<Inventory.UnitOfMeasureDto>, Inventory.UnitOfMeasureDtoValidator>();
             services.AddScoped<FluentValidation.IValidator<Inventory.UnitOfMeasureInputDto>, Inventory.UnitOfMeasureInputDtoValidator>();

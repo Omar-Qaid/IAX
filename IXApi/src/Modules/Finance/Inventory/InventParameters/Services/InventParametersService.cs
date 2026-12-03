@@ -166,10 +166,10 @@ public sealed class InventParametersService : BaseService<InventParametersEntity
         if (row.RecId == 0) Db.Add(row);
         row.DefaultUnitId = input.DefaultUnitId; row.MultiSiteDefaultInventSiteId = input.MultiSiteDefaultInventSiteId; row.MultiSiteDefaultInventLocationId = input.MultiSiteDefaultInventLocationId;
         row.MovementJournalNameId = input.MovementJournalNameId; row.LossProfitJournalNameId = input.LossProfitJournalNameId; row.TransferJournalNameId = input.TransferJournalNameId; row.CountJournalNameId = input.CountJournalNameId;
-        row.ReserveOnOrdered = input.ReserveOnOrdered ? NoYes.Yes : NoYes.No; row.MandatoryItemTaxGroup = input.MandatoryItemTaxGroup ? NoYes.Yes : NoYes.No;
+        row.ReserveOnOrdered = input.ReserveOnOrdered ? NoYes.Yes : NoYes.No; row.MandatoryItemTaxGroup = input.MandatoryItemTaxGroup ? NoYes.Yes : NoYes.No; row.LockCounting = input.LockCounting ? NoYes.Yes : NoYes.No;
         await _unitOfWork.CompleteAsync(ct); return (Map(row), null);
     }
-    private static InventParametersDto Map(InventParameters x) => new() { RecId = x.RecId, DefaultUnitId = x.DefaultUnitId, MultiSiteDefaultInventSiteId = x.MultiSiteDefaultInventSiteId, MultiSiteDefaultInventLocationId = x.MultiSiteDefaultInventLocationId, MovementJournalNameId = x.MovementJournalNameId, LossProfitJournalNameId = x.LossProfitJournalNameId, TransferJournalNameId = x.TransferJournalNameId, CountJournalNameId = x.CountJournalNameId, ReserveOnOrdered = x.ReserveOnOrdered == NoYes.Yes, MandatoryItemTaxGroup = x.MandatoryItemTaxGroup == NoYes.Yes };
+    private static InventParametersDto Map(InventParameters x) => new() { RecId = x.RecId, DefaultUnitId = x.DefaultUnitId, MultiSiteDefaultInventSiteId = x.MultiSiteDefaultInventSiteId, MultiSiteDefaultInventLocationId = x.MultiSiteDefaultInventLocationId, MovementJournalNameId = x.MovementJournalNameId, LossProfitJournalNameId = x.LossProfitJournalNameId, TransferJournalNameId = x.TransferJournalNameId, CountJournalNameId = x.CountJournalNameId, ReserveOnOrdered = x.ReserveOnOrdered == NoYes.Yes, MandatoryItemTaxGroup = x.MandatoryItemTaxGroup == NoYes.Yes, LockCounting = x.LockCounting == NoYes.Yes };
 
     private sealed class NullCurrentUserService(ICompanyExecutionContext company) : ICurrentUserService
     {

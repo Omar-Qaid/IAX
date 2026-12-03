@@ -120,7 +120,7 @@ public sealed partial class InventJournalPostingService : IInventJournalPostingS
             foreach (var line in lines)
             {
                 var lifecycleError = await ProductLifecyclePolicy.ValidateAsync(Db, companyId, line.ItemId,
-                    ProductLifecycleProcess.Inventory, ct);
+                    ProductLifecycleProcess.Inventory, ct, countingJournalId: line.JournalId);
                 if (lifecycleError is not null) throw new PostingValidationException(lifecycleError);
                 var item = await LoadReadyItemAsync(companyId, line.ItemId, ct);
                 var fromDim = await Db.Set<InventDim>().FirstOrDefaultAsync(x => x.DataAreaId == companyId && x.InventDimId == line.InventDimId, ct)

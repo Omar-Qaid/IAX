@@ -245,7 +245,7 @@ public sealed partial class InventJournalService : BaseService<InventJournalTabl
         if (!await Db.Set<ReleasedItem>().AnyAsync(x => x.DataAreaId == companyId && x.ItemId == itemId, ct))
             return ("The selected released product does not exist in the selected company.", null, null);
         var lifecycleError = await ProductLifecyclePolicy.ValidateAsync(Db, companyId, itemId,
-            ProductLifecycleProcess.Inventory, ct);
+            ProductLifecycleProcess.Inventory, ct, countingJournalId: header.JournalId);
         if (lifecycleError is not null) return (lifecycleError, null, null);
         var modelGroupId = await Db.Set<InventModelGroupItem>().AsNoTracking()
             .Where(x => x.ItemDataAreaId == companyId && x.ItemId == itemId)

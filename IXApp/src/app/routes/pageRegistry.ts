@@ -409,6 +409,33 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'TaxTrans',
+    path: ROUTE_PATHS.TAX.POSTED_SALES_TAX,
+    permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/tax/pages/TaxTransPage'),
+      (module) => module.TaxTransPage
+    ),
+  },
+  {
+    id: 'LedgerTransAccount',
+    path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_TRANS_ACCOUNT,
+    permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/voucher/pages/LedgerTransAccount'),
+      (module) => module.LedgerTransAccount
+    ),
+  },
+  {
+    id: 'LedgerTransBase',
+    path: ROUTE_PATHS.GENERAL_LEDGER.TRANSACTION_ORIGIN,
+    permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/voucher/pages/TransactionOrigin'),
+      (module) => module.TransactionOrigin
+    ),
+  },
+  {
     id: 'cust-invoice-journal',
     path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUST_INVOICE_JOURNAL,
     permission: PERMISSIONS.SALES_ORDER_VIEW,

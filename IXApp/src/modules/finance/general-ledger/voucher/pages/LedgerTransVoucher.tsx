@@ -13,6 +13,8 @@ import { ActionPaneButton } from '@shared/components/action-pane/ActionPaneButto
 import { ActionPaneMenu } from '@shared/components/action-pane/ActionPaneMenu';
 import { ListInfoValue } from '@patterns/simple-list/ListInfoValue';
 import type { ColumnDef } from '@shared/components/data-grid/types';
+import { GENERAL_LEDGER_ROUTE_PATHS } from '../../routes/generalLedgerRoutePaths';
+import { TAX_ROUTE_PATHS } from '../../../tax/routes/taxRoutePaths';
 import { ledgerTransVoucherApi, type LedgerTransVoucherRecord } from '../api/ledgerTransVoucherApi';
 
 type Row = LedgerTransVoucherRecord & { id: string };
@@ -117,7 +119,18 @@ export function LedgerTransVoucher(): React.ReactElement {
   const actionPane = (
     <>
       {unavailable('viewSubledgerJournal')}
-      {unavailable('transactionOrigin')}
+      <ActionPaneButton
+        label={t('ledgerTransVoucher.actions.transactionOrigin')}
+        disabled={!selected}
+        onClick={() =>
+          navigate(
+            GENERAL_LEDGER_ROUTE_PATHS.transactionOrigin(
+              selected?.voucher ?? '',
+              selected?.transDate
+            )
+          )
+        }
+      />
       <ActionPaneButton
         label={t('ledgerTransVoucher.actions.transactions')}
         disabled={!selected}
@@ -129,7 +142,15 @@ export function LedgerTransVoucher(): React.ReactElement {
       />
       {unavailable('auditTrail')}
       {menu('editVoucher', ['editZakatTransactions', 'editDimensions'])}
-      {unavailable('postedSalesTax')}
+      <ActionPaneButton
+        label={t('ledgerTransVoucher.actions.postedSalesTax')}
+        disabled={!selected}
+        onClick={() =>
+          navigate(
+            TAX_ROUTE_PATHS.postedSalesTax(selected?.voucher ?? '', selected?.transDate, reference)
+          )
+        }
+      />
       {unavailable('originalDocument')}
       {unavailable('accountingSourceExplorer')}
       {menu('reverseTransactions', ['reverse', 'reverseAndTrace'])}

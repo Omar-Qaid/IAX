@@ -93,6 +93,11 @@ export function InventParametersPage(): React.ReactElement {
             ),
             type: 'boolean',
           },
+          {
+            name: 'lockCounting',
+            label: t('inventParameters.fields.lockCounting', 'Lock items during counting'),
+            type: 'boolean',
+          },
         ],
       },
       {

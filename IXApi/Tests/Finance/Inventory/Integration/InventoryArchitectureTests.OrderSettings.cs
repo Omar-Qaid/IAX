@@ -82,4 +82,31 @@ public sealed partial class InventoryArchitectureTests
         var refused = await ItemOrderSiteDefaults.ResolveSalesAsync(db, "dat", "ITEM", "RUH", "", default);
         Assert.Contains("must be sold from site 'JED'", refused.Error);
     }
+
+    /// <summary>
+    /// D365 InventParameters.LockCounting: an item on an unposted counting journal is locked for
+    /// other transactions, but not for that counting journal; off, nothing is locked.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Lock_counting_blocks_other_transactions_for_a_counted_item(bool lockCounting)
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new InventoryContext(new DbContextOptionsBuilder<InventoryContext>().UseSqlite(connection).Options);
+        await db.Database.EnsureCreatedAsync();
+        db.AddRange(
+            new InventParameters { DataAreaId = "dat", LockCounting = lockCounting ? IAX.IXApi.Modules.Finance.Common.NoYes.Yes : IAX.IXApi.Modules.Finance.Common.NoYes.No },
+            new InventJournalTable { DataAreaId = "dat", JournalId = "CNT-1", JournalNameId = "COUNT",
+                JournalType = IAX.IXApi.Modules.Finance.Common.InventJournalType.Counting },
+            new InventJournalTrans { DataAreaId = "dat", JournalId = "CNT-1", ItemId = "ITEM" });
+        await db.SaveChangesAsync();
+
+        var sales = await ProductLifecyclePolicy.ValidateAsync(db, "dat", "ITEM", ProductLifecycleProcess.Sales, default);
+        if (lockCounting) Assert.Contains("locked by counting journal CNT-1", sales);
+        else Assert.Null(sales);
+        Assert.Null(await ProductLifecyclePolicy.ValidateAsync(db, "dat", "ITEM", ProductLifecycleProcess.Inventory, default, countingJournalId: "CNT-1"));
+        Assert.Null(await ProductLifecyclePolicy.ValidateAsync(db, "dat", "OTHER", ProductLifecycleProcess.Sales, default));
+    }
 }

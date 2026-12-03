@@ -12,6 +12,7 @@ public sealed class InventParametersDto
     public string CountJournalNameId { get; set; } = string.Empty;
     public bool ReserveOnOrdered { get; set; }
     public bool MandatoryItemTaxGroup { get; set; }
+    public bool LockCounting { get; set; }
 }
 
 public sealed class InventParametersLookupsDto

@@ -80,6 +80,12 @@ Review date: 2026-12-02.
 |---|---|---|
 | `Stopped` (default row) | ✅ | `ProductLifecyclePolicy.ValidateAsync` refuses a stopped item for that process (sales lines, packing slip, picking, inventory journals, transfer orders, purchase lines). A site-specific row does not stop the item. |
 | `InventDimIdDefault` (sales default site / warehouse) | ✅ (2026-12-02) | Sales line site: the line, then the order header (D365 copies the header site to lines), then the item's sales default; the default warehouse applies when the site is the default one. Purchase / inventory defaults are not applied (AP deferred). |
-| `LowestQty`, `HighestQty`, `MultipleQty` (sales) | ✅ (2026-12-02) | As D365 documents, a sales line quantity outside minimum / maximum / multiple **warns** (returned as the save message and shown on the sales lines grid); the line is still saved. `StandardQty` as the default line quantity is not applied yet. |
+| `LowestQty`, `HighestQty`, `MultipleQty` (sales) | ✅ (2026-12-02) | As D365 documents, a sales line quantity outside minimum / maximum / multiple **warns** (returned as the save message and shown on the sales lines grid); the line is still saved. `StandardQty` is the default quantity of a new sales line entered without one (2026-12-03). |
 | `MandatoryInventSite`, `MandatoryInventLocation` (sales) | ✅ (2026-12-02) | A sales line on another site / warehouse is refused. Editable on the released product (sales defaults). Site-specific order settings rows and `Override` are not implemented. |
 | `LeadTime`, `CalendarDays`, ATP fields | 🔒 | Delivery date control / ATP — out of basic scope. |
+
+## Inventory parameters — counting lock (2026-12-03)
+
+| Field | Status | Note |
+|---|---|---|
+| `InventParameters.LockCounting` | ✅ | Added (D365 field). Yes: an item on an unposted counting journal is refused by every other sales, purchase, inventory journal and transfer transaction (`ProductLifecyclePolicy`); the counting journal itself is excepted. Editable on the inventory parameters page. |

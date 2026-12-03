@@ -1,11 +1,13 @@
 import React from 'react';
 import FunctionsIcon from '@mui/icons-material/Functions';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { ListDetailsTreePage } from '@patterns/list-details-tree';
 import type { ListDetailsTreePageConfig } from '@patterns/list-details-tree';
 import type { DetailValue, DetailValues } from '@patterns/list-details/types';
+import { GENERAL_LEDGER_ROUTE_PATHS } from '../../routes/generalLedgerRoutePaths';
 import { mainAccountApi, type MainAccountRecord } from '../api/mainAccountApi';
 
 const text = (value: DetailValue | undefined) => String(value ?? '');
@@ -27,6 +29,7 @@ export function MainAccountDetails(): React.ReactElement {
 function MainAccountDetailsContent({ company }: { company: string }): React.ReactElement {
   const { t } = useAppTranslation();
   const label = (key: string) => t(`mainAccount.${key}`);
+  const navigate = useNavigate();
   const [selected, setSelected] = React.useState<MainAccountRecord | null>(null);
   // The form is titled by the chart of accounts the selected account belongs to.
   const charts = useQuery({
@@ -386,7 +389,13 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
         menuLabel: label('commands.newFromTemplate'),
         label: label('commands.removeTemplate'),
       },
-      { id: 'transactions', label: label('commands.transactions'), requiresSelection: true },
+      {
+        id: 'transactions',
+        label: label('commands.transactions'),
+        requiresSelection: true,
+        onClick: (record) =>
+          record && navigate(GENERAL_LEDGER_ROUTE_PATHS.ledgerTransAccount(record.mainAccountId)),
+      },
       { id: 'accounting-source-explorer', label: label('commands.accountingSourceExplorer') },
       { id: 'name-translations', label: label('commands.nameTranslations') },
       { id: 'account-statement', label: label('commands.accountStatement') },

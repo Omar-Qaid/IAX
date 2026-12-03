@@ -20,6 +20,7 @@ export interface LedgerTransVoucherRecord {
 
 export interface LedgerTransVoucherQuery {
   voucher?: string | null;
+  mainAccount?: string | null;
   fromDate?: string | null;
   toDate?: string | null;
 }
@@ -34,6 +35,7 @@ export const ledgerTransVoucherApi = {
       {
         params: {
           voucher: query.voucher || undefined,
+          mainAccount: query.mainAccount || undefined,
           fromDate: query.fromDate || undefined,
           toDate: query.toDate || undefined,
         },
@@ -42,6 +44,38 @@ export const ledgerTransVoucherApi = {
     );
     if (!data.success || !data.data)
       throw new ApiError(data.message || 'Unable to load voucher transactions.', 500);
+    return data.data;
+  },
+};
+
+/** One line of Transaction origin: a ledger, sales tax, customer or vendor transaction of a voucher. */
+export interface TransactionOriginRecord {
+  id: string;
+  accountType: 'Ledger' | 'SalesTax' | 'Customer' | 'Vendor';
+  voucher: string;
+  transDate: string;
+  account: string;
+  name: string;
+  description: string;
+  currencyCode: string;
+  amountCur: number;
+  amountMst: number;
+  amountReporting: number;
+  table: string;
+}
+
+export const transactionOriginApi = {
+  async load(
+    voucher: string,
+    transDate?: string | null,
+    signal?: AbortSignal
+  ): Promise<TransactionOriginRecord[]> {
+    const { data } = await apiClient.get<ApiResponse<TransactionOriginRecord[]>>(
+      '/v1/LedgerTransVoucher/origin',
+      { params: { voucher, transDate: transDate || undefined }, signal }
+    );
+    if (!data.success || !data.data)
+      throw new ApiError(data.message || 'Unable to load the transaction origin.', 500);
     return data.data;
   },
 };

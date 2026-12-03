@@ -2,6 +2,17 @@
 export const GENERAL_LEDGER_ROUTE_PATHS = {
   MAIN_ACCOUNTS: '/general-ledger/main-accounts',
   VOUCHER_TRANSACTIONS: '/general-ledger/LedgerTransVoucher',
+  /** D365 LedgerTransAccount: posted transactions of one main account. */
+  LEDGER_TRANS_ACCOUNT: '/general-ledger/LedgerTransAccount',
+  ledgerTransAccount: (mainAccount: string) =>
+    `/general-ledger/LedgerTransAccount?mainAccount=${encodeURIComponent(mainAccount)}`,
+  /** D365 Transaction origin (LedgerTransBase): everything one voucher posted. */
+  TRANSACTION_ORIGIN: '/general-ledger/LedgerTransBase',
+  transactionOrigin: (voucher: string, transDate?: string | null) => {
+    const params = new URLSearchParams({ voucher });
+    if (transDate) params.set('transDate', transDate.slice(0, 10));
+    return `/general-ledger/LedgerTransBase?${params.toString()}`;
+  },
   /** D365 Journal names setup (LedgerJournalName). */
   LEDGER_JOURNAL_SETUP: '/general-ledger/LedgerJournalSetup',
   /** D365 General ledger parameters (LedgerParameters). */

@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../routes/accountsReceivableRoutePaths';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../../general-ledger/routes/generalLedgerRoutePaths';
+import { TAX_ROUTE_PATHS } from '../../../tax/routes/taxRoutePaths';
 import { useAuth } from '@core/auth/useAuth';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
@@ -233,8 +234,16 @@ export function CustInvoiceJournal(): React.ReactElement {
       <ActionPaneButton label={action('charges')} disabled tooltip={t('common.notAvailableYet')} />
       <ActionPaneButton
         label={action('postedSalesTax')}
-        disabled
-        tooltip={t('common.notAvailableYet')}
+        disabled={!selected?.ledgerVoucher}
+        onClick={() =>
+          navigate(
+            TAX_ROUTE_PATHS.postedSalesTax(
+              selected?.ledgerVoucher ?? '',
+              selected?.invoiceDate,
+              selected ? `${selected.invoiceId} : ${selected.invoiceAccount}` : null
+            )
+          )
+        }
       />
       <ActionPaneRibbonTrigger
         id="cust-invoice-journal-invoice"

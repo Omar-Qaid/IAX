@@ -16,7 +16,7 @@ public static class ProductLifecyclePolicy
     /// <c>Stopped</c> flag for that process must be No.
     /// </summary>
     public static async Task<string?> ValidateAsync(DbContext db, string companyId, string itemId,
-        ProductLifecycleProcess process, CancellationToken ct)
+        ProductLifecycleProcess process, CancellationToken ct, string? countingJournalId = null)
     {
         if (db.Model.FindEntityType(typeof(ReleasedItem)) is null) return null;
         var stateId = await db.Set<ReleasedItem>().AsNoTracking()
@@ -35,9 +35,31 @@ public static class ProductLifecyclePolicy
             };
             if (blocked) return $"Product status '{stateId}' blocks {process.ToString().ToLowerInvariant()} transactions.";
         }
-        return await StoppedAsync(db, companyId, itemId, process, ct)
-            ? $"Item '{itemId}' is stopped for {process.ToString().ToLowerInvariant()} in its default order settings."
-            : null;
+        if (await StoppedAsync(db, companyId, itemId, process, ct))
+            return $"Item '{itemId}' is stopped for {process.ToString().ToLowerInvariant()} in its default order settings.";
+        return await CountingLockAsync(db, companyId, itemId, countingJournalId, ct);
+    }
+
+    /// <summary>
+    /// D365 InventParameters.LockCounting: while an item is on an unposted counting journal, no other
+    /// inventory transaction may change it. The counting journal itself is excepted.
+    /// </summary>
+    private static async Task<string?> CountingLockAsync(DbContext db, string companyId, string itemId, string? countingJournalId, CancellationToken ct)
+    {
+        if (db.Model.FindEntityType(typeof(IAX.IXApi.Modules.Finance.Entities.InventParameters)) is null
+            || db.Model.FindEntityType(typeof(InventJournalTable)) is null) return null;
+        var locking = await db.Set<IAX.IXApi.Modules.Finance.Entities.InventParameters>().AsNoTracking()
+            .AnyAsync(x => x.DataAreaId == companyId && x.LockCounting == NoYes.Yes, ct);
+        if (!locking) return null;
+        var journal = await (from header in db.Set<InventJournalTable>().AsNoTracking()
+                             join line in db.Set<InventJournalTrans>().AsNoTracking()
+                                 on new { header.DataAreaId, header.JournalId } equals new { line.DataAreaId, line.JournalId }
+                             where header.DataAreaId == companyId && header.JournalType == InventJournalType.Counting
+                                 && header.Posted == NoYes.No && line.ItemId == itemId
+                                 && (countingJournalId == null || header.JournalId != countingJournalId)
+                             select header.JournalId).FirstOrDefaultAsync(ct);
+        return journal is null ? null
+            : $"Item '{itemId}' is locked by counting journal {journal} (inventory parameters lock items during counting).";
     }
 
     /// <summary>D365 InventItemSalesSetup / InventItemPurchSetup / InventItemInventSetup.Stopped (default row).</summary>
