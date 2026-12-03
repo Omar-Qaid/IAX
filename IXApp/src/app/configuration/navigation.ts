@@ -219,6 +219,7 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             permission: PERMISSIONS.PAYMENT_TERM_VIEW,
           },
           { label: 'nav.cashDiscounts', path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CASH_DISCOUNTS, permission: PERMISSIONS.PAYMENT_TERM_VIEW },
+          { label: 'nav.paymentSchedules', path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.PAYMENT_SCHEDULES, permission: PERMISSIONS.PAYMENT_SCHEDULE_VIEW },
           {
             label: 'nav.tradeAgreementJournals',
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.TRADE_AGREEMENT_JOURNALS,
@@ -375,6 +376,7 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_PAYMENT_METHODS,
             permission: PERMISSIONS.VENDOR_PAYMENT_METHOD_VIEW,
           },
+          { label: 'nav.vendorParameters', path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_PARAMETERS, permission: PERMISSIONS.VENDOR_PARAMETERS_VIEW },
         ],
       },
       {

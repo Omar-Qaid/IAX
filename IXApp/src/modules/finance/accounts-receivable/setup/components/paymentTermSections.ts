@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { DetailSectionConfig, DetailValues } from '@patterns/list-details/types';
+import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../routes/accountsReceivableRoutePaths';
 
 /** Only fields present in PaymTermDto; the reference's default-terms switch has no contract. */
 export const paymentTermBooleanFields = [
@@ -72,7 +73,7 @@ export function paymentTermSections(t: TFunction): DetailSectionConfig[] {
         {
           id: 'schedule',
           fields: [
-            { name: 'paymSched', label: label('paymentSchedule'), type: 'text', width: 134 },
+            { name: 'paymSched', label: label('paymentSchedule'), type: 'text', width: 134, masterRoute: ACCOUNTS_RECEIVABLE_ROUTE_PATHS.PAYMENT_SCHEDULES },
             // There is no PaymDay master endpoint; preserve the existing value without inventing a lookup.
             {
               name: 'paymDayId',

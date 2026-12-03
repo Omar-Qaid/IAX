@@ -142,6 +142,8 @@ export interface ListDetailsCommand<T extends ListDetailRecord = ListDetailRecor
 
 export interface ListDetailsHeaderField<T> extends Omit<DetailFieldConfig, 'name'> {
   id: string;
+  /** Protect persisted natural keys while allowing entry on new records. */
+  disabledWhen?: (record: T) => boolean;
   getValue: (record: T) => DetailValue;
   /** Optional read-only text; editing always uses getValue and setValue. */
   getDisplayValue?: (record: T) => DetailValue;

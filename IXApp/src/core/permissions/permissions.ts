@@ -1,4 +1,10 @@
 export const PERMISSIONS = {
+  VENDOR_PARAMETERS_VIEW: 'AccountsPayable.VendParameters.View',
+  VENDOR_PARAMETERS_EDIT: 'AccountsPayable.VendParameters.Edit',
+  PAYMENT_SCHEDULE_VIEW: 'AccountsReceivable.PaymSched.View',
+  PAYMENT_SCHEDULE_CREATE: 'AccountsReceivable.PaymSched.Create',
+  PAYMENT_SCHEDULE_EDIT: 'AccountsReceivable.PaymSched.Edit',
+  PAYMENT_SCHEDULE_DELETE: 'AccountsReceivable.PaymSched.Delete',
   CUSTOMER_PARAMETERS_VIEW: 'AccountsReceivable.CustParameters.View',
   CUSTOMER_PARAMETERS_EDIT: 'AccountsReceivable.CustParameters.Edit',
   LEDGER_JOURNAL_VIEW: 'GeneralLedger.Journals.View',

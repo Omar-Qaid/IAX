@@ -22,6 +22,13 @@ const lazyPage = <TModule extends object>(
 ) => lazy(async () => ({ default: select(await importer()) }));
 
 export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
+  { id: 'VendParametersPage', path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_PARAMETERS, permission: PERMISSIONS.VENDOR_PARAMETERS_VIEW,
+    component: lazyPage(() => import('@modules/finance/accounts-payable/parameters/pages/VendParametersPage'), (module) => module.VendParametersPage) },
+  {
+    id: 'PaymentSchedulePage', path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.PAYMENT_SCHEDULES,
+    permission: PERMISSIONS.PAYMENT_SCHEDULE_VIEW,
+    component: lazyPage(() => import('@modules/finance/accounts-receivable/setup/pages/PaymentSchedulePage'), (module) => module.PaymentSchedulePage),
+  },
   {
     id: 'CashDiscountPage', path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CASH_DISCOUNTS,
     permission: PERMISSIONS.PAYMENT_TERM_VIEW,

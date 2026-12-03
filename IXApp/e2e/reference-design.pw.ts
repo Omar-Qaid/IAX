@@ -38,6 +38,8 @@ const methods = ['Cash', 'Check', 'SPAN', 'Transfer'].map((code, index) => ({
   recVersion: 1,
 }));
 const cases = [
+  { image: 'CashDisc', path: '/accounts-receivable/cash-discounts', title: 'Cash discounts', width: 1874, height: 839 },
+  { image: 'PaymSched', path: '/accounts-receivable/payment-schedules', title: 'Payment schedules', width: 1877, height: 839 },
   {
     image: 'PaymTerm',
     path: '/accounts-receivable/customer-payment-terms',
@@ -94,7 +96,7 @@ for (const reference of cases) {
     });
     await page.goto(reference.path);
     await expect(page.locator('main h1').first()).toBeVisible({ timeout: 60_000 });
-    if (reference.image !== 'CustParameters')
+    if (reference.image === 'PaymTerm' || reference.image === 'CustPaymMode')
       await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeEnabled();
     const main = page.locator('main');
     const bounds = await main.boundingBox();

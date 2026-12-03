@@ -1046,10 +1046,11 @@ function RecordHeader<T>({
           const value = editing
             ? field.getValue(record)
             : (field.getDisplayValue?.(record) ?? field.getValue(record));
-          const editable = editing && !field.disabled && field.type !== 'display';
+          const fieldDisabled = field.disabled || field.disabledWhen?.(record);
+          const editable = editing && !fieldDisabled && field.type !== 'display';
           const editField =
             !editing &&
-            !field.disabled &&
+            !fieldDisabled &&
             field.type !== 'display' &&
             (!canEditField || canEditField(field.id)) &&
             onFieldEdit
@@ -1078,7 +1079,7 @@ function RecordHeader<T>({
                   value={value ? yesLabel : noLabel}
                   label={field.label}
                   onEdit={editField}
-                  disabled={field.disabled}
+                  disabled={fieldDisabled}
                 />
               ) : field.type === 'boolean' ? (
                 <Box
@@ -1087,6 +1088,7 @@ function RecordHeader<T>({
                   <Switch
                     size="small"
                     checked={Boolean(value)}
+                    slotProps={{ input: { 'aria-label': field.label } }}
                     disabled={!editable}
                     onChange={(_, checked) => onChange(field.id, checked)}
                   />
@@ -1097,6 +1099,7 @@ function RecordHeader<T>({
               ) : editable && field.type === 'select' ? (
                 <TextField
                   select
+                  slotProps={{ select: { SelectDisplayProps: { 'aria-label': field.label } } }}
                   value={value}
                   onChange={(event) => onChange(field.id, event.target.value)}
                   sx={headerEditFieldSx}
@@ -1131,7 +1134,7 @@ function RecordHeader<T>({
                   numeric={field.type === 'number'}
                   label={field.label}
                   lookup={field.type === 'select' || Boolean(field.linkStyle)}
-                  disabled={field.disabled}
+                  disabled={fieldDisabled}
                   onEdit={editField}
                 />
               )}
