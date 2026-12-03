@@ -379,7 +379,9 @@ export function ListDetailsLayout({
         />
       )}
       {listPaneVisible && !listResizable && (
-        <Box sx={{ width: LIST_DETAILS_PANE_GAP, flexShrink: 0, display: { xs: 'none', md: 'block' } }} />
+        <Box
+          sx={{ width: LIST_DETAILS_PANE_GAP, flexShrink: 0, display: { xs: 'none', md: 'block' } }}
+        />
       )}
       <Box
         sx={{
@@ -495,361 +497,392 @@ export function ListDetailsLayout({
                     onTabChange={section.onTabChange}
                   >
                     {(activeTabId) => (
-                    <Box
-                      sx={{
-                        display: 'grid',
-                        gridTemplateColumns: {
-                          xs: 'minmax(0, 1fr)',
-                          sm: 'repeat(2, minmax(0, 1fr))',
-                          lg: 'repeat(auto-fit, minmax(180px, 1fr))',
-                          xl:
-                            section.gridTemplateColumns ??
-                            `repeat(${section.columns ?? Math.min(5, section.groups?.length ?? 1)}, minmax(120px,1fr))`,
-                        },
-                        justifyContent: section.gridTemplateColumns ? 'start' : 'space-between',
-                        columnGap: section.columnGap ?? 3,
-                        rowGap: 1,
-                      }}
-                    >
-                      {(section.groups ?? [])
-                        .filter((group) => !group.tab || group.tab === activeTabId)
-                        .map((group) => (
-                        <Box
-                          key={group.id}
-                          role={group.title ? 'group' : undefined}
-                          aria-label={group.title || undefined}
-                          sx={{
-                            minWidth: 0,
-                            maxWidth: '100%',
-                            width: { xs: '100%', xl: group.width },
-                            gridColumn: { xs: 'auto', xl: group.column },
-                          }}
-                        >
-                          {(group.title || section.groups?.some((candidate) => candidate.title)) && (
-                            <Typography
-                              aria-hidden={!group.title}
+                      <Box
+                        sx={{
+                          display: 'grid',
+                          gridTemplateColumns: {
+                            xs: 'minmax(0, 1fr)',
+                            sm: 'repeat(2, minmax(0, 1fr))',
+                            lg: 'repeat(auto-fit, minmax(180px, 1fr))',
+                            xl:
+                              section.gridTemplateColumns ??
+                              `repeat(${section.columns ?? Math.min(5, section.groups?.length ?? 1)}, minmax(120px,1fr))`,
+                          },
+                          justifyContent: section.gridTemplateColumns ? 'start' : 'space-between',
+                          columnGap: section.columnGap ?? 3,
+                          rowGap: 1,
+                        }}
+                      >
+                        {(section.groups ?? [])
+                          .filter((group) => !group.tab || group.tab === activeTabId)
+                          .map((group) => (
+                            <Box
+                              key={group.id}
+                              role={group.title ? 'group' : undefined}
+                              aria-label={group.title || undefined}
                               sx={{
-                                mb: 1.25,
-                                fontSize: d365.labelFontSize,
-                                fontWeight: 700,
-                                lineHeight: 1.5,
-                                textTransform: 'uppercase',
-                                visibility: group.title ? 'visible' : 'hidden',
+                                minWidth: 0,
+                                maxWidth: '100%',
+                                width: { xs: '100%', xl: group.width },
+                                gridColumn: { xs: 'auto', xl: group.column },
                               }}
                             >
-                              {group.title || '\u00a0'}
-                            </Typography>
-                          )}
-                          <Box
-                            sx={{
-                              display: 'grid',
-                              gridTemplateColumns: group.columns
-                                ? {
-                                    xs: 'minmax(0, 1fr)',
-                                    sm: `repeat(${Math.min(2, group.columns)}, minmax(0, 1fr))`,
-                                    lg: `repeat(${group.columns}, minmax(0, 1fr))`,
-                                  }
-                                : '1fr',
-                              columnGap: 2,
-                              rowGap: '10px',
-                            }}
-                          >
-                            {group.fields.map((field) => {
-                              const value = values[field.name];
-                              // A section can own its edit state (document pages with their own Save/Cancel).
-                              const fieldEditing = section.editing ?? editing;
-                              const editable =
-                                fieldEditing && !field.disabled && field.type !== 'display';
-                              const sectionTitle =
-                                field.sectionTitle ??
-                                (legalEntity && field.name === 'timeZone' ? 'TIME ZONE' : undefined);
-                              const fieldLabel =
-                                legalEntity && field.name === 'timeZone' ? 'Time zone' : field.label;
-                              const editField =
-                                !fieldEditing &&
-                                !field.disabled &&
-                                field.type !== 'display' &&
-                                (!canEditField || canEditField(field.name)) &&
-                                onFieldEdit
-                                  ? () => onFieldEdit(field.name)
-                                  : undefined;
-                              return (
-                                <Box
-                                  key={field.name}
+                              {(group.title ||
+                                section.groups?.some((candidate) => candidate.title)) && (
+                                <Typography
+                                  aria-hidden={!group.title}
                                   sx={{
-                                    minWidth: 0,
-                                    maxWidth: '100%',
-                                    width: { xs: '100%', lg: field.width ?? '100%' },
-                                    gridColumn: { xs: 'auto', lg: field.column },
-                                    gridRow: { xs: 'auto', lg: field.row },
+                                    mb: 1.25,
+                                    fontSize: d365.labelFontSize,
+                                    fontWeight: 700,
+                                    lineHeight: 1.5,
+                                    textTransform: 'uppercase',
+                                    visibility: group.title ? 'visible' : 'hidden',
                                   }}
                                 >
-                                  {sectionTitle && (
-                                    <Typography
+                                  {group.title || '\u00a0'}
+                                </Typography>
+                              )}
+                              <Box
+                                sx={{
+                                  display: 'grid',
+                                  gridTemplateColumns: group.columns
+                                    ? {
+                                        xs: 'minmax(0, 1fr)',
+                                        sm: `repeat(${Math.min(2, group.columns)}, minmax(0, 1fr))`,
+                                        lg: `repeat(${group.columns}, minmax(0, 1fr))`,
+                                      }
+                                    : '1fr',
+                                  columnGap: 2,
+                                  rowGap: '10px',
+                                }}
+                              >
+                                {group.fields.map((field) => {
+                                  const value = values[field.name];
+                                  // A section can own its edit state (document pages with their own Save/Cancel).
+                                  const fieldEditing = section.editing ?? editing;
+                                  const editable =
+                                    fieldEditing && !field.disabled && field.type !== 'display';
+                                  const sectionTitle =
+                                    field.sectionTitle ??
+                                    (legalEntity && field.name === 'timeZone'
+                                      ? 'TIME ZONE'
+                                      : undefined);
+                                  const fieldLabel =
+                                    legalEntity && field.name === 'timeZone'
+                                      ? 'Time zone'
+                                      : field.label;
+                                  const editField =
+                                    !fieldEditing &&
+                                    !field.disabled &&
+                                    field.type !== 'display' &&
+                                    (!canEditField || canEditField(field.name)) &&
+                                    onFieldEdit
+                                      ? () => onFieldEdit(field.name)
+                                      : undefined;
+                                  return (
+                                    <Box
+                                      key={field.name}
                                       sx={{
-                                        mt: '10px',
-                                        mb: '8px',
-                                        fontFamily: d365.fontFamily,
-                                        fontSize: 12,
-                                        lineHeight: 1.2,
-                                        fontWeight: 700,
-                                        textTransform: 'uppercase',
-                                        color: 'text.primary',
+                                        minWidth: 0,
+                                        maxWidth: '100%',
+                                        width: { xs: '100%', lg: field.width ?? '100%' },
+                                        gridColumn: { xs: 'auto', lg: field.column },
+                                        gridRow: { xs: 'auto', lg: field.row },
                                       }}
                                     >
-                                      {sectionTitle}
-                                    </Typography>
-                                  )}
-                                  {(!field.renderOwnLabel ||
-                                    (!fieldEditing && field.render && field.type === 'select')) && (
-                                    <DocumentFieldLabel
-                                      title={fieldLabel}
-                                      lookup={Boolean(
-                                        field.masterRoute ||
-                                        field.previewEntity ||
-                                        field.type === 'select'
-                                      )}
-                                    >
-                                      {/* Open details on master fields in view mode only (D365). */}
-                                      {(field.type === 'select' || field.masterRoute) &&
-                                      !fieldEditing ? (
-                                        <LookupNavigationLabel
-                                          label={fieldLabel}
-                                          masterRoute={field.masterRoute}
-                                        />
-                                      ) : (
-                                        fieldLabel
-                                      )}
-                                    </DocumentFieldLabel>
-                                  )}
-                                  {/* D365 record preview for master-data fields (resolved by masterRoute). */}
-                                  <RecordPreview
-                                    masterRoute={field.masterRoute}
-                                    entity={field.previewEntity}
-                                    recordKey={
-                                      typeof value === 'string' || typeof value === 'number'
-                                        ? value
-                                        : null
-                                    }
-                                    option={(() => {
-                                      const match = field.options?.find(
-                                        (option) => option.value === String(value ?? '')
-                                      );
-                                      return match
-                                        ? { code: String(match.value), name: String(match.label) }
-                                        : null;
-                                    })()}
-                                  >
-                                    {!fieldEditing && field.render && field.type === 'select' ? (
-                                      <EditableViewField
-                                        value={
-                                          field.formatValue?.(value) ??
-                                          field.options?.find(
-                                            (option) => option.value === String(value)
-                                          )?.label ??
-                                          String(value ?? '')
-                                        }
-                                        lookup
-                                        label={fieldLabel}
-                                        onEdit={editField}
-                                        disabled={field.disabled}
-                                      />
-                                    ) : field.render ? (
-                                      <FieldPresentationProvider
-                                        viewMode={!fieldEditing}
-                                        masterRoute={field.masterRoute}
-                                      >
-                                        <Box
+                                      {sectionTitle && (
+                                        <Typography
                                           sx={{
-                                            position: 'relative',
-                                            '&:hover .field-edit-action, &:focus-within .field-edit-action':
-                                              { opacity: 1 },
+                                            mt: '10px',
+                                            mb: '8px',
+                                            fontFamily: d365.fontFamily,
+                                            fontSize: 12,
+                                            lineHeight: 1.2,
+                                            fontWeight: 700,
+                                            textTransform: 'uppercase',
+                                            color: 'text.primary',
                                           }}
                                         >
-                                          {field.render({
-                                            value,
-                                            editing: fieldEditing,
-                                            disabled: !editable,
-                                            onChange: (nextValue) => onChange(field.name, nextValue),
-                                          })}
-                                          {editField && (
-                                            <IconButton
-                                              className="field-edit-action"
-                                              size="small"
-                                              aria-label={`Edit ${fieldLabel}`}
-                                              onClick={editField}
-                                              sx={{
-                                                position: 'absolute',
-                                                insetInlineEnd: 0,
-                                                bottom: 0,
-                                                opacity: 0,
-                                                color: 'primary.main',
-                                                p: 0.25,
-                                              }}
-                                            >
-                                              <EditOutlinedIcon sx={{ fontSize: 13 }} />
-                                            </IconButton>
+                                          {sectionTitle}
+                                        </Typography>
+                                      )}
+                                      {(!field.renderOwnLabel ||
+                                        (!fieldEditing &&
+                                          field.render &&
+                                          field.type === 'select')) && (
+                                        <DocumentFieldLabel
+                                          title={fieldLabel}
+                                          lookup={Boolean(
+                                            field.masterRoute ||
+                                            field.previewEntity ||
+                                            field.type === 'select'
                                           )}
-                                        </Box>
-                                      </FieldPresentationProvider>
-                                    ) : field.type === 'boolean' ? (
-                                        <Box
-                                          sx={{
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            height: d365.fieldControlHeight,
-                                            '& .field-edit-action': { opacity: 0 },
-                                            '&:hover .field-edit-action, &:focus-within .field-edit-action': { opacity: 1 },
-                                          }}
                                         >
-                                          {field.booleanVariant === 'checkbox' ? (
-                                            <Checkbox
-                                              size="small"
-                                              checked={Boolean(value)}
-                                              slotProps={{ input: { 'aria-label': fieldLabel } }}
-                                              disabled={!editable}
-                                              onChange={(_, checked) =>
-                                                onChange(field.name, checked)
-                                              }
-                                              sx={{ p: 0, marginInlineEnd: '6px' }}
+                                          {/* Open details on master fields in view mode only (D365). */}
+                                          {(field.type === 'select' || field.masterRoute) &&
+                                          !fieldEditing ? (
+                                            <LookupNavigationLabel
+                                              label={fieldLabel}
+                                              masterRoute={field.masterRoute}
                                             />
                                           ) : (
-                                            <Switch
-                                              size="small"
-                                              checked={Boolean(value)}
-                                              slotProps={{ input: { 'aria-label': fieldLabel } }}
-                                              disabled={!editable}
-                                              onChange={(_, checked) =>
-                                                onChange(field.name, checked)
-                                              }
-                                              sx={legalEntity ? legalEntitySwitchSx : d365SwitchSx}
-                                            />
+                                            fieldLabel
                                           )}
-                                          <Typography
+                                        </DocumentFieldLabel>
+                                      )}
+                                      {/* D365 record preview for master-data fields (resolved by masterRoute). */}
+                                      <RecordPreview
+                                        masterRoute={field.masterRoute}
+                                        entity={field.previewEntity}
+                                        recordKey={
+                                          typeof value === 'string' || typeof value === 'number'
+                                            ? value
+                                            : null
+                                        }
+                                        option={(() => {
+                                          const match = field.options?.find(
+                                            (option) => option.value === String(value ?? '')
+                                          );
+                                          return match
+                                            ? {
+                                                code: String(match.value),
+                                                name: String(match.label),
+                                              }
+                                            : null;
+                                        })()}
+                                      >
+                                        {!fieldEditing &&
+                                        field.render &&
+                                        field.type === 'select' ? (
+                                          <EditableViewField
+                                            value={
+                                              field.formatValue?.(value) ??
+                                              field.options?.find(
+                                                (option) => option.value === String(value)
+                                              )?.label ??
+                                              String(value ?? '')
+                                            }
+                                            lookup
+                                            label={fieldLabel}
+                                            onEdit={editField}
+                                            disabled={field.disabled}
+                                          />
+                                        ) : field.render ? (
+                                          <FieldPresentationProvider
+                                            viewMode={!fieldEditing}
+                                            masterRoute={field.masterRoute}
+                                          >
+                                            <Box
+                                              sx={{
+                                                position: 'relative',
+                                                '&:hover .field-edit-action, &:focus-within .field-edit-action':
+                                                  { opacity: 1 },
+                                              }}
+                                            >
+                                              {field.render({
+                                                value,
+                                                editing: fieldEditing,
+                                                disabled: !editable,
+                                                onChange: (nextValue) =>
+                                                  onChange(field.name, nextValue),
+                                              })}
+                                              {editField && (
+                                                <IconButton
+                                                  className="field-edit-action"
+                                                  size="small"
+                                                  aria-label={`Edit ${fieldLabel}`}
+                                                  onClick={editField}
+                                                  sx={{
+                                                    position: 'absolute',
+                                                    insetInlineEnd: 0,
+                                                    bottom: 0,
+                                                    opacity: 0,
+                                                    color: 'primary.main',
+                                                    p: 0.25,
+                                                  }}
+                                                >
+                                                  <EditOutlinedIcon sx={{ fontSize: 13 }} />
+                                                </IconButton>
+                                              )}
+                                            </Box>
+                                          </FieldPresentationProvider>
+                                        ) : field.type === 'boolean' ? (
+                                          <Box
                                             sx={{
-                                              marginInlineStart: legalEntity ? '6px' : 0,
-                                              fontFamily: d365.fontFamily,
-                                              fontSize: d365.fontSize,
+                                              display: 'flex',
+                                              alignItems: 'center',
+                                              height: d365.fieldControlHeight,
+                                              '& .field-edit-action': { opacity: 0 },
+                                              '&:hover .field-edit-action, &:focus-within .field-edit-action':
+                                                { opacity: 1 },
                                             }}
                                           >
-                                            {value ? yesLabel : noLabel}
-                                          </Typography>
-                                          {editField && <IconButton className="field-edit-action" size="small" aria-label={`Edit ${fieldLabel}`} onClick={editField} sx={{ p: 0.25, color: 'primary.main' }}><EditOutlinedIcon sx={{ fontSize: 13 }} /></IconButton>}
-                                        </Box>
-                                    ) : editable && field.type === 'select' ? (
-                                      <Box sx={legalEntity ? legalEntityFieldSx : editFieldSx}>
-                                        <LookupField
-                                          name={field.name}
-                                          label={fieldLabel}
-                                          externalLabel
-                                          value={String(value ?? '')}
-                                          variant={legalEntity ? 'standard' : 'outlined'}
-                                          options={(field.options ?? []).map((option) => ({
-                                            id: option.value,
-                                            code: option.value,
-                                            name: option.label,
-                                          }))}
-                                          queryKey={[
-                                            'list-details-lookup',
-                                            field.name,
-                                            field.options,
-                                          ]}
-                                          fetchPage={async ({ pageNumber, pageSize, search }) => {
-                                            const matches = (field.options ?? []).filter((option) =>
-                                              `${option.value} ${option.label}`
-                                                .toLocaleLowerCase()
-                                                .includes(search.trim().toLocaleLowerCase())
-                                            );
-                                            return {
-                                              data: matches
-                                                .slice(
-                                                  (pageNumber - 1) * pageSize,
-                                                  pageNumber * pageSize
-                                                )
-                                                .map((option) => ({
-                                                  id: option.value,
-                                                  code: option.value,
-                                                  name: option.label,
-                                                })),
-                                              pageNumber,
-                                              totalPages: Math.max(
-                                                1,
-                                                Math.ceil(matches.length / pageSize)
-                                              ),
-                                              totalRecords: matches.length,
-                                            };
-                                          }}
-                                          sideMode="server"
-                                          searchable
-                                          lazyLoading
-                                          pageSize={50}
-                                          onChange={(selected) =>
-                                            onChange(field.name, String(selected ?? ''))
-                                          }
-                                        />
-                                      </Box>
-                                    ) : editable ? (
-                                      <TextField
-                                        variant={legalEntity ? 'standard' : 'outlined'}
-                                        type={
-                                          field.type === 'number'
-                                            ? 'number'
-                                            : field.type === 'date'
-                                              ? 'date'
-                                              : 'text'
-                                        }
-                                        multiline={field.multiline}
-                                        rows={field.multiline ? (field.rows ?? 4) : undefined}
-                                        slotProps={{ htmlInput: { 'aria-label': fieldLabel } }}
-                                        value={value ?? ''}
-                                        onChange={(event) =>
-                                          onChange(
-                                            field.name,
-                                            field.type === 'number'
-                                              ? Number(event.target.value)
-                                              : event.target.value
-                                          )
-                                        }
-                                        sx={
-                                          legalEntity
-                                            ? field.multiline
-                                              ? legalEntityMultilineSx
-                                              : legalEntityFieldSx
-                                            : field.multiline
-                                              ? multilineFieldSx
-                                              : editFieldSx
-                                        }
-                                      />
-                                    ) : (
-                                      <EditableViewField
-                                        value={
-                                          field.type === 'select'
-                                            ? (field.options?.find(
-                                                (option) => option.value === String(value)
-                                              )?.label ?? value)
-                                            : value
-                                        }
-                                        numeric={field.type === 'number'}
-                                        disabled={field.disabled}
-                                        lookup={
-                                          field.type === 'select' ||
-                                          Boolean(field.masterRoute?.trim()) ||
-                                          Boolean(field.previewEntity) ||
-                                          Boolean(field.linkStyle) ||
-                                          (legalEntity && field.name === 'languageId')
-                                        }
-                                        label={fieldLabel}
-                                        onEdit={editField}
-                                      />
-                                    )}
-                                  </RecordPreview>
-                                </Box>
-                              );
-                            })}
-                          </Box>
-                        </Box>
-                      ))}
-                    </Box>
+                                            {field.booleanVariant === 'checkbox' ? (
+                                              <Checkbox
+                                                size="small"
+                                                checked={Boolean(value)}
+                                                slotProps={{ input: { 'aria-label': fieldLabel } }}
+                                                disabled={!editable}
+                                                onChange={(_, checked) =>
+                                                  onChange(field.name, checked)
+                                                }
+                                                sx={{ p: 0, marginInlineEnd: '6px' }}
+                                              />
+                                            ) : (
+                                              <Switch
+                                                size="small"
+                                                checked={Boolean(value)}
+                                                slotProps={{ input: { 'aria-label': fieldLabel } }}
+                                                disabled={!editable}
+                                                onChange={(_, checked) =>
+                                                  onChange(field.name, checked)
+                                                }
+                                                sx={
+                                                  legalEntity ? legalEntitySwitchSx : d365SwitchSx
+                                                }
+                                              />
+                                            )}
+                                            <Typography
+                                              sx={{
+                                                marginInlineStart: legalEntity ? '6px' : 0,
+                                                fontFamily: d365.fontFamily,
+                                                fontSize: d365.fontSize,
+                                              }}
+                                            >
+                                              {value ? yesLabel : noLabel}
+                                            </Typography>
+                                            {editField && (
+                                              <IconButton
+                                                className="field-edit-action"
+                                                size="small"
+                                                aria-label={`Edit ${fieldLabel}`}
+                                                onClick={editField}
+                                                sx={{ p: 0.25, color: 'primary.main' }}
+                                              >
+                                                <EditOutlinedIcon sx={{ fontSize: 13 }} />
+                                              </IconButton>
+                                            )}
+                                          </Box>
+                                        ) : editable && field.type === 'select' ? (
+                                          <Box sx={legalEntity ? legalEntityFieldSx : editFieldSx}>
+                                            <LookupField
+                                              name={field.name}
+                                              label={fieldLabel}
+                                              externalLabel
+                                              value={String(value ?? '')}
+                                              variant={legalEntity ? 'standard' : 'outlined'}
+                                              options={(field.options ?? []).map((option) => ({
+                                                id: option.value,
+                                                code: option.value,
+                                                name: option.label,
+                                              }))}
+                                              queryKey={[
+                                                'list-details-lookup',
+                                                field.name,
+                                                field.options,
+                                              ]}
+                                              fetchPage={async ({
+                                                pageNumber,
+                                                pageSize,
+                                                search,
+                                              }) => {
+                                                const matches = (field.options ?? []).filter(
+                                                  (option) =>
+                                                    `${option.value} ${option.label}`
+                                                      .toLocaleLowerCase()
+                                                      .includes(search.trim().toLocaleLowerCase())
+                                                );
+                                                return {
+                                                  data: matches
+                                                    .slice(
+                                                      (pageNumber - 1) * pageSize,
+                                                      pageNumber * pageSize
+                                                    )
+                                                    .map((option) => ({
+                                                      id: option.value,
+                                                      code: option.value,
+                                                      name: option.label,
+                                                    })),
+                                                  pageNumber,
+                                                  totalPages: Math.max(
+                                                    1,
+                                                    Math.ceil(matches.length / pageSize)
+                                                  ),
+                                                  totalRecords: matches.length,
+                                                };
+                                              }}
+                                              sideMode="server"
+                                              searchable
+                                              lazyLoading
+                                              pageSize={50}
+                                              onChange={(selected) =>
+                                                onChange(field.name, String(selected ?? ''))
+                                              }
+                                            />
+                                          </Box>
+                                        ) : editable ? (
+                                          <TextField
+                                            variant={legalEntity ? 'standard' : 'outlined'}
+                                            type={
+                                              field.type === 'number'
+                                                ? 'number'
+                                                : field.type === 'date'
+                                                  ? 'date'
+                                                  : 'text'
+                                            }
+                                            multiline={field.multiline}
+                                            rows={field.multiline ? (field.rows ?? 4) : undefined}
+                                            slotProps={{ htmlInput: { 'aria-label': fieldLabel } }}
+                                            value={value ?? ''}
+                                            onChange={(event) =>
+                                              onChange(
+                                                field.name,
+                                                field.type === 'number'
+                                                  ? Number(event.target.value)
+                                                  : event.target.value
+                                              )
+                                            }
+                                            sx={
+                                              legalEntity
+                                                ? field.multiline
+                                                  ? legalEntityMultilineSx
+                                                  : legalEntityFieldSx
+                                                : field.multiline
+                                                  ? multilineFieldSx
+                                                  : editFieldSx
+                                            }
+                                          />
+                                        ) : (
+                                          <EditableViewField
+                                            value={
+                                              field.type === 'select'
+                                                ? (field.options?.find(
+                                                    (option) => option.value === String(value)
+                                                  )?.label ?? value)
+                                                : value
+                                            }
+                                            numeric={field.type === 'number'}
+                                            disabled={field.disabled}
+                                            lookup={
+                                              field.type === 'select' ||
+                                              Boolean(field.masterRoute?.trim()) ||
+                                              Boolean(field.previewEntity) ||
+                                              Boolean(field.linkStyle) ||
+                                              (legalEntity && field.name === 'languageId')
+                                            }
+                                            label={fieldLabel}
+                                            onEdit={editField}
+                                          />
+                                        )}
+                                      </RecordPreview>
+                                    </Box>
+                                  );
+                                })}
+                              </Box>
+                            </Box>
+                          ))}
+                      </Box>
                     )}
                   </SectionTabs>
                 )}

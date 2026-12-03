@@ -9,7 +9,11 @@ import type { EnterpriseListDetailsConfig } from '@patterns/list-details/types';
 import { ledgerJournalApiFor } from '@modules/finance/general-ledger/journal/api/ledgerJournalApi';
 import { LEDGER_JOURNAL_AC_TYPE } from '@modules/finance/general-ledger/journal/ledgerJournalAccountType';
 import { paymentTermSections, paymentTermSource, paymentTermValues } from './paymentTermSections';
-import { customerPaymentMethodHeaders, customerPaymentMethodSource, customerPaymentMethodValues } from './customerPaymentMethodFields';
+import {
+  customerPaymentMethodHeaders,
+  customerPaymentMethodSource,
+  customerPaymentMethodValues,
+} from './customerPaymentMethodFields';
 import {
   customerPaymentSetupApi,
   type CustomerPaymentSetupKind,
@@ -101,7 +105,11 @@ export function CustomerPaymentSetupPage({
       const accountType = Number(values.accountType ?? record.accountType);
       return {
         ...record,
-        source: term ? paymentTermSource(record.source, values) : kind === 'methods' ? customerPaymentMethodSource(record.source, values) : record.source,
+        source: term
+          ? paymentTermSource(record.source, values)
+          : kind === 'methods'
+            ? customerPaymentMethodSource(record.source, values)
+            : record.source,
         days: Number(values.days),
         months: Number(values.months),
         accountType,
@@ -127,89 +135,195 @@ export function CustomerPaymentSetupPage({
       },
       ...(kind === 'methods' ? customerPaymentMethodHeaders(t) : []),
     ],
-    sections: ({ record }) => term ? paymentTermSections(t) : [
-      {
-        id: 'general',
-        title: t(term ? 'paymentTerms.sections.setup' : 'paymentMethods.sections.general'),
-        gridTemplateColumns: 'repeat(5, minmax(184px, 184px))',
-        columnGap: '41px',
-        groups: [
-          ...(kind === 'methods' ? [{ id: 'file', title: t('paymentMethods.groups.file'), fields: [
-            { name: 'lastSequenceNumber', label: t('paymentMethods.fields.lastFileNumber'), type: 'number' as const, width: 86, disabled: true },
-            { name: 'lastSequenceNumToday', label: t('paymentMethods.fields.today'), type: 'number' as const, width: 86, disabled: true },
-            { name: 'lastSequenceNumDate', label: t('paymentMethods.fields.date'), type: 'date' as const, width: 134, disabled: true },
-          ] }] : [{
-            id: 'period',
-            fields: [
-              ...(term
-                ? [
-                    {
-                      name: 'months',
-                      label: t('paymentTerms.fields.months'),
-                      type: 'number' as const,
-                    },
-                  ]
-                : []),
-              {
-                name: 'days',
-                label: t(term ? 'paymentTerms.fields.days' : 'paymentMethods.fields.gracePeriod'),
-                type: 'number' as const,
-              },
-            ],
-          }]),
-          ...(term
-            ? []
-            : [
-                {
-                  id: 'payment-account',
-                  title: t('paymentMethods.groups.posting'),
-                  fields: [
-                    {
-                      name: 'accountType',
-                      label: t('paymentMethods.fields.accountType', 'Account type'),
-                      type: 'select' as const,
-                      options: [
-                        {
-                          value: String(LEDGER_JOURNAL_AC_TYPE.Ledger),
-                          label: t('paymentMethods.accountTypes.ledger', 'Ledger'),
-                        },
-                        {
-                          value: String(LEDGER_JOURNAL_AC_TYPE.Bank),
-                          label: t('paymentMethods.accountTypes.bank', 'Bank'),
-                        },
-                      ],
-                    },
-                    {
-                      name: 'paymentLedgerDimension',
-                      label: t('paymentMethods.fields.paymentAccount', 'Payment account'),
-                      type: 'select' as const,
-                      options: (paymentAccounts.data ?? [])
-                        .filter((account) => account.accountType === record.accountType)
-                        .map((account) => ({
-                          value: String(account.id),
-                          label: account.name ? `${account.code} - ${account.name}` : account.code,
-                        })),
-                    },
-                  ],
-                },
-              ]),
-          ...(kind === 'methods' ? [
-            { id: 'bridging', fields: [{ name: 'bridgingAccountByBank', label: t('paymentMethods.fields.bridgingByBank'), type: 'boolean' as const }] },
-            { id: 'sepa', title: 'SEPA', fields: [
-              { name: 'isSepa', label: t('paymentMethods.fields.requireMandate'), type: 'boolean' as const },
-              { name: 'typeOfDraft', label: t('paymentMethods.fields.draftType'), type: 'select' as const,
-                options: ['noDraft', 'noAcceptance', 'acceptance', 'promissory', 'bankAcceptance'].map((key, value) => ({ value: String(value), label: t(`paymentMethods.enumLabels.${key}`) })) },
-            ] },
-            { id: 'directDebit', fields: [{ name: 'directDebit', label: t('paymentMethods.fields.directDebit'), type: 'boolean' as const }] },
-          ] : []),
-        ],
-      },
-      ...(kind === 'methods' ? [{ id: 'fileFormats', title: t('paymentMethods.sections.fileFormats'), defaultExpanded: false,
-        gridTemplateColumns: 'repeat(2, minmax(184px, 184px))', columnGap: '41px', groups: [
-          { id: 'export', fields: [{ name: 'useGerConfiguration', label: t('paymentMethods.fields.genericExport'), type: 'boolean' as const }] },
-          { id: 'import', fields: [{ name: 'useGerImport', label: t('paymentMethods.fields.genericImport'), type: 'boolean' as const }] },
-        ] }] : []),
-    ],
+    sections: ({ record }) =>
+      term
+        ? paymentTermSections(t)
+        : [
+            {
+              id: 'general',
+              title: t(term ? 'paymentTerms.sections.setup' : 'paymentMethods.sections.general'),
+              gridTemplateColumns: 'repeat(5, minmax(184px, 184px))',
+              columnGap: '41px',
+              groups: [
+                ...(kind === 'methods'
+                  ? [
+                      {
+                        id: 'file',
+                        title: t('paymentMethods.groups.file'),
+                        fields: [
+                          {
+                            name: 'lastSequenceNumber',
+                            label: t('paymentMethods.fields.lastFileNumber'),
+                            type: 'number' as const,
+                            width: 86,
+                            disabled: true,
+                          },
+                          {
+                            name: 'lastSequenceNumToday',
+                            label: t('paymentMethods.fields.today'),
+                            type: 'number' as const,
+                            width: 86,
+                            disabled: true,
+                          },
+                          {
+                            name: 'lastSequenceNumDate',
+                            label: t('paymentMethods.fields.date'),
+                            type: 'date' as const,
+                            width: 134,
+                            disabled: true,
+                          },
+                        ],
+                      },
+                    ]
+                  : [
+                      {
+                        id: 'period',
+                        fields: [
+                          ...(term
+                            ? [
+                                {
+                                  name: 'months',
+                                  label: t('paymentTerms.fields.months'),
+                                  type: 'number' as const,
+                                },
+                              ]
+                            : []),
+                          {
+                            name: 'days',
+                            label: t(
+                              term
+                                ? 'paymentTerms.fields.days'
+                                : 'paymentMethods.fields.gracePeriod'
+                            ),
+                            type: 'number' as const,
+                          },
+                        ],
+                      },
+                    ]),
+                ...(term
+                  ? []
+                  : [
+                      {
+                        id: 'payment-account',
+                        title: t('paymentMethods.groups.posting'),
+                        fields: [
+                          {
+                            name: 'accountType',
+                            label: t('paymentMethods.fields.accountType', 'Account type'),
+                            type: 'select' as const,
+                            options: [
+                              {
+                                value: String(LEDGER_JOURNAL_AC_TYPE.Ledger),
+                                label: t('paymentMethods.accountTypes.ledger', 'Ledger'),
+                              },
+                              {
+                                value: String(LEDGER_JOURNAL_AC_TYPE.Bank),
+                                label: t('paymentMethods.accountTypes.bank', 'Bank'),
+                              },
+                            ],
+                          },
+                          {
+                            name: 'paymentLedgerDimension',
+                            label: t('paymentMethods.fields.paymentAccount', 'Payment account'),
+                            type: 'select' as const,
+                            options: (paymentAccounts.data ?? [])
+                              .filter((account) => account.accountType === record.accountType)
+                              .map((account) => ({
+                                value: String(account.id),
+                                label: account.name
+                                  ? `${account.code} - ${account.name}`
+                                  : account.code,
+                              })),
+                          },
+                        ],
+                      },
+                    ]),
+                ...(kind === 'methods'
+                  ? [
+                      {
+                        id: 'bridging',
+                        fields: [
+                          {
+                            name: 'bridgingAccountByBank',
+                            label: t('paymentMethods.fields.bridgingByBank'),
+                            type: 'boolean' as const,
+                          },
+                        ],
+                      },
+                      {
+                        id: 'sepa',
+                        title: 'SEPA',
+                        fields: [
+                          {
+                            name: 'isSepa',
+                            label: t('paymentMethods.fields.requireMandate'),
+                            type: 'boolean' as const,
+                          },
+                          {
+                            name: 'typeOfDraft',
+                            label: t('paymentMethods.fields.draftType'),
+                            type: 'select' as const,
+                            options: [
+                              'noDraft',
+                              'noAcceptance',
+                              'acceptance',
+                              'promissory',
+                              'bankAcceptance',
+                            ].map((key, value) => ({
+                              value: String(value),
+                              label: t(`paymentMethods.enumLabels.${key}`),
+                            })),
+                          },
+                        ],
+                      },
+                      {
+                        id: 'directDebit',
+                        fields: [
+                          {
+                            name: 'directDebit',
+                            label: t('paymentMethods.fields.directDebit'),
+                            type: 'boolean' as const,
+                          },
+                        ],
+                      },
+                    ]
+                  : []),
+              ],
+            },
+            ...(kind === 'methods'
+              ? [
+                  {
+                    id: 'fileFormats',
+                    title: t('paymentMethods.sections.fileFormats'),
+                    defaultExpanded: false,
+                    gridTemplateColumns: 'repeat(2, minmax(184px, 184px))',
+                    columnGap: '41px',
+                    groups: [
+                      {
+                        id: 'export',
+                        fields: [
+                          {
+                            name: 'useGerConfiguration',
+                            label: t('paymentMethods.fields.genericExport'),
+                            type: 'boolean' as const,
+                          },
+                        ],
+                      },
+                      {
+                        id: 'import',
+                        fields: [
+                          {
+                            name: 'useGerImport',
+                            label: t('paymentMethods.fields.genericImport'),
+                            type: 'boolean' as const,
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ]
+              : []),
+          ],
     matchesSearch: (record, query) =>
       (record.code + ' ' + record.description)
         .toLocaleLowerCase()
@@ -258,7 +372,14 @@ export function CustomerPaymentSetupPage({
           : kind === 'vendorMethods'
             ? 'pages.vendorPaymentMethods.title'
             : 'pages.paymentMethods.title',
-        { defaultValue: kind === 'vendorMethods' ? 'Vendor methods of payment' : term ? 'Terms of payment' : 'Methods of payment - customers' }
+        {
+          defaultValue:
+            kind === 'vendorMethods'
+              ? 'Vendor methods of payment'
+              : term
+                ? 'Terms of payment'
+                : 'Methods of payment - customers',
+        }
       )}
       config={config}
     />

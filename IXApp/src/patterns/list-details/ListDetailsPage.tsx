@@ -207,8 +207,7 @@ function EnterpriseListDetailsPage<T extends ListDetailRecord>({
    * the place of its first entry, so a menu sits where the form puts it.
    */
   type ActionPaneEntry =
-    | { kind: 'menu'; menuLabel: string }
-    | { kind: 'command'; command: ListDetailsCommand<T> };
+    { kind: 'menu'; menuLabel: string } | { kind: 'command'; command: ListDetailsCommand<T> };
   const commandEntries = resolvedCommands.flatMap<ActionPaneEntry>((command) =>
     command.menuLabel
       ? resolvedCommands.find((candidate) => candidate.menuLabel === command.menuLabel) === command
@@ -1014,12 +1013,7 @@ function RecordHeader<T>({
     );
   return (
     <Box sx={{ px: 0, minHeight, boxSizing: 'border-box' }}>
-      <DocumentHeader
-        title={title}
-        subtitle={subtitle}
-        viewLabel={viewLabel}
-        status={status}
-      />
+      <DocumentHeader title={title} subtitle={subtitle} viewLabel={viewLabel} status={status} />
       <Box
         sx={{
           display: 'grid',
@@ -1211,7 +1205,12 @@ function LegacyListDetailsPage<T extends ListDetailRecord>({
 }
 
 const filterSx = {
-  '& .MuiInputBase-root': { height: d365.recordListFilterHeight, minHeight: d365.recordListFilterHeight, borderRadius: d365.radius, fontSize: d365.fontSize },
+  '& .MuiInputBase-root': {
+    height: d365.recordListFilterHeight,
+    minHeight: d365.recordListFilterHeight,
+    borderRadius: d365.radius,
+    fontSize: d365.fontSize,
+  },
   '& .MuiInputAdornment-root': { marginInlineEnd: 0.25 },
 };
 const headerEditFieldSx = {

@@ -41,7 +41,9 @@ for (const kind of ['terms', 'methods'] as const)
     });
     const path = '/accounts-receivable/customer-payment-' + kind;
     await page.goto(path);
-    await expect(page.getByRole('button', { name: 'New', exact: true })).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByRole('button', { name: 'New', exact: true })).toBeVisible({
+      timeout: 60_000,
+    });
     await page.getByRole('button', { name: 'New', exact: true }).click();
     await page
       .getByRole('textbox', { name: term ? 'Terms of payment' : 'Method of payment', exact: true })

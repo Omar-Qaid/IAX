@@ -38,8 +38,34 @@ const methods = ['Cash', 'Check', 'SPAN', 'Transfer'].map((code, index) => ({
   recVersion: 1,
 }));
 const cases = [
-  { image: 'CashDisc', path: '/accounts-receivable/cash-discounts', title: 'Cash discounts', width: 1874, height: 839 },
-  { image: 'PaymSched', path: '/accounts-receivable/payment-schedules', title: 'Payment schedules', width: 1877, height: 839 },
+  {
+    image: 'Identification_AccountNum',
+    path: '/accounts-receivable/customer-bank-accounts/C-001',
+    title: 'Customer bank accounts',
+    width: 1873,
+    height: 837,
+  },
+  {
+    image: 'VendParameters',
+    path: '/accounts-payable/vendor-parameters',
+    title: 'Accounts payable parameters',
+    width: 1876,
+    height: 839,
+  },
+  {
+    image: 'CashDisc',
+    path: '/accounts-receivable/cash-discounts',
+    title: 'Cash discounts',
+    width: 1874,
+    height: 839,
+  },
+  {
+    image: 'PaymSched',
+    path: '/accounts-receivable/payment-schedules',
+    title: 'Payment schedules',
+    width: 1877,
+    height: 839,
+  },
   {
     image: 'PaymTerm',
     path: '/accounts-receivable/customer-payment-terms',
@@ -91,7 +117,17 @@ for (const reference of cases) {
                   reservation: 0,
                 },
               ]
-            : [];
+            : path.endsWith('/VendParameters')
+              ? [
+                  {
+                    recId: 7,
+                    key: 0,
+                    dataAreaId: 'USMF',
+                    rowVersion: 'AQ==',
+                    postingProfile: 'GEN',
+                  },
+                ]
+              : [];
       await route.fulfill({ json: { success: true, data } });
     });
     await page.goto(reference.path);

@@ -26,7 +26,12 @@ export function DocumentFieldLabel({
       {children}
     </Typography>
   ) : (
-    <Typography title={title} variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: d365.labelFontSize, lineHeight: 1.2, mb: '3px' }}>
+    <Typography
+      title={title}
+      variant="caption"
+      color="text.secondary"
+      sx={{ display: 'block', fontSize: d365.labelFontSize, lineHeight: 1.2, mb: '3px' }}
+    >
       {children}
     </Typography>
   );

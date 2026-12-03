@@ -28,7 +28,16 @@ export function buildCustomerRibbonGroups(
       id: 'accounts',
       label: tr('customerRibbon.groups.accounts', 'Accounts'),
       actions: [
-        ...(context.onBankAccounts ? [{ id: 'bank-accounts', label: tr('customerBankAccounts.title', 'Customer bank accounts'), disabled: !context.saved, onClick: context.onBankAccounts }] : []),
+        ...(context.onBankAccounts
+          ? [
+              {
+                id: 'bank-accounts',
+                label: tr('customerBankAccounts.title', 'Customer bank accounts'),
+                disabled: !context.saved,
+                onClick: context.onBankAccounts,
+              },
+            ]
+          : []),
         {
           id: 'contacts',
           label: context.onViewContacts

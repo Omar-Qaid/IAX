@@ -55,7 +55,7 @@ export function CashDiscountPage(): React.ReactElement {
       },
       {
         id: 'description',
-        label: t('common.description'),
+        label: t('fields.description'),
         width: 184,
         getValue: (record) => record.description,
         setValue: (record, value) => ({ ...record, description: String(value) }),

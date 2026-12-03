@@ -73,7 +73,13 @@ export function paymentTermSections(t: TFunction): DetailSectionConfig[] {
         {
           id: 'schedule',
           fields: [
-            { name: 'paymSched', label: label('paymentSchedule'), type: 'text', width: 134, masterRoute: ACCOUNTS_RECEIVABLE_ROUTE_PATHS.PAYMENT_SCHEDULES },
+            {
+              name: 'paymSched',
+              label: label('paymentSchedule'),
+              type: 'text',
+              width: 134,
+              masterRoute: ACCOUNTS_RECEIVABLE_ROUTE_PATHS.PAYMENT_SCHEDULES,
+            },
             // There is no PaymDay master endpoint; preserve the existing value without inventing a lookup.
             {
               name: 'paymDayId',
