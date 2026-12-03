@@ -6,6 +6,7 @@ using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Core.Contracts;
 using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.AccountsPayable;
 using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.AccountsReceivable;
 using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.CashAndBank;
+using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.CreditLimit;
 using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.Communication;
 using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.GeneralLedger;
 using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.Inventory;
@@ -92,6 +93,7 @@ public static class SeedingServiceCollectionExtensions
     {
         services.AddFoundationPhaseOneSeeding();
         services.AddAccountsReceivablePhaseOneSeeding();
+        services.AddCreditLimitPhaseOneSeeding();
         services.AddAdministrationPhaseOneSeeding();
         services.AddCommunicationPhaseOneSeeding();
         services.AddWorkflowPhaseOneSeeding();

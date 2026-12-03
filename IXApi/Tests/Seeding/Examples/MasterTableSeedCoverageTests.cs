@@ -6,6 +6,7 @@ using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.AccountsPayable;
 using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.AccountsReceivable;
 using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.Administration;
 using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.CashAndBank;
+using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.CreditLimit;
 using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.Communication;
 using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.Foundation;
 using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Modules.GeneralLedger;
@@ -63,6 +64,7 @@ public sealed class MasterTableSeedCoverageTests
             ("AccountsReceivable", AccountsReceivableTableCatalog.MasterTypes),
             ("Administration", AdministrationTableCatalog.MasterTypes),
             ("CashAndBank", CashAndBankTableCatalog.MasterTypes),
+            ("CreditLimit", CreditLimitTableCatalog.MasterTypes),
             ("Communication", CommunicationTableCatalog.MasterTypes),
             ("Foundation", FoundationTableCatalog.MasterTypes),
             ("GeneralLedger", GeneralLedgerTableCatalog.MasterTypes),
@@ -127,6 +129,7 @@ public sealed class MasterTableSeedCoverageTests
         .. AccountsReceivableTableCatalog.MasterTypes, .. AccountsReceivableTableCatalog.TransactionTypes,
         .. AdministrationTableCatalog.MasterTypes, .. AdministrationTableCatalog.TransactionTypes,
         .. CashAndBankTableCatalog.MasterTypes, .. CashAndBankTableCatalog.TransactionTypes,
+        .. CreditLimitTableCatalog.MasterTypes, .. CreditLimitTableCatalog.TransactionTypes,
         .. CommunicationTableCatalog.MasterTypes, .. CommunicationTableCatalog.TransactionTypes,
         .. FoundationTableCatalog.MasterTypes, .. FoundationTableCatalog.TransactionTypes,
         .. GeneralLedgerTableCatalog.MasterTypes, .. GeneralLedgerTableCatalog.TransactionTypes,

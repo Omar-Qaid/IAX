@@ -32,11 +32,6 @@ public static class AccountsReceivableTableCatalog
     /// </summary>
     public static IReadOnlySet<string> TransactionTypes { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
-        // Credit management holds and credit limit adjustment journals.
-        "CredManBlockReason",
-        "CredManCreditLimitAdjTable",
-        "CredManCreditLimitAdjTrans",
-        "CredManTable",
         "CustCollectionLetterJour",
         "CustCollectionLetterLine",
         "CustCollectionLetterTable",

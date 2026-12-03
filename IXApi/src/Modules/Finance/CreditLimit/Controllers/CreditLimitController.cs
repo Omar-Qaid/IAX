@@ -7,7 +7,7 @@ namespace IAX.IXApi.Modules.Finance.CreditLimitManagement;
 [ApiController]
 [Route("api/v1/CreditLimitManagement")]
 [DomainPermission("AccountsReceivable", "CustParameters")]
-public sealed class CreditLimitManagementController(ICreditLimitManagementService service) : ControllerBase
+public sealed class CreditLimitController(ICreditLimitService service) : ControllerBase
 {
     [HttpGet("parameters")]
     public async Task<IActionResult> GetParameters(CancellationToken ct)

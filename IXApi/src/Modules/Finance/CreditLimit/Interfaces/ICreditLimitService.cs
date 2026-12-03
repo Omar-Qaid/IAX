@@ -1,6 +1,6 @@
 namespace IAX.IXApi.Modules.Finance.CreditLimitManagement;
 
-public interface ICreditLimitManagementService
+public interface ICreditLimitService
 {
     Task<(CreditLimitParametersDto? Result, string? Error)> GetParametersAsync(CancellationToken ct);
     Task<(CreditLimitParametersDto? Result, string? Error)> UpdateParametersAsync(CreditLimitParametersDto input, CancellationToken ct);

@@ -11,8 +11,8 @@ namespace IAX.IXApi.Modules.Finance.CreditLimitManagement;
 /// Credit limit management: the company's credit limit parameters (stored in D365 CustParameters)
 /// and each customer's credit position. The check itself is <see cref="CreditLimitCheck"/>.
 /// </summary>
-public sealed class CreditLimitManagementService(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
-    : ICreditLimitManagementService
+public sealed class CreditLimitService(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
+    : ICreditLimitService
 {
     private DbContext Db => unitOfWork.Context;
 
