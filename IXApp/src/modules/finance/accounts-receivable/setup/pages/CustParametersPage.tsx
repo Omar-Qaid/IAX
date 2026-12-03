@@ -102,6 +102,11 @@ function ParametersForm({
             disabled: true,
           },
           {
+            name: 'minRefund',
+            label: t('customerParameterSettings.fields.minRefund', 'Minimum reimbursement'),
+            type: 'number',
+          },
+          {
             name: 'taxOnPrepayment',
             label: t('customerParameterSettings.fields.taxOnPrepayment'),
             type: 'boolean',

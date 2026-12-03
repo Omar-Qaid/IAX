@@ -488,6 +488,7 @@
     "creditLimitManagement": "Credit limit management",
     "creditLimitParameters": "Credit limits",
     "taxParameters": "Sales tax parameters",
+    "reimbursement": "Reimbursement",
     "financialReasons": "Financial reasons",
     "vendorPaymentMethods": "Vendor methods of payment"
   },

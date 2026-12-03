@@ -94,3 +94,16 @@ Our fields that are **not** D365 `CustParameters` fields: `CreditLimit`, `PaymTe
 | `InventTableModule.LineDisc` | ✅ | Now editable on the released product (Sell: line discount group); line discount agreements by item group apply. |
 | `InventTableModule.MultiLineDisc` | ✅ | Added (migration `InventTableModuleMultiLineDisc`); multiline discount agreements apply. |
 | `InventTableModule.EndDisc` | ✅ | Now editable (total discount); the item counts toward the total discount. |
+
+## 8. Reimbursement (Periodic tasks) — 2026-12-03
+
+| Item | Status | Note |
+|---|---|---|
+| `CustParameters.MinRefund` | ✅ | Minimum reimbursement; customer parameters page. |
+| `CustTable.VendAccount` | ✅ | Vendor account on the customer page (Payment defaults). |
+| Reimbursement run | ✅ | `POST /api/v1/CustReimbursement`, page AR › Payments › Reimbursement. Customer credits move to the linked vendor (customer debit / vendor credit through a daily journal), the customer credits are settled, the vendor keeps an open payable to pay from AP. No bank movement. |
+| Summarize customer | ✅ | One line per customer, otherwise one per credit transaction. |
+| Include customers with outstanding debit transactions | ✅ | No: such customers are skipped. Yes: the full credits are reimbursed without netting debits (D365 behaviour). |
+| One-time vendor creation | ❌ | A customer without a vendor account is skipped with the reason. |
+| Credits in another currency, prepayments | ❌ | Left out. |
+| Run in the background (batch) | 🔒 | Shown disabled; runs immediately. |

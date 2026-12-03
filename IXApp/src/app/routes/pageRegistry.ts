@@ -255,6 +255,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'customer-reimbursement',
+    path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_REIMBURSEMENT,
+    permission: PERMISSIONS.CUSTOMER_PAYMENT_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/accounts-receivable/reimbursement/pages/CustReimbursementPage'),
+      (module) => module.CustReimbursementPage
+    ),
+  },
+  {
     id: 'customer-parameters',
     path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_PARAMETERS,
     permission: PERMISSIONS.CUSTOMER_PARAMETERS_VIEW,

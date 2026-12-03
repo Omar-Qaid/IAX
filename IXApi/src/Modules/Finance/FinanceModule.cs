@@ -90,6 +90,7 @@ namespace IAX.IXApi.Modules.Finance
             services.AddScoped<GeneralLedger.Reasons.IReasonTableService, GeneralLedger.Reasons.ReasonTableService>();
             services.AddScoped<CreditLimitManagement.ICreditLimitService, CreditLimitManagement.CreditLimitService>();
             services.AddScoped<Tax.ITaxParametersService, Tax.TaxParametersService>();
+            services.AddScoped<AccountsReceivable.Reimbursement.ICustReimbursementService, AccountsReceivable.Reimbursement.CustReimbursementService>();
             services.AddScoped<FluentValidation.IValidator<AccountsReceivable.PackingSlip.CustPackingSlipJourDto>, AccountsReceivable.PackingSlip.CustPackingSlipJourDtoValidator>();
             services.AddScoped<FluentValidation.IValidator<AccountsReceivable.PackingSlip.CustPackingSlipTransDto>, AccountsReceivable.PackingSlip.CustPackingSlipTransDtoValidator>();
             services.AddScoped<FluentValidation.IValidator<AccountsReceivable.Invoice.CustInvoiceJourDto>, AccountsReceivable.Invoice.CustInvoiceJourDtoValidator>();

@@ -20,6 +20,8 @@ public sealed class CustomerQuickCreateDto
     public string? Street { get; set; }
     public string? Memo { get; set; }
     public string? InvoiceAccount { get; set; }
+    /// <summary>D365 CustTable.VendAccount: the vendor a reimbursement transfers credit balances to.</summary>
+    public string? VendAccount { get; set; }
     public string? InventSiteId { get; set; }
     public string? InventLocationId { get; set; }
     public string? SalesPoolId { get; set; }
@@ -57,6 +59,7 @@ public sealed class CustomerListDto
     public int PrePayType { get; set; }
     public string? Phone { get; set; }
     public string InvoiceAccount { get; set; } = string.Empty;
+    public string VendAccount { get; set; } = string.Empty;
     public string InventSiteId { get; set; } = string.Empty;
     public string InventLocationId { get; set; } = string.Empty;
     public string Status { get; set; } = "active";

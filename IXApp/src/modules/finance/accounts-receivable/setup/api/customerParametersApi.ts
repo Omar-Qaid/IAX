@@ -53,6 +53,7 @@ export function parameterValues(record: CustomerParametersRecord): ParameterValu
       ])
     ),
     creditLimit: Number(record.creditLimit ?? 0),
+    minRefund: Number(record.minRefund ?? 0),
   };
 }
 export const customerParametersApi = {
@@ -82,6 +83,7 @@ export const customerParametersApi = {
     for (const field of parameterTextFields) payload[field] = String(values[field] ?? '');
     for (const field of parameterBooleanFields) payload[field] = values[field] ? 1 : 0;
     payload.creditLimit = Number(values.creditLimit);
+    payload.minRefund = Number(values.minRefund ?? 0);
     const response = await apiClient.put<ApiResponse<CustomerParametersRecord>>(
       `${endpoint}/${record.recId}`,
       payload,

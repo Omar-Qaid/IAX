@@ -7508,6 +7508,10 @@ namespace IAX.IXApi.Infrastructure.Migrations
                     b.Property<int>("MandatoryTaxGroup")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("MinRefund")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(32, 6)");
+
                     b.Property<string>("OwnerAccountId")
                         .HasColumnType("nvarchar(max)");
 

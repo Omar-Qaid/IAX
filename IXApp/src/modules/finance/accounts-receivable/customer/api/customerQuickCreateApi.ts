@@ -55,6 +55,7 @@ export interface CustomerQuickCreateInput {
   street?: string;
   memo?: string;
   invoiceAccount?: string;
+  vendAccount?: string;
   inventSiteId?: string;
   inventLocationId?: string;
   salesPoolId?: string;
@@ -78,6 +79,7 @@ export interface CustomerRecord extends Customer {
   countryRegionId: string;
   memo?: string;
   invoiceAccount: string;
+  vendAccount?: string;
   inventSiteId: string;
   inventLocationId: string;
   salesPoolId?: string;
@@ -107,6 +109,7 @@ interface CustomerListDto {
   memo?: string;
   phone?: string;
   invoiceAccount: string;
+  vendAccount?: string;
   inventSiteId: string;
   inventLocationId: string;
   salesPoolId?: string;
@@ -171,6 +174,7 @@ const toCustomer = (row: CustomerListDto): CustomerRecord => ({
   memo: row.memo,
   phone: row.phone,
   invoiceAccount: row.invoiceAccount ?? '',
+  vendAccount: row.vendAccount ?? '',
   inventSiteId: row.inventSiteId ?? '',
   inventLocationId: row.inventLocationId ?? '',
   salesPoolId: row.salesPoolId ?? '',
@@ -247,6 +251,7 @@ export const customerQuickCreateApi = {
       countryRegionId: record.countryRegionId,
       memo: record.memo,
       invoiceAccount: record.invoiceAccount,
+      vendAccount: record.vendAccount,
       inventSiteId: record.inventSiteId,
       inventLocationId: record.inventLocationId,
       salesPoolId: record.salesPoolId,

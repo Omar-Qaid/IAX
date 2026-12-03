@@ -29,6 +29,10 @@ namespace IAX.IXApi.Modules.Finance.AccountsReceivable
         /// </summary>
         public NoYes AutoSettle { get; set; } = NoYes.Yes;
 
+        /// <summary>D365 MinRefund: the smallest customer credit balance the reimbursement transfers.</summary>
+        [Column(TypeName = "decimal(32, 6)")]
+        public decimal MinRefund { get; set; }
+
         /// <summary>D365 ReturnOrdersReasonReq: a return order must carry a return reason code.</summary>
         public NoYes ReturnOrdersReasonReq { get; set; }
         /// <summary>D365 CancelPaymentReasonReq / TransReversalReasonReq / CreditNoteReasonReq: need

@@ -40,6 +40,8 @@ export const ACCOUNTS_RECEIVABLE_ROUTE_PATHS = {
   CUSTOMER_GROUPS: '/accounts-receivable/customer-groups',
   CUSTOMER_POSTING_PROFILES: '/accounts-receivable/customer-posting-profiles',
   CUSTOMER_PARAMETERS: '/accounts-receivable/customer-parameters',
+  /** D365 Accounts receivable > Periodic tasks > Reimbursement. */
+  CUSTOMER_REIMBURSEMENT: '/accounts-receivable/reimbursement',
   CUSTOMER_PAYMENT_METHODS: '/accounts-receivable/customer-payment-methods',
   CUSTOMER_PAYMENT_TERMS: '/accounts-receivable/customer-payment-terms',
   TRADE_AGREEMENT_JOURNALS: '/accounts-receivable/trade-agreement-journals',

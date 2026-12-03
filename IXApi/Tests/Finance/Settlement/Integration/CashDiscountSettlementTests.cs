@@ -4,6 +4,7 @@ using IAX.IXApi.Modules.Administration.NumberSequences;
 using IAX.IXApi.Modules.Finance.AccountsPayable;
 using IAX.IXApi.Modules.Finance.AccountsReceivable;
 using IAX.IXApi.Modules.Finance.AccountsReceivable.Payment;
+using IAX.IXApi.Modules.Finance.AccountsReceivable.Reimbursement;
 using IAX.IXApi.Modules.Finance.Common;
 using IAX.IXApi.Modules.Finance.Entities;
 using IAX.IXApi.Shared.Application.Identity;
@@ -486,6 +487,54 @@ public partial class CashDiscountSettlementTests
             });
         db.SaveChanges();
         db.ChangeTracker.Clear();
+    }
+
+    /// <summary>
+    /// D365 reimbursement: a 1200 payment clears the 1000 invoice and leaves a 200 credit; the
+    /// reimbursement moves it to the linked vendor (customer debit, vendor credit), settles the
+    /// customer to zero, leaves the vendor an open 200 payable, and does not touch the bank.
+    /// A customer below the minimum reimbursement or without a vendor is skipped with the reason.
+    /// </summary>
+    [Fact]
+    public async Task Reimbursement_moves_the_customer_credit_to_the_linked_vendor()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = await NewContextAsync(connection);
+        (await db.Set<CustTable>().SingleAsync()).VendAccount = "V-001";
+        (await db.Set<CustTrans>().SingleAsync(x => x.RecId == 10)).CashDiscCode = string.Empty;
+        db.AddRange(
+            new SysNumberSequence { RecId = 900, DataAreaId = "dat", NumberSequence = "REIMBV", Txt = "Reimbursement", Format = "#", AnnotatedFormat = "#" },
+            new LedgerJournalName { RecId = 900, DataAreaId = "dat", JournalName = "REIMB", JournalType = LedgerJournalType.Daily, NumberSequenceTable = 900 },
+            new CustParameters { DataAreaId = "dat", MinRefund = 50m });
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        // One number sequence for both services, as in the application.
+        var numbers = DispatchProxy.Create<ISysNumberSequenceService, CashDiscountSequenceProxy>();
+        Assert.Equal(200, (await new CustPaymentService(new TestUnitOfWork(db), new TestCompany(), numbers).PostAsync(
+            new CustPaymentPostDto("C-001", "BANK-1", 1200m, new DateTime(2026, 1, 10)), default)).StatusCode);
+        db.ChangeTracker.Clear();
+        var bankMovements = await db.Set<BankAccountTrans>().CountAsync();
+
+        var service = new CustReimbursementService(new TestUnitOfWork(db), new TestUser(), new TestCompany(), numbers);
+        var (result, error) = await service.RunAsync(new CustReimbursementRequestDto(true, false, "C-001", null,
+            "REIMB", new DateTime(2026, 1, 20), "REIMB-1"), default);
+
+        Assert.Null(error);
+        var line = Assert.Single(result!.Customers);
+        Assert.True(line.SkippedReason == null, line.SkippedReason);
+        Assert.Equal(200m, line.Amount);
+        Assert.Equal(0m, await db.Set<CustTransOpen>().Where(x => x.AccountNum == "C-001").SumAsync(x => x.AmountCur));
+        var vendorOpen = await db.Set<VendTransOpen>().Where(x => x.AccountNum == "V-001" && x.RefRecId != 20).ToListAsync();
+        Assert.Equal(-200m, vendorOpen.Sum(x => x.AmountCur));
+        Assert.Equal(bankMovements, await db.Set<BankAccountTrans>().CountAsync());
+        Assert.Equal(0m, (await db.Set<GeneralJournalAccountEntry>().ToListAsync()).Sum(x => x.AccountingCurrencyAmount));
+
+        // Running the same request again posts nothing new.
+        var (again, _) = await service.RunAsync(new CustReimbursementRequestDto(true, false, "C-001", null,
+            "REIMB", new DateTime(2026, 1, 20), "REIMB-1"), default);
+        Assert.Equal(200m, Assert.Single(again!.Customers).Amount);
+        Assert.Equal(-200m, (await db.Set<VendTransOpen>().Where(x => x.AccountNum == "V-001" && x.RefRecId != 20).ToListAsync()).Sum(x => x.AmountCur));
     }
 
     // ---------- Fixture ----------

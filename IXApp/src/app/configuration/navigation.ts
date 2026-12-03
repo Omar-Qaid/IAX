@@ -150,6 +150,11 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.LEDGER_JOURNAL_LIST_CUST_PAYM,
             permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
           },
+          {
+            label: 'nav.reimbursement',
+            path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_REIMBURSEMENT,
+            permission: PERMISSIONS.CUSTOMER_PAYMENT_VIEW,
+          },
         ],
       },
       {

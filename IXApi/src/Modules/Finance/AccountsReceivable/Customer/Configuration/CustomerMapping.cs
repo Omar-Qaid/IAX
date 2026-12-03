@@ -39,6 +39,7 @@ public sealed class CustomerMapping : IRegister
             .Map(d => d.CountryRegionId, s => s.Customer.CountryRegionId)
             .Map(d => d.Memo, s => s.Customer.Memo)
             .Map(d => d.InvoiceAccount, s => s.Customer.InvoiceAccount)
+            .Map(d => d.VendAccount, s => s.Customer.VendAccount)
             .Map(d => d.InventSiteId, s => s.Customer.InventSiteId)
             .Map(d => d.InventLocationId, s => s.Customer.InventLocationId)
             .Map(d => d.SalesPoolId, s => s.Customer.SalesPoolId)

@@ -488,6 +488,7 @@
     "creditLimitManagement": "إدارة حد الائتمان",
     "creditLimitParameters": "حدود الائتمان",
     "taxParameters": "معلمات ضريبة المبيعات",
+    "reimbursement": "رد الأرصدة الدائنة للعملاء",
     "financialReasons": "الأسباب المالية",
     "vendorPaymentMethods": "طرق الدفع للموردين"
   },
