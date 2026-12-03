@@ -88,6 +88,7 @@ namespace IAX.IXApi.Modules.Finance
             services.AddScoped<AccountsReceivable.IReturnDispositionCodeService, AccountsReceivable.ReturnDispositionCodeService>();
             services.AddScoped<AccountsReceivable.IReturnReasonCodeService, AccountsReceivable.ReturnReasonCodeService>();
             services.AddScoped<GeneralLedger.Reasons.IReasonTableService, GeneralLedger.Reasons.ReasonTableService>();
+            services.AddScoped<CreditLimitManagement.ICreditLimitManagementService, CreditLimitManagement.CreditLimitManagementService>();
             services.AddScoped<FluentValidation.IValidator<AccountsReceivable.PackingSlip.CustPackingSlipJourDto>, AccountsReceivable.PackingSlip.CustPackingSlipJourDtoValidator>();
             services.AddScoped<FluentValidation.IValidator<AccountsReceivable.PackingSlip.CustPackingSlipTransDto>, AccountsReceivable.PackingSlip.CustPackingSlipTransDtoValidator>();
             services.AddScoped<FluentValidation.IValidator<AccountsReceivable.Invoice.CustInvoiceJourDto>, AccountsReceivable.Invoice.CustInvoiceJourDtoValidator>();

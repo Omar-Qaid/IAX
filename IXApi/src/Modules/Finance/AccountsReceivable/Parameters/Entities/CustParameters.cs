@@ -40,7 +40,17 @@ namespace IAX.IXApi.Modules.Finance.AccountsReceivable
         [Column(TypeName = "decimal(32, 6)")]
         public decimal CreditLimit { get; set; }
 
-        public int CreditLimitCheck { get; set; }
+        /// <summary>D365 CreditMaxCheck (Credit limit management).</summary>
+        public TypeOfCreditmaxCheck CreditMaxCheck { get; set; }
+        /// <summary>D365 CreditLimitCheckSales: check the credit limit when sales order documents post.
+        /// Yes by default: sales orders were checked before this field existed.</summary>
+        public NoYes CreditLimitCheckSales { get; set; } = NoYes.Yes;
+        /// <summary>D365 CreditLimitCheckFreeInvoice: check the credit limit when a free text invoice posts.</summary>
+        public NoYes CreditLimitCheckFreeInvoice { get; set; }
+        /// <summary>D365 CreditError: Yes refuses a posting over the limit; No only warns.</summary>
+        public NoYes CreditError { get; set; } = NoYes.Yes;
+        /// <summary>D365 CreditLineError: what an order line over the limit does.</summary>
+        public CreditLineErrorType CreditLineError { get; set; } = CreditLineErrorType.Warning;
 
         [StringLength(10)]
         public string PaymTermId { get; set; } = string.Empty;

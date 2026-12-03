@@ -470,6 +470,11 @@ public sealed class FreeTextInvoiceService(
         if (customer == null) throw new SubledgerPostingException("The invoice customer was not found.");
         if (customer.Blocked is CustVendorBlocked.All or CustVendorBlocked.Invoicing)
             throw new SubledgerPostingException("The invoice customer is blocked for invoicing.");
+        // D365 credit limit on free text invoices (Credit limit management module).
+        var credit = await new CreditLimitManagement.CreditLimitCheck(Db).CheckAsync(area,
+            [header.OrderAccount, header.InvoiceAccount], CreditLimitManagement.CreditCheckPoint.FreeTextInvoice,
+            header.InvoiceDate.Date, ct);
+        if (credit.Refused) throw new SubledgerPostingException(credit.Message!);
         var ledger = await support.LoadLedgerContextAsync(area, header.InvoiceDate.Date,
             LedgerPostingModule.Customer, currentUser.GetCurrentUserId(), ct);
         if (string.IsNullOrWhiteSpace(header.CurrencyCode))

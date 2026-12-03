@@ -25,7 +25,11 @@ namespace IAX.IXApi.Modules.Finance.AccountsReceivable
 
         public decimal CreditLimit { get; set; }
 
-        public int CreditLimitCheck { get; set; }
+        public TypeOfCreditmaxCheck CreditMaxCheck { get; set; }
+        public NoYes CreditLimitCheckSales { get; set; } = NoYes.Yes;
+        public NoYes CreditLimitCheckFreeInvoice { get; set; }
+        public NoYes CreditError { get; set; } = NoYes.Yes;
+        public CreditLineErrorType CreditLineError { get; set; } = CreditLineErrorType.Warning;
 
         [StringLength(10)]
         public string PaymTermId { get; set; } = string.Empty;

@@ -485,6 +485,8 @@
     "batchGroups": "المجموعات الدفعية",
     "batchJobActivePeriods": "فترات تنشيط المهام الدفعية",
     "inquiriesAndReports": "الاستعلامات والتقارير",
+    "creditLimitManagement": "إدارة حد الائتمان",
+    "creditLimitParameters": "حدود الائتمان",
     "financialReasons": "الأسباب المالية",
     "vendorPaymentMethods": "طرق الدفع للموردين"
   },

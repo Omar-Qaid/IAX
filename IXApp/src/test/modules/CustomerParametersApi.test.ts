@@ -16,7 +16,7 @@ const record = {
   taxOnPrepayment: 0,
   reservation: 2,
   salesOrderType: 3,
-  creditLimitCheck: 1,
+  creditMaxCheck: 1,
   partition: 44,
 };
 beforeEach(() => vi.resetAllMocks());
@@ -57,7 +57,7 @@ describe('customer parameters API', () => {
         recVersion: 2,
         reservation: 2,
         salesOrderType: 3,
-        creditLimitCheck: 1,
+        creditMaxCheck: 1,
         partition: 44,
       }),
       { headers: { 'X-Company': 'USMF' } }

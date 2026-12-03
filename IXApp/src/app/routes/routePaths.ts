@@ -6,6 +6,7 @@ import { FOUNDATION_ROUTE_PATHS } from '@modules/finance/foundation/routes/found
 import { TAX_ROUTE_PATHS } from '@modules/finance/tax/routes/taxRoutePaths';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '@modules/finance/general-ledger/routes/generalLedgerRoutePaths';
 import { ORGANIZATION_ROUTE_PATHS } from '@modules/organization/routes/organizationRoutePaths';
+import { CREDIT_LIMIT_ROUTE_PATHS } from '@modules/finance/credit-limit-management/creditLimitRoutePaths';
 
 export const ROUTE_PATHS = {
   ROOT: '/',
@@ -23,6 +24,8 @@ export const ROUTE_PATHS = {
   TAX: TAX_ROUTE_PATHS,
 
   GENERAL_LEDGER: GENERAL_LEDGER_ROUTE_PATHS,
+
+  CREDIT_LIMIT: CREDIT_LIMIT_ROUTE_PATHS,
 
   INVENTORY: INVENTORY_ROUTE_PATHS,
 

@@ -199,6 +199,10 @@ public sealed class SalesInvoiceService : BaseService<CustInvoiceJour>, ISalesIn
             if (customer == null) return await Fail(422, "The invoice customer was not found.", ct);
             if (customer.Blocked is CustVendorBlocked.All or CustVendorBlocked.Invoicing)
                 return await Fail(422, "The invoice customer is blocked for invoicing.", ct);
+            // D365 credit limit (Credit limit management module).
+            var credit = await new CreditLimitManagement.CreditLimitCheck(Db).CheckAsync(area,
+                [order.CustAccount, invoiceAccount], CreditLimitManagement.CreditCheckPoint.SalesPosting, date, ct);
+            if (credit.Refused) return await Fail(422, credit.Message!, ct);
 
             var dueDate = date;
             if (!string.IsNullOrWhiteSpace(order.PaymTerm))

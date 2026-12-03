@@ -23,6 +23,8 @@ public class CustParametersDtoValidator : BaseValidator<CustParametersDto>
         RuleFor(x => x.CancelPaymentReasonReq).Equal(IAX.IXApi.Modules.Finance.Common.NoYes.No).WithMessage("Reason for payment cancellation" + NoReasonRef);
         RuleFor(x => x.TransReversalReasonReq).Equal(IAX.IXApi.Modules.Finance.Common.NoYes.No).WithMessage("Reason for transaction reversal" + NoReasonRef);
         RuleFor(x => x.CreditNoteReasonReq).Equal(IAX.IXApi.Modules.Finance.Common.NoYes.No).WithMessage("Reason for credit note" + NoReasonRef);
+        RuleFor(x => x.CreditLineError).NotEqual(IAX.IXApi.Modules.Finance.Common.CreditLineErrorType.MCRReview)
+            .WithMessage("Credit review on order lines is a Retail (call center) feature outside the basic scope.");
         RuleFor(x => x.PriceDiscMandatory).Equal(IAX.IXApi.Modules.Finance.Common.NoYes.No).WithMessage("Mandatory trade agreement" + NotRead);
     }
 }

@@ -216,6 +216,18 @@ public sealed partial class PackingSlipJournalService : BaseService<CustPackingS
             }
             if (order.SalesStatus != SalesStatus.Backorder)
                 return new PackingSlipJournalResult(422, null, "Only an open sales order can be shipped.");
+            // D365 credit limit (Credit limit management module).
+            try
+            {
+                var credit = await new CreditLimitManagement.CreditLimitCheck(Db).CheckAsync(order.DataAreaId,
+                    [order.CustAccount, order.InvoiceAccount], CreditLimitManagement.CreditCheckPoint.SalesPosting,
+                    (request.DeliveryDate ?? DateTime.UtcNow).Date, ct);
+                if (credit.Refused) return new PackingSlipJournalResult(422, null, credit.Message);
+            }
+            catch (SubledgerPostingException ex)
+            {
+                return new PackingSlipJournalResult(422, null, ex.Message);
+            }
 
             var requested = new Dictionary<long, decimal>();
             foreach (var entry in request.Lines)

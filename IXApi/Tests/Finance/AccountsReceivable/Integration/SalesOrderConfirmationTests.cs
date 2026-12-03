@@ -477,6 +477,25 @@ public sealed class SalesOrderConfirmationTests
         Assert.Equal(DocumentStatus.None, (await fixture.Db.Set<SalesTable>().SingleAsync()).DocumentStatus);
     }
 
+    /// <summary>Credit limit management: CreditError = No only warns; the confirmation posts.</summary>
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task Credit_error_parameter_decides_refuse_or_warn(bool creditError, bool posts)
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var customer = await fixture.Db.Set<CustTable>().SingleAsync();
+        customer.CreditMax = 100;
+        fixture.Db.Add(new CustParameters { DataAreaId = "dat", CreditMaxCheck = TypeOfCreditmaxCheck.Balance,
+            CreditError = creditError ? NoYes.Yes : NoYes.No });
+        fixture.Db.Add(new CustTransOpen { DataAreaId = "dat", AccountNum = "C1", AmountMst = 500 });
+        await fixture.Db.SaveChangesAsync();
+
+        var result = await fixture.Controller.Post(1, new(), default);
+        if (posts) Assert.IsType<OkObjectResult>(result);
+        else Assert.IsType<UnprocessableEntityObjectResult>(result);
+    }
+
     [Theory]
     [InlineData(1000, true, false)]
     [InlineData(999, false, false)]
@@ -488,7 +507,7 @@ public sealed class SalesOrderConfirmationTests
         var customer = await fixture.Db.Set<CustTable>().SingleAsync();
         customer.MandatoryCreditLimit = companyBalanceMode ? NoYes.No : NoYes.Yes;
         if (companyBalanceMode)
-            fixture.Db.Add(new CustParameters { DataAreaId = "dat", CreditLimitCheck = 2 });
+            fixture.Db.Add(new CustParameters { DataAreaId = "dat", CreditMaxCheck = TypeOfCreditmaxCheck.Balance });
         customer.CreditMax = limit;
         fixture.Db.AddRange(
             new CustTransOpen { DataAreaId = "dat", AccountNum = "C1", AmountCur = 400, AmountMst = 1500 },
@@ -549,7 +568,7 @@ public sealed class SalesOrderConfirmationTests
                 ExchangeRateValue = 3m, ValidFrom = new DateTime(2026, 1, 1)
             });
         }
-        fixture.Db.Add(new CustParameters { DataAreaId = "dat", CreditLimitCheck = mode });
+        fixture.Db.Add(new CustParameters { DataAreaId = "dat", CreditMaxCheck = (TypeOfCreditmaxCheck)(mode - 1) });
         fixture.Db.Add(new CustTransOpen { DataAreaId = "dat", AccountNum = "C1", AmountMst = 100 });
         if (withCharges)
         {

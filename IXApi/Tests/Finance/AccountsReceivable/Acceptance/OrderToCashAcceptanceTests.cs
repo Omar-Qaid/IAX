@@ -327,8 +327,8 @@ public sealed partial class AccountsReceivableCycleStageTests
                 db.Add(parameters);
             }
             var originalLimit = customer.CreditMax;
-            var originalMode = parameters.CreditLimitCheck;
-            parameters.CreditLimitCheck = 4;
+            var originalMode = parameters.CreditMaxCheck;
+            parameters.CreditMaxCheck = TypeOfCreditmaxCheck.BalanceAll;
             customer.CreditMax = 1379m;
             await db.SaveChangesAsync();
             var confirmation = services.GetRequiredService<ISalesOrderConfirmationService>();
@@ -341,7 +341,7 @@ public sealed partial class AccountsReceivableCycleStageTests
             var result = await confirmation.PostAsync(orderId,new(Date,true,"OTC-CONF"),default);
             Assert.Equal(200,result.StatusCode);
             customer.CreditMax = originalLimit;
-            parameters.CreditLimitCheck = originalMode;
+            parameters.CreditMaxCheck = originalMode;
             await db.SaveChangesAsync();
             Assert.Equal(before,await CountsAsync(db));
             Assert.Equal(100m,(await OnHandAsync(db)).PhysicalInvent);

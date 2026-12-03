@@ -1059,3 +1059,188 @@ TAXPARAMETERS	93	UseCommonSAFTReport	int		NO	Yes	NULL	NULL
 TAXPARAMETERS	94	SYSROWVERSION	timestamp		YES		NULL	NULL
 TAXPARAMETERS	95	TaxReportPopulateDimensionForGainLoss	int		NO	Yes	NULL	NULL
 TAXPARAMETERS	96	SAFTJPKKRERFormatMapping_PL	bigint		NO		NULL	NULL
+
+
+| المجموعة | أسماء الجداول |
+|---|---|
+| **Parameters / Checkpoints** | `CustParameters`, `CredManParameters`, `CredManStatusCheckSetup` |
+| **Customer** | `CustTable` |
+| **Credit groups** | `CredManGroup`, `CredManCreditLimitCustGroup` |
+| **Credit holds / Reasons** | `CredManTable`, `CredManBlockReason`, `CredManReasonTable` |
+| **Credit limit adjustments** | `CredManCreditLimitAdjTable`, `CredManCreditLimitAdjTrans` |
+| **Temporary credit limits** | `CredManCreditLimitAdvanced` |
+| **Sales orders** | `SalesTable`, `SalesLine` |
+| **Sales confirmation** | `CustConfirmJour`, `CustConfirmTrans` |
+| **Delivery / Packing slip** | `CustPackingSlipJour`, `CustPackingSlipTrans` |
+| **Customer invoices** | `CustInvoiceJour`, `CustInvoiceTrans` |
+| **Customer transactions / Settlement** | `CustTrans`, `CustTransOpen`, `CustSettlement` |
+| **Payment journals** | `LedgerJournalTable`, `LedgerJournalTrans` |
+| **Bank** | `BankAccountTable`, `BankAccountTrans` |
+| **General ledger** | `GeneralJournalEntry`, `GeneralJournalAccountEntry`, `SubledgerVoucherGeneralJournalEntry` |
+| **Inventory** | `InventTrans`, `InventTransOrigin` |
+| **Advanced warehouse — عند استخدامه** | `WHSLoadTable`, `WHSLoadLine`, `WHSShipmentTable`, `WHSWorkTable`, `WHSWorkLine` |
+| **Tax** | `TaxTrans` |
+| **Payment terms / Cash discount** | `PaymTerm`, `CashDisc` |
+| **Currency / Exchange rates** | `Currency`, `ExchangeRateType`, `ExchangeRateCurrencyPair`, `ExchangeRate` |
+| **Workflow infrastructure** | `WorkflowTrackingStatusTable`, `WorkflowTrackingTable`, `WorkflowWorkItemTable` |
+
+
+skip tables  that are adv creadit limit i need jsut basic only 
+
+TableName	Pos	FieldName	SqlType	Size	Nullable	IsEnum	EnumName	EnumValues
+CredManParameters	1	AllowBlankCreditLimitExpiryDate	int		NO	Yes	NULL	NULL
+CredManParameters	2	AllowConfirmation	int		NO	Yes	NULL	NULL
+CredManParameters	3	AllowEditSalesOrder	int		NO	Yes	NULL	NULL
+CredManParameters	4	AutoPost	int		NO	Yes	NULL	NULL
+CredManParameters	5	AvgCreditLimitPercentMonths	int		NO		NULL	NULL
+CredManParameters	6	AvgExposurePercentMonths	int		NO		NULL	NULL
+CredManParameters	7	BlockingCalcBase	int		NO	Yes	NULL	NULL
+CredManParameters	8	CheckAtPickingList	int		NO	Yes	NULL	NULL
+CredManParameters	9	CheckCashDiscIncrease	int		NO	Yes	NULL	NULL
+CredManParameters	10	CheckPaymTermIncrease	int		NO	Yes	NULL	NULL
+CredManParameters	11	CODPaymTerm	nvarchar	100	NO		NULL	NULL
+CredManParameters	12	CreditLimitExchRateType	bigint		NO		NULL	NULL
+CredManParameters	13	CrossCompanyCreditCheck	int		NO	Yes	NULL	NULL
+CredManParameters	14	DaySalesOutstanding1	int		NO		NULL	NULL
+CredManParameters	15	DaySalesOutstanding2	int		NO		NULL	NULL
+CredManParameters	16	DeleteBlockedLoadLines	int		NO	Yes	NULL	NULL
+CredManParameters	17	ExcludeAccountLessThan	numeric	32,6	NO		NULL	NULL
+CredManParameters	18	ExcludeCreditBalance	int		NO	Yes	NULL	NULL
+CredManParameters	19	ExcludeOverdueLessThan	numeric	32,6	NO		NULL	NULL
+CredManParameters	20	ExcludeSalesOrderLessThan	numeric	32,6	NO		NULL	NULL
+CredManParameters	21	MarginCategoryHierarchyId	bigint		NO		NULL	NULL
+CredManParameters	22	PeriodFrom	datetime		NO		NULL	NULL
+CredManParameters	23	PeriodId	nvarchar	10	NO		NULL	NULL
+CredManParameters	24	PeriodTo	datetime		NO		NULL	NULL
+CredManParameters	25	ReleaseReasonCancel	nvarchar	10	NO		NULL	NULL
+CredManParameters	26	ReleaseReasonOrderModified	nvarchar	10	NO		NULL	NULL
+CredManParameters	27	ReleaseReasonReady	nvarchar	10	NO		NULL	NULL
+CredManParameters	28	SkipCreditCheck	int		NO	Yes	NULL	NULL
+CredManParameters	29	TargetAgeing	nvarchar	150	NO		NULL	NULL
+CredManParameters	30	TargetDateTransactionDueDate	int		NO	Yes	NULL	NULL
+CredManParameters	31	Key	int		NO		NULL	NULL
+CredManParameters	32	DATAAREAID	nvarchar	4	NO		NULL	NULL
+CredManParameters	33	PARTITION	bigint		NO		NULL	NULL
+CredManParameters	34	RECID	bigint		NO		NULL	NULL
+CredManParameters	35	RECVERSION	int		NO		NULL	NULL
+CredManParameters	36	MODIFIEDDATETIME	datetime		NO		NULL	NULL
+CredManParameters	37	MODIFIEDBY	nvarchar	20	NO		NULL	NULL
+CredManParameters	38	AvgBalOneMonth	int		NO		NULL	NULL
+CredManParameters	39	AvgBalTwoMonths	int		NO		NULL	NULL
+CredManParameters	40	CreditLimitAllowManualEditing	int		NO	Yes	NULL	NULL
+CredManParameters	41	CredManBypassInventoryReservations	int		NO	Yes	NULL	NULL
+CredManParameters	42	SkipCreditCheckWhenCancelingPackingSlip	int		NO	Yes	NULL	NULL
+CredManParameters	43	CheckCreditLimitWithPostLoadValidation	int		NO	Yes	NULL	NULL
+CredManParameters	44	RestrictViewToOriginatingCompany	int		NO	Yes	NULL	NULL
+CredManParameters	45	SkipCreditCheckWhenReducingPackingSlip	int		NO	Yes	NULL	NULL
+CredManParameters	46	PreventQtyPickAndReleaseToWhs	int		NO	Yes	NULL	NULL
+CredManParameters	47	SYSROWVERSION	timestamp		YES		NULL	NULL
+
+TableName	Pos	FieldName	SqlType	Size	Nullable	IsEnum	EnumName	EnumValues
+CredManStatusCheckSetup	1	DocumentStatus	int		NO	Yes	DocumentStatus	0 = None | 1 = Quotation | 2 = PurchaseOrder | 3 = Confirmation | 4 = PickingList | 5 = PackingSlip | 6 = ReceiptsList | 7 = Invoice | 8 = ApproveJournal | 9 = ProjectInvoice | 10 = ProjectPackingSlip | 11 = CRMQuotation | 12 = Lost | 13 = Cancelled | 14 = FreeTextInvoice | 15 = RFQ | 16 = RFQAccept | 17 = RFQReject | 18 = PurchReq | 19 = RFQReSend | 20 = RevenueCancelation | 21 = DeferredRevenueInvoice | 22 = RevRecRevenueCancelation | 23 = RevRecDeferredRevenueInvoice | 24 = Note | 25 = ProjectPickingList | 26 = ITMGoodsInTransitReceive | 30 = ConfirmationRequest | 101 = Invoice4Paym_RU | 102 = Facture_RU | 103 = PlSAD | 105 = FreeTextInvoice4Paym_RU | 150 = DeliverySlip_BR | 219 = InvoiceRegistration_IN | 220 = BillOfEntry_IN | 221 = ShippingBill_IN | 222 = DeliverySlipProject_BR
+CredManStatusCheckSetup	2	HoldType	int		NO	Yes	NULL	NULL
+CredManStatusCheckSetup	3	Proforma	int		NO	Yes	NULL	NULL
+CredManStatusCheckSetup	4	GraceDays	int		NO		NULL	NULL
+CredManStatusCheckSetup	5	DATAAREAID	nvarchar	4	NO		NULL	NULL
+CredManStatusCheckSetup	6	PARTITION	bigint		NO		NULL	NULL
+CredManStatusCheckSetup	7	RECID	bigint		NO		NULL	NULL
+CredManStatusCheckSetup	8	RECVERSION	int		NO		NULL	NULL
+CredManStatusCheckSetup	9	SYSROWVERSION	timestamp		YES		NULL	NULL
+
+
+TableName	Pos	FieldName	SqlType	Size	Nullable	IsEnum	EnumName	EnumValues
+CredManGroup	1	Name	nvarchar	60	NO		NULL	NULL
+CredManGroup	2	DATAAREAID	nvarchar	4	NO		NULL	NULL
+CredManGroup	3	PARTITION	bigint		NO		NULL	NULL
+CredManGroup	4	RECID	bigint		NO		NULL	NULL
+CredManGroup	5	RECVERSION	int		NO		NULL	NULL
+CredManGroup	6	GroupId	nvarchar	10	NO		NULL	NULL
+CredManGroup	7	SYSROWVERSION	timestamp		YES		NULL	NULL
+
+
+TableName	Pos	FieldName	SqlType	Size	Nullable	IsEnum	EnumName	EnumValues
+CredManBlockReason	1	Active	int		NO	Yes	NULL	NULL
+CredManBlockReason	2	Reason	int		NO	Yes	NULL	NULL
+CredManBlockReason	3	CredManTable	bigint		NO		NULL	NULL
+CredManBlockReason	4	PARTITION	bigint		NO		NULL	NULL
+CredManBlockReason	5	RECID	bigint		NO		NULL	NULL
+CredManBlockReason	6	RECVERSION	int		NO		NULL	NULL
+CredManBlockReason	7	SYSROWVERSION	timestamp		YES		NULL	NULL
+CredManReasonTable	1	Type	int		NO	Yes	NULL	NULL
+CredManReasonTable	2	ReasonId	nvarchar	10	NO		NULL	NULL
+CredManReasonTable	3	Description	nvarchar	60	NO		NULL	NULL
+CredManReasonTable	4	DATAAREAID	nvarchar	4	NO		NULL	NULL
+CredManReasonTable	5	PARTITION	bigint		NO		NULL	NULL
+CredManReasonTable	6	RECID	bigint		NO		NULL	NULL
+CredManReasonTable	7	RECVERSION	int		NO		NULL	NULL
+CredManReasonTable	8	SYSROWVERSION	timestamp		YES		NULL	NULL
+CredManTable	1	Active	int		NO	Yes	NULL	NULL
+CredManTable	2	AmountChanged	int		NO	Yes	NULL	NULL
+CredManTable	3	Company	nvarchar	4	NO		NULL	NULL
+CredManTable	4	CustAccount	nvarchar	20	NO		NULL	NULL
+CredManTable	5	DeliveryDate	datetime		NO		NULL	NULL
+CredManTable	6	DocumentStatus	int		NO	Yes	DocumentStatus	0 = None | 1 = Quotation | 2 = PurchaseOrder | 3 = Confirmation | 4 = PickingList | 5 = PackingSlip | 6 = ReceiptsList | 7 = Invoice | 8 = ApproveJournal | 9 = ProjectInvoice | 10 = ProjectPackingSlip | 11 = CRMQuotation | 12 = Lost | 13 = Cancelled | 14 = FreeTextInvoice | 15 = RFQ | 16 = RFQAccept | 17 = RFQReject | 18 = PurchReq | 19 = RFQReSend | 20 = RevenueCancelation | 21 = DeferredRevenueInvoice | 22 = RevRecRevenueCancelation | 23 = RevRecDeferredRevenueInvoice | 24 = Note | 25 = ProjectPickingList | 26 = ITMGoodsInTransitReceive | 30 = ConfirmationRequest | 101 = Invoice4Paym_RU | 102 = Facture_RU | 103 = PlSAD | 105 = FreeTextInvoice4Paym_RU | 150 = DeliverySlip_BR | 219 = InvoiceRegistration_IN | 220 = BillOfEntry_IN | 221 = ShippingBill_IN | 222 = DeliverySlipProject_BR
+CredManTable	7	FreightZone	nvarchar	10	NO		NULL	NULL
+CredManTable	8	HoldType	int		NO	Yes	NULL	NULL
+CredManTable	9	Notes	nvarchar	max	YES		NULL	NULL
+CredManTable	10	Rejected	int		NO	Yes	NULL	NULL
+CredManTable	11	ReleasedBy	nvarchar	20	NO		NULL	NULL
+CredManTable	12	ReleasedDateTime	datetime		NO		NULL	NULL
+CredManTable	13	ReleasedDateTime	int		NO		NULL	NULL
+CredManTable	14	ReleaseReasonId	nvarchar	10	NO		NULL	NULL
+CredManTable	15	ReviewDate	datetime		NO		NULL	NULL
+CredManTable	16	SalesCreatedDateTime	datetime		NO		NULL	NULL
+CredManTable	17	SalesCreatedDateTime	int		NO		NULL	NULL
+CredManTable	18	SalesId	nvarchar	100	NO		NULL	NULL
+CredManTable	19	SalesPoolId	nvarchar	10	NO		NULL	NULL
+CredManTable	20	SalesTotal	numeric	32,6	NO		NULL	NULL
+CredManTable	21	TableRefId	nvarchar	100	NO		NULL	NULL
+CredManTable	22	WHSLoadId	nvarchar	20	NO		NULL	NULL
+CredManTable	23	WHSLoadIdDataArea	nvarchar	4	NO		NULL	NULL
+CredManTable	24	WorkerSalesResponsible	bigint		NO		NULL	NULL
+CredManTable	25	WorkerSalesTaker	bigint		NO		NULL	NULL
+CredManTable	26	PARTITION	bigint		NO		NULL	NULL
+CredManTable	27	RECID	bigint		NO		NULL	NULL
+CredManTable	28	RECVERSION	int		NO		NULL	NULL
+CredManTable	29	MODIFIEDDATETIME	datetime		NO		NULL	NULL
+CredManTable	30	MODIFIEDBY	nvarchar	20	NO		NULL	NULL
+CredManTable	31	CredManGroupId	nvarchar	10	NO		NULL	NULL
+CredManTable	32	CredManId	nvarchar	100	NO		NULL	NULL
+CredManTable	33	CredManReason	int		NO	Yes	CredManReason	0 = None | 1 = Blocked | 2 = CreditExceeded | 3 = CODPayment | 4 = OpenTransOverdue | 5 = ReadyForRelease | 6 = AccountStatus | 7 = CreditLimitExpired | 8 = PaymTermIncreased | 9 = CashDiscIncreased | 10 = OverdueAmount | 11 = Margin | 12 = PaymentTermIncreased | 13 = CashDiscountIncreased | 20 = ForcedHold | 21 = OpenTransOverdueLinked | 22 = SalesOrder
+CredManTable	34	SalesDeadLine	datetime		NO		NULL	NULL
+CredManTable	35	BlockedReason	bigint		NO		NULL	NULL
+CredManTable	36	SalesParmId	nvarchar	100	NO		NULL	NULL
+CredManTable	37	PaymentTerm	nvarchar	100	NO		NULL	NULL
+CredManTable	38	Status	int		NO	Yes	NULL	NULL
+CredManTable	39	Proforma	int		NO	Yes	NULL	NULL
+CredManTable	40	SYSROWVERSION	timestamp		YES		NULL	NULL
+
+
+TableName	Pos	FieldName	SqlType	Size	Nullable	IsEnum	EnumName	EnumValues
+CredManCreditLimitAdjTable	1	Description	nvarchar	60	NO		NULL	NULL
+CredManCreditLimitAdjTable	2	JournalId	nvarchar	100	NO		NULL	NULL
+CredManCreditLimitAdjTable	3	Posted	int		NO	Yes	NULL	NULL
+CredManCreditLimitAdjTable	4	PostedDate	datetime		NO		NULL	NULL
+CredManCreditLimitAdjTable	5	Status	int		NO	Yes	NULL	NULL
+CredManCreditLimitAdjTable	6	DATAAREAID	nvarchar	4	NO		NULL	NULL
+CredManCreditLimitAdjTable	7	PARTITION	bigint		NO		NULL	NULL
+CredManCreditLimitAdjTable	8	RECID	bigint		NO		NULL	NULL
+CredManCreditLimitAdjTable	9	RECVERSION	int		NO		NULL	NULL
+CredManCreditLimitAdjTable	10	AdjustmentType	int		NO	Yes	NULL	NULL
+CredManCreditLimitAdjTable	11	SYSROWVERSION	timestamp		YES		NULL	NULL
+CredManCreditLimitAdjTrans	1	CreditLimitId	nvarchar	10	NO		NULL	NULL
+CredManCreditLimitAdjTrans	2	CreditMax	numeric	32,6	NO		NULL	NULL
+CredManCreditLimitAdjTrans	3	CreditMaxNew	numeric	32,6	NO		NULL	NULL
+CredManCreditLimitAdjTrans	4	CustAccount	nvarchar	20	NO		NULL	NULL
+CredManCreditLimitAdjTrans	5	ExpiryDate	datetime		NO		NULL	NULL
+CredManCreditLimitAdjTrans	6	FromDate	datetime		NO		NULL	NULL
+CredManCreditLimitAdjTrans	7	JournalId	nvarchar	100	NO		NULL	NULL
+CredManCreditLimitAdjTrans	8	LineNum	numeric	32,16	NO		NULL	NULL
+CredManCreditLimitAdjTrans	9	Status	int		NO	Yes	NULL	NULL
+CredManCreditLimitAdjTrans	10	DATAAREAID	nvarchar	4	NO		NULL	NULL
+CredManCreditLimitAdjTrans	11	PARTITION	bigint		NO		NULL	NULL
+CredManCreditLimitAdjTrans	12	RECID	bigint		NO		NULL	NULL
+CredManCreditLimitAdjTrans	13	RECVERSION	int		NO		NULL	NULL
+CredManCreditLimitAdjTrans	14	CreditLimitAdvanced	bigint		NO		NULL	NULL
+CredManCreditLimitAdjTrans	15	CustCreditMaxAltNew	numeric	32,6	NO		NULL	NULL
+CredManCreditLimitAdjTrans	16	SYSROWVERSION	timestamp		YES		NULL	NULL

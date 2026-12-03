@@ -277,6 +277,26 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
       },
     ],
   },
+  'mod-CreditLimitManagement': {
+    moduleId: 'mod-CreditLimitManagement',
+    label: 'nav.creditLimitManagement',
+    icon: 'receipt',
+    defaultPath: ROUTE_PATHS.CREDIT_LIMIT.PARAMETERS,
+    matchPath: ROUTE_PATHS.CREDIT_LIMIT.ROOT,
+    sections: [
+      {
+        id: 'setup',
+        title: 'nav.setup',
+        links: [
+          {
+            label: 'nav.creditLimitParameters',
+            path: ROUTE_PATHS.CREDIT_LIMIT.PARAMETERS,
+            permission: PERMISSIONS.CUSTOMER_PARAMETERS_VIEW,
+          },
+        ],
+      },
+    ],
+  },
   'mod-GeneralLedger': {
     moduleId: 'mod-GeneralLedger',
     label: 'nav.generalLedger',

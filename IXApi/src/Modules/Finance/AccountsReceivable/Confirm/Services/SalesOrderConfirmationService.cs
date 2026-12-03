@@ -98,7 +98,7 @@ public sealed class SalesOrderConfirmationService : BaseService<CustConfirmJour>
             .Where(x => x.DataAreaId == order.DataAreaId && x.SalesId == order.SalesId)
             .ToListAsync(ct);
         lines = lines.OrderBy(x => x.LineNum).ToList();
-        var totals = await CalculateAsync(order, lines, ct);
+        var totals = await new SalesOrderTotals(db).CalculateAsync(order, lines, ct);
         var invoiceAccount = string.IsNullOrWhiteSpace(order.InvoiceAccount) ? order.CustAccount : order.InvoiceAccount;
         var header = Present(CreateJournal(order, lines, totals, string.Empty, DateTime.UtcNow.Date, invoiceAccount));
         var dimensionIds = lines.Select(x => x.InventDimId).Where(x => x != "").Distinct().ToList();
@@ -157,39 +157,19 @@ public sealed class SalesOrderConfirmationService : BaseService<CustConfirmJour>
             if (invoiceCustomer == null) return new ConfirmationResult(422, null, "The invoice customer was not found.");
             if (invoiceCustomer.Blocked == CustVendorBlocked.All)
                 return new ConfirmationResult(422, null, "The invoice customer is blocked for sales order confirmation.");
-            var parameters = await db.Set<CustParameters>().AsNoTracking()
-                .Where(x => x.DataAreaId == order.DataAreaId).OrderBy(x => x.Key).FirstOrDefaultAsync(ct);
-            const int balanceCreditLimitMode = 2;
-            const int packingSlipCreditLimitMode = 3;
-            const int allCreditLimitMode = 4;
-            var creditLimitMode = parameters?.CreditLimitCheck ?? 0;
-            if (creditLimitMode != 0 && (creditLimitMode < balanceCreditLimitMode || creditLimitMode > allCreditLimitMode))
-                return new ConfirmationResult(422, null,
-                    "The configured company credit-limit mode is not supported for confirmation.");
-            foreach (var account in new[] { customer, invoiceCustomer }.DistinctBy(x => x.RecId)
-                .Where(x => creditLimitMode != 0 || x.MandatoryCreditLimit == NoYes.Yes))
+            // D365 credit limit (Credit limit management module).
+            CreditLimitManagement.CreditLimitResult credit;
+            try
             {
-                if (account.CreditMax <= 0m)
-                    return new ConfirmationResult(422, null, $"Customer '{account.AccountNum}' requires a positive credit limit.");
-                var balance = await db.Set<CustTransOpen>().AsNoTracking()
-                    .Where(x => x.DataAreaId == order.DataAreaId && x.AccountNum == account.AccountNum)
-                    .SumAsync(x => x.AmountMst, ct);
-                if (creditLimitMode >= packingSlipCreditLimitMode)
-                {
-                    try
-                    {
-                        balance += await CalculateUnbilledExposureAsync(order.DataAreaId, account.AccountNum,
-                            creditLimitMode == allCreditLimitMode, confirmationDate, ct);
-                    }
-                    catch (SubledgerPostingException ex)
-                    {
-                        return new ConfirmationResult(422, null, ex.Message);
-                    }
-                }
-                if (balance > account.CreditMax)
-                    return new ConfirmationResult(422, null,
-                        $"Customer '{account.AccountNum}' balance {balance} exceeds the credit limit {account.CreditMax}.");
+                credit = await new CreditLimitManagement.CreditLimitCheck(db).CheckAsync(order.DataAreaId,
+                    [customer.AccountNum, invoiceCustomer.AccountNum], CreditLimitManagement.CreditCheckPoint.SalesPosting,
+                    confirmationDate, ct);
             }
+            catch (SubledgerPostingException ex)
+            {
+                return new ConfirmationResult(422, null, ex.Message);
+            }
+            if (credit.Refused) return new ConfirmationResult(422, null, credit.Message);
             var lines = await db.Set<SalesLine>().AsNoTracking()
                 .Where(x => x.DataAreaId == order.DataAreaId && x.SalesId == order.SalesId).ToListAsync(ct);
             lines = lines.OrderBy(x => x.LineNum).ToList();
@@ -201,7 +181,7 @@ public sealed class SalesOrderConfirmationService : BaseService<CustConfirmJour>
                 || x.MultiLnDisc < 0 || x.LineDisc + x.MultiLnDisc > x.LineAmount))
                 return new ConfirmationResult(422, null,
                     "Confirmation requires discounts within the sales line and order amounts.");
-            var calculated = await CalculateAsync(order, lines, ct);
+            var calculated = await new SalesOrderTotals(db).CalculateAsync(order, lines, ct);
             var confirmId = await NextAvailableConfirmIdAsync(order.DataAreaId, ct);
             var journal = CreateJournal(order, lines, calculated, confirmId, confirmationDate, invoiceAccount);
             journal.ParmId = requestId ?? string.Empty;
@@ -214,69 +194,6 @@ public sealed class SalesOrderConfirmationService : BaseService<CustConfirmJour>
             await transaction.CommitAsync(ct);
             return new ConfirmationResult(200, Present(journal), "Sales order confirmed.");
         });
-    }
-
-    private async Task<decimal> CalculateUnbilledExposureAsync(string area, string account, bool includeOpenOrders,
-        DateTime confirmationDate, CancellationToken ct)
-    {
-        var openLines = await (
-            from header in db.Set<SalesTable>().AsNoTracking()
-            join line in db.Set<SalesLine>().AsNoTracking()
-                on new { header.DataAreaId, header.SalesId } equals new { line.DataAreaId, line.SalesId }
-            where header.DataAreaId == area
-                && (header.CustAccount == account || header.InvoiceAccount == account)
-                && (header.SalesStatus == SalesStatus.Backorder || header.SalesStatus == SalesStatus.Delivered)
-                && (line.SalesStatus == SalesStatus.Backorder || line.SalesStatus == SalesStatus.Delivered)
-                && line.RemainSalesFinancial > 0
-                && (includeOpenOrders || (line.StockedProduct == NoYes.Yes
-                    && line.RemainSalesFinancial > line.RemainSalesPhysical))
-            select new { Order = header, Line = line }).ToListAsync(ct);
-        if (openLines.Count == 0)
-            return 0m;
-
-        var ledger = await db.Set<Ledger>().AsNoTracking().SingleOrDefaultAsync(x => x.DataAreaId == area, ct);
-        if (ledger == null || string.IsNullOrWhiteSpace(ledger.AccountingCurrency))
-            throw new SubledgerPostingException("A ledger accounting currency is required to check unbilled sales exposure.");
-
-        var converter = new LedgerCurrencyConverter(db);
-        var charges = new SalesChargePosting(db);
-        decimal exposure = 0;
-        foreach (var group in openLines.GroupBy(x => x.Order.RecId))
-        {
-            var order = group.First().Order;
-            var lines = await db.Set<SalesLine>().AsNoTracking()
-                .Where(x => x.DataAreaId == area && x.SalesId == order.SalesId && x.SalesStatus != SalesStatus.Canceled)
-                .ToListAsync(ct);
-            var totals = await CalculateAsync(order, lines, ct);
-            decimal orderExposure = await charges.UnpostedCustomerTotalAsync(area, order, confirmationDate, ct);
-            foreach (var row in group)
-            {
-                var line = row.Line;
-                if (line.SalesQty <= 0 || line.RemainSalesPhysical < 0
-                    || line.RemainSalesFinancial > line.SalesQty || line.RemainSalesPhysical > line.RemainSalesFinancial)
-                    throw new SubledgerPostingException("Unbilled sales exposure requires valid remaining sales quantities.");
-
-                var quantity = includeOpenOrders ? line.RemainSalesFinancial
-                    : line.RemainSalesFinancial - line.RemainSalesPhysical;
-                var net = line.LineAmount - line.LineDisc - line.MultiLnDisc - totals.LineOrderDiscount[line.RecId];
-                var gross = net + (order.InclTax ? 0m : totals.LineTax[line.RecId]);
-                orderExposure += gross * quantity / line.SalesQty;
-            }
-            if (!string.Equals(order.CurrencyCode, ledger.AccountingCurrency, StringComparison.OrdinalIgnoreCase))
-            {
-                try
-                {
-                    orderExposure = await converter.ConvertAsync(area, orderExposure, order.CurrencyCode,
-                        ledger.AccountingCurrency, ledger.DefaultExchangeRateType, confirmationDate, ct);
-                }
-                catch (InvalidOperationException ex)
-                {
-                    throw new SubledgerPostingException(ex.Message);
-                }
-            }
-            exposure += orderExposure;
-        }
-        return exposure;
     }
 
     private Task<SalesTable?> FindOrderAsync(long recId, CancellationToken ct) => db.Set<SalesTable>()
@@ -293,84 +210,8 @@ public sealed class SalesOrderConfirmationService : BaseService<CustConfirmJour>
         throw new InvalidOperationException("The confirmation number sequence could not produce an unused ConfirmId.");
     }
 
-    private sealed record Calculation(decimal Gross, decimal LineDiscount, decimal MultiLineDiscount,
-        decimal OrderDiscount, decimal Subtotal, decimal Charges, decimal Tax, decimal Total,
-        Dictionary<long, decimal> LineTax, Dictionary<long, decimal> LineOrderDiscount,
-        Dictionary<long, decimal> LineCharges);
-
-    private async Task<Calculation> CalculateAsync(SalesTable order, List<SalesLine> lines, CancellationToken ct)
-    {
-        var lineIds = lines.Select(x => x.RecId).ToList();
-        var charges = await db.Set<MarkupTrans>().AsNoTracking()
-            .Where(x => x.DataAreaId == order.DataAreaId && !x.IsDeleted
-                && (x.ModuleType == MarkupModuleType.Customer || x.ModuleType == MarkupModuleType.Sales)
-                && ((x.TransRecId == order.RecId && (x.TransTableId == FinanceTableNumbers.SalesTable || x.TransTableId == FinanceTableNumbers.Unspecified))
-                    || (lineIds.Contains(x.TransRecId) && x.TransTableId == FinanceTableNumbers.SalesLine)))
-            .ToListAsync(ct);
-        var groupIds = lines.Select(x => x.TaxGroup).Concat(charges.Select(x => x.TaxGroup)).Where(x => x != "").Distinct().ToList();
-        var itemGroupIds = lines.Select(x => x.TaxItemGroup).Concat(charges.Select(x => x.TaxItemGroup)).Where(x => x != "").Distinct().ToList();
-        var groupRows = await db.Set<TaxGroupData>().AsNoTracking()
-            .Where(x => x.DataAreaId == order.DataAreaId && groupIds.Contains(x.TaxGroup)).ToListAsync(ct);
-        var itemRows = await db.Set<TaxOnItem>().AsNoTracking()
-            .Where(x => x.DataAreaId == order.DataAreaId && itemGroupIds.Contains(x.TaxItemGroup)).ToListAsync(ct);
-        var codes = groupRows.Select(x => x.TaxCode).Intersect(itemRows.Select(x => x.TaxCode)).Distinct().ToList();
-        var rates = await db.Set<TaxData>().AsNoTracking()
-            .Where(x => x.DataAreaId == order.DataAreaId && codes.Contains(x.TaxCode)).ToListAsync(ct);
-        var modules = await db.Set<InventTableModule>().AsNoTracking()
-            .Where(x => x.DataAreaId == order.DataAreaId && x.ModuleType == ModuleInventPurchSales.Sales
-                && lines.Select(line => line.ItemId).Contains(x.ItemId)).ToListAsync(ct);
-        var eligible = lines.Where(x => modules.Any(m => m.ItemId == x.ItemId && m.EndDisc == NoYes.Yes))
-            .Select(x => x.RecId).ToHashSet();
-        var eligibleNet = lines.Where(x => eligible.Contains(x.RecId))
-            .Sum(x => Math.Max(0m, x.LineAmount - x.LineDisc - x.MultiLnDisc));
-        var orderDiscount = eligibleNet * order.DiscPercent / 100m;
-        decimal tax = 0, lineTaxTotal = 0, chargeTotal = lines.Sum(x => x.SalesMarkup);
-        var lineTax = new Dictionary<long, decimal>();
-        var lineDiscount = new Dictionary<long, decimal>();
-        var lineCharges = new Dictionary<long, decimal>();
-        decimal Rate(string group, string itemGroup)
-        {
-            var applicable = groupRows.Where(x => x.TaxGroup == group && x.ExemptTax != NoYes.Yes)
-                .Select(x => x.TaxCode)
-                .Intersect(itemRows.Where(x => x.TaxItemGroup == itemGroup).Select(x => x.TaxCode));
-            return applicable.Distinct().Sum(code => rates.Where(x => x.TaxCode == code
-                    && (x.TaxFromDate == default || x.TaxFromDate.Date <= order.OrderDate.Date)
-                    && (x.TaxToDate == default || x.TaxToDate.Date >= order.OrderDate.Date))
-                .OrderByDescending(x => x.TaxFromDate).FirstOrDefault()?.TaxValue ?? 0m);
-        }
-        decimal Tax(decimal amount, decimal rate) => order.InclTax && rate > 0
-            ? amount * rate / (100m + rate) : amount * rate / 100m;
-        foreach (var line in lines)
-        {
-            var net = Math.Max(0m, line.LineAmount - line.LineDisc - line.MultiLnDisc);
-            var allocated = eligible.Contains(line.RecId) && eligibleNet > 0 ? orderDiscount * net / eligibleNet : 0m;
-            lineDiscount[line.RecId] = allocated;
-            var amount = Tax(Math.Max(0m, net - allocated), Rate(line.TaxGroup, line.TaxItemGroup));
-            lineTax[line.RecId] = amount;
-            tax += amount;
-            lineTaxTotal += amount;
-        }
-        foreach (var charge in charges)
-        {
-            var amount = charge.MarkupCategory == MarkupCategory.Fixed && charge.CalculatedAmount == 0m
-                ? charge.Value : charge.CalculatedAmount;
-            var chargeTax = Tax(amount, Rate(charge.TaxGroup, charge.TaxItemGroup));
-            var netCharge = amount - (order.InclTax ? chargeTax : 0m);
-            chargeTotal += netCharge;
-            tax += chargeTax;
-            if (charge.TransTableId == FinanceTableNumbers.SalesLine)
-                lineCharges[charge.TransRecId] = lineCharges.GetValueOrDefault(charge.TransRecId) + netCharge;
-        }
-        var gross = lines.Sum(x => x.LineAmount);
-        var lineDisc = lines.Sum(x => x.LineDisc);
-        var multiDisc = lines.Sum(x => x.MultiLnDisc);
-        var subtotal = gross - lineDisc - multiDisc - orderDiscount - (order.InclTax ? lineTaxTotal : 0m);
-        return new Calculation(gross, lineDisc, multiDisc, orderDiscount, subtotal,
-            chargeTotal, tax, subtotal + chargeTotal + tax, lineTax, lineDiscount, lineCharges);
-    }
-
     private static CustConfirmJour CreateJournal(SalesTable order, List<SalesLine> lines,
-        Calculation totals, string confirmId, DateTime date, string invoiceAccount) => new()
+        SalesOrderTotals.Calculation totals, string confirmId, DateTime date, string invoiceAccount) => new()
     {
         DataAreaId = order.DataAreaId, ConfirmId = confirmId, ConfirmDocNum = confirmId,
         ConfirmDate = date, SalesId = order.SalesId, LanguageId = order.LanguageId,
@@ -385,7 +226,7 @@ public sealed class SalesOrderConfirmationService : BaseService<CustConfirmJour>
         CashDiscPercent = order.CashDiscPercent, WorkerSalesTaker = order.WorkerSalesTaker
     };
 
-    private static CustConfirmTrans CreateLine(SalesTable order, SalesLine line, Calculation totals,
+    private static CustConfirmTrans CreateLine(SalesTable order, SalesLine line, SalesOrderTotals.Calculation totals,
         string confirmId, DateTime date) => new()
     {
         DataAreaId = order.DataAreaId, ConfirmId = confirmId, ConfirmDate = date,

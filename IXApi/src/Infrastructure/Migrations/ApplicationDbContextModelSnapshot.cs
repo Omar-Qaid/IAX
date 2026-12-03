@@ -7436,11 +7436,23 @@ namespace IAX.IXApi.Infrastructure.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("CreditError")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("CreditLimit")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(32, 6)");
 
-                    b.Property<int>("CreditLimitCheck")
+                    b.Property<int>("CreditLimitCheckFreeInvoice")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CreditLimitCheckSales")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CreditLineError")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CreditMaxCheck")
                         .HasColumnType("int");
 
                     b.Property<int>("CreditNoteReasonReq")

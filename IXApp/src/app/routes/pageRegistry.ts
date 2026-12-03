@@ -255,6 +255,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'credit-limit-management',
+    path: ROUTE_PATHS.CREDIT_LIMIT.PARAMETERS,
+    permission: PERMISSIONS.CUSTOMER_PARAMETERS_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/credit-limit-management/pages/CreditLimitManagementPage'),
+      (module) => module.CreditLimitManagementPage
+    ),
+  },
+  {
     id: 'financial-reasons',
     path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_REASONS,
     permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,

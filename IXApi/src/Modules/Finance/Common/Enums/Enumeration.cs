@@ -1658,6 +1658,21 @@ namespace IAX.IXApi.Modules.Finance.Common
         WarningOnly = 1,
         NotAllowed = 2
     }
+    /// <summary>D365 TypeOfCreditmaxCheck: what the customer credit limit is compared with.</summary>
+    public enum TypeOfCreditmaxCheck
+    {
+        None = 0,
+        Balance = 1,
+        BalanceDelivered = 2,
+        BalanceAll = 3
+    }
+    /// <summary>D365 CreditLineErrorType: what happens when an order line exceeds the credit limit.</summary>
+    public enum CreditLineErrorType
+    {
+        Error = 0,
+        Warning = 1,
+        MCRReview = 2
+    }
     public enum MCRItemReservation
     {
         SalesDefault = 0,

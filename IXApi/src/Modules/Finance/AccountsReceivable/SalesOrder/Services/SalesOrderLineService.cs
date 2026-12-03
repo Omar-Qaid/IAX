@@ -220,12 +220,22 @@ public sealed class SalesOrderLineService : ISalesOrderLineService
             await _dbContext.CompleteAsync(cancellationToken);
             await SalesOrderChargeRefresh.RefreshAsync(_dbContext.Context, order, cancellationToken);
             await _dbContext.CompleteAsync(cancellationToken);
+            // D365 credit limit on order line entry (Credit limit management module).
+            var lineCredit = await new CreditLimitManagement.CreditLimitCheck(_dbContext.Context).CheckAsync(order.DataAreaId,
+                [order.CustAccount, order.InvoiceAccount], CreditLimitManagement.CreditCheckPoint.SalesLine,
+                DateTime.UtcNow.Date, cancellationToken);
+            if (lineCredit.Refused)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                _dbContext.Context.ChangeTracker.Clear();
+                return new SalesLineWriteResult(SalesLineWriteStatus.Invalid, lineCredit.Message);
+            }
             await transaction.CommitAsync(cancellationToken);
             return new SalesLineWriteResult(SalesLineWriteStatus.Success,
                 Data: SalesOrderLinePresenter.Record(line, inventSiteId, inventLocationId,
                     productName: item.NameAlias),
                 Warning: await Inventory.ItemOrderSetup.ItemOrderQuantityCheck.SalesWarningAsync(
-                    _dbContext.Context, line.DataAreaId, line.ItemId, line.SalesQty, cancellationToken));
+                    _dbContext.Context, line.DataAreaId, line.ItemId, line.SalesQty, cancellationToken) ?? lineCredit.Message);
         });
     }
 
@@ -480,11 +490,21 @@ public sealed class SalesOrderLineService : ISalesOrderLineService
             await _dbContext.CompleteAsync(cancellationToken);
             await SalesOrderChargeRefresh.RefreshAsync(_dbContext.Context, order, cancellationToken);
             await _dbContext.CompleteAsync(cancellationToken);
+            // D365 credit limit on order line entry (Credit limit management module).
+            var lineCredit = input == null ? CreditLimitManagement.CreditLimitResult.Ok : await new CreditLimitManagement.CreditLimitCheck(_dbContext.Context).CheckAsync(order.DataAreaId,
+                [order.CustAccount, order.InvoiceAccount], CreditLimitManagement.CreditCheckPoint.SalesLine,
+                DateTime.UtcNow.Date, cancellationToken);
+            if (lineCredit.Refused)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                _dbContext.Context.ChangeTracker.Clear();
+                return new SalesLineWriteResult(SalesLineWriteStatus.Invalid, lineCredit.Message);
+            }
             await transaction.CommitAsync(cancellationToken);
             var quantityWarning = input == null ? null
                 : await Inventory.ItemOrderSetup.ItemOrderQuantityCheck.SalesWarningAsync(
                     _dbContext.Context, line.DataAreaId, line.ItemId, line.SalesQty, cancellationToken);
-            return new SalesLineWriteResult(SalesLineWriteStatus.Success, Warning: quantityWarning,
+            return new SalesLineWriteResult(SalesLineWriteStatus.Success, Warning: quantityWarning ?? lineCredit.Message,
                 Data: input == null
                     ? new { deleted = true }
                     : SalesOrderLinePresenter.Record(line, responseSiteId, responseLocationId,
