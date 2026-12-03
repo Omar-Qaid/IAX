@@ -29,6 +29,15 @@ public sealed class LedgerParametersService(IUnitOfWork unitOfWork, ICurrentUser
         if (string.IsNullOrWhiteSpace(area)) return (null, "A company must be selected.");
         if (input == null) return (null, "Parameter values are required.");
         if (input.MaxRoundingDifferenceMst < 0m) return (null, "The rounding tolerance cannot be negative.");
+        // Switches no posting path applies are refused rather than stored as if they worked.
+        var notApplied = new (NoYes Value, string Name)[]
+        {
+            (input.CheckJournalizing, "Check journalizing"),
+            (input.ReverseOppositeSignAmounts, "Reverse entries with opposite sign"),
+            (input.LimitedOpenFiscalPeriods, "Limited open fiscal periods"),
+            (input.EnableLedgerSettlementPartialSettlement, "Partial ledger settlement"),
+        }.FirstOrDefault(x => x.Value == NoYes.Yes);
+        if (notApplied.Name != null) return (null, $"'{notApplied.Name}' is not applied by the basic general ledger and cannot be switched on.");
 
         var parameters = await FindOrCreateAsync(area, ct);
         parameters.AbortErrorAccount = input.AbortErrorAccount;

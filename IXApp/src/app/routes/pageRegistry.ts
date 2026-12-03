@@ -68,6 +68,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'VendSettlement',
+    path: ROUTE_PATHS.GENERAL_LEDGER.VEND_SETTLEMENT,
+    permission: PERMISSIONS.VENDOR_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/accounts-payable/vendor/pages/VendSettlement'),
+      (module) => module.VendSettlement
+    ),
+  },
+  {
     id: 'LedgerJournalListDaily',
     path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_JOURNAL_LIST_DAILY,
     permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
@@ -148,6 +157,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     component: lazyPage(
       () => import('@modules/finance/accounts-receivable/customer/pages/CustTransGlobal'),
       (module) => module.CustTransGlobal
+    ),
+  },
+  {
+    id: 'CustSettlement',
+    path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUST_SETTLEMENT,
+    permission: PERMISSIONS.CUSTOMER_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/accounts-receivable/customer/pages/CustSettlement'),
+      (module) => module.CustSettlement
     ),
   },
   {
@@ -259,7 +277,8 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_REIMBURSEMENT,
     permission: PERMISSIONS.CUSTOMER_PAYMENT_VIEW,
     component: lazyPage(
-      () => import('@modules/finance/accounts-receivable/reimbursement/pages/CustReimbursementPage'),
+      () =>
+        import('@modules/finance/accounts-receivable/reimbursement/pages/CustReimbursementPage'),
       (module) => module.CustReimbursementPage
     ),
   },
@@ -288,6 +307,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     component: lazyPage(
       () => import('@modules/finance/credit-limit-management/pages/CreditLimitManagementPage'),
       (module) => module.CreditLimitManagementPage
+    ),
+  },
+  {
+    id: 'ledger-parameters',
+    path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_PARAMETERS,
+    permission: PERMISSIONS.LEDGER_PARAMETERS_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/parameters/pages/LedgerParametersPage'),
+      (module) => module.LedgerParametersPage
     ),
   },
   {

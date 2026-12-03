@@ -489,6 +489,7 @@
     "creditLimitParameters": "حدود الائتمان",
     "taxParameters": "معلمات ضريبة المبيعات",
     "reimbursement": "رد الأرصدة الدائنة للعملاء",
+    "ledgerParameters": "معلمات دفتر الأستاذ العام",
     "financialReasons": "الأسباب المالية",
     "vendorPaymentMethods": "طرق الدفع للموردين"
   },
@@ -3590,7 +3591,10 @@
       "reverse": "عكس",
       "reverseTransaction": "عكس الحركة",
       "reversalTrace": "تتبع العكس",
-      "cashFlowForecasts": "توقعات التدفق النقدي"
+      "cashFlowForecasts": "توقعات التدفق النقدي",
+      "settleTransactions": "تسوية الحركات",
+      "undoSettlement": "التراجع عن التسوية",
+      "settlementHistory": "سجل التسوية"
     },
     "amount": "المبلغ",
     "balance": "الرصيد",
@@ -4737,6 +4741,85 @@
       "roleConflict": "هذا الطرف مرتبط بالفعل بحساب {{role}} {{account}}.",
       "loadFailed": "تعذر تحميل ارتباط الطرف.",
       "saveFailed": "فشل تغيير ارتباط الطرف."
+    }
+  },
+  "partySettlement": {
+    "standardView": "طريقة العرض القياسية",
+    "viewSettlements": "عرض التسويات",
+    "undoSettlement": "التراجع عن التسوية",
+    "allSettlements": "كل التسويات",
+    "notSettled": "لم تتم تسوية هذه الحركة مقابل أي حركة أخرى.",
+    "historyTitle": {
+      "customer": "تسوية العميل",
+      "vendor": "تسوية المورد"
+    },
+    "historyTabs": {
+      "settlement": "التسوية",
+      "transactions": "الحركات",
+      "cashDiscount": "الخصم النقدي"
+    },
+    "tabs": {
+      "overview": "نظرة عامة",
+      "general": "عام",
+      "settlement": "التسوية"
+    },
+    "actions": {
+      "viewRelated": "عرض المرتبط",
+      "viewHistory": "عرض السجل",
+      "viewAccounting": "عرض المحاسبة",
+      "export": "تصدير",
+      "settleTransactions": "تسوية الحركات",
+      "reverse": "عكس",
+      "settlementHistory": "سجل التسوية",
+      "settlementVoucher": "إيصال التسوية"
+    },
+    "showMarked": "إظهار المحدد",
+    "show": {
+      "all": "الكل",
+      "marked": "المحدد",
+      "unmarked": "غير المحدد"
+    },
+    "reversalPostingDate": "تاريخ ترحيل عكس التسوية",
+    "dateModes": {
+      "latest": "آخر تاريخ",
+      "today": "اليوم",
+      "selected": "التاريخ المحدد"
+    },
+    "dateOfSettlement": "تاريخ التسوية",
+    "fromDate": "من تاريخ",
+    "toDate": "إلى تاريخ",
+    "invalidRange": "يجب ألا يكون تاريخ البداية بعد تاريخ النهاية.",
+    "invalidReversalDate": "لا يمكن أن يسبق تاريخ العكس تاريخ التسويات المحددة.",
+    "noReversePermission": "يمكنك عرض هذه التسويات لكن ليس لديك صلاحية عكسها.",
+    "noSelection": "اختر تسوية.",
+    "reversed": "تم عكس التسوية: {{vouchers}}.",
+    "reverseFailed": "فشل عكس التسوية.",
+    "fields": {
+      "mark": "تحديد",
+      "voucher": "الإيصال",
+      "account": "الحساب",
+      "company": "الكيان القانوني",
+      "companyAccounts": "حسابات الشركة",
+      "settlementDate": "تاريخ التسوية",
+      "date": "التاريخ",
+      "dueDate": "تاريخ الاستحقاق",
+      "invoice": "الفاتورة",
+      "documentAmountCur": "مبلغ المستند",
+      "amountSettledCur": "المبلغ المسوّى بعملة الحركة",
+      "amountSettledMst": "المبلغ المسوّى",
+      "balanceCur": "الرصيد",
+      "currencyCode": "العملة",
+      "transactionType": "نوع الحركة",
+      "paymentReference": "مرجع الدفع",
+      "settlementVoucher": "إيصال التسوية",
+      "offsetVoucher": "إيصال المقابل",
+      "offsetInvoice": "فاتورة المقابل",
+      "offsetCurrency": "عملة المقابل",
+      "offsetAmountCur": "مبلغ المقابل",
+      "settledCurrency": "عملة التسوية",
+      "cashDiscountUsed": "الخصم المستخدم",
+      "exchangeAdjustment": "تسوية سعر الصرف",
+      "createdBy": "أنشئ بواسطة"
     }
   }
 }

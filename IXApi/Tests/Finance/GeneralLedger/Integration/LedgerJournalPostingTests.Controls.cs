@@ -428,7 +428,7 @@ public sealed partial class LedgerJournalPostingTests
         db.AddRange(
             new IAX.IXApi.Modules.Finance.Entities.LedgerParameters
             {
-                RecId = 1, DataAreaId = "dat", CheckVoucher = NoYes.Yes
+                RecId = 1, DataAreaId = "dat", CheckJournalizing = NoYes.Yes
             },
             Line(1, "V1", bank: true, debit: 100m),
             Line(2, "V1", bank: false, credit: 100m));
@@ -438,18 +438,56 @@ public sealed partial class LedgerJournalPostingTests
         var header = await db.Set<LedgerJournalTable>().SingleAsync();
         var error = await Assert.ThrowsAsync<SubledgerPostingException>(
             () => new LedgerJournalPosting(db).PostAsync("dat", header, default));
-        Assert.Contains("Check voucher", error.Message);
+        Assert.Contains("Check journalizing", error.Message);
         db.ChangeTracker.Clear();
         Assert.Empty(await db.Set<GeneralJournalEntry>().AsNoTracking().ToListAsync());
 
         // Turning the control off lets the same journal post; a tolerance never blocks posting.
         var parameters = await db.Set<IAX.IXApi.Modules.Finance.Entities.LedgerParameters>().SingleAsync();
-        parameters.CheckVoucher = NoYes.No;
+        parameters.CheckJournalizing = NoYes.No;
         parameters.MaxRoundingDifferenceMst = 0.05m;
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
         var result = await new LedgerJournalPosting(db).PostAsync("dat", await db.Set<LedgerJournalTable>().SingleAsync(), default);
         await db.SaveChangesAsync();
         Assert.Equal(1, result.VouchersPosted);
+    }
+
+    // D365 "Check for voucher used": a voucher number already posted is refused; off, the same journal posts.
+    [Fact]
+    public async Task Check_voucher_used_refuses_a_voucher_number_already_posted()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = await NewContextAsync(connection);
+        Seed(db);
+        db.AddRange(
+            new IAX.IXApi.Modules.Finance.Entities.LedgerParameters { RecId = 1, DataAreaId = "dat", CheckVoucher = NoYes.Yes },
+            Line(1, "V1", bank: true, debit: 100m),
+            Line(2, "V1", bank: false, credit: 100m));
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        var header = await db.Set<LedgerJournalTable>().SingleAsync();
+        // First posting: V1 is new, so it posts.
+        Assert.Equal(1, (await new LedgerJournalPosting(db).PostAsync("dat", header, default)).VouchersPosted);
+        await db.SaveChangesAsync();
+        var posted = await db.Set<SubledgerVoucherGeneralJournalEntry>().AsNoTracking().FirstAsync();
+
+        db.ChangeTracker.Clear();
+        db.AddRange(
+            new LedgerJournalTable { DataAreaId = "dat", JournalNum = "J2", JournalName = header.JournalName, JournalType = header.JournalType, CurrencyCode = header.CurrencyCode },
+            WithJournal(Line(3, posted.Voucher, bank: true, debit: 50m), "J2"),
+            WithJournal(Line(4, posted.Voucher, bank: false, credit: 50m), "J2"));
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        var second = await db.Set<LedgerJournalTable>().SingleAsync(x => x.JournalNum == "J2");
+        var error = await Assert.ThrowsAsync<SubledgerPostingException>(() => new LedgerJournalPosting(db).PostAsync("dat", second, default));
+        Assert.Contains("already used", error.Message);
+    }
+
+    private static LedgerJournalTrans WithJournal(LedgerJournalTrans line, string journalNum)
+    {
+        line.JournalNum = journalNum;
+        return line;
     }
 }

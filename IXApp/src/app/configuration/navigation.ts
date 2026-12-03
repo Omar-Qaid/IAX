@@ -360,6 +360,11 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
           },
           {
+            label: 'nav.ledgerParameters',
+            path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_PARAMETERS,
+            permission: PERMISSIONS.LEDGER_PARAMETERS_VIEW,
+          },
+          {
             label: 'nav.financialReasons',
             path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_REASONS,
             permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,

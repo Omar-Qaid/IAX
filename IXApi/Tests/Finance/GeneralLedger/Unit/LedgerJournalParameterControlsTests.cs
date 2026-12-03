@@ -32,8 +32,6 @@ public class LedgerJournalParameterControlsTests
     }
 
     [Theory]
-    [InlineData(nameof(ParametersEntity.CheckVoucher), "Check voucher")]
-    [InlineData(nameof(ParametersEntity.CheckContinuous), "Continuous voucher numbers")]
     [InlineData(nameof(ParametersEntity.CheckJournalizing), "Check journalizing")]
     public void A_switched_on_restriction_refuses_the_journal_and_names_the_parameter(string property, string label)
     {
@@ -86,8 +84,9 @@ public class LedgerJournalParameterControlsTests
         {
             DataAreaId = "dat", CheckVoucher = NoYes.Yes, CheckContinuous = NoYes.Yes, CheckJournalizing = NoYes.Yes
         };
+        // Check voucher and continuous numbers are applied at posting now; journalizing is still refused.
         var refusal = LedgerJournalParameterControls.Refusal(parameters)!;
-        Assert.Contains("Check voucher", refusal);
-        Assert.DoesNotContain("Check journalizing", refusal);
+        Assert.Contains("Check journalizing", refusal);
+        Assert.DoesNotContain("Check voucher", refusal);
     }
 }

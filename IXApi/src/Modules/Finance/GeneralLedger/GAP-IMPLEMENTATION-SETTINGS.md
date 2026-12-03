@@ -78,3 +78,19 @@ outside its own CRUD service, DTOs, seeders and validators; key findings were co
 |---|---|---|
 | `AllowMultipleTransactionsWithinOneVoucher` | ⚠️ | The field exists (the schema scan missed it). It is reported as not enforced by the journal setup diagnostic (`LedgerJournalParameterControls.Unenforced`); D365's "one transaction" rule must be confirmed before it is enforced. |
 | Budget appropriation / encumbrance, revenue recognition (RevRec), public sector (PSN), ledger settlement, withholding tax, ER / e-ledger formats, localization | 🔒 | Out of basic scope. |
+
+## General ledger parameters (`LedgerParameters`) — page and settings, 2026-12-03
+
+Page: General ledger › Setup › General ledger parameters (`GET/PUT /api/v1/LedgerParameters`).
+
+| Field | Status | Note |
+|---|---|---|
+| `CheckVoucher` | ✅ | "Check for voucher used": posting refuses a voucher number already on a posted entry (was refused as unapplied before). |
+| `CheckContinuous` | ✅ | "Check for continuous numbers": posting refuses a journal whose voucher number sequence is not marked continuous. |
+| `TransactionReversalCorrection` | ✅ | Reversal lines are marked as corrections. |
+| `EnableLedgerSettlement` | ✅ | Ledger settlement allowed only when Yes. |
+| `CheckJournalizing`, `ReverseOppositeSignAmounts`, `LimitedOpenFiscalPeriods`, `EnableLedgerSettlementPartialSettlement` | 🔒 | Not applied: read-only on the page; the API refuses Yes. |
+| `AllowMultipleTransactionsWithinOneVoucher` | ⚠️ | Read-only; reported as not enforced by the journal setup check (D365 rule to confirm). |
+| `MaxRoundingDifferenceMst` | ⚠️ | Stored; read-only on the page. Posting still requires exact balance (stricter). |
+| `PeriodClosingPosting`, `DeleteOpening`, `OpeningVoucher`, `YearClosed` | 🔒 | Year-end close fields: read-only on the page. |
+| `AbortErrorAccount` | 🔒 | Not shown; kept as stored. |

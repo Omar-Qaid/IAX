@@ -13,6 +13,7 @@ Patterns are reusable page-level compositions. A folder may be implemented or do
 | Lookup             | Implemented page wrapper                                  | [README](lookup/README.md)             |
 | Master Detail      | Implemented: `MasterDetailPage` and `MasterDetailSection` | [README](master-detail/README.md)      |
 | Master Form        | Implemented                                               | [README](master-form/README.md)        |
+| Party Settlement   | Implemented shared customer/vendor settlement history     | [README](party-settlement/README.md)   |
 | Process            | **Not implemented** - documentation only                  | [README](process/README.md)            |
 | Process Builder    | Generic presentation implementation                       | [README](process-builder/README.md)    |
 | Report Designer    | Implemented workspace shell                               | [README](report-designer/README.md)    |

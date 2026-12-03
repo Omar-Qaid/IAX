@@ -35,10 +35,6 @@ public static class LedgerJournalParameterControls
     public static string? Refusal(ParametersEntity? parameters)
     {
         if (parameters == null) return null;
-        if (parameters.CheckVoucher == NoYes.Yes)
-            return Message("Check voucher");
-        if (parameters.CheckContinuous == NoYes.Yes)
-            return Message("Continuous voucher numbers");
         if (parameters.CheckJournalizing == NoYes.Yes)
             return Message("Check journalizing");
         return null;

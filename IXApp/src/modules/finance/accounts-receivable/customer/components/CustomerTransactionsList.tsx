@@ -1,18 +1,24 @@
 import React from 'react';
 import { Box, Checkbox, FormControlLabel, MenuItem, Stack, TextField } from '@mui/material';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../routes/accountsReceivableRoutePaths';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../../general-ledger/routes/generalLedgerRoutePaths';
+import { useAuth } from '@core/auth/useAuth';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
+import { PERMISSIONS } from '@core/permissions/permissions';
 import { SimpleListPage } from '@patterns/simple-list/SimpleListPage';
 import { ActionPaneButton } from '@shared/components/action-pane/ActionPaneButton';
 import { ActionPaneMenu } from '@shared/components/action-pane/ActionPaneMenu';
 import type { ColumnDef } from '@shared/components/data-grid/types';
+import { UndoSettlementDrawer, ViewSettlementsDrawer } from '@shared/components/party-settlement';
+import { CustOpenTrans } from '../../settlement/components/CustOpenTrans';
 import type { CustomerTransaction } from '../api/customerTransactionsApi';
 
 export type CustomerTransactionRow = CustomerTransaction & { id: string };
 type ShowFilter = 'all' | 'open';
+type SettlementDialog = 'view' | 'undo' | 'settle' | null;
 type Translate = (key: string, fallback?: string) => string;
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -132,6 +138,9 @@ export function CustomerTransactionsList({
   const [asOfDate, setAsOfDate] = React.useState(today);
   const [hideRevaluations, setHideRevaluations] = React.useState(false);
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
+  const [dialog, setDialog] = React.useState<SettlementDialog>(null);
+  const queryClient = useQueryClient();
+  const { hasPermission } = useAuth();
   const columns = React.useMemo(
     () => buildColumns(tr, global, company, accountNum),
     [tr, global, company, accountNum]
@@ -167,6 +176,36 @@ export function CustomerTransactionsList({
     />
   );
   const selectedVoucherHref = selected ? voucherHref(selected, company, accountNum) : undefined;
+  // Settlements are read in the company the user works in, so a global row of another legal
+  // entity has none here.
+  const ownSelected =
+    selected &&
+    (!selected.dataAreaId || selected.dataAreaId.toLowerCase() === company.toLowerCase())
+      ? selected
+      : null;
+  const ownAccount = ownSelected?.accountNum ?? accountNum;
+  const settlementSubject = ownSelected
+    ? `${ownSelected.voucher} : ${ownSelected.transDate.slice(0, 10)}`
+    : ownAccount;
+  const openSettlementHistory = (row: CustomerTransactionRow | null) =>
+    navigate(
+      ACCOUNTS_RECEIVABLE_ROUTE_PATHS.custSettlement(
+        row?.accountNum ?? accountNum,
+        row?.recId,
+        row ? `${row.voucher} : ${row.transDate.slice(0, 10)}` : undefined
+      )
+    );
+  const settlementChanged = () =>
+    void queryClient.invalidateQueries({
+      predicate: (entry) =>
+        [
+          'customerTransactions',
+          'cust-open-trans',
+          'customer-open-transactions',
+          'party-balance-currency',
+          'party-settlements',
+        ].includes(String(entry.queryKey[0])),
+    });
   const actionPane = (
     <>
       {reference('edit')}
@@ -175,8 +214,34 @@ export function CustomerTransactionsList({
         disabled={!selectedVoucherHref}
         onClick={() => selectedVoucherHref && navigate(selectedVoucherHref)}
       />
-      {reference('viewSettlements')}
-      {referenceMenu('settlement', ['settleOpenTransactions', 'markPaymentForSettlement'])}
+      <ActionPaneButton
+        label={action('viewSettlements')}
+        disabled={!ownSelected}
+        onClick={() => setDialog('view')}
+      />
+      <ActionPaneMenu
+        label={action('settlement')}
+        actions={[
+          {
+            id: 'settleTransactions',
+            label: action('settleTransactions'),
+            disabled: !accountNum,
+            onClick: () => setDialog('settle'),
+          },
+          {
+            id: 'undoSettlement',
+            label: action('undoSettlement'),
+            disabled: !accountNum,
+            onClick: () => setDialog('undo'),
+          },
+          {
+            id: 'settlementHistory',
+            label: action('settlementHistory'),
+            disabled: !accountNum || (Boolean(selected) && !ownSelected),
+            onClick: () => openSettlementHistory(ownSelected),
+          },
+        ]}
+      />
       {reference('originalDocument')}
       <ActionPaneButton
         label={action('openDetails')}
@@ -197,67 +262,99 @@ export function CustomerTransactionsList({
   );
 
   return (
-    <SimpleListPage<CustomerTransactionRow>
-      title={title}
-      actionPane={actionPane}
-      columns={columns}
-      recordTableName="CustTrans"
-      enterpriseConfig={{
-        readOnly: true,
-        contextLabel: `${title} | ${accountNum}`,
-        searchFields: [
-          { field: 'voucher', label: t('customerInquiry.voucher') },
-          { field: 'invoice', label: t('customerInquiry.invoice') },
-          { field: 'description', label: t('customerInquiry.description') },
-        ],
-        getAuditRecordId: (row) => row.recId,
-      }}
-      dataSource={{ type: 'controlled', rows, refresh }}
-      loading={loading}
-      error={error}
-      onRetry={refresh}
-      dataGridProps={{
-        storageKey,
-        selectionMode: 'single',
-        selectedIds: selected ? [selected.id] : [],
-        onSelectionChange: (ids) => setSelectedId(ids[0] === undefined ? null : String(ids[0])),
-      }}
-      filterBar={
-        <Box sx={{ mx: { xs: 1, sm: 2.5 } }}>
-          <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-            {leadingFilters}
-            <TextField
-              select
-              size="small"
-              label={t('customerInquiry.show')}
-              value={show}
-              onChange={(event) => setShow(event.target.value as ShowFilter)}
-              sx={{ minWidth: 200 }}
-            >
-              <MenuItem value="all">{t('common.all')}</MenuItem>
-              <MenuItem value="open">{t('common.open')}</MenuItem>
-            </TextField>
-            <TextField
-              type="date"
-              size="small"
-              label={t('customerInquiry.date')}
-              value={asOfDate}
-              disabled={show !== 'open'}
-              onChange={(event) => setAsOfDate(event.target.value)}
-              slotProps={{ inputLabel: { shrink: true } }}
-            />
-            <FormControlLabel
-              label={t('customerInquiry.hideCurrencyRevaluations')}
-              control={
-                <Checkbox
-                  checked={hideRevaluations}
-                  onChange={(event) => setHideRevaluations(event.target.checked)}
-                />
-              }
-            />
-          </Stack>
-        </Box>
-      }
-    />
+    <>
+      <SimpleListPage<CustomerTransactionRow>
+        title={title}
+        actionPane={actionPane}
+        columns={columns}
+        recordTableName="CustTrans"
+        enterpriseConfig={{
+          readOnly: true,
+          contextLabel: `${title} | ${accountNum}`,
+          searchFields: [
+            { field: 'voucher', label: t('customerInquiry.voucher') },
+            { field: 'invoice', label: t('customerInquiry.invoice') },
+            { field: 'description', label: t('customerInquiry.description') },
+          ],
+          getAuditRecordId: (row) => row.recId,
+        }}
+        dataSource={{ type: 'controlled', rows, refresh }}
+        loading={loading}
+        error={error}
+        onRetry={refresh}
+        dataGridProps={{
+          storageKey,
+          selectionMode: 'single',
+          selectedIds: selected ? [selected.id] : [],
+          onSelectionChange: (ids) => setSelectedId(ids[0] === undefined ? null : String(ids[0])),
+        }}
+        filterBar={
+          <Box sx={{ mx: { xs: 1, sm: 2.5 } }}>
+            <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
+              {leadingFilters}
+              <TextField
+                select
+                size="small"
+                label={t('customerInquiry.show')}
+                value={show}
+                onChange={(event) => setShow(event.target.value as ShowFilter)}
+                sx={{ minWidth: 200 }}
+              >
+                <MenuItem value="all">{t('common.all')}</MenuItem>
+                <MenuItem value="open">{t('common.open')}</MenuItem>
+              </TextField>
+              <TextField
+                type="date"
+                size="small"
+                label={t('customerInquiry.date')}
+                value={asOfDate}
+                disabled={show !== 'open'}
+                onChange={(event) => setAsOfDate(event.target.value)}
+                slotProps={{ inputLabel: { shrink: true } }}
+              />
+              <FormControlLabel
+                label={t('customerInquiry.hideCurrencyRevaluations')}
+                control={
+                  <Checkbox
+                    checked={hideRevaluations}
+                    onChange={(event) => setHideRevaluations(event.target.checked)}
+                  />
+                }
+              />
+            </Stack>
+          </Box>
+        }
+      />
+      {ownSelected && (
+        <ViewSettlementsDrawer
+          open={dialog === 'view'}
+          role="customer"
+          accountNum={ownAccount}
+          transRecId={ownSelected.recId}
+          caption={settlementSubject}
+          onClose={() => setDialog(null)}
+          onViewHistory={() => openSettlementHistory(ownSelected)}
+          onSettleTransactions={() => setDialog('settle')}
+        />
+      )}
+      <UndoSettlementDrawer
+        open={dialog === 'undo'}
+        role="customer"
+        accountNum={accountNum}
+        canReverse={hasPermission(PERMISSIONS.CUSTOMER_PAYMENT_POST)}
+        onClose={() => setDialog(null)}
+        onReversed={settlementChanged}
+        onSettlementHistory={() => openSettlementHistory(null)}
+      />
+      <CustOpenTrans
+        open={dialog === 'settle'}
+        accountNum={accountNum}
+        customerName=""
+        onClose={() => {
+          setDialog(null);
+          settlementChanged();
+        }}
+      />
+    </>
   );
 }

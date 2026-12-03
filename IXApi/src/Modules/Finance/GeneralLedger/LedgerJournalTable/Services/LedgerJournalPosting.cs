@@ -86,6 +86,23 @@ internal sealed class LedgerJournalPosting(DbContext db, string userId = "sys")
         if (journalName.WorkflowApproval == NoYes.Yes && header.WorkflowApprovalStatus != WorkflowApprovalStatus.Approved)
             throw new SubledgerPostingException("Approve the journal through workflow before posting.");
         await LedgerJournalVoucherNumberSequence.AllocateForPostingAsync(db, area, header, journalName, lines, ct);
+        // D365 GL parameter "Check for continuous numbers": the journal's voucher series must be continuous.
+        if (parameters?.CheckContinuous == NoYes.Yes)
+        {
+            var continuous = await db.Set<IAX.IXApi.Modules.Administration.NumberSequences.SysNumberSequence>().AsNoTracking()
+                .Where(x => x.RecId == journalName.NumberSequenceTable).Select(x => x.Continuous).FirstOrDefaultAsync(ct);
+            if (continuous != 1)
+                throw new SubledgerPostingException($"Journal name '{journalName.JournalName}' uses a voucher number sequence that is not continuous, and the general ledger parameters require continuous voucher numbers.");
+        }
+        // D365 GL parameter "Check for voucher used": a voucher number already posted is refused.
+        if (parameters?.CheckVoucher == NoYes.Yes)
+        {
+            var postedVouchers = lines.Select(x => x.Voucher).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToList();
+            var used = await db.Set<SubledgerVoucherGeneralJournalEntry>().AsNoTracking()
+                .Where(x => x.VoucherDataAreaId == area && postedVouchers.Contains(x.Voucher)).Select(x => x.Voucher).FirstOrDefaultAsync(ct);
+            if (used != null)
+                throw new SubledgerPostingException($"Voucher {used} is already used by a posted entry, and the general ledger parameters check for vouchers used.");
+        }
 
         var arithmetic = LedgerVoucherBalanceCheck.Check(lines);
         if (arithmetic.Count > 0) throw new SubledgerPostingException(arithmetic[0]);

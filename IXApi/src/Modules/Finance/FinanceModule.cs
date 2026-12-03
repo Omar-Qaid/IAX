@@ -122,6 +122,7 @@ namespace IAX.IXApi.Modules.Finance
             services.AddScoped<FluentValidation.IValidator<AccountsReceivable.Confirm.CustConfirmTransDto>, AccountsReceivable.Confirm.CustConfirmTransDtoValidator>();
             services.AddScoped<AccountsReceivable.Customer.ICustomerService, AccountsReceivable.Customer.CustomerService>();
             services.AddScoped<Common.PartyAssociation.IPartyAssociationService, Common.PartyAssociation.PartyAssociationService>();
+            services.AddScoped<Common.PartySettlement.IPartySettlementReadService, Common.PartySettlement.PartySettlementReadService>();
             services.AddScoped<AccountsReceivable.Customer.ICustomerGroupService, AccountsReceivable.Customer.CustomerGroupService>();
             services.AddScoped<FluentValidation.IValidator<AccountsReceivable.Customer.CustomerDto>, AccountsReceivable.Customer.CustomerDtoValidator>();
             services.AddScoped<FluentValidation.IValidator<AccountsReceivable.Customer.CustGroupDto>, AccountsReceivable.Customer.CustGroupDtoValidator>();

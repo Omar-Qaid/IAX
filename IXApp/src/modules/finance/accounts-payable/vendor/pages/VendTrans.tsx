@@ -1,9 +1,13 @@
-import React, { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import React, { useMemo, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useAuth } from '@core/auth/useAuth';
 import { useCompanyStore } from '@core/company/useCompanyStore';
+import { useAppTranslation } from '@core/localization/useAppTranslation';
+import { PERMISSIONS } from '@core/permissions/permissions';
 import { SimpleListPage } from '@patterns/simple-list/SimpleListPage';
 import type { ColumnDef } from '@shared/components/data-grid/types';
+import { UndoSettlementDrawer, ViewSettlementsDrawer } from '@shared/components/party-settlement';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../../general-ledger/routes/generalLedgerRoutePaths';
 import { vendTransApi, type VendTransRow } from '../api/vendTransApi';
 
@@ -23,6 +27,20 @@ export function VendTrans() {
   const company = useCompanyStore((state) => state.currentCompany);
   const { accountNum = '' } = useParams();
   const navigate = useNavigate();
+  const { t } = useAppTranslation();
+  const { hasPermission } = useAuth();
+  const queryClient = useQueryClient();
+  const [dialog, setDialog] = useState<'view' | 'undo' | null>(null);
+  const [selected, setSelected] = useState<VendTransRow | null>(null);
+  const subject = (row: VendTransRow) => `${row.voucher} : ${date(row.transDate)}`;
+  const history = (row: VendTransRow | null) =>
+    navigate(
+      GENERAL_LEDGER_ROUTE_PATHS.vendSettlement(
+        accountNum,
+        row?.recId,
+        row ? subject(row) : undefined
+      )
+    );
   const query = useQuery({
     queryKey: ['vendor-transactions', company, accountNum],
     queryFn: ({ signal }) => vendTransApi.list(accountNum, signal),
@@ -83,36 +101,86 @@ export function VendTrans() {
     []
   );
   return (
-    <SimpleListPage<VendTransRow>
-      title="Vendor transactions"
-      contextLabel={`Vendor transactions | ${accountNum}`}
-      recordTableName="VendTrans"
-      columns={columns}
-      dataSource={{
-        type: 'controlled',
-        rows: query.data ?? [],
-        loading: query.isLoading,
-        error: query.error?.message,
-        refresh: () => void query.refetch(),
-      }}
-      enterpriseConfig={{
-        readOnly: true,
-        backCommand: { onClick: () => navigate(-1) },
-        getCommands: (row) => [
-          {
-            id: 'voucher',
-            label: 'Voucher',
-            requiresSelection: true,
-            disabled: !row?.voucher,
-            onClick: () =>
-              row &&
-              navigate(
-                `${GENERAL_LEDGER_ROUTE_PATHS.VOUCHER_TRANSACTIONS}?voucher=${encodeURIComponent(row.voucher)}`
+    <>
+      <SimpleListPage<VendTransRow>
+        title="Vendor transactions"
+        contextLabel={`Vendor transactions | ${accountNum}`}
+        recordTableName="VendTrans"
+        columns={columns}
+        dataSource={{
+          type: 'controlled',
+          rows: query.data ?? [],
+          loading: query.isLoading,
+          error: query.error?.message,
+          refresh: () => void query.refetch(),
+        }}
+        enterpriseConfig={{
+          readOnly: true,
+          backCommand: { onClick: () => navigate(-1) },
+          getCommands: (row) => [
+            {
+              id: 'view-settlements',
+              label: t('customerInquiry.actions.viewSettlements'),
+              requiresSelection: true,
+              disabled: !row,
+              onClick: () => {
+                if (!row) return;
+                setSelected(row);
+                setDialog('view');
+              },
+            },
+            {
+              id: 'undo-settlement',
+              label: t('customerInquiry.actions.undoSettlement'),
+              onClick: () => setDialog('undo'),
+            },
+            {
+              id: 'settlement-history',
+              label: t('customerInquiry.actions.settlementHistory'),
+              onClick: () => history(row ?? null),
+            },
+            {
+              id: 'voucher',
+              label: 'Voucher',
+              requiresSelection: true,
+              disabled: !row?.voucher,
+              onClick: () =>
+                row &&
+                navigate(
+                  `${GENERAL_LEDGER_ROUTE_PATHS.VOUCHER_TRANSACTIONS}?voucher=${encodeURIComponent(row.voucher)}`
+                ),
+            },
+          ],
+        }}
+        dataGridProps={{ storageKey: `VendTrans:${company}` }}
+      />
+      {selected && (
+        <ViewSettlementsDrawer
+          open={dialog === 'view'}
+          role="vendor"
+          accountNum={accountNum}
+          transRecId={selected.recId}
+          caption={subject(selected)}
+          onClose={() => setDialog(null)}
+          onViewHistory={() => history(selected)}
+        />
+      )}
+      <UndoSettlementDrawer
+        open={dialog === 'undo'}
+        role="vendor"
+        accountNum={accountNum}
+        canReverse={hasPermission(PERMISSIONS.VENDOR_PAYMENT_POST)}
+        onClose={() => setDialog(null)}
+        onReversed={() =>
+          void queryClient.invalidateQueries({
+            predicate: (entry) =>
+              ['vendor-transactions', 'party-settlements', 'party-balance-currency'].includes(
+                String(entry.queryKey[0])
               ),
-          },
-        ],
-      }}
-      dataGridProps={{ storageKey: `VendTrans:${company}` }}
-    />
+          })
+        }
+        onSettlementHistory={() => history(null)}
+      />
+    </>
   );
 }

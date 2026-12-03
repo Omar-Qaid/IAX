@@ -489,6 +489,7 @@
     "creditLimitParameters": "Credit limits",
     "taxParameters": "Sales tax parameters",
     "reimbursement": "Reimbursement",
+    "ledgerParameters": "General ledger parameters",
     "financialReasons": "Financial reasons",
     "vendorPaymentMethods": "Vendor methods of payment"
   },
@@ -3590,7 +3591,10 @@
       "reverse": "Reverse",
       "reverseTransaction": "Reverse transaction",
       "reversalTrace": "Reversal trace",
-      "cashFlowForecasts": "Cash flow forecasts"
+      "cashFlowForecasts": "Cash flow forecasts",
+      "settleTransactions": "Settle transactions",
+      "undoSettlement": "Undo settlement",
+      "settlementHistory": "Settlement history"
     },
     "amount": "Amount",
     "balance": "Balance",
@@ -4737,6 +4741,85 @@
       "roleConflict": "This party is already associated with {{role}} account {{account}}.",
       "loadFailed": "Unable to load the party association.",
       "saveFailed": "Changing the party association failed."
+    }
+  },
+  "partySettlement": {
+    "standardView": "Standard view",
+    "viewSettlements": "View settlements",
+    "undoSettlement": "Undo settlement",
+    "allSettlements": "All settlements",
+    "notSettled": "This transaction has not been settled against any other transaction.",
+    "historyTitle": {
+      "customer": "Customer settlement",
+      "vendor": "Vendor settlement"
+    },
+    "historyTabs": {
+      "settlement": "Settlement",
+      "transactions": "Transactions",
+      "cashDiscount": "Cash discount"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "general": "General",
+      "settlement": "Settlement"
+    },
+    "actions": {
+      "viewRelated": "View related",
+      "viewHistory": "View history",
+      "viewAccounting": "View accounting",
+      "export": "Export",
+      "settleTransactions": "Settle transactions",
+      "reverse": "Reverse",
+      "settlementHistory": "Settlement history",
+      "settlementVoucher": "Settlement voucher"
+    },
+    "showMarked": "Show marked",
+    "show": {
+      "all": "All",
+      "marked": "Marked",
+      "unmarked": "Unmarked"
+    },
+    "reversalPostingDate": "Settlement reversal posting date",
+    "dateModes": {
+      "latest": "Latest date",
+      "today": "Today",
+      "selected": "Selected date"
+    },
+    "dateOfSettlement": "Date of settlement",
+    "fromDate": "From date",
+    "toDate": "To date",
+    "invalidRange": "The from date must not be after the to date.",
+    "invalidReversalDate": "The reversal date cannot be before the date of the marked settlements.",
+    "noReversePermission": "You can view these settlements but you are not allowed to reverse them.",
+    "noSelection": "Select a settlement.",
+    "reversed": "Settlement reversed: {{vouchers}}.",
+    "reverseFailed": "Settlement reversal failed.",
+    "fields": {
+      "mark": "Mark",
+      "voucher": "Voucher",
+      "account": "Account",
+      "company": "Legal entity",
+      "companyAccounts": "Company accounts",
+      "settlementDate": "Date of settlement",
+      "date": "Date",
+      "dueDate": "Due date",
+      "invoice": "Invoice",
+      "documentAmountCur": "Document amount",
+      "amountSettledCur": "Amount settled in transaction currency",
+      "amountSettledMst": "Amount settled",
+      "balanceCur": "Balance",
+      "currencyCode": "Currency",
+      "transactionType": "Transaction type",
+      "paymentReference": "Payment reference",
+      "settlementVoucher": "Settlement voucher",
+      "offsetVoucher": "Offset voucher",
+      "offsetInvoice": "Offset invoice",
+      "offsetCurrency": "Offset currency",
+      "offsetAmountCur": "Offset amount",
+      "settledCurrency": "Settled currency",
+      "cashDiscountUsed": "Discount used",
+      "exchangeAdjustment": "Exchange rate adjustment",
+      "createdBy": "Created by"
     }
   }
 }

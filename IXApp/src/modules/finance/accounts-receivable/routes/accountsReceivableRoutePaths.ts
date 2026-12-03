@@ -1,3 +1,12 @@
+/** ?transRecId=&subject= of a settlement history link; empty when the whole account is shown. */
+const settlementQuery = (transRecId?: number, subject?: string): string => {
+  const params = new URLSearchParams();
+  if (transRecId) params.set('transRecId', String(transRecId));
+  if (subject) params.set('subject', subject);
+  const query = params.toString();
+  return query ? `?${query}` : '';
+};
+
 export const ACCOUNTS_RECEIVABLE_ROUTE_PATHS = {
   LEDGER_JOURNAL_LIST_CUST_PAYM: '/accounts-receivable/LedgerJournalListCustPaym',
   LEDGER_JOURNAL_TRANS_CUST_PAYM: '/accounts-receivable/LedgerJournalTransCustPaym/:journalId',
@@ -20,6 +29,10 @@ export const ACCOUNTS_RECEIVABLE_ROUTE_PATHS = {
   CUST_TRANS_GLOBAL: '/accounts-receivable/CustTransGlobal/:accountNum',
   custTransGlobal: (accountNum: string) =>
     `/accounts-receivable/CustTransGlobal/${encodeURIComponent(accountNum)}`,
+  /** D365 CustSettlement (Settlement history) of a customer, or of one transaction with ?transRecId=. */
+  CUST_SETTLEMENT: '/accounts-receivable/CustSettlement/:accountNum',
+  custSettlement: (accountNum: string, transRecId?: number, subject?: string) =>
+    `/accounts-receivable/CustSettlement/${encodeURIComponent(accountNum)}${settlementQuery(transRecId, subject)}`,
   CUSTOMER_OPEN_TRANSACTIONS: '/accounts-receivable/customer-open-transactions/:accountNum',
   customerOpenTransactions: (accountNum: string) =>
     `/accounts-receivable/customer-open-transactions/${encodeURIComponent(accountNum)}`,

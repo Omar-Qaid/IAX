@@ -4,6 +4,8 @@ export const GENERAL_LEDGER_ROUTE_PATHS = {
   VOUCHER_TRANSACTIONS: '/general-ledger/LedgerTransVoucher',
   /** D365 Journal names setup (LedgerJournalName). */
   LEDGER_JOURNAL_SETUP: '/general-ledger/LedgerJournalSetup',
+  /** D365 General ledger parameters (LedgerParameters). */
+  LEDGER_PARAMETERS: '/general-ledger/parameters',
   /** D365 financial reasons (ReasonTable). */
   FINANCIAL_REASONS: '/general-ledger/financial-reasons',
   /** D365 vendor methods of payment (VendPaymModeTable). Listed here until an AP menu exists. */
@@ -17,6 +19,15 @@ export const GENERAL_LEDGER_ROUTE_PATHS = {
   VEND_TRANS: '/accounts-payable/VendTrans/:accountNum',
   vendTrans: (accountNum: string) =>
     `/accounts-payable/VendTrans/${encodeURIComponent(accountNum)}`,
+  /** D365 VendSettlement (Settlement history) of a vendor, or of one transaction with ?transRecId=. */
+  VEND_SETTLEMENT: '/accounts-payable/VendSettlement/:accountNum',
+  vendSettlement: (accountNum: string, transRecId?: number, subject?: string) => {
+    const params = new URLSearchParams();
+    if (transRecId) params.set('transRecId', String(transRecId));
+    if (subject) params.set('subject', subject);
+    const query = params.toString();
+    return `/accounts-payable/VendSettlement/${encodeURIComponent(accountNum)}${query ? `?${query}` : ''}`;
+  },
   /** D365 vendor payment journal (LedgerJournalType Payment). */
   LEDGER_JOURNAL_LIST_VEND_PAYM: '/accounts-payable/LedgerJournalListVendPaym',
   LEDGER_JOURNAL_TRANS_VEND_PAYM: '/accounts-payable/LedgerJournalTransVendPaym/:journalId',
