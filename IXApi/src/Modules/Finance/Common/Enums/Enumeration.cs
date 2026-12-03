@@ -1943,10 +1943,26 @@ namespace IAX.IXApi.Modules.Finance.Common
         Standard = 0,
         Custom = 1
     }
+    /// <summary>D365 BankCodeType (routing number type).</summary>
     public enum BankCodeType
     {
-        Standard = 0,
-        Custom = 1
+        Code_None = 0,
+        Code_AT = 1,
+        Code_BL = 2,
+        Code_CC = 3,
+        Code_CP = 4,
+        Code_CH = 5,
+        Code_FW = 6,
+        Code_SC = 7
+    }
+    /// <summary>D365 BankAccountType.</summary>
+    public enum BankAccountType
+    {
+        CheckingAccount = 0,
+        SavingsAccount = 1,
+        BankGirot = 2,
+        PlusGirot = 3,
+        Payroll = 4
     }
     public enum AssetTransType
     {

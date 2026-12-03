@@ -40,81 +40,53 @@ export function buildFreeTextInvoiceHeaderSections({
       group('payment', t('freeTextInvoices.payment'), [fields.paymentTerms, fields.paymentMethod]),
     ],
   };
-  // Header tab: the full header as FastTabs with key values in the heading.
+  // Header tab, laid out like D365 CustFreeInvoice: a General FastTab (invoice, currency, posting,
+  // status, sales tax, payment) headed by the due date, then a Customer FastTab headed by the
+  // customer and invoice accounts.
   const headerSections: DetailSectionConfig[] = [
     {
       id: 'header-general',
       title: t('common.general'),
       visualVariant: 'legalEntity',
-      columns: 4,
+      columns: 6,
       summaryItems: [
-        {
-          id: 'invoiceId',
-          label: t('freeTextInvoices.invoice'),
-          value: values.invoiceId,
-          accent: true,
-        },
+        { id: 'dueDate', label: t('freeTextInvoices.dueDate'), value: values.dueDate },
+      ],
+      groups: [
+        group('invoice', t('freeTextInvoices.invoice'), [fields.invoiceDate, fields.dueDate]),
+        group('currency', t('fields.currency'), [fields.currencyCode, fields.description]),
+        group('posting', t('freeTextInvoices.posting'), [fields.postingProfile]),
+        group('status', t('common.status'), [fields.posted, fields.invoiceId]),
+        group('sales-tax', t('freeTextInvoices.salesTax'), [fields.taxGroup]),
+        group('payment', t('freeTextInvoices.payment'), [
+          fields.paymentTerms,
+          fields.paymentMethod,
+        ]),
+      ],
+    },
+    {
+      id: 'header-customer',
+      title: t('fields.customer'),
+      visualVariant: 'legalEntity',
+      columns: 6,
+      summaryItems: [
         {
           id: 'customerAccount',
           label: t('fields.customerAccount'),
           value: display.customerAccount,
           accent: true,
         },
+        {
+          id: 'invoiceAccount',
+          label: t('fields.invoiceAccount'),
+          value: values.invoiceAccount,
+          accent: true,
+        },
         { id: 'customerName', label: t('fields.customerName'), value: customerName },
       ],
       groups: [
-        group('customer', t('fields.customer'), [
-          fields.customerAccount,
-          fields.customerName,
-          fields.invoiceAccount,
-        ]),
-        group('invoice', t('freeTextInvoices.invoice'), [
-          fields.invoiceId,
-          fields.invoiceDate,
-          fields.dueDate,
-        ]),
-        group('description', t('fields.description'), [fields.description]),
-        group('status', t('common.status'), [fields.posted]),
-      ],
-    },
-    {
-      id: 'header-setup',
-      title: t('freeTextInvoices.setup'),
-      visualVariant: 'legalEntity',
-      columns: 4,
-      summaryItems: [
-        {
-          id: 'currencyCode',
-          label: t('fields.currency'),
-          value: display.currencyCode,
-          accent: true,
-        },
-        { id: 'taxGroup', label: t('fields.salesTaxGroup'), value: display.taxGroup, accent: true },
-      ],
-      groups: [
-        group('currency', t('fields.currency'), [fields.currencyCode]),
-        group('sales-tax', t('freeTextInvoices.salesTax'), [fields.taxGroup]),
-        group('posting', t('freeTextInvoices.posting'), [fields.postingProfile]),
-      ],
-    },
-    {
-      id: 'header-payment',
-      title: t('freeTextInvoices.payment'),
-      visualVariant: 'legalEntity',
-      columns: 4,
-      summaryItems: [
-        {
-          id: 'paymentTerms',
-          label: t('freeTextInvoices.paymentTerms'),
-          value: display.paymentTerms,
-          accent: true,
-        },
-      ],
-      groups: [
-        group('payment', t('freeTextInvoices.payment'), [
-          fields.paymentTerms,
-          fields.paymentMethod,
-        ]),
+        group('customer', t('fields.customer'), [fields.customerAccount, fields.customerName]),
+        group('invoice-account', t('fields.invoiceAccount'), [fields.invoiceAccount]),
       ],
     },
   ];

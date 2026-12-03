@@ -16,4 +16,7 @@ public sealed record LedgerTransVoucherRow(
     string CurrencyCode,
     decimal AmountCur,
     decimal AmountMst,
-    string PostingType);
+    string PostingType,
+    string MainAccountId = "",
+    string DocumentNumber = "",
+    DateTime? DocumentDate = null);

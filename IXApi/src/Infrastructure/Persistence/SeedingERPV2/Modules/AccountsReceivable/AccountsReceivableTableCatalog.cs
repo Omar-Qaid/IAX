@@ -8,6 +8,7 @@ public static class AccountsReceivableTableCatalog
 {
     public static IReadOnlySet<string> MasterTypes { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
+        "CustBankAccount",
         "CustGroup",
         "CustLedger",
         "CustLedgerAccounts",

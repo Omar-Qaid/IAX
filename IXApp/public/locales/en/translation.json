@@ -2260,7 +2260,9 @@
       "registrationIdSearch": "Registration ID search",
       "taxExemptNumberSearch": "Tax exempt number search",
       "electronicDocumentProperties": "Electronic document properties",
-      "rebateManagementGroups": "Rebate management groups"
+      "rebateManagementGroups": "Rebate management groups",
+      "statistics": "Statistics",
+      "aging": "Aging"
     }
   },
   "customerCommands": {
@@ -3879,6 +3881,16 @@
       "email": "Email",
       "print": "Print",
       "electronicDocumentProperties": "Electronic document properties"
+    },
+    "totalsDrawer": {
+      "title": "Totals",
+      "totalsTab": "Totals",
+      "invoiceTab": "Invoice",
+      "customerTab": "Customer",
+      "currency": "Currency",
+      "salesSubtotal": "Sales subtotal amount",
+      "salesTax": "Sales tax",
+      "invoiceAmount": "Invoice amount"
     }
   },
   "custSalesLines": {
@@ -4916,6 +4928,125 @@
       "amountMst": "Amount",
       "amountReporting": "Amount in reporting currency",
       "table": "Table"
+    }
+  },
+  "auditTrail": {
+    "title": "Audit trail",
+    "noVoucher": "Open the audit trail from a voucher.",
+    "actions": {
+      "voucherTransactions": "Voucher transactions"
+    },
+    "types": {
+      "SalesInvoice": "Sales order - invoice",
+      "CustomerPayment": "Customer - payment",
+      "General": "Ledger - journal",
+      "YearEndClosing": "Year-end closing",
+      "YearEndOpening": "Year-end opening"
+    },
+    "fields": {
+      "createdId": "Created ID",
+      "type": "Type",
+      "description": "Description",
+      "createdBy": "Created by",
+      "createdAt": "Created date and time"
+    }
+  },
+  "originalDocument": {
+    "title": "Original document",
+    "noVoucher": "Open the original document from a voucher.",
+    "actions": {
+      "viewDetails": "View details",
+      "printPreview": "Print preview"
+    },
+    "kinds": {
+      "orderInvoice": "Order invoice",
+      "salesOrder": "Sales order"
+    },
+    "accountTypes": {
+      "customer": "Customer",
+      "salesOrder": "Sales order"
+    },
+    "fields": {
+      "originalDocument": "Original document",
+      "documentNumber": "Document number",
+      "description": "Description",
+      "amount": "Amount",
+      "accountType": "Account type"
+    }
+  },
+  "accountingSourceExplorer": {
+    "title": "Accounting source explorer",
+    "noFilter": "Open the accounting source explorer from a voucher or a main account.",
+    "totals": "TOTALS",
+    "actions": {
+      "voucherTransactions": "Voucher transactions",
+      "viewSourceDocument": "View source document"
+    },
+    "fields": {
+      "mainAccount": "Main account",
+      "document": "Document",
+      "documentDate": "Document date",
+      "accountEntryDescription": "Account entry description",
+      "mainAccountName": "Main account name",
+      "amount": "Amount"
+    }
+  },
+  "partyStatistics": {
+    "title": "Statistics",
+    "periodStatistics": "Period statistics",
+    "groups": {
+      "invoice": "Invoice",
+      "payment": "Payment",
+      "general": "General"
+    },
+    "fields": {
+      "lastInvoiceDate": "Last invoice",
+      "lastInvoice": "Invoice",
+      "lastInvoiceAmount": "Invoice amount",
+      "lastPaymentDate": "Last payment",
+      "lastPaymentNumber": "Payment number",
+      "lastPaymentAmount": "Payment amount",
+      "created": "Created",
+      "modified": "Modified date and time",
+      "highestBalance": "Highest balance",
+      "averageInvoice": "Average invoice"
+    },
+    "columns": {
+      "startDate": "Start date",
+      "endDate": "End date",
+      "invoices": "Invoice",
+      "total": "Total",
+      "payments": "Payments",
+      "daysPayments": "Days, payments"
+    }
+  },
+  "partyAging": {
+    "title": "Aging period definition statistics",
+    "agingPeriodDefinition": "Aging period definition",
+    "criteria": "Criteria",
+    "balance": "Balance",
+    "definitions": {
+      "Standard": "Standard (30-day periods)"
+    },
+    "criteriaOptions": {
+      "TransactionDate": "Transaction date",
+      "DueDate": "Due date"
+    },
+    "periods": {
+      "Current": "Current",
+      "Total": "Total"
+    },
+    "columns": {
+      "period": "Period",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "openInvoices": "Open invoices",
+      "openPayments": "Open payments",
+      "balance": "Balance"
+    },
+    "actions": {
+      "print": "Print",
+      "transactions": "Transactions"
     }
   }
 }

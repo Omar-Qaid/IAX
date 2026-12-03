@@ -9,6 +9,8 @@ interface CustomerRibbonContext {
   onNewContact?: () => void;
   onChangePartyAssociation?: () => void;
   onBalance: () => void;
+  onStatistics?: () => void;
+  onAging?: () => void;
   onTransactions?: () => void;
   onGlobalTransactions?: () => void;
   onOpenTransactions?: () => void;
@@ -112,6 +114,26 @@ export function buildCustomerRibbonGroups(
           disabled: !context.saved,
           onClick: context.onBalance,
         },
+        ...(context.onStatistics
+          ? [
+              {
+                id: 'statistics',
+                label: tr('customerRibbon.actions.statistics', 'Statistics'),
+                disabled: !context.saved,
+                onClick: context.onStatistics,
+              },
+            ]
+          : []),
+        ...(context.onAging
+          ? [
+              {
+                id: 'aging',
+                label: tr('customerRibbon.actions.aging', 'Aging'),
+                disabled: !context.saved,
+                onClick: context.onAging,
+              },
+            ]
+          : []),
       ],
     });
   groups.push({

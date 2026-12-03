@@ -1,5 +1,5 @@
 import React from 'react';
-import { cleanup, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import { CustInvoiceJournal } from '@modules/finance/accounts-receivable/invoice/pages/CustInvoiceJournal';
@@ -29,7 +29,9 @@ vi.mock('@tanstack/react-query', () => ({
   useQuery: (options: unknown) => {
     state.queries.push(options);
     return {
-      data: [{ recId: 42, invoiceId: 'INV-42', invoiceAmount: -291.24 }],
+      data: [
+        { recId: 42, invoiceId: 'INV-42', invoiceAmount: -291.24, invoiceDate: '2026-01-06' },
+      ],
       isFetching: false,
       isError: false,
       refetch: vi.fn(),
@@ -65,4 +67,18 @@ it('shows only the customer’s invoices when opened from the customer Invoice t
   renderJournal('/accounts-receivable/CustInvoiceJournal?customerAccount=CUS-00002');
   expect(state.props.dataSource.rows).toEqual([]);
   expect(state.props.enterpriseConfig.contextLabel).toBe('custInvoiceJournal.title | CUS-00002');
+});
+
+it('opens the posted totals of the selected invoice', () => {
+  renderJournal();
+  const row = state.props.dataSource.rows[0];
+  expect(state.props.dialogs).toBeUndefined();
+  act(() => state.props.dataGridProps.onSelectionChange([row.id]));
+  const drawer = state.props.dialogs;
+  expect(drawer.props.showCalculationBasis).toBe(false);
+  expect(drawer.props.sections.map((section: any) => section.id)).toEqual([
+    'totals',
+    'invoice',
+    'customer',
+  ]);
 });

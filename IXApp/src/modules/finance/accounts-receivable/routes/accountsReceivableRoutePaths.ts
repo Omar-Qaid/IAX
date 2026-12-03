@@ -29,6 +29,14 @@ export const ACCOUNTS_RECEIVABLE_ROUTE_PATHS = {
   CUST_TRANS_GLOBAL: '/accounts-receivable/CustTransGlobal/:accountNum',
   custTransGlobal: (accountNum: string) =>
     `/accounts-receivable/CustTransGlobal/${encodeURIComponent(accountNum)}`,
+  /** D365 CustStatistics: a customer's invoice, payment and period statistics. */
+  CUST_STATISTICS: '/accounts-receivable/CustStatistics/:accountNum',
+  custStatistics: (accountNum: string) =>
+    `/accounts-receivable/CustStatistics/${encodeURIComponent(accountNum)}`,
+  /** D365 CustVendAgingStatistics: a customer's open balance by aging period. */
+  CUST_AGING_STATISTICS: '/accounts-receivable/CustAgingStatistics/:accountNum',
+  custAgingStatistics: (accountNum: string) =>
+    `/accounts-receivable/CustAgingStatistics/${encodeURIComponent(accountNum)}`,
   /** D365 CustSettlement (Settlement history) of a customer, or of one transaction with ?transRecId=. */
   CUST_SETTLEMENT: '/accounts-receivable/CustSettlement/:accountNum',
   custSettlement: (accountNum: string, transRecId?: number, subject?: string) =>

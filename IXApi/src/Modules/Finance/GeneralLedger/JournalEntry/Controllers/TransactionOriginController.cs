@@ -19,5 +19,16 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.JournalEntry
                 ? Ok(APIResponse<IReadOnlyList<TransactionOriginRow>>.Ok(rows))
                 : UnprocessableEntity(APIResponse<IReadOnlyList<TransactionOriginRow>>.Fail(error!));
         }
+
+        /// <summary>Audit trail (D365 TransactionLog) of a voucher.</summary>
+        [HttpGet("~/api/v1/LedgerTransVoucher/audit-trail")]
+        public async Task<ActionResult<APIResponse<IReadOnlyList<AuditTrailRow>>>> AuditTrail(
+            [FromQuery] string voucher, [FromQuery] DateTime? transDate, CancellationToken ct = default)
+        {
+            var (rows, error) = await service.GetAuditTrailAsync(voucher, transDate, ct);
+            return rows != null
+                ? Ok(APIResponse<IReadOnlyList<AuditTrailRow>>.Ok(rows))
+                : UnprocessableEntity(APIResponse<IReadOnlyList<AuditTrailRow>>.Fail(error!));
+        }
     }
 }

@@ -43,7 +43,8 @@ export function TransactionOrigin(): React.ReactElement {
       field: 'accountType',
       headerName: t('transactionOrigin.fields.accountType'),
       width: 190,
-      valueGetter: ({ row }) => tr(`transactionOrigin.accountTypes.${row.accountType}`, row.accountType),
+      valueGetter: ({ row }) =>
+        tr(`transactionOrigin.accountTypes.${row.accountType}`, row.accountType),
     },
     { field: 'voucher', headerName: t('transactionOrigin.fields.voucher'), width: 160 },
     {

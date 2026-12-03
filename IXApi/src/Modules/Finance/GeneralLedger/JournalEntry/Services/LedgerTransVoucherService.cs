@@ -66,7 +66,10 @@ public sealed class LedgerTransVoucherService(IUnitOfWork unitOfWork, ICurrentUs
                               line.TransactionCurrencyCode,
                               line.TransactionCurrencyAmount,
                               line.AccountingCurrencyAmount,
-                              line.PostingType
+                              line.PostingType,
+                              MainAccountId = account == null ? string.Empty : account.MainAccountId,
+                              entry.DocumentNumber,
+                              entry.DocumentDate
                           }).ToListAsync(ct);
 
         var closedYears = await ClosedFiscalYearsAsync(ledger.RecId,
@@ -76,7 +79,8 @@ public sealed class LedgerTransVoucherService(IUnitOfWork unitOfWork, ICurrentUs
             x.RecId, x.JournalNumber, x.SubledgerVoucher, x.AccountingDate,
             closedYears.Contains(x.FiscalCalendarYear), x.LedgerAccount, x.AccountName, x.Text,
             x.TransactionCurrencyCode, x.TransactionCurrencyAmount, x.AccountingCurrencyAmount,
-            x.PostingType.ToString())).ToList(), null);
+            x.PostingType.ToString(), x.MainAccountId, x.DocumentNumber,
+            x.DocumentDate == default ? null : (DateTime?)x.DocumentDate)).ToList(), null);
     }
 
     /// <summary>A fiscal year reads as closed once the ledger holds no period of it still open.</summary>

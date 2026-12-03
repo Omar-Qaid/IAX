@@ -29,6 +29,7 @@ public static class AccountsReceivableSeedRegistration
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, CustElectronicAddressSeeder>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, CustPostalAddressSeeder>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, CustTableSeeder>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, CustBankAccountSeeder>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, SalesPriceDiscTableSeeder>());
         return services.AddAccountsPayableSeeders();
     }

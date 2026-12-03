@@ -140,7 +140,19 @@ export function LedgerTransVoucher(): React.ReactElement {
           )
         }
       />
-      {unavailable('auditTrail')}
+      <ActionPaneButton
+        label={t('ledgerTransVoucher.actions.auditTrail')}
+        disabled={!selected}
+        onClick={() =>
+          navigate(
+            GENERAL_LEDGER_ROUTE_PATHS.auditTrail(
+              selected?.voucher ?? '',
+              selected?.transDate,
+              reference
+            )
+          )
+        }
+      />
       {menu('editVoucher', ['editZakatTransactions', 'editDimensions'])}
       <ActionPaneButton
         label={t('ledgerTransVoucher.actions.postedSalesTax')}
@@ -151,8 +163,25 @@ export function LedgerTransVoucher(): React.ReactElement {
           )
         }
       />
-      {unavailable('originalDocument')}
-      {unavailable('accountingSourceExplorer')}
+      <ActionPaneButton
+        label={t('ledgerTransVoucher.actions.originalDocument')}
+        disabled={!selected}
+        onClick={() =>
+          navigate(GENERAL_LEDGER_ROUTE_PATHS.originalDocument(selected?.voucher ?? ''))
+        }
+      />
+      <ActionPaneButton
+        label={t('ledgerTransVoucher.actions.accountingSourceExplorer')}
+        disabled={!selected}
+        onClick={() =>
+          navigate(
+            GENERAL_LEDGER_ROUTE_PATHS.accountingSourceExplorer(
+              { voucher: selected?.voucher },
+              reference
+            )
+          )
+        }
+      />
       {menu('reverseTransactions', ['reverse', 'reverseAndTrace'])}
       {unavailable('reversedTracing')}
       {unavailable('relatedVouchers')}

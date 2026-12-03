@@ -17,6 +17,7 @@ import type { ActionPaneRibbonGroup } from '@shared/components/action-pane/Actio
 import { documentApi } from '@shared/components/documents/documentApi';
 import { recordTableId } from '@shared/components/documents/recordTableIds';
 import type { ColumnDef } from '@shared/components/data-grid/types';
+import { DocumentTotalsDrawer } from '@patterns/document/DocumentTotalsDrawer';
 import { custInvoiceJournalApi, type CustInvoiceJournalRecord } from '../api/custInvoiceJournalApi';
 
 type Row = CustInvoiceJournalRecord & { id: string };
@@ -34,6 +35,7 @@ export function CustInvoiceJournal(): React.ReactElement {
   const permitted = hasPermission(PERMISSIONS.SALES_ORDER_VIEW);
   const { t, isRtl } = useAppTranslation();
   const [selected, setSelected] = React.useState<Row | null>(null);
+  const [totalsOpen, setTotalsOpen] = React.useState(false);
   const query = useQuery({
     queryKey: ['cust-invoice-journal', company],
     queryFn: ({ signal }) => custInvoiceJournalApi.load(signal),
@@ -48,6 +50,7 @@ export function CustInvoiceJournal(): React.ReactElement {
   });
   const attachedIds = React.useMemo(() => new Set(attachments.data ?? []), [attachments.data]);
   if (!permitted) return <Alert severity="warning">{t('partyBalance.accessDenied')}</Alert>;
+  const totals = (key: string) => t(`custInvoiceJournal.totalsDrawer.${key}`);
   const number = new Intl.NumberFormat(isRtl ? 'ar-SA' : 'en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -213,7 +216,11 @@ export function CustInvoiceJournal(): React.ReactElement {
         disabled
         tooltip={t('common.notAvailableYet')}
       />
-      <ActionPaneButton label={action('totals')} disabled tooltip={t('common.notAvailableYet')} />
+      <ActionPaneButton
+        label={action('totals')}
+        disabled={!selected}
+        onClick={() => setTotalsOpen(true)}
+      />
       <ActionPaneButton
         label={action('voucher')}
         disabled={!selected?.ledgerVoucher}
@@ -288,6 +295,100 @@ export function CustInvoiceJournal(): React.ReactElement {
         onSelectionChange: (ids) =>
           setSelected(rows.find((row) => row.id === String(ids[0])) ?? null),
       }}
+      dialogs={
+        selected ? (
+          <DocumentTotalsDrawer
+            open={totalsOpen}
+            onClose={() => setTotalsOpen(false)}
+            title={totals('title')}
+            viewLabel={t('common.standardView')}
+            okLabel={t('common.close')}
+            showCalculationBasis={false}
+            sections={[
+              {
+                id: 'totals',
+                title: totals('totalsTab'),
+                columns: [
+                  {
+                    id: 'amounts',
+                    fields: [
+                      { id: 'currency', label: totals('currency'), value: selected.currencyCode },
+                      {
+                        id: 'subtotal',
+                        label: totals('salesSubtotal'),
+                        value: number.format(selected.invoiceAmount - selected.salesTaxAmount),
+                      },
+                      {
+                        id: 'tax',
+                        label: totals('salesTax'),
+                        value: number.format(selected.salesTaxAmount),
+                      },
+                      {
+                        id: 'invoice',
+                        label: totals('invoiceAmount'),
+                        value: number.format(selected.invoiceAmount),
+                        emphasized: true,
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                id: 'invoice',
+                title: totals('invoiceTab'),
+                columns: [
+                  {
+                    id: 'invoice',
+                    fields: [
+                      {
+                        id: 'invoiceId',
+                        label: t('custInvoiceJournal.invoice'),
+                        value: selected.invoiceId,
+                      },
+                      {
+                        id: 'date',
+                        label: t('custInvoiceJournal.date'),
+                        value: selected.invoiceDate.slice(0, 10),
+                      },
+                      {
+                        id: 'salesId',
+                        label: t('custInvoiceJournal.salesOrder'),
+                        value: selected.salesId,
+                      },
+                      {
+                        id: 'voucher',
+                        label: t('custInvoiceJournal.voucher'),
+                        value: selected.ledgerVoucher,
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                id: 'customer',
+                title: totals('customerTab'),
+                columns: [
+                  {
+                    id: 'customer',
+                    fields: [
+                      {
+                        id: 'account',
+                        label: t('custInvoiceJournal.invoiceAccount'),
+                        value: selected.invoiceAccount,
+                      },
+                      {
+                        id: 'name',
+                        label: t('custInvoiceJournal.name'),
+                        value: selected.invoicingName,
+                      },
+                    ],
+                  },
+                ],
+              },
+            ]}
+          />
+        ) : undefined
+      }
     />
   );
 }

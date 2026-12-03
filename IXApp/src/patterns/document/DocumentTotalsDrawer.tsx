@@ -39,6 +39,8 @@ export interface DocumentTotalsDrawerProps {
   sections: readonly DocumentTotalsSection[];
   okLabel?: string;
   width?: number;
+  /** A posted document has no calculation basis to choose; its totals are final. */
+  showCalculationBasis?: boolean;
 }
 
 export function DocumentTotalsDrawer({
@@ -52,6 +54,7 @@ export function DocumentTotalsDrawer({
   sections,
   okLabel = 'OK',
   width = 520,
+  showCalculationBasis = true,
 }: DocumentTotalsDrawerProps): React.ReactElement {
   const [selection, setSelection] = useState(selectionOptions[0]?.value ?? 'all');
 
@@ -70,26 +73,28 @@ export function DocumentTotalsDrawer({
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
         {viewLabel}
       </Typography>
-      <FastTab
-        title={calculationBasisLabel}
-        appearance="enterprise"
-        detailsSx={{ px: 1, pt: 1, pb: 2 }}
-      >
-        <TextField
-          select
-          size="small"
-          label={selectionLabel}
-          value={selection}
-          onChange={(event) => setSelection(event.target.value)}
-          sx={{ width: 190 }}
+      {showCalculationBasis && (
+        <FastTab
+          title={calculationBasisLabel}
+          appearance="enterprise"
+          detailsSx={{ px: 1, pt: 1, pb: 2 }}
         >
-          {selectionOptions.map((option) => (
-            <MenuItem key={option.value} value={option.value}>
-              {option.label}
-            </MenuItem>
-          ))}
-        </TextField>
-      </FastTab>
+          <TextField
+            select
+            size="small"
+            label={selectionLabel}
+            value={selection}
+            onChange={(event) => setSelection(event.target.value)}
+            sx={{ width: 190 }}
+          >
+            {selectionOptions.map((option) => (
+              <MenuItem key={option.value} value={option.value}>
+                {option.label}
+              </MenuItem>
+            ))}
+          </TextField>
+        </FastTab>
+      )}
       {sections.map((section) => (
         <FastTab
           key={section.id}

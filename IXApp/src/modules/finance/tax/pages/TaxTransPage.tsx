@@ -196,9 +196,7 @@ export function TaxTransPage(): React.ReactElement {
       columns={columns}
       dataSource={{ type: 'controlled', rows, refresh: () => void query.refetch() }}
       loading={query.isFetching}
-      error={
-        !voucher ? t('postedSalesTax.noVoucher') : query.isError ? query.error.message : null
-      }
+      error={!voucher ? t('postedSalesTax.noVoucher') : query.isError ? query.error.message : null}
       onRetry={() => void query.refetch()}
       dataGridProps={{
         storageKey: 'tax.posted-sales-tax',

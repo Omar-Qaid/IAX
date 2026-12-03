@@ -18,3 +18,15 @@ public sealed record TransactionOriginRow(
     decimal AmountMst,
     decimal AmountReporting,
     string Table);
+
+/// <summary>
+/// One entry of D365 Audit trail (TransactionLog) for a voucher: the posting that created it, who ran
+/// it and when. CreatedId is the posting's transaction id, or the journal entry when none was stored.
+/// </summary>
+public sealed record AuditTrailRow(
+    long CreatedId,
+    string Type,
+    string Description,
+    string CreatedBy,
+    DateTime? CreatedAt,
+    string JournalNumber);

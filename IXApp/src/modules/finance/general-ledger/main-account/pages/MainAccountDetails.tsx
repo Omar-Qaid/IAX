@@ -396,7 +396,18 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
         onClick: (record) =>
           record && navigate(GENERAL_LEDGER_ROUTE_PATHS.ledgerTransAccount(record.mainAccountId)),
       },
-      { id: 'accounting-source-explorer', label: label('commands.accountingSourceExplorer') },
+      {
+        id: 'accounting-source-explorer',
+        label: label('commands.accountingSourceExplorer'),
+        requiresSelection: true,
+        onClick: (record) =>
+          record &&
+          navigate(
+            GENERAL_LEDGER_ROUTE_PATHS.accountingSourceExplorer({
+              mainAccount: record.mainAccountId,
+            })
+          ),
+      },
       { id: 'name-translations', label: label('commands.nameTranslations') },
       { id: 'account-statement', label: label('commands.accountStatement') },
       { id: 'total-accounts', label: label('commands.totalAccounts') },

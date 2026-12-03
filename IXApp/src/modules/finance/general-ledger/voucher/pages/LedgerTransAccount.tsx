@@ -108,7 +108,15 @@ export function LedgerTransAccount(): React.ReactElement {
           )
         }
       />
-      {unavailable('auditTrail')}
+      <ActionPaneButton
+        label={action('auditTrail')}
+        disabled={!selected}
+        onClick={() =>
+          navigate(
+            GENERAL_LEDGER_ROUTE_PATHS.auditTrail(selected?.voucher ?? '', selected?.transDate)
+          )
+        }
+      />
       <ActionPaneButton
         label={action('postedSalesTax')}
         disabled={!selected}
@@ -116,7 +124,13 @@ export function LedgerTransAccount(): React.ReactElement {
           navigate(TAX_ROUTE_PATHS.postedSalesTax(selected?.voucher ?? '', selected?.transDate))
         }
       />
-      {unavailable('originalDocument')}
+      <ActionPaneButton
+        label={action('originalDocument')}
+        disabled={!selected}
+        onClick={() =>
+          navigate(GENERAL_LEDGER_ROUTE_PATHS.originalDocument(selected?.voucher ?? ''))
+        }
+      />
       {unavailable('reverseTransaction')}
       {unavailable('reversedTracing')}
     </>

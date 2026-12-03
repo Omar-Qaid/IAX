@@ -16,6 +16,9 @@ export interface LedgerTransVoucherRecord {
   amountCur: number;
   amountMst: number;
   postingType: string;
+  mainAccountId?: string;
+  documentNumber?: string;
+  documentDate?: string | null;
 }
 
 export interface LedgerTransVoucherQuery {
@@ -76,6 +79,32 @@ export const transactionOriginApi = {
     );
     if (!data.success || !data.data)
       throw new ApiError(data.message || 'Unable to load the transaction origin.', 500);
+    return data.data;
+  },
+};
+
+/** One entry of the voucher's Audit trail: the posting that created it. */
+export interface AuditTrailRecord {
+  createdId: number;
+  type: string;
+  description: string;
+  createdBy: string;
+  createdAt: string | null;
+  journalNumber: string;
+}
+
+export const auditTrailApi = {
+  async load(
+    voucher: string,
+    transDate?: string | null,
+    signal?: AbortSignal
+  ): Promise<AuditTrailRecord[]> {
+    const { data } = await apiClient.get<ApiResponse<AuditTrailRecord[]>>(
+      '/v1/LedgerTransVoucher/audit-trail',
+      { params: { voucher, transDate: transDate || undefined }, signal }
+    );
+    if (!data.success || !data.data)
+      throw new ApiError(data.message || 'Unable to load the audit trail.', 500);
     return data.data;
   },
 };

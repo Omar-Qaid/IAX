@@ -4,6 +4,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { LedgerTransAccount } from '@modules/finance/general-ledger/voucher/pages/LedgerTransAccount';
 import { TransactionOrigin } from '@modules/finance/general-ledger/voucher/pages/TransactionOrigin';
+import { AuditTrail } from '@modules/finance/general-ledger/voucher/pages/AuditTrail';
+import { OriginalDocument } from '@modules/finance/general-ledger/voucher/pages/OriginalDocument';
+import { AccountingSourceExplorer } from '@modules/finance/general-ledger/voucher/pages/AccountingSourceExplorer';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '@modules/finance/general-ledger/routes/generalLedgerRoutePaths';
 import { apiClient } from '@core/api/apiClient';
 import { useCompanyStore } from '@core/company/useCompanyStore';
@@ -98,5 +101,97 @@ describe('Transaction origin', () => {
       params: { voucher: 'CINV-VC-26-1', transDate: '2026-02-19' },
       signal: expect.anything(),
     });
+  });
+});
+
+describe('Audit trail', () => {
+  it('lists the posting that created the voucher', async () => {
+    vi.mocked(apiClient.get).mockResolvedValue({
+      data: {
+        success: true,
+        data: [
+          {
+            createdId: 4815271,
+            type: 'SalesInvoice',
+            description: '',
+            createdBy: 'HBM0237',
+            createdAt: '2026-02-19T22:38:43',
+            journalNumber: 'HBMC-274818',
+          },
+        ],
+      },
+    });
+    wrap(<AuditTrail />, GENERAL_LEDGER_ROUTE_PATHS.auditTrail('CINV-1', '2026-02-19'));
+    expect(await screen.findByText('HBM0237')).toBeInTheDocument();
+    expect(screen.getAllByText('Sales order - invoice').length).toBe(2);
+  });
+});
+
+describe('Original document', () => {
+  it('lists the invoice and its sales order for the voucher only', async () => {
+    const invoice = {
+      recId: 1,
+      invoiceId: 'INV-26-00005890',
+      invoiceAccount: 'C-0000001',
+      invoicingName: '',
+      salesId: 'SO-26-007685',
+      workerId: '',
+      workerName: '',
+      projId: '',
+      invoiceDate: '2026-02-19',
+      ledgerVoucher: 'CINV-1',
+      currencyCode: 'SAR',
+      invoiceAmount: 2760,
+      salesTaxAmount: 360,
+      intercompanyCompanyId: '',
+      intercompanyPosted: 0,
+      eInvoiceLineSpecific: 0,
+    };
+    vi.mocked(apiClient.get).mockResolvedValue({
+      data: {
+        success: true,
+        data: [invoice, { ...invoice, recId: 2, invoiceId: 'INV-OTHER', ledgerVoucher: 'X' }],
+      },
+    });
+    wrap(<OriginalDocument />, GENERAL_LEDGER_ROUTE_PATHS.originalDocument('CINV-1'));
+    expect(await screen.findByText('INV-26-00005890')).toBeInTheDocument();
+    expect(screen.getByText('SO-26-007685')).toBeInTheDocument();
+    expect(screen.queryByText('INV-OTHER')).not.toBeInTheDocument();
+  });
+});
+
+describe('Accounting source explorer', () => {
+  it('totals the amounts of the voucher lines', async () => {
+    vi.mocked(apiClient.get).mockResolvedValue({
+      data: {
+        success: true,
+        data: [
+          {
+            recId: 1,
+            journalNumber: 'HBMC-274818',
+            voucher: 'CINV-1',
+            transDate: '2026-02-19T00:00:00',
+            yearClosed: false,
+            ledgerAccount: '41000101-SAL-WHS-RIY',
+            accountName: 'Revenue - Products',
+            description: '',
+            currencyCode: 'SAR',
+            amountCur: -2400,
+            amountMst: -2400,
+            postingType: 'SalesRevenue',
+            mainAccountId: '41000101',
+            documentNumber: 'INV-26-00005890',
+            documentDate: '2026-02-19T00:00:00',
+          },
+        ],
+      },
+    });
+    wrap(
+      <AccountingSourceExplorer />,
+      GENERAL_LEDGER_ROUTE_PATHS.accountingSourceExplorer({ voucher: 'CINV-1' })
+    );
+    expect(await screen.findByText('INV-26-00005890')).toBeInTheDocument();
+    expect(screen.getByText('TOTALS')).toBeInTheDocument();
+    expect(screen.getAllByText('-2,400.00').length).toBeGreaterThan(0);
   });
 });

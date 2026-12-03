@@ -1,3 +1,4 @@
+using IAX.IXApi.Infrastructure.Identity;
 using IAX.IXApi.Infrastructure.Persistence.Repositories;
 using IAX.IXApi.Modules.Finance.AccountsPayable;
 using IAX.IXApi.Modules.Finance.AccountsReceivable;
@@ -97,5 +98,38 @@ public sealed class TransactionOriginService(IUnitOfWork unitOfWork, ICurrentUse
                                      trans.AmountCur, trans.AmountMst, 0m, "VendTrans")).ToListAsync(ct);
 
         return (ledgerLines.Concat(taxLines).Concat(customerLines).Concat(vendorLines).ToList(), null);
+    }
+
+    /// <summary>
+    /// Audit trail: one entry per general journal entry the voucher posted. The type is the journal
+    /// category the posting recorded; the description is the document number when one was stored.
+    /// </summary>
+    public async Task<(IReadOnlyList<AuditTrailRow>? Rows, string? Error)> GetAuditTrailAsync(
+        string voucher, DateTime? transDate, CancellationToken ct)
+    {
+        var area = currentUser.GetDataAreaId();
+        if (string.IsNullOrWhiteSpace(area)) return (null, "A company must be selected.");
+        var trimmed = (voucher ?? string.Empty).Trim();
+        if (trimmed.Length == 0) return (null, "A voucher is required.");
+        var day = transDate?.Date;
+        var next = day?.AddDays(1);
+        var ledgers = await Db.Set<Entities.Ledger>().AsNoTracking()
+            .Where(x => x.DataAreaId == area).Take(2).ToListAsync(ct);
+        if (ledgers.Count != 1) return (null, "Exactly one ledger is required for the selected company.");
+        var ledger = ledgers[0].RecId;
+
+        var entries = await Db.Set<GeneralJournalEntry>().AsNoTracking()
+            .Where(x => x.Ledger == ledger && x.SubledgerVoucher == trimmed
+                && (day == null || (x.AccountingDate >= day && x.AccountingDate < next)))
+            .OrderBy(x => x.RecId)
+            .Select(x => new { x.RecId, x.CreatedTransactionId, x.JournalCategory, x.DocumentNumber, x.JournalNumber, x.CreatedBy, x.CreatedAt })
+            .ToListAsync(ct);
+        return (entries.Select(x => new AuditTrailRow(
+            x.CreatedTransactionId != 0 ? x.CreatedTransactionId : x.RecId,
+            x.JournalCategory.ToString(),
+            x.DocumentNumber,
+            x.CreatedBy ?? string.Empty,
+            x.CreatedAt,
+            x.JournalNumber)).ToList(), null);
     }
 }

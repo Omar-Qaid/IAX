@@ -6,6 +6,30 @@ export const GENERAL_LEDGER_ROUTE_PATHS = {
   LEDGER_TRANS_ACCOUNT: '/general-ledger/LedgerTransAccount',
   ledgerTransAccount: (mainAccount: string) =>
     `/general-ledger/LedgerTransAccount?mainAccount=${encodeURIComponent(mainAccount)}`,
+  /** D365 Audit trail (TransactionLog): the postings that created a voucher. */
+  AUDIT_TRAIL: '/general-ledger/TransactionLog',
+  auditTrail: (voucher: string, transDate?: string | null, reference?: string | null) => {
+    const params = new URLSearchParams({ voucher });
+    if (transDate) params.set('transDate', transDate.slice(0, 10));
+    if (reference) params.set('reference', reference);
+    return `/general-ledger/TransactionLog?${params.toString()}`;
+  },
+  /** D365 Original document: the documents that posted a voucher. */
+  ORIGINAL_DOCUMENT: '/general-ledger/OriginalDocuments',
+  originalDocument: (voucher: string) =>
+    `/general-ledger/OriginalDocuments?voucher=${encodeURIComponent(voucher)}`,
+  /** D365 Accounting source explorer, for a voucher or a main account. */
+  ACCOUNTING_SOURCE_EXPLORER: '/general-ledger/AccountingSourceExplorer',
+  accountingSourceExplorer: (
+    filter: { voucher?: string | null; mainAccount?: string | null },
+    reference?: string | null
+  ) => {
+    const params = new URLSearchParams();
+    if (filter.voucher) params.set('voucher', filter.voucher);
+    if (filter.mainAccount) params.set('mainAccount', filter.mainAccount);
+    if (reference) params.set('reference', reference);
+    return `/general-ledger/AccountingSourceExplorer?${params.toString()}`;
+  },
   /** D365 Transaction origin (LedgerTransBase): everything one voucher posted. */
   TRANSACTION_ORIGIN: '/general-ledger/LedgerTransBase',
   transactionOrigin: (voucher: string, transDate?: string | null) => {
@@ -30,6 +54,14 @@ export const GENERAL_LEDGER_ROUTE_PATHS = {
   VEND_TRANS: '/accounts-payable/VendTrans/:accountNum',
   vendTrans: (accountNum: string) =>
     `/accounts-payable/VendTrans/${encodeURIComponent(accountNum)}`,
+  /** Vendor statistics: a vendor's invoice, payment and period statistics. */
+  VEND_STATISTICS: '/accounts-payable/VendStatistics/:accountNum',
+  vendStatistics: (accountNum: string) =>
+    `/accounts-payable/VendStatistics/${encodeURIComponent(accountNum)}`,
+  /** Vendor aging statistics (D365 CustVendAgingStatistics): open balance by aging period. */
+  VEND_AGING_STATISTICS: '/accounts-payable/VendAgingStatistics/:accountNum',
+  vendAgingStatistics: (accountNum: string) =>
+    `/accounts-payable/VendAgingStatistics/${encodeURIComponent(accountNum)}`,
   /** D365 VendSettlement (Settlement history) of a vendor, or of one transaction with ?transRecId=. */
   VEND_SETTLEMENT: '/accounts-payable/VendSettlement/:accountNum',
   vendSettlement: (accountNum: string, transRecId?: number, subject?: string) => {

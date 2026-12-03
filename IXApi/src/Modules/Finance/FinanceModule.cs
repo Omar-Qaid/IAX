@@ -88,6 +88,7 @@ namespace IAX.IXApi.Modules.Finance
             services.AddScoped<AccountsReceivable.Return.ICustReturnService, AccountsReceivable.Return.CustReturnService>();
             services.AddScoped<AccountsReceivable.IReturnDispositionCodeService, AccountsReceivable.ReturnDispositionCodeService>();
             services.AddScoped<AccountsReceivable.IReturnReasonCodeService, AccountsReceivable.ReturnReasonCodeService>();
+            services.AddScoped<AccountsReceivable.ICustBankAccountService, AccountsReceivable.CustBankAccountService>();
             services.AddScoped<GeneralLedger.Reasons.IReasonTableService, GeneralLedger.Reasons.ReasonTableService>();
             services.AddScoped<CreditLimitManagement.ICreditLimitService, CreditLimitManagement.CreditLimitService>();
             services.AddScoped<Tax.ITaxParametersService, Tax.TaxParametersService>();
@@ -124,6 +125,8 @@ namespace IAX.IXApi.Modules.Finance
             services.AddScoped<AccountsReceivable.Customer.ICustomerService, AccountsReceivable.Customer.CustomerService>();
             services.AddScoped<Common.PartyAssociation.IPartyAssociationService, Common.PartyAssociation.PartyAssociationService>();
             services.AddScoped<Common.PartySettlement.IPartySettlementReadService, Common.PartySettlement.PartySettlementReadService>();
+            services.AddScoped<Common.PartyStatistics.IPartyStatisticsService, Common.PartyStatistics.PartyStatisticsService>();
+            services.AddScoped<Common.PartyAging.IPartyAgingService, Common.PartyAging.PartyAgingService>();
             services.AddScoped<AccountsReceivable.Customer.ICustomerGroupService, AccountsReceivable.Customer.CustomerGroupService>();
             services.AddScoped<FluentValidation.IValidator<AccountsReceivable.Customer.CustomerDto>, AccountsReceivable.Customer.CustomerDtoValidator>();
             services.AddScoped<FluentValidation.IValidator<AccountsReceivable.Customer.CustGroupDto>, AccountsReceivable.Customer.CustGroupDtoValidator>();

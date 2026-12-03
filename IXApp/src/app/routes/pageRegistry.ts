@@ -68,6 +68,24 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'VendStatistics',
+    path: ROUTE_PATHS.GENERAL_LEDGER.VEND_STATISTICS,
+    permission: PERMISSIONS.VENDOR_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/accounts-payable/vendor/pages/VendStatistics'),
+      (module) => module.VendStatistics
+    ),
+  },
+  {
+    id: 'VendAgingStatistics',
+    path: ROUTE_PATHS.GENERAL_LEDGER.VEND_AGING_STATISTICS,
+    permission: PERMISSIONS.VENDOR_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/accounts-payable/vendor/pages/VendAgingStatistics'),
+      (module) => module.VendAgingStatistics
+    ),
+  },
+  {
     id: 'VendSettlement',
     path: ROUTE_PATHS.GENERAL_LEDGER.VEND_SETTLEMENT,
     permission: PERMISSIONS.VENDOR_TRANSACTION_VIEW,
@@ -157,6 +175,24 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     component: lazyPage(
       () => import('@modules/finance/accounts-receivable/customer/pages/CustTransGlobal'),
       (module) => module.CustTransGlobal
+    ),
+  },
+  {
+    id: 'CustAgingStatistics',
+    path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUST_AGING_STATISTICS,
+    permission: PERMISSIONS.CUSTOMER_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/accounts-receivable/customer/pages/CustAgingStatistics'),
+      (module) => module.CustAgingStatistics
+    ),
+  },
+  {
+    id: 'CustStatistics',
+    path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUST_STATISTICS,
+    permission: PERMISSIONS.CUSTOMER_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/accounts-receivable/customer/pages/CustStatistics'),
+      (module) => module.CustStatistics
     ),
   },
   {
@@ -424,6 +460,33 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     component: lazyPage(
       () => import('@modules/finance/general-ledger/voucher/pages/LedgerTransAccount'),
       (module) => module.LedgerTransAccount
+    ),
+  },
+  {
+    id: 'TransactionLog',
+    path: ROUTE_PATHS.GENERAL_LEDGER.AUDIT_TRAIL,
+    permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/voucher/pages/AuditTrail'),
+      (module) => module.AuditTrail
+    ),
+  },
+  {
+    id: 'OriginalDocuments',
+    path: ROUTE_PATHS.GENERAL_LEDGER.ORIGINAL_DOCUMENT,
+    permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/voucher/pages/OriginalDocument'),
+      (module) => module.OriginalDocument
+    ),
+  },
+  {
+    id: 'AccountingSourceExplorer',
+    path: ROUTE_PATHS.GENERAL_LEDGER.ACCOUNTING_SOURCE_EXPLORER,
+    permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/voucher/pages/AccountingSourceExplorer'),
+      (module) => module.AccountingSourceExplorer
     ),
   },
   {

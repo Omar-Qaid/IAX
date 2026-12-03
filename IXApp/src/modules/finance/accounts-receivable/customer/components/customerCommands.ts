@@ -89,6 +89,14 @@ export function buildCustomerCommands(
           if (record && record.recId > 0)
             navigate(PARTY_BALANCE_ROUTE_PATHS.customerBalance(record.accountNumber));
         },
+        onStatistics: () => {
+          if (record && record.recId > 0)
+            navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.custStatistics(record.accountNumber));
+        },
+        onAging: () => {
+          if (record && record.recId > 0)
+            navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.custAgingStatistics(record.accountNumber));
+        },
         onAttachments: () => {
           if (record && record.recId > 0)
             navigate(

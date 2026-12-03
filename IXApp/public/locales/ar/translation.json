@@ -2260,7 +2260,9 @@
       "registrationIdSearch": "بحث عن معرف التسجيل",
       "taxExemptNumberSearch": "بحث عن رقم الإعفاء الضريبي",
       "electronicDocumentProperties": "خصائص المستند الإلكتروني",
-      "rebateManagementGroups": "مجموعات إدارة الحسومات"
+      "rebateManagementGroups": "مجموعات إدارة الحسومات",
+      "statistics": "الإحصائيات",
+      "aging": "التقادم"
     }
   },
   "customerCommands": {
@@ -3879,6 +3881,16 @@
       "email": "بريد إلكتروني",
       "print": "طباعة",
       "electronicDocumentProperties": "خصائص المستند الإلكتروني"
+    },
+    "totalsDrawer": {
+      "title": "الإجماليات",
+      "totalsTab": "الإجماليات",
+      "invoiceTab": "الفاتورة",
+      "customerTab": "العميل",
+      "currency": "العملة",
+      "salesSubtotal": "المبلغ الفرعي للمبيعات",
+      "salesTax": "ضريبة المبيعات",
+      "invoiceAmount": "مبلغ الفاتورة"
     }
   },
   "custSalesLines": {
@@ -4916,6 +4928,125 @@
       "amountMst": "المبلغ",
       "amountReporting": "المبلغ بعملة التقارير",
       "table": "الجدول"
+    }
+  },
+  "auditTrail": {
+    "title": "سجل التدقيق",
+    "noVoucher": "افتح سجل التدقيق من قسيمة.",
+    "actions": {
+      "voucherTransactions": "حركات القسيمة"
+    },
+    "types": {
+      "SalesInvoice": "أمر المبيعات - فاتورة",
+      "CustomerPayment": "العميل - دفعة",
+      "General": "دفتر الأستاذ - دفتر يومية",
+      "YearEndClosing": "إقفال نهاية السنة",
+      "YearEndOpening": "افتتاح نهاية السنة"
+    },
+    "fields": {
+      "createdId": "معرّف الإنشاء",
+      "type": "النوع",
+      "description": "الوصف",
+      "createdBy": "أنشئ بواسطة",
+      "createdAt": "تاريخ ووقت الإنشاء"
+    }
+  },
+  "originalDocument": {
+    "title": "المستند الأصلي",
+    "noVoucher": "افتح المستند الأصلي من قسيمة.",
+    "actions": {
+      "viewDetails": "عرض التفاصيل",
+      "printPreview": "معاينة الطباعة"
+    },
+    "kinds": {
+      "orderInvoice": "فاتورة الأمر",
+      "salesOrder": "أمر المبيعات"
+    },
+    "accountTypes": {
+      "customer": "العميل",
+      "salesOrder": "أمر المبيعات"
+    },
+    "fields": {
+      "originalDocument": "المستند الأصلي",
+      "documentNumber": "رقم المستند",
+      "description": "الوصف",
+      "amount": "المبلغ",
+      "accountType": "نوع الحساب"
+    }
+  },
+  "accountingSourceExplorer": {
+    "title": "مستكشف مصدر المحاسبة",
+    "noFilter": "افتح مستكشف مصدر المحاسبة من قسيمة أو حساب رئيسي.",
+    "totals": "الإجماليات",
+    "actions": {
+      "voucherTransactions": "حركات القسيمة",
+      "viewSourceDocument": "عرض المستند المصدر"
+    },
+    "fields": {
+      "mainAccount": "الحساب الرئيسي",
+      "document": "المستند",
+      "documentDate": "تاريخ المستند",
+      "accountEntryDescription": "وصف قيد الحساب",
+      "mainAccountName": "اسم الحساب الرئيسي",
+      "amount": "المبلغ"
+    }
+  },
+  "partyStatistics": {
+    "title": "الإحصائيات",
+    "periodStatistics": "إحصائيات الفترة",
+    "groups": {
+      "invoice": "الفاتورة",
+      "payment": "الدفع",
+      "general": "عام"
+    },
+    "fields": {
+      "lastInvoiceDate": "آخر فاتورة",
+      "lastInvoice": "الفاتورة",
+      "lastInvoiceAmount": "مبلغ الفاتورة",
+      "lastPaymentDate": "آخر دفعة",
+      "lastPaymentNumber": "رقم الدفعة",
+      "lastPaymentAmount": "مبلغ الدفعة",
+      "created": "تاريخ الإنشاء",
+      "modified": "تاريخ ووقت التعديل",
+      "highestBalance": "أعلى رصيد",
+      "averageInvoice": "متوسط الفاتورة"
+    },
+    "columns": {
+      "startDate": "تاريخ البدء",
+      "endDate": "تاريخ الانتهاء",
+      "invoices": "الفواتير",
+      "total": "الإجمالي",
+      "payments": "الدفعات",
+      "daysPayments": "أيام السداد"
+    }
+  },
+  "partyAging": {
+    "title": "إحصائيات تعريف فترة التقادم",
+    "agingPeriodDefinition": "تعريف فترة التقادم",
+    "criteria": "المعايير",
+    "balance": "الرصيد",
+    "definitions": {
+      "Standard": "قياسي (فترات 30 يومًا)"
+    },
+    "criteriaOptions": {
+      "TransactionDate": "تاريخ الحركة",
+      "DueDate": "تاريخ الاستحقاق"
+    },
+    "periods": {
+      "Current": "الحالية",
+      "Total": "الإجمالي"
+    },
+    "columns": {
+      "period": "الفترة",
+      "startDate": "تاريخ البدء",
+      "endDate": "تاريخ الانتهاء",
+      "openInvoices": "الفواتير المفتوحة",
+      "openPayments": "الدفعات المفتوحة",
+      "balance": "الرصيد"
+    },
+    "actions": {
+      "print": "طباعة",
+      "transactions": "الحركات"
     }
   }
 }
