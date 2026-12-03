@@ -81,6 +81,10 @@ public sealed class CustReturnService : BaseService<SalesTable>, ICustReturnServ
             var original = await Db.Set<SalesTable>().AsNoTracking()
                 .FirstOrDefaultAsync(x => x.DataAreaId == area && x.SalesId == invoice.SalesId, ct);
             if (original == null) return await Fail(422, "The invoice's original sales order was not found.", ct);
+            // D365 AR parameter ReturnOrdersReasonReq: a return order needs a return reason code.
+            if (string.IsNullOrWhiteSpace(input.ReturnReasonCodeId) && await Db.Set<CustParameters>().AsNoTracking()
+                    .AnyAsync(x => x.DataAreaId == area && x.ReturnOrdersReasonReq == NoYes.Yes, ct))
+                return await Fail(422, "A return reason code is required (Accounts receivable parameters).", ct);
             if (!string.IsNullOrWhiteSpace(input.ReturnReasonCodeId) && !await Db.Set<ReturnReasonCode>()
                     .AnyAsync(x => x.DataAreaId == area && x.ReasonCodeId == input.ReturnReasonCodeId, ct))
                 return await Fail(422, $"Return reason code '{input.ReturnReasonCodeId}' is not configured.", ct);

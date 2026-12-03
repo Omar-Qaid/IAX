@@ -80,7 +80,8 @@ Review date: 2026-12-02.
 | `AUTOSETTLE` | ✅ (2026-12-02) | Added as D365 `AutoSettle`. A customer payment that does not say whether to settle follows the parameter (Yes: settles open invoices; No: stays on account). The migration sets existing companies to **Yes**, which is how payments already behaved. Editable on the customer parameters page; the payment dialog takes it as its default. |
 | `MAXMSTDIFF`, `MAXMSTOVERUNDER` | ❌ | Penny difference / over-under payment on settlement; needs the penny-difference system account. |
 | `CREDITMAXCHECK` | ⚠️ | Ours is `CreditLimitCheck` (int). Needs the D365 enum name and values to align. |
-| `CANCELPAYMENTREASONREQ`, `TRANSREVERSALREASONREQ`, `CREDITNOTEREASONREQ`, `RETURNORDERSREASONREQ` | ❌ | Reason required; no D365 reason code table (`ReasonTable`) exists yet. |
+| `RETURNORDERSREASONREQ` | ✅ (2026-12-03) | Yes: a return order without a return reason code is refused. Editable on the customer parameters page (Reasons). |
+| `CANCELPAYMENTREASONREQ`, `TRANSREVERSALREASONREQ`, `CREDITNOTEREASONREQ` | ⚠️ (2026-12-03) | Fields added. D365 `ReasonTable` (financial reasons) now exists, with a page under General ledger setup. Storing the chosen reason needs D365 `ReasonTableRef` (schema pending), so these stay read-only and the API refuses Yes. |
 | `CASHDISC`, `CASHDISCFORPARTIALPAYM`, `CASHDISCFORCREDITNOTE` | ❌ | Cash discount administration options. |
 | Collections, credit card, direct debit / SEPA, bills of exchange, interest, Tax Accounting Management (TAM), ER format mappings, project, retail (MCR), `*_W` / `*_RU` / other localization fields | 🔒 | Out of basic scope. |
 

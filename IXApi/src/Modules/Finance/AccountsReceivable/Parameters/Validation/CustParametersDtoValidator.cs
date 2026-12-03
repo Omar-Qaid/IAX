@@ -19,6 +19,10 @@ public class CustParametersDtoValidator : BaseValidator<CustParametersDto>
         RuleFor(x => x.PriceDiscJournalNameLineDisc).Empty().WithMessage("Line discount journal name" + NotRead);
         RuleFor(x => x.PriceDiscJournalNameMultilineDisc).Empty().WithMessage("Multiline discount journal name" + NotRead);
         RuleFor(x => x.PriceDiscJournalNameTotalDisc).Empty().WithMessage("Total discount journal name" + NotRead);
+        const string NoReasonRef = " needs the D365 reason reference table (ReasonTableRef), which is not implemented yet.";
+        RuleFor(x => x.CancelPaymentReasonReq).Equal(IAX.IXApi.Modules.Finance.Common.NoYes.No).WithMessage("Reason for payment cancellation" + NoReasonRef);
+        RuleFor(x => x.TransReversalReasonReq).Equal(IAX.IXApi.Modules.Finance.Common.NoYes.No).WithMessage("Reason for transaction reversal" + NoReasonRef);
+        RuleFor(x => x.CreditNoteReasonReq).Equal(IAX.IXApi.Modules.Finance.Common.NoYes.No).WithMessage("Reason for credit note" + NoReasonRef);
         RuleFor(x => x.PriceDiscMandatory).Equal(IAX.IXApi.Modules.Finance.Common.NoYes.No).WithMessage("Mandatory trade agreement" + NotRead);
     }
 }

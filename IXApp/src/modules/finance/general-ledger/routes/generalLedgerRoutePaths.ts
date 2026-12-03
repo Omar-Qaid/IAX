@@ -4,6 +4,8 @@ export const GENERAL_LEDGER_ROUTE_PATHS = {
   VOUCHER_TRANSACTIONS: '/general-ledger/LedgerTransVoucher',
   /** D365 Journal names setup (LedgerJournalName). */
   LEDGER_JOURNAL_SETUP: '/general-ledger/LedgerJournalSetup',
+  /** D365 financial reasons (ReasonTable). */
+  FINANCIAL_REASONS: '/general-ledger/financial-reasons',
   /** D365 vendor methods of payment (VendPaymModeTable). Listed here until an AP menu exists. */
   VENDOR_PAYMENT_METHODS: '/accounts-payable/vendor-payment-methods',
   /** D365 general journal (LedgerJournalType Daily). */

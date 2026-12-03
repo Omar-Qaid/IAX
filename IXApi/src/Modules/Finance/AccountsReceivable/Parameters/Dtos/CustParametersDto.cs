@@ -18,6 +18,10 @@ namespace IAX.IXApi.Modules.Finance.AccountsReceivable
         public NoYes TaxOnPrepayment { get; set; }
         public NoYes MandatoryTaxGroup { get; set; }
         public NoYes AutoSettle { get; set; } = NoYes.Yes;
+        public NoYes ReturnOrdersReasonReq { get; set; }
+        public NoYes CancelPaymentReasonReq { get; set; }
+        public NoYes TransReversalReasonReq { get; set; }
+        public NoYes CreditNoteReasonReq { get; set; }
 
         public decimal CreditLimit { get; set; }
 

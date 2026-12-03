@@ -255,6 +255,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'financial-reasons',
+    path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_REASONS,
+    permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/reasons/pages/ReasonTablePage'),
+      (module) => module.ReasonTablePage
+    ),
+  },
+  {
     id: 'vendor-payment-methods',
     path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_PAYMENT_METHODS,
     permission: PERMISSIONS.VENDOR_PAYMENT_METHOD_VIEW,

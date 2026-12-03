@@ -7427,6 +7427,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
                     b.Property<int>("AutoSettle")
                         .HasColumnType("int");
 
+                    b.Property<int>("CancelPaymentReasonReq")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -7438,6 +7441,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
                         .HasColumnType("decimal(32, 6)");
 
                     b.Property<int>("CreditLimitCheck")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CreditNoteReasonReq")
                         .HasColumnType("int");
 
                     b.Property<string>("CurrencyCode")
@@ -7562,6 +7568,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
                     b.Property<int>("Reservation")
                         .HasColumnType("int");
 
+                    b.Property<int>("ReturnOrdersReasonReq")
+                        .HasColumnType("int");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -7577,6 +7586,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
                         .HasColumnType("nvarchar(10)");
 
                     b.Property<int>("TaxOnPrepayment")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TransReversalReasonReq")
                         .HasColumnType("int");
 
                     b.HasKey("RecId");
@@ -29644,6 +29656,83 @@ namespace IAX.IXApi.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("CK_HcmWorkerShowroomAssignments_Dates", "[ValidTo] IS NULL OR [ValidTo] > [ValidFrom]");
                         });
+                });
+
+            modelBuilder.Entity("IAX.IXApi.Modules.Finance.GeneralLedger.Reasons.ReasonTable", b =>
+                {
+                    b.Property<long>("RecId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("RECID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RecId"));
+
+                    b.Property<int>("Asset")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Bank")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Cust")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DataAreaId")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("nvarchar(4)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Ledger")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OwnerAccountId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<int>("RecVersion")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Vend")
+                        .HasColumnType("int");
+
+                    b.HasKey("RecId");
+
+                    b.HasIndex("DataAreaId", "Reason")
+                        .IsUnique();
+
+                    b.ToTable("ReasonTable", (string)null);
                 });
 
             modelBuilder.Entity("IAX.IXApi.Modules.Finance.Inventory.DimensionGroups.Entities.EcoResStorageDimensionGroup", b =>

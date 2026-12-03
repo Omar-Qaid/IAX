@@ -30,6 +30,10 @@ export const parameterBooleanFields = [
   'priceDiscMandatory',
   'mandatoryTaxGroup',
   'autoSettle',
+  'returnOrdersReasonReq',
+  'cancelPaymentReasonReq',
+  'transReversalReasonReq',
+  'creditNoteReasonReq',
 ] as const;
 export interface CustomerParametersRecord extends Record<string, unknown> {
   recId: number;

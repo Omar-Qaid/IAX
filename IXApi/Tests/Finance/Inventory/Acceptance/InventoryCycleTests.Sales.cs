@@ -454,6 +454,12 @@ public sealed partial class InventoryCycleTests
         var invoiceId = await StockAndSellTenAsync(db, numbers, salesCurrency: "USD");
         var sold = await db.Set<CustInvoiceTrans>().SingleAsync();
         var returns = new CustReturnService(new TestUnitOfWork(db), new TestCompany(), Sequence(), numbers);
+        // D365 AR parameter ReturnOrdersReasonReq: without a return reason code the order is refused.
+        db.Add(new CustParameters { DataAreaId = "dat", ReturnOrdersReasonReq = NoYes.Yes });
+        await db.SaveChangesAsync();
+        var noReason = await returns.CreateAsync(new CustReturnCreateDto(invoiceId, null, [new(sold.RecId, 2, "CREDIT")]), default);
+        Assert.Equal(422, noReason.StatusCode);
+        Assert.Contains("return reason code is required", noReason.Message);
         Assert.Equal(200, (await returns.CreateAsync(new CustReturnCreateDto(invoiceId, "DAMAGED",
             [new(sold.RecId, 2, "CREDIT")]), default)).StatusCode);
         var rma = await db.Set<SalesTable>().SingleAsync(x => x.SalesType == SalesType.ReturnItem);

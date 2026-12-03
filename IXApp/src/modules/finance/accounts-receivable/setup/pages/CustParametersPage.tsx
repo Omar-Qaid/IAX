@@ -20,6 +20,10 @@ import {
  * API refuses a value (see the AR GAP-IMPLEMENTATION-SETTINGS.md).
  */
 const unsupportedFields = new Set<string>([
+  // Need D365 ReasonTableRef to store the reason.
+  'cancelPaymentReasonReq',
+  'transReversalReasonReq',
+  'creditNoteReasonReq',
   'dlvReasonId',
   'invoiceJournalName',
   'packingSlipJournalName',
@@ -120,6 +124,23 @@ function ParametersForm({
             type: 'boolean',
           },
         ],
+      },
+      {
+        id: 'reasons',
+        title: t('customerParameterSettings.reasons', 'Reasons'),
+        fields: (
+          [
+            ['returnOrdersReasonReq', 'Reason code required for return orders'],
+            ['cancelPaymentReasonReq', 'Reason for payment cancellation required'],
+            ['transReversalReasonReq', 'Reason for transaction reversal required'],
+            ['creditNoteReasonReq', 'Reason for credit note required'],
+          ] as const
+        ).map(([name, fallback]) => ({
+          name,
+          label: t(`customerParameterSettings.fields.${name}`, fallback),
+          type: 'boolean' as const,
+          disabled: unsupportedFields.has(name),
+        })),
       },
       {
         id: 'pricing',

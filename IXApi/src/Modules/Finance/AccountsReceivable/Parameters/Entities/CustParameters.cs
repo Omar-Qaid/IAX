@@ -29,6 +29,14 @@ namespace IAX.IXApi.Modules.Finance.AccountsReceivable
         /// </summary>
         public NoYes AutoSettle { get; set; } = NoYes.Yes;
 
+        /// <summary>D365 ReturnOrdersReasonReq: a return order must carry a return reason code.</summary>
+        public NoYes ReturnOrdersReasonReq { get; set; }
+        /// <summary>D365 CancelPaymentReasonReq / TransReversalReasonReq / CreditNoteReasonReq: need
+        /// ReasonTableRef to store the reason; refused as Yes until it exists.</summary>
+        public NoYes CancelPaymentReasonReq { get; set; }
+        public NoYes TransReversalReasonReq { get; set; }
+        public NoYes CreditNoteReasonReq { get; set; }
+
         [Column(TypeName = "decimal(32, 6)")]
         public decimal CreditLimit { get; set; }
 
