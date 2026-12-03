@@ -67,6 +67,8 @@ export const ACCOUNTS_RECEIVABLE_ROUTE_PATHS = {
   CUSTOMER_PAYMENT_TERMS: '/accounts-receivable/customer-payment-terms',
   CASH_DISCOUNTS: '/accounts-receivable/cash-discounts',
   PAYMENT_SCHEDULES: '/accounts-receivable/payment-schedules',
+  CUSTOMER_BANK_ACCOUNTS: '/accounts-receivable/customer-bank-accounts/:accountNum',
+  customerBankAccounts: (accountNum: string) => `/accounts-receivable/customer-bank-accounts/${encodeURIComponent(accountNum)}`,
   TRADE_AGREEMENT_JOURNALS: '/accounts-receivable/trade-agreement-journals',
   PRICE_DISCOUNT_GROUPS: '/accounts-receivable/price-discount-groups',
   TRADE_AGREEMENT_JOURNAL_NAMES: '/accounts-receivable/trade-agreement-journal-names',

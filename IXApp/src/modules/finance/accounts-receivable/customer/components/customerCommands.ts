@@ -59,6 +59,9 @@ export function buildCustomerCommands(
         hasParty: Boolean(record?.party),
         canReadBalances: hasPermission(PERMISSIONS.CUSTOMER_TRANSACTION_VIEW),
         onContacts: () => onContacts(record),
+        onBankAccounts: hasPermission(PERMISSIONS.CUSTOMER_VIEW) ? () => {
+          if (record && record.recId > 0) navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.customerBankAccounts(record.accountNumber));
+        } : undefined,
         onViewContacts: hasPermission(PERMISSIONS.CONTACT_VIEW)
           ? () => record && navigate(accountContacts('customer', record.accountNumber))
           : undefined,
