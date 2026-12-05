@@ -17,6 +17,12 @@ public sealed class CustTableSeeder : IDataSeeder
     public IReadOnlyCollection<string> Dependencies => ["ERPV2.CustParametersSeeder", "ERPV2.CustGroupSeeder", "ERPV2.CustPaymModeTableSeeder", "ERPV2.SalesCashDiscSeeder", "ERPV2.CustElectronicAddressSeeder", "ERPV2.CustPostalAddressSeeder", "ERPV2.InventLocationSeeder", "ERPV2.CurrencySeeder"];
     public async Task SeedAsync(SeedContext c, CancellationToken ct)
     {
+        // Credit limits belong to the operator; the fixture only supplies their initial defaults.
+        // Continue validating every other mapped customer field on a rerun.
+        var invariantFields = c.Db.Model.FindEntityType(typeof(CustTable))!.GetProperties()
+            .Where(p => p.PropertyInfo?.DeclaringType == typeof(CustTable) && !p.IsPrimaryKey()
+                && p.Name is not nameof(CustTable.CreditMax) and not nameof(CustTable.MandatoryCreditLimit))
+            .Select(p => p.Name).ToArray();
         foreach (var suffix in new[] { "LOCAL", "USD" })
         {
             var number = $"ARV2-{c.Company}-{suffix}";
@@ -24,7 +30,7 @@ public sealed class CustTableSeeder : IDataSeeder
             await c.EnsureAsync<CustTable>(x => x.AccountNum == number, new() { AccountNum = number, Party = party.RecId, CustGroupId = "ARV2",
                 InvoiceAccount = number, PaymTermId = "APV2-N30", PaymModeId = "ARV2",
                 CurrencyCode = suffix == "USD" ? "USD" : "SAR", TaxGroupId = "ARV2", InventSiteId = "APV2-SITE", InventLocationId = "APV2-WH",
-                Blocked = CustVendorBlocked.No }, ct);
+                Blocked = CustVendorBlocked.No }, ct, invariantFields);
         }
     }
 }

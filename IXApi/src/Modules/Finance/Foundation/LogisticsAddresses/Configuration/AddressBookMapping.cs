@@ -22,11 +22,15 @@ public sealed class AddressBookMapping : IRegister
                     Address = s.Address.Address,
                     Primary = (s.PartyLocation == null ? (NoYes?)null : s.PartyLocation.IsPrimary) == IAX.IXApi.Modules.Finance.Common.NoYes.Yes,
                     Street = s.Address.Street,
+                    Building = s.Address.StreetNumber,
+                    BuildingComplement = s.Address.BuildingCompliment,
+                    PostBox = s.Address.PostBox,
                     City = s.Address.City,
                     State = s.Address.State,
                     ZipCode = s.Address.ZipCode,
                     County = s.Address.County,
                     CountryRegionId = s.Address.CountryRegionId,
+                    DistrictName = s.Address.DistrictName,
                     ValidFrom = s.Address.ValidFrom,
                     ValidTo = s.Address.ValidTo
                 });
@@ -53,6 +57,9 @@ public sealed class AddressBookMapping : IRegister
             .Map(d => d.ZipCodeRecId, s => s.Geo.zipCodeId)
             .Map(d => d.District, s => s.Geo.districtId)
             .Map(d => d.Street, s => s.Dto.Street ?? string.Empty)
+            .Map(d => d.StreetNumber, s => s.Dto.Building ?? string.Empty)
+            .Map(d => d.BuildingCompliment, s => s.Dto.BuildingComplement ?? string.Empty)
+            .Map(d => d.PostBox, s => s.Dto.PostBox ?? string.Empty)
             .Map(d => d.Address, s => $"{s.Dto.Street}, {s.Geo.city}, {s.Geo.stateId} {s.Geo.zipCode}, {s.Geo.countryId}")
             .Map(d => d.ValidFrom, s => s.Dto.ValidFrom ?? DateTime.MinValue)
             .Map(d => d.ValidTo, s => s.Dto.ValidTo ?? DateTime.MaxValue);

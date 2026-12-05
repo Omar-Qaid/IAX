@@ -23,5 +23,9 @@ public sealed class MainAccountDtoValidator : BaseValidator<MainAccountDto>
         RuleFor(x => x.CurrencyCode)
             .NotEmpty()
             .When(x => x.ValidateCurrency == FieldControl.Table);
+        RuleFor(x => x.ActiveTo)
+            .Must((account, activeTo) => !account.ActiveFrom.HasValue || !activeTo.HasValue
+                || activeTo.Value.Date >= account.ActiveFrom.Value.Date)
+            .WithMessage("Active to must be on or after Active from.");
     }
 }

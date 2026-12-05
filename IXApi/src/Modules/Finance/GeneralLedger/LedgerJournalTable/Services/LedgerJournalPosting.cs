@@ -171,7 +171,7 @@ internal sealed class LedgerJournalPosting(DbContext db, string userId = "sys")
 
             // The account's own controls are judged on the posted signed amount, so a line and its
             // offset are each checked against the account they actually hit.
-            await EnsureAccountControlsAllowAsync(area, posted, ct);
+            await EnsureAccountControlsAllowAsync(area, posted, voucher.Key.Date, ct);
 
             // The posted entry must balance on its own signed accounting amounts, not on the entered lines.
             if (posted.Sum(x => x.AccountingCurrencyAmount) != 0m)
@@ -212,7 +212,8 @@ internal sealed class LedgerJournalPosting(DbContext db, string userId = "sys")
     /// accepts, and a required payment reference. An account whose other controls this path does
     /// not apply is reported by the setup check, not silently satisfied here.
     /// </summary>
-    private async Task EnsureAccountControlsAllowAsync(string area, List<GeneralJournalAccountEntry> posted, CancellationToken ct)
+    private async Task EnsureAccountControlsAllowAsync(string area, List<GeneralJournalAccountEntry> posted,
+        DateTime postingDate, CancellationToken ct)
     {
         var accountIds = posted.Select(x => x.MainAccount).Where(x => x > 0).Distinct().ToList();
         if (accountIds.Count == 0) return;
@@ -222,7 +223,7 @@ internal sealed class LedgerJournalPosting(DbContext db, string userId = "sys")
         {
             var account = accounts.FirstOrDefault(x => x.RecId == line.MainAccount);
             if (account == null) continue; // LoadDimensionAsync already established the account exists.
-            if (LedgerAccount.MainAccountPostingControls.Check(account, line) is { } refusal)
+            if (LedgerAccount.MainAccountPostingControls.Check(account, line, postingDate) is { } refusal)
                 throw new SubledgerPostingException(refusal);
         }
     }

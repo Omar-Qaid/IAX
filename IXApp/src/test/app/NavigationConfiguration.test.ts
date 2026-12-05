@@ -137,3 +137,19 @@ describe('module navigation configuration', () => {
     );
   });
 });
+
+it('exposes Credit and collections with existing-table pages and setup', () => {
+  const module = AVAILABLE_MODULE_NAV_CONFIGS['mod-CreditLimitManagement'];
+  expect(module.label).toBe('nav.creditAndCollections');
+  expect(module.defaultPath).toBe(ROUTE_PATHS.CREDIT_LIMIT.HOLDS);
+  expect(
+    module.sections.find((section) => section.id === 'setup')?.links.map((link) => link.path)
+  ).toEqual([
+    ROUTE_PATHS.CREDIT_LIMIT.PARAMETERS,
+    ROUTE_PATHS.CREDIT_LIMIT.GROUPS,
+    ROUTE_PATHS.CREDIT_LIMIT.REASONS,
+  ]);
+  expect(findPageDefinitionForPath('/credit-limit-management/adjustments/J-1/lines')?.id).toBe(
+    'credit-collections-adjustment_lines'
+  );
+});

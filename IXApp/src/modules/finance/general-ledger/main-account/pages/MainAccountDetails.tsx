@@ -12,6 +12,8 @@ import { mainAccountApi, type MainAccountRecord } from '../api/mainAccountApi';
 
 const text = (value: DetailValue | undefined) => String(value ?? '');
 const int = (value: DetailValue | undefined) => Number(value) || 0;
+const optionalNumber = (value: DetailValue | undefined) =>
+  Number(value ?? 0) === 0 ? '' : String(value);
 /** The server models a flag as the NoYes enum, where 1 is yes. */
 const noYes = (value: DetailValue | undefined) => (value ? 1 : 0);
 /** The form edits a date as yyyy-MM-dd; an empty value clears the limit. */
@@ -36,6 +38,14 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
     queryKey: ['ledger-chart-of-accounts', company],
     queryFn: ({ signal }) => mainAccountApi.charts(signal),
   });
+  const categories = useQuery({
+    queryKey: ['main-account-categories', company],
+    queryFn: ({ signal }) => mainAccountApi.categories(signal),
+  });
+  const currencies = useQuery({
+    queryKey: ['main-account-currencies', company],
+    queryFn: ({ signal }) => mainAccountApi.currencies(signal),
+  });
   const chart =
     (charts.data ?? []).find((row) => row.recId === selected?.ledgerChartOfAccounts) ??
     (charts.data ?? [])[0];
@@ -49,6 +59,14 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
   /** FieldControl: Optional, Fill in, Table, List. */
   const fieldControlOptions = options('fieldControl', 4);
   const debitCreditOptions = options('debitCredit', 3);
+  const supportedControlOptions = fieldControlOptions.filter((option) => option.value !== '3');
+  const categoryOptions = (categories.data ?? [])
+    .filter((item) => item.accountCategoryRef > 0)
+    .map((item) => ({ value: String(item.accountCategoryRef), label: item.accountCategory }));
+  const currencyOptions = (currencies.data ?? []).map((item) => ({
+    value: item.currencyCode,
+    label: `${item.currencyCode} - ${item.txt}`,
+  }));
 
   const config: ListDetailsTreePageConfig<MainAccountRecord> = {
     recordTableName: 'MainAccount',
@@ -69,7 +87,7 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
       type: 1,
       currencyCode: '',
       accountCategoryRef: 0,
-      ledgerChartOfAccounts: 0,
+      ledgerChartOfAccounts: chart?.recId ?? 0,
       offsetLedgerDimension: 0,
       openingAccount: 0,
       postingType: 0,
@@ -94,6 +112,7 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
       groupLevel01: '',
       groupLevel02: '',
       groupLevel03: '',
+      doNotAllowManualEntry: false,
     }),
     // The list reads "account, name", as the chart of accounts does.
     getPrimaryText: (record) => `${record.mainAccountId}, ${record.name}`,
@@ -104,7 +123,9 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
         .includes(query.toLocaleLowerCase()),
     getValues: (record): DetailValues => ({
       mainAccountId: record.mainAccountId,
+      doNotAllowManualEntry: record.doNotAllowManualEntry,
       name: record.name,
+      ledgerChartOfAccounts: record.ledgerChartOfAccounts,
       type: record.type,
       accountCategoryRef: record.accountCategoryRef,
       debitCreditProposal: record.debitCreditProposal,
@@ -137,7 +158,9 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
     setValues: (record, values): MainAccountRecord => ({
       ...record,
       mainAccountId: text(values.mainAccountId).trim(),
+      doNotAllowManualEntry: Boolean(values.doNotAllowManualEntry),
       name: text(values.name).trim(),
+      ledgerChartOfAccounts: int(values.ledgerChartOfAccounts),
       type: int(values.type),
       accountCategoryRef: int(values.accountCategoryRef),
       debitCreditProposal: int(values.debitCreditProposal),
@@ -169,38 +192,60 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
       const errors: Record<string, string> = {};
       if (!record.mainAccountId.trim()) errors.mainAccountId = label('validation.accountRequired');
       if (!record.name.trim()) errors.name = label('validation.nameRequired');
+      if (record.ledgerChartOfAccounts <= 0)
+        errors.ledgerChartOfAccounts = label('validation.chartRequired');
+      if (record.activeFrom && record.activeTo && record.activeFrom > record.activeTo)
+        errors.activeTo = label('validation.activeDateOrder');
+      if (record.validateCurrency === 2 && !record.currencyCode.trim())
+        errors.currencyCode = label('validation.currencyRequired');
       return errors;
     },
-    sections: () => [
+    sections: ({ record }) => [
       {
         id: 'general',
         title: label('sections.general'),
         defaultExpanded: true,
-        columns: 6,
+        gridTemplateColumns: 'repeat(6, minmax(135px, 1fr))',
+        columnGap: 2,
         commands: [
-          { id: 'totals', label: label('commands.totals'), icon: <FunctionsIcon fontSize="small" /> },
+          {
+            id: 'totals',
+            label: label('commands.totals'),
+            icon: <FunctionsIcon fontSize="small" />,
+            disabled: true,
+          },
           {
             id: 'assign-template',
             label: label('commands.assignTemplate'),
             items: [
-              { id: 'assign', label: label('commands.assignTemplateItem') },
-              { id: 'remove', label: label('commands.removeTemplate') },
+              { id: 'assign', label: label('commands.assignTemplateItem'), disabled: true },
+              { id: 'remove', label: label('commands.removeTemplate'), disabled: true },
             ],
           },
           {
             id: 'additional-consolidation-accounts',
             label: label('commands.additionalConsolidationAccounts'),
+            disabled: true,
           },
-          { id: 'currency-code-validation', label: label('commands.currencyCodeValidation') },
+          { id: 'currency-code-validation', label: label('commands.currencyCodeValidation'), disabled: true },
         ],
         groups: [
           {
             id: 'identification',
             title: label('groups.identification'),
             fields: [
-              { name: 'mainAccountId', label: label('fields.mainAccount') },
+              { name: 'mainAccountId', label: label('fields.mainAccount'), disabled: record.recId > 0 },
               { name: 'name', label: label('fields.name') },
-              { name: 'blank-identification', label: '', type: 'display', disabled: true },
+              {
+                name: 'ledgerChartOfAccounts',
+                label: label('fields.chartOfAccounts'),
+                type: 'select',
+                disabled: record.recId > 0,
+                options: (charts.data ?? []).map((item) => ({
+                  value: String(item.recId),
+                  label: item.name,
+                })),
+              },
               {
                 name: 'type',
                 label: label('fields.mainAccountType'),
@@ -212,8 +257,19 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
                 name: 'reportingAccountType',
                 label: label('fields.reportingType'),
                 type: 'number',
+                formatValue: optionalNumber,
+                disabled: true,
               },
-              { name: 'accountCategoryRef', label: label('fields.mainAccountCategory'), type: 'number' },
+              {
+                name: 'accountCategoryRef',
+                label: label('fields.mainAccountCategory'),
+                type: 'select',
+                options: categoryOptions,
+                disabled: categoryOptions.length === 0,
+                formatValue: (value) =>
+                  categoryOptions.find((option) => option.value === String(value))?.label ??
+                  optionalNumber(value),
+              },
             ],
           },
           {
@@ -224,32 +280,51 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
                 label: label('fields.debitCreditDefault'),
                 type: 'select',
                 options: debitCreditOptions,
+                formatValue: (value) =>
+                  Number(value ?? 0) === 0 ? '' : label(`debitCredit.${value}`),
               },
               {
                 name: 'debitCreditCheck',
                 label: label('fields.debitCreditRequirement'),
                 type: 'select',
                 options: debitCreditOptions,
+                formatValue: (value) =>
+                  Number(value ?? 0) === 0 ? '' : label(`debitCredit.${value}`),
               },
               {
                 name: 'debitCreditBalanceDemand',
                 label: label('fields.balanceControl'),
                 type: 'select',
-                options: debitCreditOptions,
+                options: options('balanceDemand', 2),
+                disabled: true,
               },
               {
                 name: 'offsetLedgerDimension',
                 label: label('fields.offsetAccount'),
                 type: 'number',
+                formatValue: optionalNumber,
+                disabled: true,
                 sectionTitle: label('groups.relatedAccounts'),
               },
-              { name: 'openingAccount', label: label('fields.openingAccount'), type: 'number' },
+              {
+                name: 'openingAccount',
+                label: label('fields.openingAccount'),
+                type: 'number',
+                formatValue: optionalNumber,
+                disabled: true,
+              },
             ],
           },
           {
             id: 'administration',
             title: label('groups.administration'),
             fields: [
+              {
+                name: 'doNotAllowManualEntry',
+                label: label('fields.doNotAllowManualEntry'),
+                type: 'boolean',
+                booleanVariant: 'checkbox',
+              },
               { name: 'activeFrom', label: label('fields.activeFrom'), type: 'date' },
               { name: 'activeTo', label: label('fields.activeTo'), type: 'date' },
               {
@@ -263,62 +338,100 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
                 label: label('fields.closing'),
                 type: 'boolean',
                 booleanVariant: 'checkbox',
+                disabled: true,
               },
+            ],
+          },
+          {
+            id: 'closing-and-consolidation',
+            fields: [
               {
                 name: 'closeType',
                 label: label('fields.closeType'),
                 type: 'select',
-                options: options('closeType', 3),
+                options: options('closeType', 2),
+                disabled: true,
               },
-            ],
-          },
-          {
-            id: 'consolidation',
-            title: label('groups.consolidation'),
-            fields: [
+              {
+                name: 'affiliateBusinessUnit',
+                label: label('fields.affiliateBusinessUnit'),
+                type: 'display',
+                disabled: true,
+              },
               {
                 name: 'consolidationMainAccount',
                 label: label('fields.defaultConsolidationAccount'),
+                sectionTitle: label('groups.consolidation'),
+                disabled: true,
               },
               {
                 name: 'currencyCode',
                 label: label('fields.defaultCurrency'),
-                sectionTitle: label('groups.currency'),
-              },
-              {
-                name: 'validateCurrency',
-                label: label('fields.validateCurrencyCode'),
                 type: 'select',
-                options: fieldControlOptions,
-              },
-              {
-                // D365 drives foreign currency revaluation from MainAccount.Monetary.
-                name: 'monetary',
-                label: label('fields.foreignCurrencyRevaluation'),
-                type: 'boolean',
+                options: currencyOptions,
+                sectionTitle: label('groups.currency'),
               },
             ],
           },
           {
-            id: 'exchange-rates',
+            id: 'currency-and-reporting',
             fields: [
+              {
+                name: 'validateCurrency',
+                label: label('fields.validateCurrencyCode'),
+                type: 'select',
+                options: supportedControlOptions,
+              },
+              {
+                name: 'monetary',
+                label: label('fields.foreignCurrencyRevaluation'),
+                type: 'boolean',
+                disabled: true,
+              },
               {
                 name: 'exchangeAdjustmentRateType',
                 label: label('fields.exchangeRateType'),
                 type: 'number',
+                formatValue: optionalNumber,
+                disabled: true,
               },
               {
                 name: 'reportingExchangeAdjustmentRateType',
                 label: label('fields.reportingCurrencyExchangeRateType'),
                 type: 'number',
+                formatValue: optionalNumber,
+                disabled: true,
               },
               {
-                name: 'groupLevel01',
-                label: label('fields.level1'),
+                name: 'reportingGroup',
+                label: label('fields.reportingGroup'),
+                type: 'display',
+                disabled: true,
                 sectionTitle: label('groups.reporting'),
               },
-              { name: 'groupLevel02', label: label('fields.level2') },
-              { name: 'groupLevel03', label: label('fields.level3') },
+            ],
+          },
+          {
+            id: 'reporting-categories',
+            fields: [
+              {
+                name: 'reportingCategoryCorp',
+                label: label('fields.reportingCategoryCorp'),
+                type: 'display',
+                disabled: true,
+              },
+              {
+                name: 'reportingSubGroup',
+                label: label('fields.reportingSubGroup'),
+                type: 'display',
+                disabled: true,
+              },
+              {
+                name: 'isBsReportingGroup',
+                label: label('fields.isBsReportingGroup'),
+                type: 'display',
+                disabled: true,
+              },
             ],
           },
         ],
@@ -326,6 +439,7 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
       {
         id: 'legal-entity-overrides',
         title: label('sections.legalEntityOverrides'),
+        defaultExpanded: false,
         content: <>{label('hints.legalEntityOverrides')}</>,
       },
       {
@@ -334,20 +448,21 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
         defaultExpanded: true,
         columns: 2,
         commands: [
-          { id: 'user-validation', label: label('commands.userValidation') },
-          { id: 'posting-validation', label: label('commands.postingValidation') },
+          { id: 'user-validation', label: label('commands.userValidation'), disabled: true },
+          { id: 'posting-validation', label: label('commands.postingValidation'), disabled: true },
         ],
         groups: [
           {
             id: 'user',
             title: label('groups.user'),
             fields: [
-              { name: 'userId', label: label('fields.userId') },
+              { name: 'userId', label: label('fields.userId'), disabled: true },
               {
                 name: 'validateUser',
                 label: label('fields.validateUser'),
                 type: 'select',
                 options: fieldControlOptions,
+                disabled: true,
               },
             ],
           },
@@ -355,12 +470,23 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
             id: 'posting-type',
             title: label('groups.postingType'),
             fields: [
-              { name: 'postingType', label: label('fields.postingType'), type: 'number' },
+              {
+                name: 'postingType',
+                label: label('fields.postingType'),
+                type: 'select',
+                options: [
+                  { value: '0', label: label('postingTypes.0') },
+                  { value: '14', label: label('postingTypes.14') },
+                ],
+                formatValue: (value) =>
+                  Number(value ?? 0) === 0 ? '' :
+                  Number(value) === 14 ? label('postingTypes.14') : String(value),
+              },
               {
                 name: 'validatePosting',
                 label: label('fields.postingTypeValidation'),
                 type: 'select',
-                options: fieldControlOptions,
+                options: supportedControlOptions,
               },
             ],
           },
@@ -369,11 +495,22 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
       {
         id: 'financial-reporting',
         title: label('sections.financialReporting'),
-        content: <>{label('hints.financialReporting')}</>,
+        defaultExpanded: false,
+        groups: [
+          {
+            id: 'reporting-levels',
+            fields: [
+              { name: 'groupLevel01', label: label('fields.level1'), disabled: true },
+              { name: 'groupLevel02', label: label('fields.level2'), disabled: true },
+              { name: 'groupLevel03', label: label('fields.level3'), disabled: true },
+            ],
+          },
+        ],
       },
       {
         id: 'advanced-rules',
         title: label('sections.advancedRules'),
+        defaultExpanded: false,
         content: <>{label('hints.advancedRules')}</>,
       },
     ],
@@ -383,11 +520,13 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
         id: 'new-from-template',
         menuLabel: label('commands.newFromTemplate'),
         label: label('commands.newFromTemplateItem'),
+        disabled: true,
       },
       {
         id: 'remove-template',
         menuLabel: label('commands.newFromTemplate'),
         label: label('commands.removeTemplate'),
+        disabled: true,
       },
       {
         id: 'transactions',
@@ -408,9 +547,9 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
             })
           ),
       },
-      { id: 'name-translations', label: label('commands.nameTranslations') },
-      { id: 'account-statement', label: label('commands.accountStatement') },
-      { id: 'total-accounts', label: label('commands.totalAccounts') },
+      { id: 'name-translations', label: label('commands.nameTranslations'), disabled: true },
+      { id: 'account-statement', label: label('commands.accountStatement'), disabled: true },
+      { id: 'total-accounts', label: label('commands.totalAccounts'), disabled: true },
     ],
     // Main accounts are a flat chart, so every node is a root.
     tree: {
@@ -418,14 +557,17 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
       getLabel: (record) => `${record.mainAccountId}, ${record.name}`,
       compare: (left, right) => left.mainAccountId.localeCompare(right.mainAccountId),
       ariaLabel: label('title'),
+      rowHeight: 26,
     },
     listPager: {},
     presentation: {
       mode: 'list',
-      listWidth: 330,
-      listMinWidth: 240,
-      listMaxWidth: 520,
-      listWidthStorageKey: 'main-accounts-tree',
+      listInitiallyVisible: true,
+      listVisibilityStorageKey: 'ixapp.main-account-details.reference-v2',
+      listWidth: 250,
+      listMinWidth: 220,
+      listMaxWidth: 400,
+      listWidthStorageKey: 'main-accounts-tree-reference-v2',
     },
     advancedFilter: {
       fieldLabel: label('fields.name'),

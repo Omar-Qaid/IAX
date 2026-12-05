@@ -1,3 +1,4 @@
+using IAX.IXApi.Modules.Finance.Common;
 using IAX.IXApi.Modules.Finance.AccountsReceivable;
 using Mapster;
 
@@ -30,7 +31,12 @@ public sealed class CustomerQuickMapping : IRegister
             .Map(d => d.InclTax, s => s.InclTax ?? 0)
             .Map(d => d.BlockFloorLimitUseInChannel, s => s.BlockFloorLimitUseInChannel ?? 0)
             .Map(d => d.PrepaymentValue, s => s.PrepaymentValue ?? 0)
-            .Map(d => d.PrePayType, s => s.PrePayType ?? 0);
+            .Map(d => d.PrePayType, s => s.PrePayType ?? 0)
+            .Map(d => d.CreditMax, s => (s.CreditMax ?? 0))
+            .Map(d => d.MandatoryCreditLimit, s => (NoYes)(s.MandatoryCreditLimit ?? 0))
+            .Map(d => d.Blocked, s => (CustVendorBlocked)(s.Blocked ?? 0))
+            .Map(d => d.CustExcludeCollectionFee, s => (s.CustExcludeCollectionFee ?? 0))
+            .Map(d => d.CustExcludeInterestCharges, s => (s.CustExcludeInterestCharges ?? 0));
 
         config.NewConfig<CustomerQuickUpdateSource, CustTable>()
             .Map(d => d.CustGroupId, s => s.Input.CustGroupId.Trim())
@@ -53,6 +59,11 @@ public sealed class CustomerQuickMapping : IRegister
             .Map(d => d.InclTax, s => s.Input.InclTax ?? s.Customer.InclTax)
             .Map(d => d.BlockFloorLimitUseInChannel, s => s.Input.BlockFloorLimitUseInChannel ?? s.Customer.BlockFloorLimitUseInChannel)
             .Map(d => d.PrepaymentValue, s => s.Input.PrepaymentValue ?? s.Customer.PrepaymentValue)
-            .Map(d => d.PrePayType, s => s.Input.PrePayType ?? s.Customer.PrePayType);
+            .Map(d => d.PrePayType, s => s.Input.PrePayType ?? s.Customer.PrePayType)
+            .Map(d => d.CreditMax, s => (s.Input.CreditMax ?? s.Customer.CreditMax))
+            .Map(d => d.MandatoryCreditLimit, s => (NoYes)(s.Input.MandatoryCreditLimit ?? (int)s.Customer.MandatoryCreditLimit))
+            .Map(d => d.Blocked, s => (CustVendorBlocked)(s.Input.Blocked ?? (int)s.Customer.Blocked))
+            .Map(d => d.CustExcludeCollectionFee, s => (s.Input.CustExcludeCollectionFee ?? s.Customer.CustExcludeCollectionFee))
+            .Map(d => d.CustExcludeInterestCharges, s => (s.Input.CustExcludeInterestCharges ?? s.Customer.CustExcludeInterestCharges));
     }
 }

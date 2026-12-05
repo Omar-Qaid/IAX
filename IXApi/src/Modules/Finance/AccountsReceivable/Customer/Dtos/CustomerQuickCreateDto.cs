@@ -18,6 +18,13 @@ public sealed class CustomerQuickCreateDto
     public string? VatNum { get; set; }
     public string? CountryRegionId { get; set; }
     public string? Street { get; set; }
+    public string? State { get; set; }
+    public string? City { get; set; }
+    public string? County { get; set; }
+    public string? Building { get; set; }
+    public string? ZipCode { get; set; }
+    public string? BuildingComplement { get; set; }
+    public string? PostBox { get; set; }
     public string? Memo { get; set; }
     public string? InvoiceAccount { get; set; }
     /// <summary>D365 CustTable.VendAccount: the vendor a reimbursement transfers credit balances to.</summary>
@@ -31,6 +38,17 @@ public sealed class CustomerQuickCreateDto
     public int? BlockFloorLimitUseInChannel { get; set; }
     public decimal? PrepaymentValue { get; set; }
     public int? PrePayType { get; set; }
+    [Range(typeof(decimal), "0", "79228162514264337593543950335")]
+    public decimal? CreditMax { get; set; }
+    [Range(0, 1)]
+    public int? MandatoryCreditLimit { get; set; }
+    [Range(0, 2)]
+    public int? Blocked { get; set; }
+    [Range(0, 1)]
+    public int? CustExcludeCollectionFee { get; set; }
+    [Range(0, 1)]
+    public int? CustExcludeInterestCharges { get; set; }
+
 }
 
 public sealed class CustomerListDto
@@ -57,6 +75,13 @@ public sealed class CustomerListDto
     public int BlockFloorLimitUseInChannel { get; set; }
     public decimal PrepaymentValue { get; set; }
     public int PrePayType { get; set; }
+    public decimal CreditMax { get; set; }
+    public int CollectionLetterCode { get; set; }
+    public int MandatoryCreditLimit { get; set; }
+    public int Blocked { get; set; }
+    public int CustExcludeCollectionFee { get; set; }
+    public int CustExcludeInterestCharges { get; set; }
+
     public string? Phone { get; set; }
     public string InvoiceAccount { get; set; } = string.Empty;
     public string VendAccount { get; set; } = string.Empty;
@@ -78,6 +103,13 @@ public sealed class CustomerSalesOrderAddressDto
     public string Id { get; set; } = string.Empty;
     public string Address { get; set; } = string.Empty;
     public bool Primary { get; set; }
+    public string CountryRegionId { get; set; } = string.Empty;
+    public string State { get; set; } = string.Empty;
+    public string City { get; set; } = string.Empty;
+    public string DistrictName { get; set; } = string.Empty;
+    public string Street { get; set; } = string.Empty;
+    public string StreetNumber { get; set; } = string.Empty;
+    public string ZipCode { get; set; } = string.Empty;
 }
 
 public sealed class CustomerSalesOrderContactDto

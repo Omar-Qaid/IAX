@@ -1,4 +1,3 @@
-import { accountContacts } from '@modules/finance/foundation/contacts/routes/contactRoutes';
 import React from 'react';
 import { Alert } from '@mui/material';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -10,6 +9,7 @@ import { PERMISSIONS } from '@core/permissions/permissions';
 import { LoadingState } from '@shared/components/feedback/LoadingState';
 import { ErrorState } from '@shared/components/feedback/ErrorState';
 import { OpenBalanceCurrencyPage } from '@patterns/open-balance-currency/OpenBalanceCurrencyPage';
+import { CustomerBalancePage } from './CustomerBalancePage';
 import type { BalancePartyKind } from '@patterns/open-balance-currency/types';
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '@modules/finance/accounts-receivable/routes/accountsReceivableRoutePaths';
 import { partyBalanceApi } from '../api/partyBalanceApi';
@@ -59,33 +59,33 @@ function PartyBalancePage({ kind }: { kind: BalancePartyKind }): React.ReactElem
     relatedUnavailable || relatedPending
       ? null
       : related.reduce((sum, query) => sum + (query.data?.balanceMst ?? 0), 0);
-  return (
-    <OpenBalanceCurrencyPage
-      kind={kind}
-      balance={balance.data}
-      relatedBalance={relatedBalance}
-      relatedUnavailable={relatedUnavailable}
-      refreshing={balance.isFetching || related.some((query) => query.isFetching)}
-      onRefresh={() =>
-        void queryClient.invalidateQueries({ queryKey: ['party-balance-currency', company] })
-      }
-      onViewContacts={
-        hasPermission(PERMISSIONS.CONTACT_VIEW)
-          ? () => navigate(accountContacts(kind, accountNum))
-          : undefined
-      }
-      onOpenTransactions={
-        kind === 'customer'
-          ? () => navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.customerOpenTransactions(accountNum))
-          : undefined
-      }
-      onBack={() =>
-        kind === 'customer'
-          ? navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.customer(String(balance.data.recId)))
-          : navigate(-1)
-      }
-    />
-  );
+  const commonProps = {
+    balance: balance.data,
+    relatedBalance,
+    relatedUnavailable,
+    refreshing: balance.isFetching || related.some((query) => query.isFetching),
+    onRefresh: () =>
+      void queryClient.invalidateQueries({ queryKey: ['party-balance-currency', company] }),
+  };
+  if (kind === 'customer')
+    return (
+      <CustomerBalancePage
+        {...commonProps}
+        onOpenTransactions={() =>
+          navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.customerOpenTransactions(accountNum))
+        }
+        onDetails={() =>
+          navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.customer(String(balance.data.recId)))
+        }
+        onAgingPeriods={() =>
+          navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.custAgingStatistics(accountNum))
+        }
+        onBack={() =>
+          navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.customer(String(balance.data.recId)))
+        }
+      />
+    );
+  return <OpenBalanceCurrencyPage kind="vendor" {...commonProps} onBack={() => navigate(-1)} />;
 }
 
 export function CustOpenBalanceCurrency(): React.ReactElement {

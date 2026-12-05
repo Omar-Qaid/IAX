@@ -167,6 +167,7 @@ namespace IAX.IXApi.Modules.Finance.Foundation.LogisticsAddresses
 
             var postal = new PostalAddressWriteSource(dto, geo).Adapt<LogisticsPostalAddress>();
             postal.Location = locationRecId;
+            postal.DataAreaId = _currentUser.GetDataAreaId() ?? "dat";
             
             _unitOfWork.Context.Set<LogisticsPostalAddress>().Add(postal);
             await _unitOfWork.CompleteAsync(cancellationToken);

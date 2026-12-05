@@ -36,6 +36,7 @@ export interface MainAccountRecord {
   groupLevel01: string;
   groupLevel02: string;
   groupLevel03: string;
+  doNotAllowManualEntry: boolean;
 }
 
 const endpoint = '/v1/MainAccount';
@@ -49,7 +50,16 @@ function unwrap<T>(response: ApiResponse<T>, fallback: string): T {
 const toRecord = (row: MainAccountRecord): MainAccountRecord => ({
   ...row,
   id: String(row.recId ?? row.id ?? ''),
+  doNotAllowManualEntry: row.doNotAllowManualEntry ?? false,
 });
+
+async function saveManualEntry(id: string, value: boolean): Promise<void> {
+  const { data } = await apiClient.put<ApiResponse<boolean>>(
+    `${endpoint}/${encodeURIComponent(id)}/manual-entry`,
+    { doNotAllowManualEntry: value }
+  );
+  unwrap(data, 'The manual-entry setting could not be saved.');
+}
 
 /** `LedgerChartOfAccounts`, named in the form's title. */
 export interface LedgerChartOfAccountsRecord {
@@ -58,7 +68,33 @@ export interface LedgerChartOfAccountsRecord {
   description: string;
 }
 
+export interface MainAccountCategoryRecord {
+  recId: number;
+  accountCategoryRef: number;
+  accountCategory: string;
+  description: string;
+}
+
+export interface MainAccountCurrencyRecord {
+  currencyCode: string;
+  txt: string;
+}
+
 export const mainAccountApi = {
+  async categories(signal?: AbortSignal): Promise<MainAccountCategoryRecord[]> {
+    const { data } = await apiClient.get<ApiResponse<MainAccountCategoryRecord[]>>(
+      '/v1/MainAccountCategory',
+      { signal }
+    );
+    return unwrap(data, 'Unable to load main account categories.');
+  },
+  async currencies(signal?: AbortSignal): Promise<MainAccountCurrencyRecord[]> {
+    const { data } = await apiClient.get<ApiResponse<MainAccountCurrencyRecord[]>>(
+      '/v1/Currency',
+      { signal }
+    );
+    return unwrap(data, 'Unable to load currencies.');
+  },
   async charts(signal?: AbortSignal): Promise<LedgerChartOfAccountsRecord[]> {
     const { data } = await apiClient.get<ApiResponse<LedgerChartOfAccountsRecord[]>>(
       '/v1/LedgerChartOfAccounts',
@@ -67,19 +103,30 @@ export const mainAccountApi = {
     return unwrap(data, 'Unable to load the chart of accounts.');
   },
   async list(signal?: AbortSignal): Promise<MainAccountRecord[]> {
-    const { data } = await apiClient.get<ApiResponse<MainAccountRecord[]>>(endpoint, { signal });
-    return unwrap(data, 'Unable to load main accounts.').map(toRecord);
+    const [accounts, overrides] = await Promise.all([
+      apiClient.get<ApiResponse<MainAccountRecord[]>>(endpoint, { signal }),
+      apiClient.get<ApiResponse<Record<string, boolean>>>(`${endpoint}/manual-entry`, { signal }),
+    ]);
+    const manual = unwrap(overrides.data, 'Unable to load manual-entry settings.');
+    return unwrap(accounts.data, 'Unable to load main accounts.').map((row) =>
+      toRecord({ ...row, doNotAllowManualEntry: manual[String(row.recId)] ?? false })
+    );
   },
   async update(id: string, record: Partial<MainAccountRecord>): Promise<MainAccountRecord> {
     const { data } = await apiClient.put<ApiResponse<MainAccountRecord>>(
       `${endpoint}/${encodeURIComponent(id)}`,
       record
     );
-    return toRecord(unwrap(data, 'The main account could not be saved.'));
+    const saved = toRecord(unwrap(data, 'The main account could not be saved.'));
+    if (record.doNotAllowManualEntry !== undefined)
+      await saveManualEntry(saved.id, record.doNotAllowManualEntry);
+    return { ...saved, doNotAllowManualEntry: record.doNotAllowManualEntry ?? false };
   },
   async create(record: Partial<MainAccountRecord>): Promise<MainAccountRecord> {
     const { data } = await apiClient.post<ApiResponse<MainAccountRecord>>(endpoint, record);
-    return toRecord(unwrap(data, 'The main account could not be created.'));
+    const saved = toRecord(unwrap(data, 'The main account could not be created.'));
+    if (record.doNotAllowManualEntry) await saveManualEntry(saved.id, true);
+    return { ...saved, doNotAllowManualEntry: record.doNotAllowManualEntry ?? false };
   },
   async remove(id: string): Promise<void> {
     const { data } = await apiClient.delete<ApiResponse<boolean>>(

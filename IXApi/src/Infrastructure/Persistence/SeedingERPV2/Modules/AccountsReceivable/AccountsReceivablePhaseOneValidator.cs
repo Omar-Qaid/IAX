@@ -137,6 +137,18 @@ public sealed class AccountsReceivablePhaseOneValidator : ISeedValidator
             await c.RequireAsync<DirPartyLocation>(x => x.Party == party.RecId && x.Location == location.RecId
                 && x.IsPrimary == NoYes.Yes && x.IsPostalAddress == NoYes.Yes, ct);
             var address = await c.RequireAsync<LogisticsPostalAddress>(x => x.Location == location.RecId && x.ValidFrom <= date && x.ValidTo >= date, ct);
+            if (suffix == "LOCAL")
+            {
+                var alternateLocation = await c.RequireAsync<LogisticsLocation>(
+                    x => x.LocationId == $"ARV2-{c.Company}-LOCAL-DELIVERY", ct);
+                await c.RequireAsync<DirPartyLocation>(x => x.Party == party.RecId
+                    && x.Location == alternateLocation.RecId && x.IsPrimary == NoYes.No
+                    && x.IsPostalAddress == NoYes.Yes && x.IsRoleDelivery == NoYes.Yes, ct);
+                var alternateAddress = await c.RequireAsync<LogisticsPostalAddress>(
+                    x => x.Location == alternateLocation.RecId && x.ValidFrom <= date && x.ValidTo >= date, ct);
+                Check(alternateAddress.Street == "King Fahd Road" && alternateAddress.StreetNumber == "7110",
+                    "customer alternate delivery address differs from the seeded example.");
+            }
             var zip = await c.RequireAsync<LogisticsAddressZipCode>(x => x.RecId == address.ZipCodeRecId, ct);
             Check(zip.ZipCode == address.ZipCode && zip.CityRecId == address.CityRecId && zip.District == address.District
                 && zip.CountryRegionId == address.CountryRegionId && zip.State == address.State && zip.County == address.County,

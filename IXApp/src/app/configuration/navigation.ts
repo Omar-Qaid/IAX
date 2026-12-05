@@ -299,18 +299,44 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
   },
   'mod-CreditLimitManagement': {
     moduleId: 'mod-CreditLimitManagement',
-    label: 'nav.creditLimitManagement',
+    label: 'nav.creditAndCollections',
     icon: 'receipt',
-    defaultPath: ROUTE_PATHS.CREDIT_LIMIT.PARAMETERS,
+    defaultPath: ROUTE_PATHS.CREDIT_LIMIT.HOLDS,
     matchPath: ROUTE_PATHS.CREDIT_LIMIT.ROOT,
     sections: [
+      {
+        id: 'credit-management',
+        title: 'nav.creditManagement',
+        links: [
+          {
+            label: 'creditCollections.holds',
+            path: ROUTE_PATHS.CREDIT_LIMIT.HOLDS,
+            permission: PERMISSIONS.CUSTOMER_PARAMETERS_VIEW,
+          },
+          {
+            label: 'creditCollections.adjustments',
+            path: ROUTE_PATHS.CREDIT_LIMIT.ADJUSTMENTS,
+            permission: PERMISSIONS.CUSTOMER_PARAMETERS_VIEW,
+          },
+        ],
+      },
       {
         id: 'setup',
         title: 'nav.setup',
         links: [
           {
-            label: 'nav.creditLimitParameters',
+            label: 'creditCollections.parameters',
             path: ROUTE_PATHS.CREDIT_LIMIT.PARAMETERS,
+            permission: PERMISSIONS.CUSTOMER_PARAMETERS_VIEW,
+          },
+          {
+            label: 'creditCollections.groups',
+            path: ROUTE_PATHS.CREDIT_LIMIT.GROUPS,
+            permission: PERMISSIONS.CUSTOMER_PARAMETERS_VIEW,
+          },
+          {
+            label: 'creditCollections.reasons',
+            path: ROUTE_PATHS.CREDIT_LIMIT.REASONS,
             permission: PERMISSIONS.CUSTOMER_PARAMETERS_VIEW,
           },
         ],
@@ -324,6 +350,17 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
     defaultPath: ROUTE_PATHS.FOUNDATION.CURRENCIES,
     matchPath: ROUTE_PATHS.FOUNDATION.ROOT,
     sections: [
+      {
+        id: 'chart-of-accounts',
+        title: 'nav.chartOfAccounts',
+        links: [
+          {
+            label: 'nav.mainAccounts',
+            path: ROUTE_PATHS.GENERAL_LEDGER.MAIN_ACCOUNTS,
+            permission: PERMISSIONS.MAIN_ACCOUNT_VIEW,
+          },
+        ],
+      },
       {
         id: 'journals',
         title: 'Journal entries',

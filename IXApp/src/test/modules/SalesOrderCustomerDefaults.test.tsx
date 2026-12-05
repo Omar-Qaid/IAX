@@ -54,8 +54,12 @@ describe('sales order customer selection', () => {
       vi.mocked(customerQuickCreateApi.salesOrderDefaults).mockResolvedValue({
         address: '123 Market Road, Riyadh',
         addresses: [
-          { id: '9007199254740993', address: '123 Market Road, Riyadh', primary: true },
-          { id: '9007199254740995', address: '456 Market Road, Riyadh', primary: false },
+          { id: '9007199254740993', address: '123 Market Road, Riyadh', primary: true,
+            countryRegionId: 'SA', state: 'RIY', city: 'Riyadh', street: '123 Market Road',
+            streetNumber: '123', zipCode: '12211', districtName: 'Al Olaya' },
+          { id: '9007199254740995', address: '456 Market Road, Jeddah', primary: false,
+            countryRegionId: 'SA', state: 'MAK', city: 'Jeddah', street: '456 Market Road',
+            streetNumber: '456', zipCode: '23432', districtName: 'Al Rawdah' },
         ],
         contacts: [{ type: 'Email', number: 'retail200@example.com', primary: true }],
       });
@@ -91,6 +95,8 @@ describe('sales order customer selection', () => {
           '123 Market Road, Riyadh'
         )
       );
+      expect(screen.getByRole('textbox', { name: 'City' })).toHaveValue('Riyadh');
+      expect(screen.getByRole('textbox', { name: 'Building' })).toHaveValue('123');
       expect(screen.getByRole('combobox', { name: 'Delivery address' })).toHaveTextContent(
         '123 Market Road, Riyadh'
       );
@@ -99,7 +105,15 @@ describe('sales order customer selection', () => {
       );
       expect(screen.getByRole('combobox', { name: 'Sales tax group' })).toHaveTextContent('Tax A');
       fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Delivery address' }));
-      fireEvent.click(await screen.findByText('456 Market Road, Riyadh'));
+      fireEvent.click(await screen.findByText('456 Market Road, Jeddah'));
+      await waitFor(() =>
+        expect(screen.getByRole('textbox', { name: 'Address' })).toHaveValue(
+          '456 Market Road, Jeddah'
+        )
+      );
+      expect(screen.getByRole('textbox', { name: 'City' })).toHaveValue('Jeddah');
+      expect(screen.getByRole('textbox', { name: 'State' })).toHaveValue('MAK');
+      expect(screen.getByRole('textbox', { name: 'ZIP/postal code' })).toHaveValue('23432');
 
       fireEvent.click(screen.getByRole('button', { name: 'Save' }));
       await waitFor(() =>

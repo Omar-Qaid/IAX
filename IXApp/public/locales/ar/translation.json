@@ -431,6 +431,8 @@
     "foundation": "البيانات الأساسية",
     "tax": "الضرائب",
     "generalLedger": "دفتر الأستاذ العام",
+    "chartOfAccounts": "دليل الحسابات",
+    "mainAccounts": "الحسابات الرئيسية",
     "currencies": "العملات",
     "exchangeRateTypes": "أنواع أسعار الصرف",
     "exchangeRates": "أسعار صرف العملات",
@@ -494,7 +496,9 @@
     "vendorPaymentMethods": "طرق الدفع للموردين",
     "cashDiscounts": "الخصومات النقدية",
     "paymentSchedules": "جداول الدفع",
-    "vendorParameters": "معلمات الحسابات الدائنة"
+    "vendorParameters": "معلمات الحسابات الدائنة",
+    "creditAndCollections": "الائتمان والتحصيل",
+    "creditManagement": "إدارة الائتمان"
   },
   "pages": {
     "login": {
@@ -3581,7 +3585,11 @@
     "relatedUnavailable": "رصيد الحساب المرتبط غير متاح أو ليس لديك صلاحية لعرضه.",
     "accessDenied": "ليس لديك صلاحية لعرض هذه الحركات.",
     "accountRequired": "حدد حساباً لعرض رصيده.",
-    "openTransactions": "الحركات المفتوحة"
+    "openTransactions": "الحركات المفتوحة",
+    "details": "التفاصيل",
+    "agingPeriods": "فترات التقادم",
+    "show": "عرض",
+    "all": "الكل"
   },
   "customerInquiry": {
     "journals": "دفاتر اليومية",
@@ -4498,10 +4506,11 @@
     "working": "جارٍ التنفيذ..."
   },
   "mainAccount": {
+    "postingTypes": { "0": "بدون", "14": "دفتر اليومية" },
+    "balanceDemand": { "0": "بدون", "1": "مطلوب" },
     "closeType": {
-      "0": "غير قابل للتطبيق",
-      "1": "افتتاحي",
-      "2": "إقفالي"
+      "0": "قياسي",
+      "1": "نتيجة"
     },
     "commands": {
       "additionalConsolidationAccounts": "حسابات توحيد إضافية",
@@ -4532,11 +4541,14 @@
       "3": "قائمة"
     },
     "fields": {
+      "chartOfAccounts": "دليل الحسابات",
       "balanceControl": "ضبط الرصيد",
       "closeType": "نوع الإقفال",
       "closing": "الإقفال",
       "debitCreditDefault": "المدين/الدائن الافتراضي",
       "debitCreditRequirement": "متطلب المدين/الدائن",
+      "doNotAllowManualEntry": "عدم السماح بالإدخال اليدوي",
+      "affiliateBusinessUnit": "وحدة الأعمال التابعة",
       "defaultConsolidationAccount": "حساب التوحيد الافتراضي",
       "defaultCurrency": "العملة الافتراضية",
       "exchangeRateType": "نوع سعر الصرف",
@@ -4553,6 +4565,10 @@
       "postingType": "نوع الترحيل",
       "postingTypeValidation": "التحقق من نوع الترحيل",
       "reportingCurrencyExchangeRateType": "نوع سعر صرف عملة التقارير",
+      "reportingGroup": "مجموعة التقارير",
+      "reportingCategoryCorp": "فئة تقارير الشركة",
+      "reportingSubGroup": "مجموعة التقارير الفرعية",
+      "isBsReportingGroup": "مجموعة تقارير الدخل والميزانية",
       "validateCurrencyCode": "التحقق من رمز العملة",
       "validateUser": "التحقق من المستخدم",
       "reportingType": "نوع التقرير",
@@ -4594,6 +4610,9 @@
       "5": "مصروف"
     },
     "validation": {
+      "chartRequired": "اختر دليل حسابات.",
+      "activeDateOrder": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البداية أو مساويًا له.",
+      "currencyRequired": "اختر عملة افتراضية عند التحقق من جدول العملات.",
       "accountRequired": "أدخل رقم الحساب الرئيسي.",
       "nameRequired": "أدخل اسمًا."
     }
@@ -5188,5 +5207,95 @@
     "teleFax": "الفاكس",
     "email": "البريد الإلكتروني",
     "url": "الموقع الإلكتروني"
+  },
+  "customerCredit": {
+    "title": "الائتمان والتحصيل",
+    "general": "عام",
+    "creditRating": "التصنيف الائتماني",
+    "mandatoryCreditLimit": "الحد الائتماني الإلزامي",
+    "unlimitedCreditLimit": "حد ائتماني غير محدود",
+    "excludeFromCreditManagement": "استبعاد من إدارة الائتمان",
+    "creditManagementGroup": "مجموعة إدارة الائتمان",
+    "totalCreditLimit": "إجمالي الحد الائتماني",
+    "creditMax": "الحد الائتماني (يتطلب الموافقة)",
+    "creditLimitCustomerCurrency": "الحد الائتماني بعملة العميل",
+    "insuranceAndGuarantees": "التأمين والضمانات",
+    "totalCreditLimitAmount": "إجمالي الحد الائتماني",
+    "creditLimitExpirationDate": "تاريخ انتهاء الحد الائتماني",
+    "creditLimitChangeDate": "تاريخ تغيير الحد الائتماني",
+    "customerCreditGroup": "مجموعة ائتمان العميل",
+    "creditReview": "المراجعة الائتمانية",
+    "lastReviewDate": "تاريخ آخر مراجعة",
+    "nextScheduledReviewDate": "تاريخ المراجعة القادمة",
+    "eligibleCreditLimit": "الحد الائتماني المؤهل",
+    "eligibleCreditLimitCurrency": "عملة الحد الائتماني المؤهل",
+    "eligibleCreditLimitChangeDate": "تاريخ تغيير الحد الائتماني المؤهل",
+    "status": "الحالة",
+    "accountStatus": "حالة الحساب",
+    "accountStatusReason": "سبب حالة الحساب",
+    "withCollectionAgency": "لدى وكالة تحصيل",
+    "titleHeld": "الاحتفاظ بالملكية",
+    "risk": "المخاطر",
+    "yearBusinessEstablished": "سنة تأسيس النشاط",
+    "customerSince": "عميل منذ",
+    "notes": "ملاحظات",
+    "creditNote": "ملاحظة",
+    "collections": "التحصيل",
+    "blocked": "إيقاف التأكيد والتسليم والفوترة",
+    "collectionsContact": "جهة اتصال التحصيل",
+    "defaultWriteOffReason": "سبب الشطب الافتراضي",
+    "custExcludeInterestCharges": "استبعاد رسوم الفوائد",
+    "custExcludeCollectionFee": "استبعاد رسوم التحصيل",
+    "yes": "نعم",
+    "no": "لا",
+    "invoice": "الفاتورة",
+    "all": "الكل",
+    "notAvailable": "غير متاح",
+    "collectionLetter": "خطاب التحصيل",
+    "collectionLetterDocument": "خطاب التحصيل",
+    "collectionLetterCode": "رمز خطاب التحصيل",
+    "collectionLetterDate": "التاريخ",
+    "validCollectionLetterCode": "رمز خطاب التحصيل الساري",
+    "none": "لا يوجد"
+  },
+  "creditCollections": {
+    "holds": "قائمة إيقاف إدارة الائتمان",
+    "adjustments": "تعديلات الحدود الائتمانية",
+    "lines": "سطور تعديل الحد الائتماني",
+    "groups": "مجموعات إدارة الائتمان",
+    "reasons": "أسباب إدارة الائتمان",
+    "parameters": "معلمات الائتمان والتحصيل",
+    "show": "عرض",
+    "posted": "مرحّل",
+    "notPosted": "غير مرحّل",
+    "readOnly": "عرض السجلات الموجودة للمرجع. تحرير الإيقاف وترحيل تعديلات الائتمان غير متاحين.",
+    "fields": {
+      "credManId": "معرّف الإيقاف الائتماني",
+      "active": "نشط",
+      "reviewDate": "تاريخ المراجعة",
+      "salesId": "أمر المبيعات",
+      "salesTotal": "إجمالي المبيعات",
+      "documentStatus": "فحص حالة المستند",
+      "deliveryDate": "تاريخ الشحن",
+      "paymentTerm": "شروط الدفع",
+      "custAccount": "حساب العميل",
+      "customerName": "الاسم",
+      "credManGroupId": "مجموعة إدارة الائتمان",
+      "credManReason": "سبب الإيقاف الائتماني",
+      "journalId": "تعديل الحد الائتماني",
+      "adjustmentType": "نوع تعديل الحد الائتماني",
+      "description": "الوصف",
+      "posted": "مرحّل",
+      "status": "حالة الموافقة",
+      "creditLimitId": "مجموعة ائتمان العميل",
+      "creditMax": "الحد الائتماني",
+      "creditMaxNew": "الحد الائتماني الجديد",
+      "expiryDate": "تاريخ الانتهاء",
+      "groupId": "مجموعة إدارة الائتمان",
+      "name": "الوصف",
+      "type": "نوع السبب",
+      "reasonId": "السبب"
+    },
+    "openLines": "السطور"
   }
 }

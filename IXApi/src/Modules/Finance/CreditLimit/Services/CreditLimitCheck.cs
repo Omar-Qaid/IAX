@@ -34,7 +34,7 @@ public sealed record CreditLimitResult(bool Refused, string? Message)
 internal sealed class CreditLimitCheck(DbContext db)
 {
     public async Task<CreditLimitResult> CheckAsync(string area, IEnumerable<string> accounts, CreditCheckPoint point,
-        DateTime date, CancellationToken ct)
+        DateTime date, CancellationToken ct, decimal additionalExposureMst = 0m)
     {
         if (db.Model.FindEntityType(typeof(CustTable)) is null) return CreditLimitResult.Ok;
         var parameters = db.Model.FindEntityType(typeof(CustParameters)) is null ? null
@@ -56,7 +56,8 @@ internal sealed class CreditLimitCheck(DbContext db)
             // None checks only customers whose credit limit is mandatory (against their balance).
             if (mode == TypeOfCreditmaxCheck.None && customer.MandatoryCreditLimit != NoYes.Yes) continue;
             if (customer.CreditMax <= 0m && customer.MandatoryCreditLimit != NoYes.Yes) continue;
-            var exposure = await ExposureAsync(area, accountNum, mode, date, ct);
+            // Only pass a document amount not already represented in open balances or sales orders.
+            var exposure = await ExposureAsync(area, accountNum, mode, date, ct) + additionalExposureMst;
             // A mandatory credit limit of zero allows no credit at all.
             var noCredit = customer.MandatoryCreditLimit == NoYes.Yes && customer.CreditMax <= 0m;
             if (!noCredit && exposure <= customer.CreditMax) continue;

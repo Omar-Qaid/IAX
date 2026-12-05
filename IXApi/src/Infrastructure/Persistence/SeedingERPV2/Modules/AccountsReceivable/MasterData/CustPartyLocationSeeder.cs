@@ -26,5 +26,12 @@ public sealed class CustPartyLocationSeeder : IDataSeeder
                 new() { Party = party.RecId, Location = location.RecId, IsPrimary = NoYes.Yes, IsPostalAddress = NoYes.Yes,
                     IsLocationOwner = NoYes.Yes, IsRoleInvoice = NoYes.Yes, IsRoleDelivery = NoYes.Yes }, ct);
         }
+        var customerCode = $"ARV2-{c.Company}-LOCAL";
+        var deliveryCode = $"{customerCode}-DELIVERY";
+        var customerParty = await c.RequireAsync<DirPartyTable>(x => x.PartyNumber == customerCode, ct);
+        var deliveryLocation = await c.RequireAsync<LogisticsLocation>(x => x.LocationId == deliveryCode, ct);
+        await c.EnsureAsync<DirPartyLocation>(x => x.Party == customerParty.RecId && x.Location == deliveryLocation.RecId,
+            new() { Party = customerParty.RecId, Location = deliveryLocation.RecId, IsPrimary = NoYes.No,
+                IsPostalAddress = NoYes.Yes, IsLocationOwner = NoYes.Yes, IsRoleDelivery = NoYes.Yes }, ct);
     }
 }

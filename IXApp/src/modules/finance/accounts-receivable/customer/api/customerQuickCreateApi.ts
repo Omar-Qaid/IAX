@@ -15,7 +15,18 @@ export interface CustomerGroupOption extends CustomerLookupOption {
 
 export interface CustomerSalesOrderDefaults {
   address: string;
-  addresses: { id: string; address: string; primary: boolean }[];
+  addresses: {
+    id: string;
+    address: string;
+    primary: boolean;
+    countryRegionId?: string;
+    state?: string;
+    city?: string;
+    districtName?: string;
+    street?: string;
+    streetNumber?: string;
+    zipCode?: string;
+  }[];
   contacts: CustomerContact[];
 }
 
@@ -53,6 +64,13 @@ export interface CustomerQuickCreateInput {
   vatNum?: string;
   countryRegionId?: string;
   street?: string;
+  state?: string;
+  city?: string;
+  county?: string;
+  building?: string;
+  zipCode?: string;
+  buildingComplement?: string;
+  postBox?: string;
   memo?: string;
   invoiceAccount?: string;
   vendAccount?: string;
@@ -65,6 +83,12 @@ export interface CustomerQuickCreateInput {
   blockFloorLimitUseInChannel?: number;
   prepaymentValue?: number;
   prePayType?: number;
+  creditMax?: number;
+  collectionLetterCode?: number;
+  mandatoryCreditLimit?: number;
+  blocked?: number;
+  custExcludeCollectionFee?: number;
+  custExcludeInterestCharges?: number;
 }
 
 export interface CustomerRecord extends Customer {
@@ -89,6 +113,12 @@ export interface CustomerRecord extends Customer {
   blockFloorLimitUseInChannel?: number;
   prepaymentValue?: number;
   prePayType?: number;
+  creditMax?: number;
+  collectionLetterCode?: number;
+  mandatoryCreditLimit?: number;
+  blocked?: number;
+  custExcludeCollectionFee?: number;
+  custExcludeInterestCharges?: number;
 }
 
 interface CustomerListDto {
@@ -119,6 +149,13 @@ interface CustomerListDto {
   blockFloorLimitUseInChannel?: number;
   prepaymentValue?: number;
   prePayType?: number;
+  creditMax?: number;
+  collectionLetterCode?: number;
+  mandatoryCreditLimit?: number;
+  blocked?: number;
+  custExcludeCollectionFee?: number;
+  custExcludeInterestCharges?: number;
+
   status: string;
   createdAt: string;
 }
@@ -184,6 +221,13 @@ const toCustomer = (row: CustomerListDto): CustomerRecord => ({
   blockFloorLimitUseInChannel: row.blockFloorLimitUseInChannel ?? 0,
   prepaymentValue: row.prepaymentValue ?? 0,
   prePayType: row.prePayType ?? 0,
+  creditMax: row.creditMax ?? 0,
+  collectionLetterCode: row.collectionLetterCode ?? 0,
+  mandatoryCreditLimit: row.mandatoryCreditLimit ?? 0,
+  blocked: row.blocked ?? 0,
+  custExcludeCollectionFee: row.custExcludeCollectionFee ?? 0,
+  custExcludeInterestCharges: row.custExcludeInterestCharges ?? 0,
+
   status: row.status === 'blocked' ? 'blocked' : row.status === 'onHold' ? 'onHold' : 'active',
   createdAt: row.createdAt,
 });
@@ -261,6 +305,11 @@ export const customerQuickCreateApi = {
       blockFloorLimitUseInChannel: record.blockFloorLimitUseInChannel,
       prepaymentValue: record.prepaymentValue,
       prePayType: record.prePayType,
+      creditMax: record.creditMax,
+      mandatoryCreditLimit: record.mandatoryCreditLimit,
+      blocked: record.blocked,
+      custExcludeCollectionFee: record.custExcludeCollectionFee,
+      custExcludeInterestCharges: record.custExcludeInterestCharges,
     };
     const response = await apiClient.put<ApiResponse<CustomerListDto>>(
       `/v1/CustTable/quick-update/${record.recId}`,

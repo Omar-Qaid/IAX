@@ -4,6 +4,7 @@ test('customer tab exposes confirmed basic actions and opens the screenshot-alig
   page,
 }, testInfo) => {
   test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1918, height: 720 });
   await page.addInitScript(() => localStorage.setItem('i18nextLng', 'en'));
   await page.route('http://localhost:33319/api/**', async (route) => {
     const url = new URL(route.request().url());
@@ -101,15 +102,17 @@ test('customer tab exposes confirmed basic actions and opens the screenshot-alig
   });
   await page.goto('/accounts-receivable/customers/1');
   await expect(page.getByText('C-001 : Example customer')).toBeVisible({ timeout: 60_000 });
+  const breadcrumb = page.getByRole('banner').getByRole('navigation', { name: 'Breadcrumbs' });
+  await expect(breadcrumb).toBeVisible();
+  expect(
+    await breadcrumb.locator('button, span').evaluateAll((items) =>
+      items.every((item) => item.scrollWidth <= item.clientWidth + 1)
+    )
+  ).toBe(true);
   await page.getByRole('button', { name: 'Customer', exact: true }).click();
   const ribbon = page.locator('#customer-action-ribbon');
   await expect(ribbon.getByRole('button', { name: 'Balance', exact: true })).toBeEnabled();
   await expect(ribbon.getByRole('button', { name: 'Attachments', exact: true })).toBeEnabled();
-  await expect(page.getByRole('button', { name: 'Forecast', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Credit cards', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Global transactions', exact: true })).toHaveCount(
-    0
-  );
   await page.getByRole('button', { name: 'Balance', exact: true }).click();
   await expect(page).toHaveURL(/customer-balances\/C-001$/);
   await expect(page.getByRole('heading', { name: 'Customer balance', exact: true })).toBeVisible({
@@ -117,15 +120,13 @@ test('customer tab exposes confirmed basic actions and opens the screenshot-alig
   });
   await expect(page.getByText('-706,782.41', { exact: true })).toBeVisible();
   await expect(page.getByText('Accounting currency balance', { exact: true })).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Toggle record list', exact: true })
-  ).toHaveAttribute(
-    'aria-pressed',
-    testInfo.project.name === 'desktop-chromium' ? 'true' : 'false'
+  await expect(page.getByRole('button', { name: 'Toggle record list', exact: true })).toHaveCount(
+    0
   );
-  await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'New', exact: true })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Delete', exact: true })).toBeDisabled();
+  await expect(page.getByPlaceholder('Filter', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Edit', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'New', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Delete', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(page.locator('[role="grid"] input:not([type="radio"])').first()).toBeVisible();
   await page.getByRole('button', { name: 'Search', exact: true }).click();
@@ -141,7 +142,12 @@ test('customer tab exposes confirmed basic actions and opens the screenshot-alig
     '0px'
   );
   await expect(selectedRow.locator(':scope > div').last()).toHaveCSS('border-bottom-width', '0px');
-  await page.getByRole('button', { name: 'Customer', exact: true }).click();
+  await page.getByRole('button', { name: 'Aging periods', exact: true }).click();
+  await expect(page).toHaveURL(/CustAgingStatistics\/C-001$/);
+  await page.goBack();
+  await page.getByRole('button', { name: 'Details', exact: true }).click();
+  await expect(page).toHaveURL(/customers\/1$/);
+  await page.goBack();
   await page.getByRole('button', { name: 'Open transactions', exact: true }).click();
   await expect(page).toHaveURL(/customer-open-transactions\/C-001$/);
   await expect(page.getByText('INV-001', { exact: true })).toBeVisible({ timeout: 30_000 });

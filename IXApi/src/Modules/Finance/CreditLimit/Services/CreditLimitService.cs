@@ -71,6 +71,63 @@ public sealed class CreditLimitService(IUnitOfWork unitOfWork, ICurrentUserServi
         return (result, null);
     }
 
+    public async Task<IReadOnlyList<CreditHoldRow>> HoldsAsync(CancellationToken ct)
+    {
+        var area = RequireCompany();
+        return await (from h in Db.Set<CredManTable>().AsNoTracking()
+            join c in Db.Set<CustTable>().Where(x => x.DataAreaId == area) on h.CustAccount equals c.AccountNum into customers
+            from c in customers.DefaultIfEmpty()
+            join p in Db.Set<DirPartyTable>() on c.Party equals p.RecId into parties
+            from p in parties.DefaultIfEmpty()
+            where h.DataAreaId == area
+            orderby h.CredManId
+            select new CreditHoldRow(h.RecId, h.CredManId, h.Active, h.ReviewDate, h.SalesId, h.SalesTotal,
+                h.DocumentStatus, h.DeliveryDate, h.PaymentTerm, h.CustAccount, p == null ? "" : p.Name,
+                h.CredManGroupId, (int)h.CredManReason)).ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<CreditAdjustmentRow>> AdjustmentsAsync(CancellationToken ct)
+    {
+        var area = RequireCompany();
+        return await Db.Set<CredManCreditLimitAdjTable>().AsNoTracking().Where(x => x.DataAreaId == area)
+            .OrderBy(x => x.JournalId).Select(x => new CreditAdjustmentRow(x.RecId, x.JournalId,
+                x.AdjustmentType, x.Description, x.Posted, x.Status)).ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<CreditAdjustmentLineRow>> AdjustmentLinesAsync(string journalId, CancellationToken ct)
+    {
+        var area = RequireCompany();
+        var rows = await (from l in Db.Set<CredManCreditLimitAdjTrans>().AsNoTracking()
+            join c in Db.Set<CustTable>().Where(x => x.DataAreaId == area) on l.CustAccount equals c.AccountNum into customers
+            from c in customers.DefaultIfEmpty()
+            join p in Db.Set<DirPartyTable>() on c.Party equals p.RecId into parties
+            from p in parties.DefaultIfEmpty()
+            where l.DataAreaId == area && l.JournalId == journalId
+            select new CreditAdjustmentLineRow(l.RecId, l.JournalId, l.LineNum, l.CustAccount,
+                p == null ? "" : p.Name, l.CreditLimitId, l.CreditMax, l.CreditMaxNew, l.ExpiryDate)).ToListAsync(ct);
+        return rows.OrderBy(x => x.LineNum).ThenBy(x => x.RecId).ToList();
+    }
+
+    public async Task<IReadOnlyList<CreditGroupRow>> GroupsAsync(CancellationToken ct)
+    {
+        var area = RequireCompany();
+        return await Db.Set<CredManGroup>().AsNoTracking().Where(x => x.DataAreaId == area)
+            .OrderBy(x => x.GroupId).Select(x => new CreditGroupRow(x.RecId, x.GroupId, x.Name)).ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<CreditReasonRow>> ReasonsAsync(CancellationToken ct)
+    {
+        var area = RequireCompany();
+        return await Db.Set<CredManReasonTable>().AsNoTracking().Where(x => x.DataAreaId == area)
+            .OrderBy(x => x.ReasonId).Select(x => new CreditReasonRow(x.RecId, x.Type, x.ReasonId, x.Description)).ToListAsync(ct);
+    }
+
+    private string RequireCompany()
+    {
+        var area = currentUser.GetDataAreaId();
+        return !string.IsNullOrWhiteSpace(area) ? area : throw new ArgumentException("A company must be selected.");
+    }
+
     private static CreditLimitParametersDto Map(CustParameters x) =>
         new(x.CreditMaxCheck, x.CreditLimitCheckSales, x.CreditLimitCheckFreeInvoice, x.CreditError, x.CreditLineError);
 }

@@ -9,6 +9,9 @@ public sealed class CreditLimitParametersDtoValidator : BaseValidator<CreditLimi
     public CreditLimitParametersDtoValidator()
     {
         RuleFor(x => x.CreditMaxCheck).IsInEnum();
+        RuleFor(x => x.CreditLimitCheckSales).IsInEnum();
+        RuleFor(x => x.CreditLimitCheckFreeInvoice).IsInEnum();
+        RuleFor(x => x.CreditError).IsInEnum();
         RuleFor(x => x.CreditLineError).IsInEnum()
             .NotEqual(CreditLineErrorType.MCRReview)
             .WithMessage("Credit review on order lines is a Retail (call center) feature outside the basic scope.");

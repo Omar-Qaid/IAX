@@ -23,5 +23,8 @@ public sealed class CustLogisticsLocationSeeder : IDataSeeder
             await c.EnsureAsync<LogisticsLocation>(x => x.LocationId == code,
                 new() { LocationId = code, Description = CustomerSeedExample.Name(suffix), IsPostalAddress = NoYes.Yes }, ct);
         }
+        var deliveryCode = $"ARV2-{c.Company}-LOCAL-DELIVERY";
+        await c.EnsureAsync<LogisticsLocation>(x => x.LocationId == deliveryCode,
+            new() { LocationId = deliveryCode, Description = "Al Noor delivery address (Demo)", IsPostalAddress = NoYes.Yes }, ct);
     }
 }

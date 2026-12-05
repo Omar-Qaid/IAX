@@ -283,10 +283,10 @@ export const AppTopBar: React.FC = memo(() => {
               display: 'flex',
               alignItems: 'center',
               minWidth: 0,
-              maxWidth: { md: 260, xl: 390 },
-              px: 1.5,
+              maxWidth: { md: 320, lg: 480, xl: 560 },
+              px: 1,
               gap: 0.5,
-              flexShrink: 1,
+              flexShrink: { md: 1, lg: 0 },
               overflow: 'hidden',
             }}
           >
@@ -306,8 +306,9 @@ export const AppTopBar: React.FC = memo(() => {
                     p: 0,
                     color: topBar.text,
                     fontFamily: topBar.fontFamily,
-                    fontSize: 12,
+                    fontSize: 11,
                     cursor: item.path ? 'pointer' : 'default',
+                    flexShrink: { md: 1, lg: 0 },
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     '&:hover': item.path ? { textDecoration: 'underline' } : undefined,
@@ -412,7 +413,7 @@ export const AppTopBar: React.FC = memo(() => {
             aria-label={t('nav.global_search')}
             sx={{
               display: { xs: 'none', md: 'flex' },
-              width: 'min(100%, 510px)',
+              width: `min(100%, ${topBar.searchWidth}px)`,
               height: 30,
               justifyContent: 'flex-start',
               px: 1.5,
@@ -421,7 +422,7 @@ export const AppTopBar: React.FC = memo(() => {
               borderRadius: '3px',
               textTransform: 'none',
               fontFamily: topBar.fontFamily,
-              fontSize: 13,
+              fontSize: 12,
               fontWeight: 400,
               '&:hover': { bgcolor: '#36557f' },
               '& .MuiButton-startIcon': { marginInlineEnd: 1, marginInlineStart: 0, color: '#fff' },

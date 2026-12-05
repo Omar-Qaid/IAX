@@ -126,12 +126,18 @@ export function SalesOrderQuickCreate({
     queryFn: ({ signal }) => customerQuickCreateApi.salesOrderDefaults(selectedAccount, signal),
     enabled: open && Boolean(selectedAccount),
   });
-  const primaryAddress = customerDefaultsQuery.data?.address ?? '';
   const customerAddresses = React.useMemo(
     () => customerDefaultsQuery.data?.addresses ?? [],
     [customerDefaultsQuery.data?.addresses]
   );
   const primaryDeliveryAddress = customerAddresses[0];
+  const selectedAddressFor = React.useCallback(
+    (values: Record<string, FastTabValue>) =>
+      customerAddresses.find(
+        (address) => address.id === String(values.deliveryAddress || primaryDeliveryAddress?.id || '')
+      ) ?? primaryDeliveryAddress,
+    [customerAddresses, primaryDeliveryAddress]
+  );
   const orderContacts = useMemo(
     () =>
       (customerDefaultsQuery.data?.contacts ?? []).filter(
@@ -215,17 +221,7 @@ export function SalesOrderQuickCreate({
             type: 'multiline',
             rows: 3,
             disabled: true,
-            valueGetter: () => primaryAddress,
-          },
-          {
-            name: 'deliveryAddress',
-            label: t('salesOrderQuickCreate.deliveryAddress', 'Delivery address'),
-            type: 'select',
-            valueGetter: (values) => values.deliveryAddress || primaryDeliveryAddress?.id || '',
-            options: customerAddresses.map((address) => ({
-              value: address.id,
-              label: address.address,
-            })),
+            valueGetter: (values) => selectedAddressFor(values)?.address ?? '',
           },
         ],
       },
@@ -403,70 +399,56 @@ export function SalesOrderQuickCreate({
         title: t('logistics.address', 'Address'),
         fields: [
           {
-            name: 'addressCountryRegionId',
-            previewEntity: 'referenceOption',
-            label: t('logistics.countryRegion'),
+            name: 'deliveryAddress',
+            label: t('salesOrderQuickCreate.deliveryAddress', 'Delivery address'),
             type: 'select',
-            required: true,
-            width: 140,
-            options: (countryRegionsQuery.data ?? []).map((country) => ({
-              value: country.countryRegionId,
-              label: country.name
-                ? `${country.countryRegionId} - ${country.name}`
-                : country.countryRegionId,
+            valueGetter: (values) => values.deliveryAddress || primaryDeliveryAddress?.id || '',
+            options: customerAddresses.map((address) => ({
+              value: address.id,
+              label: address.address,
             })),
+          },
+          {
+            name: 'addressCountryRegionId',
+            label: t('logistics.countryRegion'),
+            disabled: true,
+            valueGetter: (values) => selectedAddressFor(values)?.countryRegionId || '',
           },
           {
             name: 'addressStreet',
             label: t('logistics.street'),
-            type: 'multiline',
-            rows: 4,
-            width: 190,
+            disabled: true,
+            valueGetter: (values) => selectedAddressFor(values)?.street || '',
           },
           {
             name: 'addressState',
-            previewEntity: 'referenceOption',
             label: t('logistics.state'),
-            type: 'select',
-            width: 190,
-            options: (statesQuery.data ?? []).map((state) => ({
-              value: state.stateId,
-              label: `${state.stateId} - ${state.name}`,
-            })),
+            disabled: true,
+            valueGetter: (values) => selectedAddressFor(values)?.state || '',
           },
           {
             name: 'addressBuilding',
             label: t('logistics.building'),
-            width: 100,
+            disabled: true,
+            valueGetter: (values) => selectedAddressFor(values)?.streetNumber || '',
           },
           {
             name: 'addressCity',
-            previewEntity: 'referenceOption',
             label: t('logistics.city'),
-            type: 'select',
-            width: 190,
-            options: (citiesQuery.data ?? []).map((city) => ({
-              value: city.cityKey,
-              label: city.name,
-            })),
+            disabled: true,
+            valueGetter: (values) => selectedAddressFor(values)?.city || '',
           },
           {
-            // LogisticsPostalAddressController exposes no postal-code lookup, so the options stay
-            // empty until one exists; the control matches the rest of the address block.
             name: 'addressZipCode',
-            previewEntity: 'referenceOption',
             label: t('logistics.zipCode'),
-            type: 'select',
-            width: 140,
-            options: [],
+            disabled: true,
+            valueGetter: (values) => selectedAddressFor(values)?.zipCode || '',
           },
           {
-            // No district lookup endpoint exists either; same treatment as the postal code.
             name: 'addressDistrict',
             label: t('logistics.district'),
-            type: 'select',
-            width: 190,
-            options: [],
+            disabled: true,
+            valueGetter: (values) => selectedAddressFor(values)?.districtName || '',
           },
         ],
       },
@@ -477,7 +459,7 @@ export function SalesOrderQuickCreate({
       orderContacts,
       deliveryLookupsQuery.data,
       dimensionsQuery.data,
-      primaryAddress,
+      selectedAddressFor,
       primaryContact,
       primaryDeliveryAddress,
       customerAddresses,

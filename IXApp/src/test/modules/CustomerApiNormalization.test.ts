@@ -47,3 +47,28 @@ it('does not send the literal undefined string when saving a customer from a spa
     })
   );
 });
+
+it('round trips credit settings without changing zero or No values', async () => {
+  const credit = {
+    creditMax: 10000,
+    mandatoryCreditLimit: 1,
+    blocked: 1,
+    custExcludeInterestCharges: 1,
+    custExcludeCollectionFee: 0,
+  };
+  vi.mocked(apiClient.get).mockResolvedValue({
+    data: { success: true, data: [{ ...dto, ...credit }] },
+  });
+  const [record] = await customerQuickCreateApi.list();
+  expect(record).toMatchObject(credit);
+  await customerQuickCreateApi.update({
+    ...record,
+    creditMax: 0,
+    mandatoryCreditLimit: 0,
+    blocked: 0,
+  });
+  expect(apiClient.put).toHaveBeenCalledWith(
+    '/v1/CustTable/quick-update/1',
+    expect.objectContaining({ ...credit, creditMax: 0, mandatoryCreditLimit: 0, blocked: 0 })
+  );
+});

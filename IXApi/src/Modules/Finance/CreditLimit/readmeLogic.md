@@ -1,5 +1,7 @@
 # Credit limit management — logic
 
+Arabic walkthrough: [Complete example, settings, scenarios and affected tables](CompleteExample.ar.md).
+
 Basic D365 F&O **customer credit limit** only. Not included: D365 *Credit management*
 (blocking rules, credit holds, credit groups, risk scores), Retail call-center credit review,
 and anything warehouse (WMS) related.
@@ -66,3 +68,29 @@ and `CreditLineError = Warning` (line entry was not checked before; now it only 
 
 `GET /api/v1/CreditLimitManagement/customers`: per customer — credit limit, mandatory flag, balance,
 exposure for the company check type, and available credit (empty when the customer has no limit).
+
+## Executable example
+
+`Tests/Finance/AccountsReceivable/Acceptance/CreditLimitExampleTests.cs` executes the Arabic walkthrough using real posting services in an isolated database and emits `credit-limit-example.json`. `CreditLimitPolicyTests.cs` checks the settings matrix and tax-inclusive SAR/USD free-text invoice refusal, rollback and retry.
+
+Free-text invoice posting now passes its actual rounded customer accounting amount into the credit check before committing. This amount is not otherwise included in sales-order exposure. Refusal rolls back the complete posting; sales-order callers do not pass an additional amount, avoiding duplicate order exposure.
+
+Reference: [Microsoft — credit limits for customers](https://learn.microsoft.com/en-us/dynamics365/supply-chain/sales-marketing/credit-limits-customers).
+
+
+## Credit and collections navigation (existing-table views)
+
+The existing module navigation is now labelled **Credit and collections**. It exposes
+company-scoped read-only Simple list pages for `CredManTable`, `CredManCreditLimitAdjTable`
+and its `CredManCreditLimitAdjTrans` lines, plus Setup reference lists for `CredManGroup`
+and `CredManReasonTable`. The journal page filters posted/not-posted records; its journal
+link and Lines command open only the selected journal. Basic parameters remain editable
+through the existing CustParameters service and permission.
+
+These pages do not implement release/reject/evaluate, journal creation/posting, or reference
+maintenance. They show stored records without claiming that the advanced credit-management
+engine exists. No new database tables or migrations were added. Reference screenshots for
+`CredManBlockExclusionRule`, `CredManAccountStatusTable`, `CredManCashDiscRank`, and
+`CredManPaymTermRank` were skipped because their tables are absent. Advanced parameter
+processing, collection letters, interest, and shared sequence workflows remain outside this
+change; the existing basic settings screen is reused.

@@ -12,5 +12,5 @@ public sealed class CredManParametersSeeder : IDataSeeder
     public async Task SeedAsync(SeedContext c, CancellationToken ct) =>
         await c.EnsureAsync<CredManParameters>(x => x.Key == 0,
             new() { Key = 0, ReleaseReasonReady = CredManReasonTableSeeder.Ready, ReleaseReasonCancel = CredManReasonTableSeeder.Cancel,
-                ReleaseReasonOrderModified = CredManReasonTableSeeder.Modified }, ct);
+                ReleaseReasonOrderModified = CredManReasonTableSeeder.Modified }, ct, nameof(CredManParameters.Key));
 }
