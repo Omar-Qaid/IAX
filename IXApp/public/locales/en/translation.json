@@ -32,7 +32,37 @@
       "priceDiscJournalNameLineDisc": "Line discount journal name",
       "priceDiscJournalNameMultilineDisc": "Multiline discount journal name",
       "priceDiscJournalNameTotalDisc": "Total discount journal name"
-    }
+    },
+    "sections": {
+      "customer": "Customer",
+      "sales-defaults": "Sales default values",
+      "reasons": "Reasons",
+      "invoice": "Invoice",
+      "ledger": "Ledger",
+      "sales-tax": "Sales tax",
+      "settlement": "Settlement",
+      "credit-limits": "Credit limits",
+      "trade-agreement-search": "Trade agreement search",
+      "number-sequences": "Number sequences"
+    },
+    "tabs": {
+      "general": "General",
+      "updates": "Updates",
+      "ledger": "Ledger and sales tax",
+      "settlement": "Settlement",
+      "credit": "Credit management",
+      "collections": "Collections",
+      "prices": "Prices",
+      "number-sequences": "Number sequences"
+    },
+    "tabDescriptions": {
+      "general": "Set up requirements for sales order approval and customer information",
+      "updates": "Set up invoice and packing slip updates",
+      "ledger": "Set up ledger and sales tax posting",
+      "settlement": "Set up settlement of customer transactions",
+      "prices": "Set up how prices and discounts are found"
+    },
+    "emptyTab": "These settings are outside the basic accounts receivable scope."
   },
   "workspaceHelp": {
     "previewOnly": "Saving is unavailable on this screen. Displayed values are a read-only preview, not confirmed saved settings.",
@@ -78,7 +108,8 @@
       "interest": "Interest",
       "collectionLetter": "Collection letter",
       "close": "Close"
-    }
+    },
+    "selectLedger": "Select ledger accounts from the account lookup."
   },
   "salesOrder": {
     "addLines": "Add lines",
@@ -2407,7 +2438,8 @@
       "posting": "Posting",
       "invoiceUpdate": "Invoice update",
       "fileFormats": "File formats",
-      "paymentAccount": "PAYMENT ACCOUNT"
+      "paymentAccount": "PAYMENT ACCOUNT",
+      "electronicPaymentProcessing": "Electronic payment processing"
     },
     "options": {
       "ledger": "Ledger",
@@ -2505,7 +2537,8 @@
       "cashAccount": "Cash",
       "certifiedCompanyCheck": "Certified company check",
       "paymentType": "Payment type",
-      "creditCheck": "Credit check"
+      "creditCheck": "Credit check",
+      "cash": "Cash"
     },
     "methods": {
       "net": "Net",
@@ -2518,6 +2551,10 @@
       "authorize": "Authorize",
       "payment": "Payment",
       "refund": "Refund"
+    },
+    "dueDateUpdates": {
+      "noUpdate": "No update",
+      "update": "Update"
     }
   },
   "currencyDetails": {
@@ -5427,7 +5464,17 @@
       "type": "Reason type",
       "reasonId": "Reason"
     },
-    "openLines": "Lines"
+    "openLines": "Lines",
+    "tabs": {
+      "collections": "Collections",
+      "credit": "Credit",
+      "number-sequences": "Number sequences",
+      "shared-number-sequences": "Shared number sequences"
+    },
+    "tabDescriptions": {
+      "credit": "Set up options for credit management"
+    },
+    "emptyTab": "These settings are outside the basic credit management scope."
   },
   "chargesGroups": {
     "group": "Charges group",
@@ -5599,5 +5646,32 @@
       "cashDiscDate": "Cash discount date",
       "cashDiscount": "Cash discount"
     }
+  },
+  "creditLimitManagement": {
+    "sections": {
+      "creditLimits": "Credit limits"
+    },
+    "types": {
+      "none": "None",
+      "balance": "Balance",
+      "balanceDelivered": "Balance + packing slip",
+      "balanceAll": "Balance + all"
+    },
+    "lineError": {
+      "error": "Error",
+      "warning": "Warning"
+    },
+    "columns": {
+      "account": "Customer",
+      "name": "Name",
+      "creditMax": "Credit limit",
+      "mandatory": "Mandatory",
+      "balance": "Balance",
+      "exposure": "Exposure",
+      "available": "Available credit"
+    },
+    "noLimit": "No limit",
+    "saved": "Credit limit settings saved.",
+    "customers": "Customer credit"
   }
 }

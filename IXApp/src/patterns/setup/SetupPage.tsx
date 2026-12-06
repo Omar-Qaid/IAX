@@ -154,6 +154,7 @@ export function SetupPage({
   headerContent,
   readOnly = false,
   emptyTabMessage,
+  initialTab,
   onSave,
 }: SetupPageProps): React.ReactElement {
   const navigate = useNavigate();
@@ -176,7 +177,9 @@ export function SetupPage({
       }),
     [sections, query]
   );
-  const [activeId, setActiveId] = useState(navigationItems[0]?.id ?? sections[0]?.id ?? '');
+  const [activeId, setActiveId] = useState(
+    initialTab ?? navigationItems[0]?.id ?? sections[0]?.id ?? ''
+  );
   /** D365 parameter forms: each navigation item is a tab holding several FastTabs. */
   const tabbed = sections.some((section) => section.tab);
   const sectionKey = (section: SetupSectionConfig) => (tabbed ? section.tab : section.id);
@@ -403,32 +406,32 @@ export function SetupPage({
                   ))}
                 </Box>
               ) : (
-              <Box
-                sx={{
-                  display: 'grid',
-                  gridTemplateColumns: {
-                    xs: '1fr',
-                    sm: 'repeat(2, minmax(160px, 1fr))',
-                    lg: 'repeat(4, minmax(170px, 1fr))',
-                    xl: 'repeat(6, minmax(160px, 1fr))',
-                  },
-                  columnGap: 3,
-                  rowGap: 1,
-                }}
-              >
-                {section.fields.map((field) => (
-                  <SetupField
-                    key={field.name}
-                    field={onSave && !readOnly && !saving ? field : { ...field, disabled: true }}
-                    value={values[field.name]}
-                    yesLabel={yesLabel}
-                    noLabel={noLabel}
-                    onChange={(value) =>
-                      setValues((current) => ({ ...current, [field.name]: value }))
-                    }
-                  />
-                ))}
-              </Box>
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: {
+                      xs: '1fr',
+                      sm: 'repeat(2, minmax(160px, 1fr))',
+                      lg: 'repeat(4, minmax(170px, 1fr))',
+                      xl: 'repeat(6, minmax(160px, 1fr))',
+                    },
+                    columnGap: 3,
+                    rowGap: 1,
+                  }}
+                >
+                  {section.fields.map((field) => (
+                    <SetupField
+                      key={field.name}
+                      field={onSave && !readOnly && !saving ? field : { ...field, disabled: true }}
+                      value={values[field.name]}
+                      yesLabel={yesLabel}
+                      noLabel={noLabel}
+                      onChange={(value) =>
+                        setValues((current) => ({ ...current, [field.name]: value }))
+                      }
+                    />
+                  ))}
+                </Box>
               )}
             </FastTab>
           ))}

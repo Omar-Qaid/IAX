@@ -304,6 +304,7 @@ function EnterpriseListDetailsPage<T extends ListDetailRecord>({
       rowHeight={config.presentation?.masterRowHeight}
       onQueryChange={state.setQuery}
       onSelect={state.choose}
+      showEmpty={!state.loading && !state.error}
     />
   );
   const fullscreen = config.presentation?.fullscreenCanvas;
@@ -624,11 +625,6 @@ function EnterpriseListDetailsPage<T extends ListDetailRecord>({
               }
             />
           )}
-          {!record && !state.loading && !state.error && (
-            <Box sx={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-              <EmptyDataWatermark />
-            </Box>
-          )}
           {state.filterPanelOpen && config.advancedFilter && (
             <Box sx={sidePanelSx}>
               <EnterpriseFilterPanel
@@ -703,6 +699,7 @@ export function RecordList<T extends ListDetailRecord>({
   batchSize = 30,
   headerContent,
   rowHeight = d365.recordListRowHeight,
+  showEmpty = false,
   onQueryChange,
   onSelect,
 }: {
@@ -720,6 +717,8 @@ export function RecordList<T extends ListDetailRecord>({
   batchSize?: number;
   headerContent?: React.ReactNode;
   rowHeight?: number;
+  /** D365 shows "nothing to show" in the list pane itself when it holds no records. */
+  showEmpty?: boolean;
   onQueryChange: (value: string) => void;
   onSelect: (record: T) => void;
 }) {
@@ -873,6 +872,7 @@ export function RecordList<T extends ListDetailRecord>({
             </ListItemButton>
           ))}
         </List>
+        {showEmpty && records.length === 0 && <EmptyDataWatermark />}
         {hasMore && (
           <Box
             ref={loadMoreRef}

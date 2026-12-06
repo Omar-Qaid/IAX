@@ -2,7 +2,7 @@ import React from 'react';
 import { Alert, Box, Button, CircularProgress } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SetupPage } from '@patterns/setup/SetupPage';
-import type { SetupSectionConfig } from '@patterns/setup/types';
+import type { SetupFieldConfig, SetupSectionConfig } from '@patterns/setup/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAuth } from '@core/auth/useAuth';
@@ -89,85 +89,109 @@ function ParametersForm({
         type: 'text' as const,
         disabled: unsupportedFields.has(name),
       }));
+    const field = (
+      name: string,
+      type: SetupFieldConfig['type'],
+      fallback?: string
+    ): SetupFieldConfig => ({
+      name,
+      label: t(`customerParameterSettings.fields.${name}`, fallback ?? name),
+      type,
+      disabled: unsupportedFields.has(name),
+    });
+    const section = (
+      tab: string,
+      id: string,
+      title: string,
+      fields: SetupFieldConfig[]
+    ): SetupSectionConfig => ({
+      tab,
+      id,
+      title: t(`customerParameterSettings.sections.${id}`, title),
+      fields,
+    });
+    // D365 CustParameters: each navigation tab holds its FastTabs.
     return [
-      {
-        id: 'defaults',
-        title: t('customerParameterSettings.defaults'),
-        fields: [
-          ...text(parameterTextFields.slice(0, 7)),
-          {
-            name: 'creditLimit',
-            label: t('customerParameterSettings.fields.creditLimit'),
-            type: 'number',
-            disabled: true,
-          },
-          {
-            name: 'minRefund',
-            label: t('customerParameterSettings.fields.minRefund', 'Minimum reimbursement'),
-            type: 'number',
-          },
-          {
-            name: 'taxOnPrepayment',
-            label: t('customerParameterSettings.fields.taxOnPrepayment'),
-            type: 'boolean',
-          },
-        ],
-      },
-      {
-        id: 'invoicing',
-        title: t('customerParameterSettings.invoicing'),
-        fields: [
-          ...text(parameterTextFields.slice(7, 11)),
-          {
-            name: 'autoSettle',
-            label: t('customerParameterSettings.fields.autoSettle', 'Automatic settlement'),
-            type: 'boolean',
-          },
-          {
-            name: 'mandatoryTaxGroup',
-            label: t('customerParameterSettings.fields.mandatoryTaxGroup', 'Sales tax group mandatory'),
-            type: 'boolean',
-          },
-        ],
-      },
-      {
-        id: 'reasons',
-        title: t('customerParameterSettings.reasons', 'Reasons'),
-        fields: (
+      section('general', 'customer', 'Customer', [
+        ...text(['paymTermId', 'paymMode', 'currencyCode']),
+        field('minRefund', 'number', 'Minimum reimbursement'),
+        field('mandatoryTaxGroup', 'boolean', 'Sales tax group mandatory'),
+      ]),
+      section(
+        'general',
+        'sales-defaults',
+        'Sales default values',
+        text(['dlvMode', 'dlvReasonId'])
+      ),
+      section(
+        'general',
+        'reasons',
+        'Reasons',
+        (
           [
             ['returnOrdersReasonReq', 'Reason code required for return orders'],
             ['cancelPaymentReasonReq', 'Reason for payment cancellation required'],
             ['transReversalReasonReq', 'Reason for transaction reversal required'],
             ['creditNoteReasonReq', 'Reason for credit note required'],
           ] as const
-        ).map(([name, fallback]) => ({
-          name,
-          label: t(`customerParameterSettings.fields.${name}`, fallback),
-          type: 'boolean' as const,
-          disabled: unsupportedFields.has(name),
-        })),
-      },
-      {
-        id: 'pricing',
-        title: t('customerParameterSettings.pricing'),
-        fields: [
-          ...parameterBooleanFields.slice(1, 6).map((name) => ({
-            name,
-            label: t(`customerParameterSettings.fields.${name}`),
-            type: 'boolean' as const,
-            disabled: unsupportedFields.has(name),
-          })),
-          ...text(parameterTextFields.slice(11)),
-        ],
-      },
+        ).map(([name, fallback]) => field(name, 'boolean', fallback))
+      ),
+      section(
+        'updates',
+        'invoice',
+        'Invoice',
+        text(['invoiceJournalName', 'packingSlipJournalName'])
+      ),
+      section('ledger', 'ledger', 'Ledger', text(['postingProfile', 'prepaymentPostingProfile'])),
+      section('ledger', 'sales-tax', 'Sales tax', [
+        ...text(['taxGroup']),
+        field('taxOnPrepayment', 'boolean'),
+      ]),
+      section('settlement', 'settlement', 'Settlement', [
+        field('autoSettle', 'boolean', 'Automatic settlement'),
+      ]),
+      section('credit', 'credit-limits', 'Credit limits', [
+        { ...field('creditLimit', 'number'), disabled: true },
+      ]),
+      section('prices', 'trade-agreement-search', 'Trade agreement search', [
+        ...parameterBooleanFields.slice(1, 6).map((name) => field(name, 'boolean')),
+        ...text(parameterTextFields.slice(11)),
+      ]),
+      section(
+        'number-sequences',
+        'number-sequences',
+        'Number sequences',
+        text(['custNumSeqGroup'])
+      ),
     ];
   }, [t]);
+  /** The form's navigation tabs in D365's order; tabs without basic settings show the empty message. */
+  const navigationItems = [
+    ['general', 'General', 'Set up requirements for sales order approval and customer information'],
+    ['updates', 'Updates', 'Set up invoice and packing slip updates'],
+    ['ledger', 'Ledger and sales tax', 'Set up ledger and sales tax posting'],
+    ['settlement', 'Settlement', 'Set up settlement of customer transactions'],
+    ['credit', 'Credit management'],
+    ['collections', 'Collections'],
+    ['prices', 'Prices', 'Set up how prices and discounts are found'],
+    ['number-sequences', 'Number sequences'],
+  ].map(([id, label, description]) => ({
+    id,
+    label: t(`customerParameterSettings.tabs.${id}`, label),
+    description: description
+      ? t(`customerParameterSettings.tabDescriptions.${id}`, description)
+      : undefined,
+  }));
   return (
     <SetupPage
       title={t('pages.customerParameters.title')}
       viewLabel={t('pages.customerParameters.standardView')}
       optionsLabel={t('customerCommands.options')}
-      navigationItems={sections.map((section) => ({ id: section.id, label: section.title }))}
+      navigationItems={navigationItems}
+      emptyTabMessage={t(
+        'customerParameterSettings.emptyTab',
+        'These settings are outside the basic accounts receivable scope.'
+      )}
       sections={sections}
       initialValues={parameterValues(record)}
       saveLabel={t('actions.save')}

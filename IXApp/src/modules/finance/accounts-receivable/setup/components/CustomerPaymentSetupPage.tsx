@@ -278,6 +278,10 @@ export function CustomerPaymentSetupPage({
                       },
                       {
                         id: 'directDebit',
+                        title: t(
+                          'paymentMethods.groups.electronicPaymentProcessing',
+                          'Electronic payment processing'
+                        ),
                         fields: [
                           {
                             name: 'directDebit',

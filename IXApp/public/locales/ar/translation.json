@@ -32,7 +32,37 @@
       "priceDiscJournalNameLineDisc": "اسم دفتر يومية خصومات السطر",
       "priceDiscJournalNameMultilineDisc": "اسم دفتر يومية الخصومات متعددة الأسطر",
       "priceDiscJournalNameTotalDisc": "اسم دفتر يومية الخصومات الإجمالية"
-    }
+    },
+    "sections": {
+      "customer": "العميل",
+      "sales-defaults": "القيم الافتراضية للمبيعات",
+      "reasons": "الأسباب",
+      "invoice": "الفاتورة",
+      "ledger": "دفتر الأستاذ",
+      "sales-tax": "ضريبة المبيعات",
+      "settlement": "التسوية",
+      "credit-limits": "حدود الائتمان",
+      "trade-agreement-search": "البحث في الاتفاقيات التجارية",
+      "number-sequences": "التسلسلات الرقمية"
+    },
+    "tabs": {
+      "general": "عام",
+      "updates": "التحديثات",
+      "ledger": "دفتر الأستاذ وضريبة المبيعات",
+      "settlement": "التسوية",
+      "credit": "إدارة الائتمان",
+      "collections": "التحصيلات",
+      "prices": "الأسعار",
+      "number-sequences": "التسلسلات الرقمية"
+    },
+    "tabDescriptions": {
+      "general": "إعداد متطلبات اعتماد أوامر المبيعات وبيانات العملاء",
+      "updates": "إعداد تحديثات الفواتير وإيصالات التعبئة",
+      "ledger": "إعداد ترحيل دفتر الأستاذ وضريبة المبيعات",
+      "settlement": "إعداد تسوية حركات العملاء",
+      "prices": "إعداد طريقة البحث عن الأسعار والخصومات"
+    },
+    "emptyTab": "هذه الإعدادات خارج النطاق الأساسي للحسابات المدينة."
   },
   "workspaceHelp": {
     "previewOnly": "الحفظ غير متاح في هذه الشاشة. القيم المعروضة معاينة للقراءة فقط، وليست إعدادات محفوظة مؤكدة.",
@@ -78,7 +108,8 @@
       "interest": "الفائدة",
       "collectionLetter": "خطاب التحصيل",
       "close": "إغلاق"
-    }
+    },
+    "selectLedger": "اختر حسابات دفتر الأستاذ من قائمة البحث."
   },
   "salesOrder": {
     "addLines": "إضافة سطور",
@@ -2407,7 +2438,8 @@
       "posting": "الترحيل",
       "invoiceUpdate": "تحديث الفاتورة",
       "fileFormats": "تنسيقات الملفات",
-      "paymentAccount": "حساب الدفع"
+      "paymentAccount": "حساب الدفع",
+      "electronicPaymentProcessing": "معالجة الدفع الإلكتروني"
     },
     "options": {
       "ledger": "دفتر الأستاذ",
@@ -2505,7 +2537,8 @@
       "cashAccount": "النقد",
       "certifiedCompanyCheck": "شيك شركة معتمد",
       "paymentType": "نوع الدفع",
-      "creditCheck": "فحص الائتمان"
+      "creditCheck": "فحص الائتمان",
+      "cash": "النقدية"
     },
     "methods": {
       "net": "صافي",
@@ -2518,6 +2551,10 @@
       "authorize": "تفويض",
       "payment": "دفع",
       "refund": "استرداد"
+    },
+    "dueDateUpdates": {
+      "noUpdate": "بدون تحديث",
+      "update": "تحديث"
     }
   },
   "currencyDetails": {
@@ -5427,7 +5464,17 @@
       "type": "نوع السبب",
       "reasonId": "السبب"
     },
-    "openLines": "السطور"
+    "openLines": "السطور",
+    "tabs": {
+      "collections": "التحصيلات",
+      "credit": "الائتمان",
+      "number-sequences": "التسلسلات الرقمية",
+      "shared-number-sequences": "التسلسلات الرقمية المشتركة"
+    },
+    "tabDescriptions": {
+      "credit": "إعداد خيارات إدارة الائتمان"
+    },
+    "emptyTab": "هذه الإعدادات خارج النطاق الأساسي لإدارة الائتمان."
   },
   "chargesGroups": {
     "group": "مجموعة الرسوم",
@@ -5599,5 +5646,32 @@
       "cashDiscDate": "تاريخ الخصم النقدي",
       "cashDiscount": "الخصم النقدي"
     }
+  },
+  "creditLimitManagement": {
+    "sections": {
+      "creditLimits": "حدود الائتمان"
+    },
+    "types": {
+      "none": "لا شيء",
+      "balance": "الرصيد",
+      "balanceDelivered": "الرصيد + إيصال التعبئة",
+      "balanceAll": "الرصيد + الكل"
+    },
+    "lineError": {
+      "error": "خطأ",
+      "warning": "تحذير"
+    },
+    "columns": {
+      "account": "العميل",
+      "name": "الاسم",
+      "creditMax": "حد الائتمان",
+      "mandatory": "إلزامي",
+      "balance": "الرصيد",
+      "exposure": "التعرض",
+      "available": "الائتمان المتاح"
+    },
+    "noLimit": "بدون حد",
+    "saved": "تم حفظ إعدادات حد الائتمان.",
+    "customers": "ائتمان العملاء"
   }
 }

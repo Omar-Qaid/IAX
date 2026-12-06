@@ -87,6 +87,8 @@ export function CustomerPostingAccountsPanel({
       field: 'accountCode',
       headerName: 'customerPostingProfiles.fields.accountCode',
       width: 147,
+      align: 'left',
+      headerAlign: 'left',
       renderCell: ({ row }) =>
         options.find((option) => option.value === String(row.accountCode))?.label ??
         row.accountCode,
