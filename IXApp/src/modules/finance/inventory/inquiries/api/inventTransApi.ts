@@ -14,6 +14,8 @@ export interface InventTransRecord {
   receiptStatus: string;
   issueStatus: string;
   quantity: number;
+  /** The item's inventory unit. */
+  unit: string;
   unitPrice: number;
   unitCost: number;
   costAmount: number;

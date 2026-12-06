@@ -13,6 +13,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { inventJournalApi, type InventJournal } from '../api/inventJournalApi';
+import type { InventJournalKind } from './inventJournalKinds';
 
 interface Header {
   journalNameId: string;
@@ -28,14 +29,17 @@ const empty: Header = {
 };
 
 /**
- * D365 "Create" dialog of a movement journal: the journal name decides the journal type and its
- * defaults; the site and warehouse become the default inventory dimensions of the lines.
+ * D365 "Create" dialog of an inventory journal: the journal name decides the journal type and
+ * its defaults; the site and warehouse become the default inventory dimensions of the lines.
+ * Only the names of the page's journal type are offered.
  */
-export function MovementJournalCreateDialog({
+export function InventJournalCreateDialog({
+  kind,
   open,
   onClose,
   onCreated,
 }: {
+  kind: InventJournalKind;
   open: boolean;
   onClose: () => void;
   onCreated: (journal: InventJournal) => void;
@@ -47,12 +51,15 @@ export function MovementJournalCreateDialog({
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const lookups = useQuery({
-    queryKey: ['inventory', 'movement-journal', 'create-lookups'],
+    queryKey: ['inventory', 'journal', 'create-lookups'],
     queryFn: ({ signal }) => inventJournalApi.lookups(signal),
     enabled: open,
   });
-  // D365: a new movement journal defaults its name from the inventory parameters.
-  const defaultName = lookups.data?.defaultJournalNames?.Movement ?? '';
+  // D365: a new journal defaults its name from the inventory parameters.
+  const defaultName = lookups.data?.defaultJournalNames?.[kind.parameterKey] ?? '';
+  const journalNames = lookups.data?.journalNames.filter(
+    (x) => x.journalType == null || x.journalType === kind.journalType
+  );
   const effective: Header = { ...header, journalNameId: header.journalNameId || defaultName };
   const set = (field: keyof Header) => (event: React.ChangeEvent<HTMLInputElement>) =>
     setHeader((current) => ({ ...current, [field]: event.target.value }));
@@ -104,16 +111,14 @@ export function MovementJournalCreateDialog({
   );
   return (
     <Dialog open={open} onClose={saving ? undefined : close} maxWidth="xs" fullWidth>
-      <DialogTitle>
-        {t('inventJournalTransMovement.newJournal', 'New movement journal')}
-      </DialogTitle>
+      <DialogTitle>{t(`${kind.listKey}.newJournal`, kind.newJournalTitle)}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
           {error && <Alert severity="error">{error}</Alert>}
           {lookups.error instanceof Error && (
             <Alert severity="error">{lookups.error.message}</Alert>
           )}
-          {select('journalNameId', label('name', 'Name'), lookups.data?.journalNames, true)}
+          {select('journalNameId', label('name', 'Name'), journalNames, true)}
           <TextField
             size="small"
             fullWidth

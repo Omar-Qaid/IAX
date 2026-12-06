@@ -5,9 +5,6 @@ import type {
   InventJournalLineInput,
 } from '../api/inventJournalApi';
 
-/** D365 InventJournalType::Movement. */
-export const MOVEMENT_JOURNAL_TYPE = 0;
-
 /** One InventJournalTrans line of a movement journal. New lines carry a `new-` id until saved. */
 export interface InventJournalTransMovementLine extends InventJournalLine {
   id: string;
@@ -23,6 +20,11 @@ export interface InventJournalTransMovementDocument extends MasterDetailDocument
   inventLocationId: string;
   posted: boolean;
   numOfLines: number;
+  journalType: number;
+  /** Counting: on-hand is frozen on the lines; lines can no longer change. */
+  countingFrozen: boolean;
+  /** Counting: counted quantities are confirmed; the journal can be posted. */
+  countingConfirmed: boolean;
 }
 
 export const isNewLine = (line: InventJournalTransMovementLine) => line.id.startsWith('new-');
@@ -41,6 +43,9 @@ export function toMovementDocument(journal: InventJournal): InventJournalTransMo
     inventLocationId: journal.inventLocationId,
     posted: journal.posted,
     numOfLines: journal.numOfLines,
+    journalType: journal.journalType,
+    countingFrozen: journal.countingFrozen,
+    countingConfirmed: journal.countingConfirmed,
     lines: (journal.lines ?? []).map((line) => ({ ...line, id: String(line.recId) })),
   };
 }

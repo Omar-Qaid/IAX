@@ -510,7 +510,12 @@
     "ledgerReasons": "أسباب دفتر الأستاذ",
     "vendorReasons": "أسباب الموردين",
     "customerReasons": "أسباب العملاء",
-    "trialBalance": "ميزان المراجعة"
+    "trialBalance": "ميزان المراجعة",
+    "itemChargesGroups": "مجموعات رسوم الأصناف",
+    "customerChargesGroups": "مجموعات رسوم العملاء",
+    "vendorChargesGroups": "مجموعات رسوم الموردين",
+    "outboundOrders": "الطلبات الصادرة",
+    "periodicTasks": "المهام الدورية"
   },
   "pages": {
     "login": {
@@ -1036,7 +1041,8 @@
     "select": "تحديد",
     "signIn": "تسجيل الدخول",
     "toggleList": "إظهار قائمة السجلات أو إخفاؤها",
-    "unpinActionPane": "طي جزء الإجراءات"
+    "unpinActionPane": "طي جزء الإجراءات",
+    "create": "إنشاء"
   },
   "common": {
     "accessDenied": "الوصول مرفوض",
@@ -3498,7 +3504,26 @@
     "physicalValue": "القيمة الفعلية",
     "postedValue": "القيمة المرحلة",
     "statusBlocked": "الحالة محجوبة",
-    "title": "المخزون الفعلي"
+    "title": "المخزون الفعلي",
+    "listTitle": "المخزون الفعلي",
+    "location": "الموضع",
+    "licensePlate": "لوحة الترخيص",
+    "searchName": "اسم البحث",
+    "orderedInTotal": "إجمالي المطلوب",
+    "onOrder": "قيد الطلب",
+    "orderedReserved": "المحجوز من المطلوب",
+    "availableForReservation": "المتاح للحجز",
+    "totalAvailable": "إجمالي المتاح",
+    "productIdentification": "تعريف المنتج",
+    "commands": {
+      "transactions": "الحركات",
+      "warehouseTransactions": "حركات المستودع",
+      "quantityAdjustment": "تسوية الكمية",
+      "releasedProductDetails": "تفاصيل المنتج المحرر",
+      "dimensions": "الأبعاد",
+      "countingHistory": "سجل الجرد",
+      "batchTracking": "تتبع الدفعات"
+    }
   },
   "inventTrans": {
     "actions": {
@@ -3532,7 +3557,8 @@
       "unitCost": "تكلفة الوحدة",
       "unitPrice": "سعر الوحدة",
       "voucher": "القسيمة",
-      "warehouse": "المستودع"
+      "warehouse": "المستودع",
+      "unit": "الوحدة"
     },
     "filters": {
       "all": "عرض الكل",
@@ -5402,5 +5428,157 @@
       "reasonId": "السبب"
     },
     "openLines": "السطور"
+  },
+  "chargesGroups": {
+    "group": "مجموعة الرسوم",
+    "description": "الوصف",
+    "groupRequired": "مجموعة الرسوم مطلوبة.",
+    "groupTooLong": "بحد أقصى 10 أحرف."
+  },
+  "inventDimensionsDisplay": {
+    "title": "عرض الأبعاد",
+    "productDimensions": "أبعاد المنتج",
+    "storageDimensions": "أبعاد التخزين",
+    "trackingDimensions": "أبعاد التتبع",
+    "transactions": "الحركات",
+    "site": "الموقع",
+    "warehouse": "المستودع",
+    "location": "الموضع",
+    "inventoryStatus": "حالة المخزون",
+    "licensePlate": "لوحة الترخيص",
+    "batchNumber": "رقم الدفعة",
+    "serialNumber": "الرقم التسلسلي",
+    "configuration": "التكوين",
+    "size": "المقاس",
+    "color": "اللون",
+    "style": "النمط",
+    "version": "الإصدار",
+    "itemNumber": "رقم الصنف",
+    "closedTransactions": "الحركات المغلقة",
+    "saveSetup": "حفظ الإعداد"
+  },
+  "inventJournalCount": {
+    "title": "الجرد",
+    "selectWarehouse": "اختر موقعًا ومستودعًا.",
+    "createLinesTitle": "المخزون الفعلي",
+    "fields": {
+      "onHand": "المخزون الفعلي",
+      "counted": "المجرود"
+    },
+    "status": {
+      "confirmed": "تم تأكيد الجرد",
+      "frozen": "الجرد قيد التنفيذ"
+    },
+    "commands": {
+      "createLines": "إنشاء البنود: المخزون الفعلي",
+      "freeze": "بدء الجرد",
+      "confirm": "تأكيد الجرد",
+      "cancel": "إلغاء الجرد"
+    },
+    "messages": {
+      "linesCreated": "تم إنشاء {{count}} بند.",
+      "frozen": "تم تثبيت المخزون الفعلي على البنود. أدخل الكميات المجرودة ثم أكدها.",
+      "confirmed": "تم تأكيد الجرد.",
+      "cancelled": "تم إلغاء الجرد."
+    }
+  },
+  "inventClosing": {
+    "title": "الإقفال والتسوية",
+    "all": "الكل",
+    "selectRun": "اختر عملية إقفال.",
+    "noNote": "لا توجد ملاحظة.",
+    "closeHelp": "تتم تسوية الصرف حتى هذا التاريخ مقابل الاستلام وتعديل تكلفته، ثم تُقفل الفترة للمخزون.",
+    "recalculationHelp": "تُعدل تكلفة الصرف حتى هذا التاريخ إلى المتوسط الجاري، وتبقى الفترة مفتوحة.",
+    "type": {
+      "cancellation": "إلغاء",
+      "recalculation": "إعادة حساب",
+      "closing": "إقفال",
+      "adjustment": "تسوية"
+    },
+    "messages": {
+      "closed": "اكتمل إقفال المخزون.",
+      "recalculated": "اكتملت إعادة حساب المخزون.",
+      "reversed": "تم إلغاء عملية تكلفة المخزون."
+    },
+    "commands": {
+      "closeProcedure": "إجراء الإقفال",
+      "close": "إقفال المخزون",
+      "preClosing": "ما قبل الإقفال",
+      "calculation": "الحساب",
+      "recalculation": "إعادة الحساب",
+      "reverse": "عكس",
+      "adjustment": "تسوية",
+      "details": "التفاصيل"
+    },
+    "fields": {
+      "active": "نشط",
+      "date": "التاريخ",
+      "voucher": "القسيمة",
+      "type": "النوع",
+      "executed": "تاريخ التنفيذ",
+      "reverse": "معكوس",
+      "ok": "سليم",
+      "runNumber": "رقم التشغيل",
+      "item": "رقم الصنف",
+      "note": "ملاحظة"
+    }
+  },
+  "inventTransferOrder": {
+    "title": "أمر التحويل",
+    "listTitle": "أوامر التحويل",
+    "newOrder": "جديد",
+    "selectLine": "اختر بند أمر تحويل.",
+    "createdReadOnly": "يتغير أمر التحويل بعد إنشائه بالشحن والاستلام فقط.",
+    "status": {
+      "created": "تم الإنشاء",
+      "shipped": "تم الشحن",
+      "received": "تم الاستلام",
+      "cancelled": "ملغى"
+    },
+    "messages": {
+      "shipped": "تم شحن أمر التحويل {{id}}.",
+      "received": "تم استلام أمر التحويل {{id}}."
+    },
+    "commands": {
+      "ship": "شحن",
+      "receive": "استلام",
+      "returnShortages": "إرجاع النواقص",
+      "overview": "نظرة عامة على التحويل"
+    },
+    "fields": {
+      "transferNumber": "رقم التحويل",
+      "transferStatus": "حالة التحويل",
+      "fromWarehouse": "من مستودع",
+      "toWarehouse": "إلى مستودع",
+      "transitWarehouse": "مستودع العبور",
+      "shipDate": "تاريخ الشحن",
+      "receiptDate": "تاريخ الاستلام",
+      "lines": "البنود",
+      "lineNumber": "رقم البند",
+      "itemNumber": "رقم الصنف",
+      "productName": "اسم المنتج",
+      "unit": "الوحدة",
+      "remaining": "المتبقي",
+      "transferQuantity": "كمية التحويل",
+      "shippedQuantity": "الكمية المشحونة",
+      "remainShip": "المتبقي للشحن",
+      "receivedQuantity": "الكمية المستلمة",
+      "remainReceive": "المتبقي للاستلام",
+      "shipmentLotId": "معرف دفعة الشحن",
+      "transitShipmentLotId": "معرف دفعة شحن العبور",
+      "transitReceiveLotId": "معرف دفعة استلام العبور",
+      "receiveLotId": "معرف دفعة الاستلام"
+    },
+    "groups": {
+      "transferOrderHeader": "رأس أمر التحويل",
+      "overview": "نظرة عامة",
+      "status": "الحالة",
+      "general": "عام",
+      "transferOrder": "أمر التحويل",
+      "delivery": "التسليم",
+      "transferOrderLines": "بنود أمر التحويل",
+      "lineDetails": "تفاصيل البند",
+      "quantities": "الشحن الآن / الاستلام الآن"
+    }
   }
 }

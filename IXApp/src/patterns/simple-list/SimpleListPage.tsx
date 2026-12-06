@@ -25,6 +25,7 @@ import {
   EnterpriseFilterPanel,
   matchesEnterpriseFilter,
   type EnterpriseFilterCondition,
+  type EnterpriseFilterOperator,
 } from '@shared/components/data-grid/EnterpriseFilterPanel';
 import type { ColumnDef, DataGridHandle, DataGridProps } from '@shared/components/data-grid/types';
 import { LoadingState } from '@shared/components/feedback/LoadingState';
@@ -86,6 +87,12 @@ export interface EnterpriseListAdvancedFilter<T> {
   matches?: (row: T, value: string) => boolean;
   getValue?: (row: T) => unknown;
   fields?: Array<{ field: keyof T & string; label: string }>;
+  /**
+   * Conditions the pane opens with, one per field (D365 pre-fills the filter pane of an
+   * inquiry, such as Item number, Site and Warehouse "begins with" on the On-hand list).
+   * Default: one condition on the first field.
+   */
+  defaultConditions?: Array<{ field: keyof T & string; operator?: EnterpriseFilterOperator }>;
 }
 
 /**
@@ -162,8 +169,10 @@ type ResolvedEnterpriseListConfig<T> = Omit<
   searchFields: EnterpriseListSearchField<T>[];
   crud: EnterpriseListCrudConfig<T> & { editLabel: string; newLabel: string; deleteLabel: string };
   utilities: ResolvedListUtilities;
-  advancedFilter?: Required<Omit<EnterpriseListAdvancedFilter<T>, 'getValue' | 'fields'>> &
-    Pick<EnterpriseListAdvancedFilter<T>, 'getValue' | 'fields'>;
+  advancedFilter?: Required<
+    Omit<EnterpriseListAdvancedFilter<T>, 'getValue' | 'fields' | 'defaultConditions'>
+  > &
+    Pick<EnterpriseListAdvancedFilter<T>, 'getValue' | 'fields' | 'defaultConditions'>;
   relatedInformation?: {
     title: string;
     sections: (selectedRow: T | null) => RelatedInformationSection[];
@@ -341,13 +350,23 @@ export function SimpleListPage<T extends { id: string } = { id: string }>(
   const [informationPanelOpen, setInformationPanelOpen] = useState(
     enterpriseConfig?.informationOpenOnLoad ?? false
   );
-  const defaultAdvancedField =
-    enterpriseConfig?.advancedFilter?.fields?.[0]?.field ??
-    enterpriseConfig?.searchFields[0]?.field ??
-    '';
-  const [draftAdvancedFilters, setDraftAdvancedFilters] = useState<EnterpriseFilterCondition[]>([
-    createEnterpriseFilterCondition(defaultAdvancedField),
-  ]);
+  const initialAdvancedFilters = (): EnterpriseFilterCondition[] => {
+    const defaults = enterpriseConfig?.advancedFilter?.defaultConditions;
+    if (defaults?.length)
+      return defaults.map(({ field, operator }) => ({
+        ...createEnterpriseFilterCondition(field),
+        ...(operator ? { operator } : {}),
+      }));
+    return [
+      createEnterpriseFilterCondition(
+        enterpriseConfig?.advancedFilter?.fields?.[0]?.field ??
+          enterpriseConfig?.searchFields?.[0]?.field ??
+          ''
+      ),
+    ];
+  };
+  const [draftAdvancedFilters, setDraftAdvancedFilters] =
+    useState<EnterpriseFilterCondition[]>(initialAdvancedFilters);
   const [advancedFilters, setAdvancedFilters] = useState<EnterpriseFilterCondition[]>([]);
   const [isEditing, setIsEditing] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<T[]>([]);
@@ -413,11 +432,7 @@ export function SimpleListPage<T extends { id: string } = { id: string }>(
     const reset = () => {
       const firstRow = config?.initialSelection === 'none' ? null : (rows[0] ?? null);
       setAdvancedFilters([]);
-      setDraftAdvancedFilters([
-        createEnterpriseFilterCondition(
-          config?.advancedFilter?.fields?.[0]?.field ?? config?.searchFields[0]?.field
-        ),
-      ]);
+      setDraftAdvancedFilters(initialAdvancedFilters());
       setFilterPanelOpen(config?.advancedFilterOpenOnLoad ?? false);
       setInformationPanelOpen(config?.informationOpenOnLoad ?? false);
       setSelectedRow(firstRow);
@@ -631,11 +646,7 @@ export function SimpleListPage<T extends { id: string } = { id: string }>(
                 )
               }
               onReset={() => {
-                setDraftAdvancedFilters([
-                  createEnterpriseFilterCondition(
-                    config.advancedFilter?.fields?.[0]?.field ?? config.searchFields[0]?.field
-                  ),
-                ]);
+                setDraftAdvancedFilters(initialAdvancedFilters());
                 setAdvancedFilters([]);
               }}
             />

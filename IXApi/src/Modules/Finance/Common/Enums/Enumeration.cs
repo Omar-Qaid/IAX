@@ -1581,7 +1581,9 @@ namespace IAX.IXApi.Modules.Finance.Common
         None = 0,
         Customer = 1,
         Vendor = 2,
-        Sales = 3
+        Sales = 3,
+        /// <summary>D365 Invent: item charge groups.</summary>
+        Inventory = 4
     }
     public enum MarkupModuleCategory
     {

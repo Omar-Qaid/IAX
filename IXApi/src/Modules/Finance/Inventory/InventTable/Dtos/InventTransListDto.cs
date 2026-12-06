@@ -12,6 +12,8 @@ public sealed class InventTransListDto
     public string ReceiptStatus { get; init; } = string.Empty;
     public string IssueStatus { get; init; } = string.Empty;
     public decimal Quantity { get; init; }
+    /// <summary>The item's inventory unit, in which InventTrans quantities are stored.</summary>
+    public string Unit { get; init; } = string.Empty;
     public decimal UnitPrice { get; init; }
     public decimal UnitCost { get; init; }
     public decimal CostAmount { get; init; }

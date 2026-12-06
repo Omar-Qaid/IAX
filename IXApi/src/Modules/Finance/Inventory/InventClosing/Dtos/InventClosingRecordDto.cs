@@ -16,5 +16,6 @@ public sealed class InventClosingRecordDto
     public bool Cancellation { get; init; }
     public bool CancelClosing { get; init; }
     public bool RunRecalculation { get; init; }
+    public bool Active { get; init; }
     public string? Notes { get; init; }
 }

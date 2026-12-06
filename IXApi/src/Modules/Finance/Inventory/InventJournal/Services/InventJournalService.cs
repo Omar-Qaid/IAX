@@ -83,7 +83,9 @@ public sealed partial class InventJournalService : BaseService<InventJournalTabl
         {
             DefaultJournalNames = await DefaultJournalNamesAsync(companyId, ct),
             JournalNames = await Db.Set<InventJournalName>().AsNoTracking().Where(x => x.DataAreaId == companyId)
-                .OrderBy(x => x.JournalNameId).Select(x => new InventJournalLookupDto(x.JournalNameId, x.Description)).ToListAsync(ct),
+                .OrderBy(x => x.JournalNameId)
+                .Select(x => new InventJournalLookupDto(x.JournalNameId, x.Description) { JournalType = x.JournalType })
+                .ToListAsync(ct),
             Items = await Db.Set<ReleasedItem>().AsNoTracking().Where(x => x.DataAreaId == companyId)
                 .OrderBy(x => x.ItemId)
                 // The item's inventory unit, so a new journal line can default it (D365 behavior).

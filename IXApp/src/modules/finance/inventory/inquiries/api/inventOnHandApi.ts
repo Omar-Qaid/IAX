@@ -38,7 +38,59 @@ export interface InventOnHandFilters {
   includeZero: boolean;
 }
 
+/** One row of the D365 On-hand list, summed over the dimensions that are not displayed. */
+export interface InventOnHandListRow {
+  id: string;
+  itemNumber: string;
+  productName: string;
+  searchName: string;
+  site: string;
+  warehouse: string;
+  location: string;
+  batchNumber: string;
+  serialNumber: string;
+  inventoryStatus: string;
+  licensePlate: string;
+  physicalInventory: number;
+  physicalReserved: number;
+  availablePhysical: number;
+  orderedInTotal: number;
+  onOrder: number;
+  orderedReserved: number;
+  availableForReservation: number;
+  totalAvailable: number;
+  inventoryUnit: string;
+  productIdentification: string;
+}
+
+export interface InventOnHandListQuery {
+  dimensions: string[];
+  closedTransactions: boolean;
+}
+
 export const inventOnHandApi = {
+  async onHandList(
+    query: InventOnHandListQuery,
+    signal?: AbortSignal
+  ): Promise<InventOnHandListRow[]> {
+    const response = await apiClient.get<ApiResponse<InventOnHandListRow[]>>(
+      '/v1/InventOnHand/list',
+      {
+        params: {
+          dimensions: query.dimensions.join(','),
+          closedTransactions: query.closedTransactions,
+        },
+        signal,
+      }
+    );
+    if (!response.data.success || !Array.isArray(response.data.data)) {
+      throw new ApiError(
+        response.data.message || 'The on-hand list response did not contain data.',
+        500
+      );
+    }
+    return response.data.data;
+  },
   async page(
     filters: InventOnHandFilters,
     page: number,

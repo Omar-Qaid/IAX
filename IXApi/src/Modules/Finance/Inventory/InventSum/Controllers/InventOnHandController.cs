@@ -74,4 +74,16 @@ public sealed class InventOnHandController
             return BadRequest(APIResponse<InventOnHandPageDto>.Fail("A company must be selected to view on-hand inventory."));
         return Ok(APIResponse<InventOnHandPageDto>.Ok(result));
     }
+
+    /// <summary>D365 Inventory management > Inquiries and reports > On-hand list.</summary>
+    [HttpGet("list")]
+    public async Task<ActionResult<APIResponse<IEnumerable<InventOnHandListRowDto>>>> OnHandList(
+        [FromQuery] InventOnHandListQueryDto query, CancellationToken ct = default)
+    {
+        var rows = await _onHandService.OnHandListAsync(query, ct);
+        if (rows is null)
+            return BadRequest(APIResponse<IEnumerable<InventOnHandListRowDto>>.Fail(
+                "A company must be selected to view on-hand inventory."));
+        return Ok(APIResponse<IEnumerable<InventOnHandListRowDto>>.Ok(rows));
+    }
 }

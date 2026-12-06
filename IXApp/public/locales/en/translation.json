@@ -510,7 +510,12 @@
     "ledgerReasons": "Ledger reasons",
     "vendorReasons": "Vendor reasons",
     "customerReasons": "Customer reasons",
-    "trialBalance": "Trial balance"
+    "trialBalance": "Trial balance",
+    "itemChargesGroups": "Item charges groups",
+    "customerChargesGroups": "Customer charges groups",
+    "vendorChargesGroups": "Vendor charges groups",
+    "outboundOrders": "Outbound orders",
+    "periodicTasks": "Periodic tasks"
   },
   "pages": {
     "login": {
@@ -1036,7 +1041,8 @@
     "select": "Select",
     "signIn": "Sign in",
     "toggleList": "Toggle record list",
-    "unpinActionPane": "Collapse action pane"
+    "unpinActionPane": "Collapse action pane",
+    "create": "Create"
   },
   "common": {
     "accessDenied": "Access denied",
@@ -3498,7 +3504,26 @@
     "physicalValue": "Physical value",
     "postedValue": "Posted value",
     "statusBlocked": "Status blocked",
-    "title": "On-hand inventory"
+    "title": "On-hand inventory",
+    "listTitle": "On-hand",
+    "location": "Location",
+    "licensePlate": "License plate",
+    "searchName": "Search name",
+    "orderedInTotal": "Ordered in total",
+    "onOrder": "On order",
+    "orderedReserved": "Ordered reserved",
+    "availableForReservation": "Available for reservation",
+    "totalAvailable": "Total available",
+    "productIdentification": "Product identification",
+    "commands": {
+      "transactions": "Transactions",
+      "warehouseTransactions": "Warehouse transactions",
+      "quantityAdjustment": "Quantity adjustment",
+      "releasedProductDetails": "Released product details",
+      "dimensions": "Dimensions",
+      "countingHistory": "Counting history",
+      "batchTracking": "Batch tracking"
+    }
   },
   "inventTrans": {
     "actions": {
@@ -3532,7 +3557,8 @@
       "unitCost": "Unit cost",
       "unitPrice": "Unit price",
       "voucher": "Voucher",
-      "warehouse": "Warehouse"
+      "warehouse": "Warehouse",
+      "unit": "Unit"
     },
     "filters": {
       "all": "Display all",
@@ -5402,5 +5428,157 @@
       "reasonId": "Reason"
     },
     "openLines": "Lines"
+  },
+  "chargesGroups": {
+    "group": "Charges group",
+    "description": "Description",
+    "groupRequired": "Charges group is required.",
+    "groupTooLong": "At most 10 characters."
+  },
+  "inventDimensionsDisplay": {
+    "title": "Dimensions display",
+    "productDimensions": "Product dimensions",
+    "storageDimensions": "Storage dimensions",
+    "trackingDimensions": "Tracking dimensions",
+    "transactions": "Transactions",
+    "site": "Site",
+    "warehouse": "Warehouse",
+    "location": "Location",
+    "inventoryStatus": "Inventory status",
+    "licensePlate": "License plate",
+    "batchNumber": "Batch number",
+    "serialNumber": "Serial number",
+    "configuration": "Configuration",
+    "size": "Size",
+    "color": "Color",
+    "style": "Style",
+    "version": "Version",
+    "itemNumber": "Item number",
+    "closedTransactions": "Closed transactions",
+    "saveSetup": "Save setup"
+  },
+  "inventJournalCount": {
+    "title": "Counting",
+    "selectWarehouse": "Select a site and a warehouse.",
+    "createLinesTitle": "On-hand",
+    "fields": {
+      "onHand": "On-hand",
+      "counted": "Counted"
+    },
+    "status": {
+      "confirmed": "Count confirmed",
+      "frozen": "Counting in progress"
+    },
+    "commands": {
+      "createLines": "Create lines: on-hand",
+      "freeze": "Start count",
+      "confirm": "Confirm count",
+      "cancel": "Cancel count"
+    },
+    "messages": {
+      "linesCreated": "{{count}} lines created.",
+      "frozen": "On-hand is frozen on the lines. Enter the count and confirm it.",
+      "confirmed": "Count confirmed.",
+      "cancelled": "Count cancelled."
+    }
+  },
+  "inventClosing": {
+    "title": "Closing and adjustment",
+    "all": "All",
+    "selectRun": "Select a closing.",
+    "noNote": "No note.",
+    "closeHelp": "Issues up to this date are settled against receipts and their cost is adjusted. The period is then closed for inventory.",
+    "recalculationHelp": "Issue costs up to this date are adjusted to the current running average. The period stays open.",
+    "type": {
+      "cancellation": "Cancellation",
+      "recalculation": "Recalculation",
+      "closing": "Closing",
+      "adjustment": "Adjustment"
+    },
+    "messages": {
+      "closed": "Inventory close completed.",
+      "recalculated": "Inventory recalculation completed.",
+      "reversed": "Inventory cost run cancelled."
+    },
+    "commands": {
+      "closeProcedure": "Close procedure",
+      "close": "Close inventory",
+      "preClosing": "Pre-closing",
+      "calculation": "Calculation",
+      "recalculation": "Recalculation",
+      "reverse": "Reverse",
+      "adjustment": "Adjustment",
+      "details": "Details"
+    },
+    "fields": {
+      "active": "Active",
+      "date": "Date",
+      "voucher": "Voucher",
+      "type": "Type",
+      "executed": "Executed",
+      "reverse": "Reverse",
+      "ok": "OK",
+      "runNumber": "Run number",
+      "item": "Item number",
+      "note": "Note"
+    }
+  },
+  "inventTransferOrder": {
+    "title": "Transfer order",
+    "listTitle": "Transfer orders",
+    "newOrder": "New",
+    "selectLine": "Select a transfer order line.",
+    "createdReadOnly": "A created transfer order changes by shipping and receiving.",
+    "status": {
+      "created": "Created",
+      "shipped": "Shipped",
+      "received": "Received",
+      "cancelled": "Cancelled"
+    },
+    "messages": {
+      "shipped": "Transfer order {{id}} shipped.",
+      "received": "Transfer order {{id}} received."
+    },
+    "commands": {
+      "ship": "Ship",
+      "receive": "Receive",
+      "returnShortages": "Return shortages",
+      "overview": "Transfer overview"
+    },
+    "fields": {
+      "transferNumber": "Transfer number",
+      "transferStatus": "Transfer status",
+      "fromWarehouse": "From warehouse",
+      "toWarehouse": "To warehouse",
+      "transitWarehouse": "Transit warehouse",
+      "shipDate": "Ship date",
+      "receiptDate": "Receipt date",
+      "lines": "Lines",
+      "lineNumber": "Line number",
+      "itemNumber": "Item number",
+      "productName": "Product name",
+      "unit": "Unit",
+      "remaining": "Remaining",
+      "transferQuantity": "Transfer quantity",
+      "shippedQuantity": "Shipped quantity",
+      "remainShip": "Remaining to ship",
+      "receivedQuantity": "Received quantity",
+      "remainReceive": "Remaining to receive",
+      "shipmentLotId": "Shipment lot ID",
+      "transitShipmentLotId": "Transit shipment lot ID",
+      "transitReceiveLotId": "Transit receive lot ID",
+      "receiveLotId": "Receive lot ID"
+    },
+    "groups": {
+      "transferOrderHeader": "Transfer order header",
+      "overview": "Overview",
+      "status": "Status",
+      "general": "General",
+      "transferOrder": "Transfer order",
+      "delivery": "Delivery",
+      "transferOrderLines": "Transfer order lines",
+      "lineDetails": "Line details",
+      "quantities": "Ship now / Receive now"
+    }
   }
 }

@@ -2,8 +2,12 @@ import type { MasterDetailDocumentSource } from '@patterns/master-detail';
 import type { FetchPageFn, LookupOption } from '@shared/components/lookups/types';
 import { inventJournalApi } from '../api/inventJournalApi';
 import {
+  COUNTING_JOURNAL_KIND,
+  MOVEMENT_JOURNAL_KIND,
+  type InventJournalKind,
+} from '../components/inventJournalKinds';
+import {
   isNewLine,
-  MOVEMENT_JOURNAL_TYPE,
   toLineInput,
   toMovementDocument,
   type InventJournalTransMovementDocument,
@@ -15,15 +19,18 @@ export type InventJournalTransMovementApi =
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
- * Movement journal adapter over the inventory journal endpoints. The header is set up when the
- * journal is created; Save sends the line changes: new lines are added, changed lines updated and
- * removed lines deleted, then the journal is read back so amounts come from the server.
+ * Inventory journal adapter over the inventory journal endpoints, for one journal type. The
+ * header is set up when the journal is created; Save sends the line changes: new lines are added,
+ * changed lines updated and removed lines deleted, then the journal is read back so amounts and
+ * on-hand come from the server.
  */
-export const inventJournalTransMovementApi: InventJournalTransMovementApi = {
-  queryKey: ['inventory', 'movement-journal'],
+export const createInventJournalDocumentSource = (
+  kind: InventJournalKind
+): InventJournalTransMovementApi => ({
+  queryKey: ['inventory', kind.storageKey],
   async list(_company, signal) {
     return (await inventJournalApi.list(signal))
-      .filter((journal) => journal.journalType === MOVEMENT_JOURNAL_TYPE)
+      .filter((journal) => journal.journalType === kind.journalType)
       .map(toMovementDocument);
   },
   async get(_company, id, signal) {
@@ -49,18 +56,29 @@ export const inventJournalTransMovementApi: InventJournalTransMovementApi = {
   },
   validate(document) {
     if (document.posted) throw new Error('A posted journal cannot be changed.');
+    if (document.countingFrozen)
+      throw new Error('The count is in progress: cancel it before changing lines.');
+    const counting = kind.journalType === COUNTING_JOURNAL_KIND.journalType;
     document.lines.forEach((line, index) => {
       const at = `Line ${index + 1}`;
       if (!line.itemId) throw new Error(`${at}: select an item number.`);
-      // Positive quantity is a receipt, negative an issue; zero moves nothing.
-      if (!Number(line.qty)) throw new Error(`${at}: enter a quantity other than zero.`);
+      // Movement: positive quantity is a receipt, negative an issue; zero moves nothing.
+      // Counting: the counted quantity is entered and the difference is calculated.
+      if (!counting && !Number(line.qty))
+        throw new Error(`${at}: enter a quantity other than zero.`);
+      if (counting && Number(line.counted) < 0)
+        throw new Error(`${at}: the counted quantity cannot be negative.`);
       if (!line.inventSiteId || !line.inventLocationId)
         throw new Error(`${at}: select a site and a warehouse.`);
       if (!line.unit) throw new Error(`${at}: select a unit.`);
       if (!line.transDate) throw new Error(`${at}: enter a date.`);
     });
   },
-};
+});
+
+export const inventJournalTransMovementApi =
+  createInventJournalDocumentSource(MOVEMENT_JOURNAL_KIND);
+export const inventJournalTransCountApi = createInventJournalDocumentSource(COUNTING_JOURNAL_KIND);
 
 /** Offset ledger accounts for the line's Offset account lookup. */
 export const fetchOffsetAccounts: FetchPageFn<LookupOption> = async ({ search, signal }) => {

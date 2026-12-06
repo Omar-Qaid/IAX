@@ -835,6 +835,61 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'inventory-counting-journals',
+    path: ROUTE_PATHS.INVENTORY.COUNTING_JOURNALS,
+    permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/inventory/journal/pages/InventJournalTableCountPage'),
+      (module) => module.InventJournalTableCountPage
+    ),
+  },
+  {
+    id: 'inventory-counting-journal-details',
+    path: ROUTE_PATHS.INVENTORY.COUNTING_JOURNAL_DETAILS,
+    permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/inventory/journal/pages/InventJournalTransCountDetailsPage'),
+      (module) => module.InventJournalTransCountDetailsPage
+    ),
+  },
+  {
+    id: 'inventory-transfer-orders',
+    path: ROUTE_PATHS.INVENTORY.TRANSFER_ORDERS,
+    permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/inventory/transfer-orders/pages/InventTransferOrderListPage'),
+      (module) => module.InventTransferOrderListPage
+    ),
+  },
+  {
+    id: 'inventory-transfer-order-details',
+    path: ROUTE_PATHS.INVENTORY.TRANSFER_ORDER_DETAILS,
+    permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+    component: lazyPage(
+      () =>
+        import('@modules/finance/inventory/transfer-orders/pages/InventTransferOrderDetailsPage'),
+      (module) => module.InventTransferOrderDetailsPage
+    ),
+  },
+  {
+    id: 'inventory-closing',
+    path: ROUTE_PATHS.INVENTORY.CLOSING,
+    permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/inventory/closing/pages/InventClosingPage'),
+      (module) => module.InventClosingPage
+    ),
+  },
+  {
+    id: 'inventory-charge-groups',
+    path: ROUTE_PATHS.INVENTORY.CHARGE_GROUPS,
+    permission: PERMISSIONS.MARKUP_TABLE_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/foundation/charges/pages/MarkupGroupPage'),
+      (module) => module.InventMarkupGroupPage
+    ),
+  },
+  {
     id: 'inventory-units-of-measure',
     path: ROUTE_PATHS.INVENTORY.UNITS_OF_MEASURE,
     permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
@@ -960,6 +1015,24 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     component: lazyPage(
       () => import('@modules/finance/foundation/charges/pages/MarkupTablePage'),
       (module) => module.MarkupTablePage
+    ),
+  },
+  {
+    id: 'customer-charges-groups',
+    path: ROUTE_PATHS.FOUNDATION.CUSTOMER_CHARGES_GROUPS,
+    permission: PERMISSIONS.MARKUP_TABLE_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/foundation/charges/pages/MarkupGroupPage'),
+      (module) => module.CustMarkupGroupPage
+    ),
+  },
+  {
+    id: 'vendor-charges-groups',
+    path: ROUTE_PATHS.FOUNDATION.VENDOR_CHARGES_GROUPS,
+    permission: PERMISSIONS.MARKUP_TABLE_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/foundation/charges/pages/MarkupGroupPage'),
+      (module) => module.VendMarkupGroupPage
     ),
   },
   {

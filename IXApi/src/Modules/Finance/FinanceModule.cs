@@ -217,6 +217,8 @@ namespace IAX.IXApi.Modules.Finance
             services.AddScoped<FluentValidation.IValidator<Foundation.Markup.MarkupTransDto>, Foundation.Markup.MarkupTransValidator>();
             services.AddScoped<Foundation.Markup.IMarkupTableService, Foundation.Markup.MarkupTableService>();
             services.AddScoped<FluentValidation.IValidator<Foundation.Markup.MarkupTableDto>, Foundation.Markup.MarkupTableDtoValidator>();
+            services.AddScoped<Foundation.Markup.IMarkupGroupService, Foundation.Markup.MarkupGroupService>();
+            services.AddScoped<FluentValidation.IValidator<Foundation.Markup.MarkupGroupDto>, Foundation.Markup.MarkupGroupDtoValidator>();
             services.AddScoped<Tax.ITaxTableService, Tax.TaxTableService>();
             services.AddScoped<Tax.ITaxGroupService, Tax.TaxGroupService>();
             services.AddScoped<Tax.ITaxItemGroupService, Tax.TaxItemGroupService>();

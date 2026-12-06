@@ -1,236 +1,229 @@
 import React, { useMemo, useState } from 'react';
-import {
-  Box,
-  Button,
-  FormControlLabel,
-  Pagination,
-  Stack,
-  Switch,
-  TextField,
-  Typography,
-} from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { SimpleListPage, type EnterpriseListConfig } from '@patterns/simple-list/SimpleListPage';
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
+import { useCompanyStore } from '@core/company/useCompanyStore';
+import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
+import { inventOnHandApi, type InventOnHandListRow } from '../api/inventOnHandApi';
 import {
-  inventOnHandApi,
-  type InventOnHandFilters,
-  type InventOnHandRecord,
-} from '../api/inventOnHandApi';
+  InventDimensionsDisplayDialog,
+  loadDimensionsDisplay,
+  type InventDimensionsDisplay,
+  type InventDisplayDimension,
+} from '../components/InventDimensionsDisplayDialog';
 
-const emptyFilters: InventOnHandFilters = {
-  itemId: '',
-  itemGroupId: '',
-  siteId: '',
-  warehouseId: '',
-  includeZero: false,
-};
-const pageSize = 50;
+const DIMENSIONS_STORAGE_KEY = 'inventory.on-hand.dimensions-display';
+/** D365 opens the On-hand list per item number only; dimensions are added from Dimensions. */
+const DEFAULT_DISPLAY: InventDimensionsDisplay = { dimensions: [], closedTransactions: false };
+const DIMENSION_COLUMNS: Array<[InventDisplayDimension, keyof InventOnHandListRow & string]> = [
+  ['site', 'site'],
+  ['warehouse', 'warehouse'],
+  ['location', 'location'],
+  ['batch', 'batchNumber'],
+  ['serial', 'serialNumber'],
+  ['status', 'inventoryStatus'],
+  ['licensePlate', 'licensePlate'],
+];
 
+/** D365 Inventory management > Inquiries and reports > On-hand list (InventOnhandItemListPage). */
 export function InventOnHandPage(): React.ReactElement {
   const { t, currentLanguage } = useAppTranslation();
-  const [draft, setDraft] = useState<InventOnHandFilters>(emptyFilters);
-  const [filters, setFilters] = useState<InventOnHandFilters>(emptyFilters);
-  const [page, setPage] = useState(1);
+  const navigate = useNavigate();
+  const company = useCompanyStore((state) => state.currentCompany);
+  const [display, setDisplay] = useState(() =>
+    loadDimensionsDisplay(DIMENSIONS_STORAGE_KEY, DEFAULT_DISPLAY)
+  );
+  const [dimensionsOpen, setDimensionsOpen] = useState(false);
   const query = useQuery({
-    queryKey: ['inventory', 'on-hand', filters, page],
-    queryFn: ({ signal }) => inventOnHandApi.page(filters, page, pageSize, signal),
+    queryKey: ['inventory', 'on-hand-list', company, display],
+    queryFn: ({ signal }) =>
+      inventOnHandApi.onHandList(
+        {
+          dimensions: display.dimensions,
+          closedTransactions: Boolean(display.closedTransactions),
+        },
+        signal
+      ),
   });
-  const columns = useMemo<ColumnDef<InventOnHandRecord>[]>(
-    () => [
+  const rows = useMemo(() => query.data ?? [], [query.data]);
+
+  const label = (key: string, fallback: string) => t(`inventOnHand.${key}`, fallback);
+  const columns = useMemo<ColumnDef<InventOnHandListRow>[]>(() => {
+    const quantity = (
+      field: keyof InventOnHandListRow & string,
+      text: string,
+      width = 105
+    ): ColumnDef<InventOnHandListRow> => ({
+      field,
+      headerName: text,
+      width,
+      type: 'number',
+      align: 'right',
+      // D365 leaves a zero quantity blank on the on-hand list.
+      renderCell: ({ row }) =>
+        Number(row[field])
+          ? Number(row[field]).toLocaleString(currentLanguage.code, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })
+          : '',
+    });
+    const dimensionLabels: Record<InventDisplayDimension, string> = {
+      site: t('inventTrans.fields.site', 'Site'),
+      warehouse: t('inventTrans.fields.warehouse', 'Warehouse'),
+      location: label('location', 'Location'),
+      batch: t('inventTrans.fields.batchNumber', 'Batch number'),
+      serial: t('inventTrans.fields.serialNumber', 'Serial number'),
+      status: label('inventoryStatus', 'Inventory status'),
+      licensePlate: label('licensePlate', 'License plate'),
+    };
+    return [
       {
         field: 'itemNumber',
         headerName: t('inventTrans.fields.itemNumber', 'Item number'),
-        width: 145,
+        width: 100,
         pinned: 'left',
+        getDetailHref: (row) => INVENTORY_ROUTE_PATHS.releasedProductDetails(row.itemNumber),
       },
       {
         field: 'productName',
         headerName: t('product.fields.productName', 'Product name'),
-        width: 210,
+        width: 138,
       },
+      { field: 'searchName', headerName: label('searchName', 'Search name'), width: 100 },
+      ...DIMENSION_COLUMNS.filter(([dimension]) => display.dimensions.includes(dimension)).map(
+        ([dimension, field]): ColumnDef<InventOnHandListRow> => ({
+          field,
+          headerName: dimensionLabels[dimension],
+          width: 100,
+          getDetailHref:
+            dimension === 'warehouse'
+              ? () => INVENTORY_ROUTE_PATHS.WAREHOUSES
+              : dimension === 'site'
+                ? () => INVENTORY_ROUTE_PATHS.SITES
+                : undefined,
+        })
+      ),
+      quantity('physicalInventory', label('physicalInventory', 'Physical inventory'), 63),
+      quantity('physicalReserved', label('physicalReserved', 'Physical reserved'), 63),
+      quantity('availablePhysical', label('availablePhysical', 'Available physical'), 63),
+      quantity('orderedInTotal', label('orderedInTotal', 'Ordered in total'), 86),
+      quantity('onOrder', label('onOrder', 'On order'), 37),
+      quantity('orderedReserved', label('orderedReserved', 'Ordered reserved'), 63),
+      quantity(
+        'availableForReservation',
+        label('availableForReservation', 'Available for reservation'),
+        72
+      ),
+      quantity('totalAvailable', label('totalAvailable', 'Total available'), 54),
+      { field: 'inventoryUnit', headerName: label('inventoryUnit', 'Inventory unit'), width: 63 },
       {
-        field: 'inventoryUnit',
-        headerName: t('inventOnHand.inventoryUnit', 'Inventory unit'),
-        width: 110,
+        field: 'productIdentification',
+        headerName: label('productIdentification', 'Product identification'),
+        width: 150,
       },
-      { field: 'site', headerName: t('inventTrans.fields.site', 'Site'), width: 95 },
-      {
-        field: 'warehouse',
-        headerName: t('inventTrans.fields.warehouse', 'Warehouse'),
-        width: 115,
-      },
-      {
-        field: 'inventoryStatusId',
-        headerName: t('inventOnHand.inventoryStatus', 'Inventory status'),
-        width: 140,
-      },
-      {
-        field: 'inventoryStatusBlocked',
-        headerName: t('inventOnHand.statusBlocked', 'Status blocked'),
-        width: 120,
-        type: 'boolean',
-      },
-      {
-        field: 'physicalInventory',
-        headerName: t('inventOnHand.physicalInventory', 'Physical inventory'),
-        width: 140,
-        type: 'number',
-        align: 'right',
-      },
-      {
-        field: 'physicalReserved',
-        headerName: t('inventOnHand.physicalReserved', 'Physical reserved'),
-        width: 140,
-        type: 'number',
-        align: 'right',
-      },
-      {
-        field: 'availablePhysical',
-        headerName: t('inventOnHand.availablePhysical', 'Available physical'),
-        width: 140,
-        type: 'number',
-        align: 'right',
-      },
-      {
-        field: 'orderedReceipts',
-        headerName: t('inventOnHand.orderedReceipts', 'Ordered receipts'),
-        width: 135,
-        type: 'number',
-        align: 'right',
-      },
-      {
-        field: 'orderedIssues',
-        headerName: t('inventOnHand.orderedIssues', 'Ordered issues'),
-        width: 125,
-        type: 'number',
-        align: 'right',
-      },
-      {
-        field: 'availableOrdered',
-        headerName: t('inventOnHand.availableOrdered', 'Total available'),
-        width: 125,
-        type: 'number',
-        align: 'right',
-      },
-      {
-        field: 'postedValue',
-        headerName: t('inventOnHand.postedValue', 'Posted value'),
-        width: 120,
-        type: 'number',
-        align: 'right',
-      },
-      {
-        field: 'physicalValue',
-        headerName: t('inventOnHand.physicalValue', 'Physical value'),
-        width: 120,
-        type: 'number',
-        align: 'right',
-      },
-    ],
-    [t]
-  );
-  const config: EnterpriseListConfig<InventOnHandRecord> = {
+    ];
+    // label only reads t.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentLanguage.code, display.dimensions, t]);
+
+  const filterFields: Array<{ field: keyof InventOnHandListRow & string; label: string }> = [
+    { field: 'itemNumber', label: t('inventTrans.fields.itemNumber', 'Item number') },
+    { field: 'site', label: t('inventTrans.fields.site', 'Site') },
+    { field: 'warehouse', label: t('inventTrans.fields.warehouse', 'Warehouse') },
+    { field: 'serialNumber', label: t('inventTrans.fields.serialNumber', 'Serial number') },
+    { field: 'batchNumber', label: t('inventTrans.fields.batchNumber', 'Batch number') },
+    { field: 'searchName', label: label('searchName', 'Search name') },
+  ];
+  const config: EnterpriseListConfig<InventOnHandListRow> = {
     readOnly: true,
-    showFilterOnLoad: false,
-    showSearchCommand: false,
-    recordTableName: 'InventSum',
-    getAuditRecordId: (row) => row.recId,
-    contextLabel: t('inventOnHand.title', 'On-hand inventory'),
+    showSearchCommand: true,
+    contextLabel: label('listTitle', 'On-hand'),
+    locale: currentLanguage.code,
     searchFields: [
       { field: 'itemNumber', label: t('inventTrans.fields.itemNumber', 'Item number') },
       { field: 'productName', label: t('product.fields.productName', 'Product name') },
-      { field: 'site', label: t('inventTrans.fields.site', 'Site') },
-      { field: 'warehouse', label: t('inventTrans.fields.warehouse', 'Warehouse') },
+      { field: 'searchName', label: label('searchName', 'Search name') },
     ],
-    locale: currentLanguage.code,
+    getCommands: (row) => [
+      {
+        id: 'transactions',
+        label: label('commands.transactions', 'Transactions'),
+        requiresSelection: true,
+        disabled: !row,
+        onClick: () =>
+          row &&
+          navigate(
+            `${INVENTORY_ROUTE_PATHS.TRANSACTIONS}?itemId=${encodeURIComponent(row.itemNumber)}`
+          ),
+      },
+      {
+        id: 'warehouseTransactions',
+        label: label('commands.warehouseTransactions', 'Warehouse transactions'),
+        disabled: true,
+      },
+      {
+        id: 'quantityAdjustment',
+        label: label('commands.quantityAdjustment', 'Quantity adjustment'),
+        disabled: true,
+      },
+      {
+        id: 'releasedProduct',
+        label: label('commands.releasedProductDetails', 'Released product details'),
+        requiresSelection: true,
+        disabled: !row,
+        onClick: () =>
+          row && navigate(INVENTORY_ROUTE_PATHS.releasedProductDetails(row.itemNumber)),
+      },
+      {
+        id: 'dimensions',
+        label: label('commands.dimensions', 'Dimensions'),
+        onClick: () => setDimensionsOpen(true),
+      },
+      {
+        id: 'countingHistory',
+        label: label('commands.countingHistory', 'Counting history'),
+        onClick: () => navigate(INVENTORY_ROUTE_PATHS.COUNTING_JOURNALS),
+      },
+      {
+        id: 'batchTracking',
+        label: label('commands.batchTracking', 'Batch tracking'),
+        disabled: true,
+      },
+    ],
+    advancedFilter: {
+      fields: filterFields,
+      defaultConditions: filterFields.map(({ field }) => ({ field, operator: 'startsWith' })),
+    },
+    advancedFilterOpenOnLoad: true,
   };
+
   return (
     <SimpleListPage
-      title={t('inventOnHand.title', 'On-hand inventory')}
+      title={label('listTitle', 'On-hand')}
       enterpriseConfig={config}
-      filterBar={
-        <Box
-          component="form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setFilters({
-              itemId: draft.itemId.trim(),
-              itemGroupId: draft.itemGroupId.trim(),
-              siteId: draft.siteId.trim(),
-              warehouseId: draft.warehouseId.trim(),
-              includeZero: draft.includeZero,
-            });
-            setPage(1);
-          }}
-          sx={{ mx: { xs: 1, sm: 2.5 }, mb: 1 }}
-        >
-          <Stack
-            direction="row"
-            spacing={1}
-            useFlexGap
-            sx={{ flexWrap: 'wrap', alignItems: 'center' }}
-          >
-            {(
-              [
-                ['itemId', t('inventTrans.fields.itemNumber', 'Item number')],
-                ['itemGroupId', t('inventOnHand.itemGroup', 'Item group')],
-                ['siteId', t('inventTrans.fields.site', 'Site')],
-                ['warehouseId', t('inventTrans.fields.warehouse', 'Warehouse')],
-              ] as const
-            ).map(([field, label]) => (
-              <TextField
-                key={field}
-                size="small"
-                label={label}
-                value={draft[field]}
-                onChange={(event) =>
-                  setDraft((current) => ({ ...current, [field]: event.target.value }))
-                }
-                sx={{ width: { xs: '100%', sm: 155 } }}
-              />
-            ))}
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={draft.includeZero}
-                  onChange={(event) =>
-                    setDraft((current) => ({ ...current, includeZero: event.target.checked }))
-                  }
-                />
-              }
-              label={t('inventOnHand.includeZero', 'Include zero balances')}
-            />
-            <Button type="submit" variant="contained">
-              {t('actions.search', 'Search')}
-            </Button>
-          </Stack>
-        </Box>
-      }
-      dataSource={{ type: 'controlled', rows: query.data?.rows ?? [] }}
+      dataSource={{ type: 'controlled', rows }}
       columns={columns}
       loading={query.isLoading}
       error={query.error instanceof Error ? query.error.message : null}
       onRetry={() => query.refetch()}
-      dataGridProps={{ storageKey: 'inventory.on-hand.standard-view' }}
-      belowGridContent={
-        <Stack
-          direction="row"
-          spacing={2}
-          sx={{ py: 1, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}
-        >
-          <Typography variant="body2">
-            {t('inventOnHand.matchingRows', 'Matching rows')}: {query.data?.totalCount ?? 0}
-          </Typography>
-          <Pagination
-            page={page}
-            count={Math.max(1, Math.ceil((query.data?.totalCount ?? 0) / pageSize))}
-            onChange={(_, nextPage) => setPage(nextPage)}
-            disabled={query.isFetching}
-            size="small"
-          />
-        </Stack>
+      dataGridProps={{
+        storageKey: `inventory.on-hand-list.${display.dimensions.join('-') || 'item'}`,
+      }}
+      dialogs={
+        <InventDimensionsDisplayDialog
+          open={dimensionsOpen}
+          value={display}
+          storageKey={DIMENSIONS_STORAGE_KEY}
+          showTransactions
+          onClose={() => setDimensionsOpen(false)}
+          onApply={(next) => {
+            setDisplay(next);
+            setDimensionsOpen(false);
+          }}
+        />
       }
     />
   );

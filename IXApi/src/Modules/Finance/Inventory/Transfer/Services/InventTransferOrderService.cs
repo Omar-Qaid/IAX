@@ -49,6 +49,19 @@ public sealed class InventTransferOrderService(
         return header == null ? (null, null) : (await MapAsync(area, header, ct), null);
     }
 
+    public async Task<IReadOnlyList<InventTransferOrderListDto>?> ListAsync(CancellationToken ct)
+    {
+        var area = company.GetDataAreaId();
+        if (string.IsNullOrWhiteSpace(area)) return null;
+        return await Db.Set<InventTransferTable>().AsNoTracking()
+            .Where(x => x.DataAreaId == area)
+            .OrderByDescending(x => x.TransferId)
+            .Select(x => new InventTransferOrderListDto(x.TransferId, x.TransferStatus, x.InventLocationIdFrom,
+                x.InventLocationIdTransit, x.InventLocationIdTo, x.ShipDate, x.ReceiveDate,
+                Db.Set<InventTransferLine>().Count(line => line.DataAreaId == area && line.TransferId == x.TransferId)))
+            .ToListAsync(ct);
+    }
+
     private async Task<InventTransferTable> CreateCoreAsync(string area, InventTransferCreateDto input, CancellationToken ct)
     {
         // A blank identifier is allocated from the transfer order number sequence, as D365 does.
@@ -69,6 +82,20 @@ public sealed class InventTransferOrderService(
         var from = (input.InventLocationIdFrom ?? string.Empty).Trim();
         var transit = (input.InventLocationIdTransit ?? string.Empty).Trim();
         var to = (input.InventLocationIdTo ?? string.Empty).Trim();
+        // D365: the site and the transit warehouse default from the From warehouse's setup.
+        if (site.Length == 0 || transit.Length == 0)
+        {
+            var source = await Db.Set<InventLocation>().AsNoTracking()
+                .Where(x => x.DataAreaId == area && x.InventLocationId == from)
+                .Select(x => new { x.InventSiteId, x.InventLocationIdTransit })
+                .SingleOrDefaultAsync(ct);
+            if (site.Length == 0) site = source?.InventSiteId ?? string.Empty;
+            if (transit.Length == 0) transit = source?.InventLocationIdTransit ?? string.Empty;
+        }
+        if (from.Length > 0 && from == to)
+            throw new InvalidOperationException("From and To warehouse must be different.");
+        if (transit.Length == 0)
+            throw new InvalidOperationException($"Warehouse '{from}' has no transit warehouse; set one on the warehouse.");
         if (new[] { from, transit, to }.Distinct(StringComparer.Ordinal).Count() != 3)
             throw new InvalidOperationException("Source, transit and destination must be distinct warehouses.");
         foreach (var (id, expected) in new[] { (from, InventLocationType.Standard), (transit, InventLocationType.Transit), (to, InventLocationType.Standard) })

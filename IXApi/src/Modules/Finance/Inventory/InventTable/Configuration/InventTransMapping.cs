@@ -17,6 +17,7 @@ public sealed class InventTransMapping : IRegister
             .Map(d => d.ReceiptStatus, s => StatusLabel(s.Transaction.StatusReceipt))
             .Map(d => d.IssueStatus, s => StatusLabel(s.Transaction.StatusIssue))
             .Map(d => d.Quantity, s => s.Transaction.Qty)
+            .Map(d => d.Unit, s => s.Unit)
             .Map(d => d.UnitPrice, s => s.UnitPrice)
             .Map(d => d.UnitCost, s => s.Transaction.Qty == 0 ? 0 : Math.Abs(s.CostAmount / s.Transaction.Qty))
             .Map(d => d.CostAmount, s => s.CostAmount)
@@ -50,16 +51,17 @@ public sealed class InventTransMapping : IRegister
         _ => status.ToString()
     };
 
+    // The D365 InventTransType labels shown in the Reference column of Inventory transactions.
     private static string ReferenceLabel(Common.InventRefType? reference) => reference switch
     {
         Common.InventRefType.SalesTable => "Sales order",
         Common.InventRefType.PurchaseOrder => "Purchase order",
         Common.InventRefType.TransferOrder => "Transfer order",
         Common.InventRefType.ProductionOrder => "Production order",
-        Common.InventRefType.InventoryJournal => "Inventory journal",
-        Common.InventRefType.InventoryAdjustment => "Inventory adjustment",
-        Common.InventRefType.PhysicalinventoryCount => "Physical inventory count",
-        Common.InventRefType.ReturnOrder => "Return order",
+        Common.InventRefType.InventoryJournal => "Transaction",
+        Common.InventRefType.InventoryAdjustment => "Profit/Loss",
+        Common.InventRefType.PhysicalinventoryCount => "Counting",
+        Common.InventRefType.ReturnOrder => "Sales order",
         _ => string.Empty
     };
 }

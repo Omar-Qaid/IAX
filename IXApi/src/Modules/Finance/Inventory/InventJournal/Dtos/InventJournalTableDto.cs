@@ -104,6 +104,8 @@ public sealed record InventCountingLinesResultDto(
 public sealed record InventJournalLookupDto(string Code, string Description)
 {
     public string? Unit { get; init; }
+    /// <summary>Journal names only: the journal type the name creates, so a page offers its own names.</summary>
+    public InventJournalType? JournalType { get; init; }
 }
 
 public sealed class InventJournalLookupsDto

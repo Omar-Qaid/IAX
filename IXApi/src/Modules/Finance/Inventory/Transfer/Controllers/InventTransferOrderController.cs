@@ -8,6 +8,13 @@ namespace IAX.IXApi.Modules.Finance.Inventory.Transfer
     [DomainPermission("Inventory", "Inquiry", "View")]
     public sealed class InventTransferOrderController(IInventTransferOrderService service) : ControllerBase
     {
+        [HttpGet]
+        public async Task<IActionResult> List(CancellationToken ct)
+        {
+            var orders = await service.ListAsync(ct);
+            return orders == null ? UnprocessableEntity(new { error = "A company must be selected." }) : Ok(orders);
+        }
+
         [HttpGet("{transferId}")]
         public async Task<IActionResult> Get(string transferId, CancellationToken ct)
         {

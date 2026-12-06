@@ -42,14 +42,17 @@ export interface InventJournal {
   lines: InventJournalLine[];
 }
 export interface InventJournalLookups {
-  journalNames: Array<{ code: string; description: string }>;
+  /** JournalType: the InventJournalType the name creates. */
+  journalNames: Array<{ code: string; description: string; journalType?: number | null }>;
   /** Unit: the item's inventory unit, the default unit of a new journal line. */
   items: Array<{ code: string; description: string; unit?: string | null }>;
   sites: Array<{ code: string; description: string }>;
   warehouses: Array<{ code: string; description: string }>;
   units: Array<{ code: string; description: string }>;
   /** Default journal name per journal type (Movement, Adjustment, Counting, Transfer), from the inventory parameters. */
-  defaultJournalNames?: Partial<Record<'Movement' | 'Adjustment' | 'Counting' | 'Transfer', string>>;
+  defaultJournalNames?: Partial<
+    Record<'Movement' | 'Adjustment' | 'Counting' | 'Transfer', string>
+  >;
 }
 export type InventJournalLineInput = Omit<
   InventJournalLine,
