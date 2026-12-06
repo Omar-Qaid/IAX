@@ -497,12 +497,9 @@
     "cashDiscounts": "Cash discounts",
     "paymentSchedules": "Payment schedules",
     "vendorParameters": "Accounts payable parameters",
-<<<<<<< HEAD
-    "mainAccountCategories": "Main account categories"
-=======
+    "mainAccountCategories": "Main account categories",
     "creditAndCollections": "Credit and collections",
     "creditManagement": "Credit management"
->>>>>>> d98acf63c2fe51daa2e47fc54ef88947549dff7b
   },
   "pages": {
     "login": {
@@ -5261,7 +5258,6 @@
     "email": "Email",
     "url": "Website"
   },
-<<<<<<< HEAD
   "mainAccountCategory": {
     "title": "Main account categories",
     "fields": {
@@ -5299,7 +5295,7 @@
     "lookup": {
       "none": "None"
     }
-=======
+  },
   "customerCredit": {
     "notAvailable": "Not available",
     "title": "Credit and collections",
@@ -5389,6 +5385,5 @@
       "reasonId": "Reason"
     },
     "openLines": "Lines"
->>>>>>> d98acf63c2fe51daa2e47fc54ef88947549dff7b
   }
 }

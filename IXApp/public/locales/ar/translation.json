@@ -497,12 +497,9 @@
     "cashDiscounts": "الخصومات النقدية",
     "paymentSchedules": "جداول الدفع",
     "vendorParameters": "معلمات الحسابات الدائنة",
-<<<<<<< HEAD
-    "mainAccountCategories": "فئات الحسابات الرئيسية"
-=======
+    "mainAccountCategories": "فئات الحسابات الرئيسية",
     "creditAndCollections": "الائتمان والتحصيل",
     "creditManagement": "إدارة الائتمان"
->>>>>>> d98acf63c2fe51daa2e47fc54ef88947549dff7b
   },
   "pages": {
     "login": {
@@ -5261,7 +5258,6 @@
     "email": "البريد الإلكتروني",
     "url": "الموقع الإلكتروني"
   },
-<<<<<<< HEAD
   "mainAccountCategory": {
     "title": "فئات الحسابات الرئيسية",
     "fields": {
@@ -5299,7 +5295,7 @@
     "lookup": {
       "none": "بدون"
     }
-=======
+  },
   "customerCredit": {
     "title": "الائتمان والتحصيل",
     "general": "عام",
@@ -5389,6 +5385,5 @@
       "reasonId": "السبب"
     },
     "openLines": "السطور"
->>>>>>> d98acf63c2fe51daa2e47fc54ef88947549dff7b
   }
 }

@@ -26,6 +26,12 @@ export interface SetupFieldConfig {
   min?: number;
   max?: number;
   width?: number;
+  /**
+   * D365 parameter FastTabs lay fields out in columns, each headed by an upper-case group caption.
+   * Fields sharing `column` stack in one column; `group` starts a caption above the field.
+   */
+  column?: string;
+  group?: string;
 }
 
 export interface SetupSectionConfig {

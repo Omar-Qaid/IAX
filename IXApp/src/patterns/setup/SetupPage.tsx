@@ -131,6 +131,16 @@ function SetupField({
   );
 }
 
+/** Fields grouped by their `column`, in the order the columns first appear. */
+function fieldColumns(fields: SetupFieldConfig[]): Array<[string, SetupFieldConfig[]]> {
+  const columns = new Map<string, SetupFieldConfig[]>();
+  fields.forEach((field) => {
+    const key = field.column ?? field.name;
+    columns.set(key, [...(columns.get(key) ?? []), field]);
+  });
+  return [...columns.entries()];
+}
+
 export function SetupPage({
   title,
   viewLabel,
@@ -354,6 +364,45 @@ export function SetupPage({
                   {section.note}
                 </Typography>
               )}
+              {section.fields.some((field) => field.column) ? (
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 3, rowGap: 1.5 }}>
+                  {fieldColumns(section.fields).map(([column, fields]) => (
+                    <Box
+                      key={column}
+                      sx={{ display: 'flex', flexDirection: 'column', gap: 1, width: 205 }}
+                    >
+                      {fields.map((field) => (
+                        <React.Fragment key={field.name}>
+                          {field.group && (
+                            <Typography
+                              component="h3"
+                              sx={{
+                                fontSize: enterpriseUiTokens.labelFontSize,
+                                fontWeight: 700,
+                                textTransform: 'uppercase',
+                                mt: field === fields[0] ? 0 : 0.75,
+                              }}
+                            >
+                              {field.group}
+                            </Typography>
+                          )}
+                          <SetupField
+                            field={
+                              onSave && !readOnly && !saving ? field : { ...field, disabled: true }
+                            }
+                            value={values[field.name]}
+                            yesLabel={yesLabel}
+                            noLabel={noLabel}
+                            onChange={(value) =>
+                              setValues((current) => ({ ...current, [field.name]: value }))
+                            }
+                          />
+                        </React.Fragment>
+                      ))}
+                    </Box>
+                  ))}
+                </Box>
+              ) : (
               <Box
                 sx={{
                   display: 'grid',
@@ -380,6 +429,7 @@ export function SetupPage({
                   />
                 ))}
               </Box>
+              )}
             </FastTab>
           ))}
         </Box>
