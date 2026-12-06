@@ -14,6 +14,7 @@ public class VendParametersDtoValidator : BaseValidator<VendParametersDto>
             .WithMessage("The invoice price match tolerance must be a percentage between 0 and 100.");
         RuleFor(x => x.MatchingPolicy).IsInEnum()
             .WithMessage("The matching policy must be None, TwoWay or ThreeWay.");
+        RuleFor(x => x.PostPackingSlip).IsInEnum();
         RuleFor(x => x.UseInvoiceMatching).IsInEnum();
         RuleFor(x => x.UseTotalPriceMatching).IsInEnum();
         RuleFor(x => x.MatchingPolicyAllowOverride).IsInEnum();

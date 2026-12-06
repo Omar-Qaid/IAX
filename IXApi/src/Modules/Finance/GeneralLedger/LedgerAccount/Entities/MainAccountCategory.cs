@@ -26,7 +26,7 @@ namespace IAX.IXApi.Modules.Finance.Entities
         public int AccountCategoryDisplayOrder { get; set; } // Precision layout weight sequence index for sorting reports
 
         // Enum Properties
-        public MainAccountType AccountType { get; set; } // 0: Asset, 1: Liability, 2: Equity, 3: Revenue, 4: Expense
+        public MainAccountType AccountType { get; set; } // 1: Asset, 2: Liability, 3: Equity, 4: Revenue, 5: Expense
 
 
         #region Lifecycle Controls

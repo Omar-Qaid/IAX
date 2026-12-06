@@ -10,6 +10,7 @@ export interface VendorParameters extends Record<string, unknown> {
 }
 export const vendorParameterFlags = [
   'mandatoryTaxGroup',
+  'postPackingSlip',
   'useInvoiceMatching',
   'useTotalPriceMatching',
   'matchingPolicyAllowOverride',
@@ -24,6 +25,20 @@ export const vendorParameterNumbers = [
 ] as const;
 export const vendorParameterTexts = ['postingProfile', 'advancePostingProfile'] as const;
 type Values = Record<string, string | number | boolean>;
+/**
+ * D365 General-tab settings this system has no engine for. They show the behaviour the system
+ * actually has and are never sent to the server.
+ */
+export const VENDOR_PARAMETER_READ_ONLY_VALUES: Values = {
+  markPoNotCalculated: false,
+  exchangeRateDate: 'postingDate',
+  oneTimeVendorAccount: '',
+  taxExemptNumberRequirement: 'none',
+  defaultVendTransFilter: 'all',
+  preventDuplicateFederalTaxIds: false,
+  requireSwiftIban: false,
+  preventCopyingRegistrationNumber: false,
+};
 export const vendorParameterValues = (record: VendorParameters): Values => ({
   ...Object.fromEntries(
     vendorParameterFlags.map((name) => [name, Number(record[name] ?? 0) === 1])

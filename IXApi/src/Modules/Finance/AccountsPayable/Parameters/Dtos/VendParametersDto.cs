@@ -11,6 +11,8 @@ namespace IAX.IXApi.Modules.Finance.AccountsPayable
         [StringLength(FieldLengths.PostingProfile)]
         public string PostingProfile { get; set; } = string.Empty;
         public string AdvancePostingProfile { get; set; } = string.Empty;
+        /// <summary>D365 "Post product receipt in ledger".</summary>
+        public NoYes PostPackingSlip { get; set; } = NoYes.Yes;
         public IAX.IXApi.Modules.Finance.Common.NoYes MandatoryTaxGroup { get; set; }
         public IAX.IXApi.Modules.Finance.Common.ReuseVoucher CheckInvoice { get; set; }
 

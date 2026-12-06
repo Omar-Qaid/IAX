@@ -375,6 +375,11 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             permission: PERMISSIONS.LEDGER_PARAMETERS_VIEW,
           },
           {
+            label: 'nav.mainAccountCategories',
+            path: ROUTE_PATHS.GENERAL_LEDGER.MAIN_ACCOUNT_CATEGORIES,
+            permission: PERMISSIONS.MAIN_ACCOUNT_VIEW,
+          },
+          {
             label: 'nav.financialReasons',
             path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_REASONS,
             permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,

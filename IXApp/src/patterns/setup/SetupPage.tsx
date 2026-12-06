@@ -15,7 +15,7 @@ import { SetupNavigation } from './SetupNavigation';
 import { useUnsavedChanges } from '@shared/hooks/useUnsavedChanges';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { deepEqual } from '@shared/utils/deepEqual';
-import type { SetupFieldConfig, SetupPageProps, SetupValue } from './types';
+import type { SetupFieldConfig, SetupPageProps, SetupSectionConfig, SetupValue } from './types';
 import { LookupNavigationLabel } from '@shared/components/lookups/LookupNavigationLabel';
 import { RecordPreview } from '@shared/components/record-preview';
 import { enterpriseUiTokens } from '@shared/constants/enterpriseUiTokens';
@@ -143,6 +143,7 @@ export function SetupPage({
   savedMessage,
   headerContent,
   readOnly = false,
+  emptyTabMessage,
   onSave,
 }: SetupPageProps): React.ReactElement {
   const navigate = useNavigate();
@@ -166,12 +167,24 @@ export function SetupPage({
     [sections, query]
   );
   const [activeId, setActiveId] = useState(navigationItems[0]?.id ?? sections[0]?.id ?? '');
+  /** D365 parameter forms: each navigation item is a tab holding several FastTabs. */
+  const tabbed = sections.some((section) => section.tab);
+  const sectionKey = (section: SetupSectionConfig) => (tabbed ? section.tab : section.id);
+  const shownSections =
+    tabbed && !query
+      ? visibleSections.filter((section) => section.tab === activeId)
+      : visibleSections;
+  const activeItem = navigationItems.find((item) => item.id === activeId);
   const dirty = useMemo(() => !deepEqual(values, savedValues), [savedValues, values]);
   const { t } = useAppTranslation();
   useUnsavedChanges(dirty, t('messages.unsavedChanges', 'You have unsaved changes.'));
 
   const selectSection = (id: string) => {
     setActiveId(id);
+    if (tabbed) {
+      setSearch('');
+      return;
+    }
     document
       .getElementById(`setup-section-${id}`)
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -296,7 +309,7 @@ export function SetupPage({
           items={
             query
               ? navigationItems.filter((item) =>
-                  visibleSections.some((section) => section.id === item.id)
+                  visibleSections.some((section) => sectionKey(section) === item.id)
                 )
               : navigationItems
           }
@@ -307,12 +320,22 @@ export function SetupPage({
           sx={{ width: 7, display: { xs: 'none', md: 'block' }, bgcolor: 'divider', flexShrink: 0 }}
         />
         <Box sx={{ minWidth: 0, flex: 1, overflowY: 'auto', px: 1.25, py: 0.25 }}>
-          {visibleSections.length === 0 && (
-            <Typography role="status" sx={{ p: 2 }}>
-              {t('common.noResults', 'No results found.')}
+          {tabbed && !query && activeItem?.description && (
+            <Typography
+              component="h2"
+              sx={{ fontSize: enterpriseUiTokens.fontSize + 2, fontWeight: 600, px: 0.5, py: 1.25 }}
+            >
+              {activeItem.description}
             </Typography>
           )}
-          {visibleSections.map((section) => (
+          {shownSections.length === 0 && (
+            <Typography role="status" sx={{ p: 2 }}>
+              {tabbed && !query && emptyTabMessage
+                ? emptyTabMessage
+                : t('common.noResults', 'No results found.')}
+            </Typography>
+          )}
+          {shownSections.map((section) => (
             <FastTab
               key={section.id}
               id={`setup-section-${section.id}`}
@@ -323,6 +346,14 @@ export function SetupPage({
               sx={{ scrollMarginTop: 8 }}
               detailsSx={{ px: 1, py: 1.25 }}
             >
+              {section.note && (
+                <Typography
+                  color="text.secondary"
+                  sx={{ fontSize: enterpriseUiTokens.fontSize, mb: 1 }}
+                >
+                  {section.note}
+                </Typography>
+              )}
               <Box
                 sx={{
                   display: 'grid',

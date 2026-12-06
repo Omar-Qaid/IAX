@@ -11,6 +11,7 @@ import {
   vendorParametersApi as api,
   vendorParameterValues,
   vendorParameterNumbers,
+  VENDOR_PARAMETER_READ_ONLY_VALUES,
   type VendorParameters,
 } from '../api/vendorParametersApi';
 
@@ -57,15 +58,80 @@ function ParametersForm({
     ...field(name, 'select'),
     options: options.map((key, value) => ({ value: String(value), label: label(key) })),
   });
+  /** A setting with no engine in this system: shown read-only with its effective value, never saved. */
+  const readOnlyField = (name: string, type: SetupFieldConfig['type'], options?: string[]) => ({
+    ...field(name, type),
+    ...(options
+      ? {
+          options: options.map((key) => ({
+            value: key,
+            label: key ? label(`options.${key}`) : '',
+          })),
+        }
+      : {}),
+    disabled: true,
+  });
+  const notAvailable = label('notAvailable');
+  // D365 Accounts payable parameters: each navigation item is a tab holding FastTabs.
+  const tabs = [
+    'general',
+    'invoice',
+    'invoiceValidation',
+    'ledgerAndSalesTax',
+    'creditRating',
+    'settlement',
+    'brokerAndRoyalty',
+    'electronicDocuments',
+    'numberSequences',
+    'vendorInvoiceAutomation',
+    'poInvoiceMatchingValidation',
+  ] as const;
   const sections: SetupSectionConfig[] = [
-    { id: 'general', title: t('common.general'), fields: [field('mandatoryTaxGroup', 'boolean')] },
     {
-      id: 'ledger',
-      title: label('ledger'),
-      fields: [field('postingProfile', 'text'), field('advancePostingProfile', 'text')],
+      id: 'general-general',
+      tab: 'general',
+      title: t('common.general'),
+      fields: [readOnlyField('markPoNotCalculated', 'boolean')],
     },
     {
-      id: 'invoice',
+      id: 'general-defaults',
+      tab: 'general',
+      title: label('defaultValues'),
+      fields: [readOnlyField('exchangeRateDate', 'select', ['postingDate', 'documentDate'])],
+    },
+    {
+      id: 'general-vendor',
+      tab: 'general',
+      title: label('vendor'),
+      fields: [
+        readOnlyField('oneTimeVendorAccount', 'select', ['']),
+        readOnlyField('taxExemptNumberRequirement', 'select', ['none']),
+        field('mandatoryTaxGroup', 'boolean'),
+        readOnlyField('defaultVendTransFilter', 'select', ['all']),
+        readOnlyField('preventDuplicateFederalTaxIds', 'boolean'),
+        readOnlyField('requireSwiftIban', 'boolean'),
+        readOnlyField('preventCopyingRegistrationNumber', 'boolean'),
+      ],
+    },
+    {
+      id: 'general-product-receipt',
+      tab: 'general',
+      title: label('productReceipt'),
+      fields: [field('postPackingSlip', 'boolean')],
+    },
+    ...(['vendorApproval', 'vendorBankAccountApproval', 'purchaseOrderWorkflow'] as const).map(
+      (name): SetupSectionConfig => ({
+        id: `general-${name}`,
+        tab: 'general',
+        title: label(name),
+        fields: [],
+        note: notAvailable,
+        defaultExpanded: false,
+      })
+    ),
+    {
+      id: 'invoice-invoice',
+      tab: 'invoice',
       title: label('invoice'),
       fields: [
         select('checkInvoice', [
@@ -77,7 +143,8 @@ function ParametersForm({
       ],
     },
     {
-      id: 'matching',
+      id: 'invoice-validation',
+      tab: 'invoiceValidation',
       title: label('matching'),
       fields: [
         field('useInvoiceMatching', 'boolean'),
@@ -90,7 +157,18 @@ function ParametersForm({
         field('extendedPriceToleranceAmount', 'number'),
       ],
     },
+    {
+      id: 'ledger-posting',
+      tab: 'ledgerAndSalesTax',
+      title: label('posting'),
+      fields: [field('postingProfile', 'text'), field('advancePostingProfile', 'text')],
+    },
   ];
+  const navigationItems = tabs.map((id) => ({
+    id,
+    label: label(`tabs.${id}`),
+    description: label(`tabDescriptions.${id}`),
+  }));
   return (
     <SetupPage
       title={label('title')}
@@ -100,10 +178,11 @@ function ParametersForm({
       yesLabel={t('common.yes')}
       noLabel={t('common.no')}
       savedMessage={t('customerParameters.saved')}
-      initialValues={vendorParameterValues(record)}
+      initialValues={{ ...VENDOR_PARAMETER_READ_ONLY_VALUES, ...vendorParameterValues(record) }}
       sections={sections}
       readOnly={!canEdit}
-      navigationItems={sections.map((section) => ({ id: section.id, label: section.title }))}
+      navigationItems={navigationItems}
+      emptyTabMessage={notAvailable}
       onSave={async (values) => {
         if (!canEdit) throw new Error(t('customerParameterSettings.readOnly'));
         if (vendorParameterNumbers.some((name) => !Number.isFinite(Number(values[name]))))

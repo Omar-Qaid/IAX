@@ -391,6 +391,16 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'main-account-categories',
+    path: ROUTE_PATHS.GENERAL_LEDGER.MAIN_ACCOUNT_CATEGORIES,
+    permission: PERMISSIONS.MAIN_ACCOUNT_VIEW,
+    component: lazyPage(
+      () =>
+        import('@modules/finance/general-ledger/main-account-category/pages/MainAccountCategoryPage'),
+      (module) => module.MainAccountCategoryPage
+    ),
+  },
+  {
     id: 'financial-reasons',
     path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_REASONS,
     permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,

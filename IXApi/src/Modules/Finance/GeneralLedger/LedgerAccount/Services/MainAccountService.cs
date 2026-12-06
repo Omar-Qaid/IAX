@@ -15,6 +15,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.LedgerAccount
             if (string.IsNullOrWhiteSpace(area)) throw new InvalidOperationException("A company must be selected.");
             entity.DataAreaId = area;
             await ValidateAsync(entity, ct);
+            await MainAccountCategoryService.EnsureAssignableAsync(_unitOfWork.Context, entity.AccountCategoryRef, 0, ct);
             if (await _unitOfWork.Context.Set<MainAccount>().IgnoreQueryFilters().AsNoTracking()
                 .AnyAsync(x => x.DataAreaId == area && x.LedgerChartOfAccounts == entity.LedgerChartOfAccounts
                     && x.MainAccountId == entity.MainAccountId && !x.IsDeleted, ct))
@@ -28,6 +29,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.LedgerAccount
                 ?? throw new InvalidOperationException("Main account was not found.");
             entity.DataAreaId = current.DataAreaId;
             await ValidateAsync(entity, ct);
+            await MainAccountCategoryService.EnsureAssignableAsync(_unitOfWork.Context, entity.AccountCategoryRef, current.AccountCategoryRef, ct);
             if (await _unitOfWork.Context.Set<MainAccount>().IgnoreQueryFilters().AsNoTracking()
                 .AnyAsync(x => x.DataAreaId == current.DataAreaId && x.LedgerChartOfAccounts == entity.LedgerChartOfAccounts
                     && x.MainAccountId == entity.MainAccountId && x.RecId != entity.RecId && !x.IsDeleted, ct))

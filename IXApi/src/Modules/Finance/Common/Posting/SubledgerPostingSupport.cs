@@ -197,6 +197,9 @@ internal sealed class SubledgerPostingSupport(DbContext db)
     /// </summary>
     public async Task<bool> PostsPhysicalAsync(string area, string itemId, PhysicalPostingSide side, CancellationToken ct)
     {
+        // D365 Accounts payable parameters > Post product receipt in ledger switches receipt accruals off
+        // for the whole company; the item model group can only narrow it further.
+        if (side == PhysicalPostingSide.Purchase && !await PostsProductReceiptInLedgerAsync(area, ct)) return false;
         var model = await ResolveItemModelPolicyAsync(area, itemId, ct);
         var opted = side == PhysicalPostingSide.Purchase ? model?.PostPhysicalPurchase : model?.PostPhysicalRevenue;
         if (opted != NoYes.Yes) return false;
@@ -204,6 +207,16 @@ internal sealed class SubledgerPostingSupport(DbContext db)
             throw new SubledgerPostingException($"{side} physical posting requires physical inventory ledger posting on the item model group.");
         return true;
     }
+
+    /// <summary>
+    /// VendParameters.PostPackingSlip for the company. A company without a parameter record keeps the
+    /// default (Yes), which is the behaviour from before the switch existed.
+    /// </summary>
+    public async Task<bool> PostsProductReceiptInLedgerAsync(string area, CancellationToken ct) =>
+        await db.Set<VendParameters>().AsNoTracking()
+            .Where(x => x.DataAreaId == area && x.Key == 0)
+            .Select(x => (NoYes?)x.PostPackingSlip)
+            .FirstOrDefaultAsync(ct) != NoYes.No;
 
     /// <summary>
     /// The bank account a Bank-type method of payment points at. D365 stores a method's payment

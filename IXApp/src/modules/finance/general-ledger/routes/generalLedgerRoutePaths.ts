@@ -2,6 +2,8 @@
 export const GENERAL_LEDGER_ROUTE_PATHS = {
   VENDOR_PARAMETERS: '/accounts-payable/vendor-parameters',
   MAIN_ACCOUNTS: '/general-ledger/main-accounts',
+  /** D365 Main account categories (MainAccountCategory). */
+  MAIN_ACCOUNT_CATEGORIES: '/general-ledger/main-account-categories',
   VOUCHER_TRANSACTIONS: '/general-ledger/LedgerTransVoucher',
   /** D365 LedgerTransAccount: posted transactions of one main account. */
   LEDGER_TRANS_ACCOUNT: '/general-ledger/LedgerTransAccount',

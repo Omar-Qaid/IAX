@@ -35,6 +35,13 @@ namespace IAX.IXApi.Modules.Finance.AccountsPayable
         [StringLength(FieldLengths.PostingProfile)]
         public string AdvancePostingProfile { get; set; } = string.Empty;
 
+        /// <summary>
+        /// D365 PostPackingSlip ("Post product receipt in ledger"): when No, a product receipt updates
+        /// inventory physically but posts no receipt accrual to the ledger, whatever the item model group
+        /// says. Yes keeps the behaviour from before this field existed, where the model group alone decided.
+        /// </summary>
+        public NoYes PostPackingSlip { get; set; } = NoYes.Yes;
+
         /// <summary>D365 MandatoryTaxGroup: a vendor invoice line must carry a sales tax group.</summary>
         public NoYes MandatoryTaxGroup { get; set; }
 

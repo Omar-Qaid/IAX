@@ -6,6 +6,8 @@ export type SetupValues = Record<string, SetupValue>;
 export interface SetupNavigationItem {
   id: string;
   label: string;
+  /** Heading shown above a tab's FastTabs, as D365 parameter forms do. */
+  description?: string;
 }
 
 export interface SetupFieldOption {
@@ -31,6 +33,13 @@ export interface SetupSectionConfig {
   title: string;
   fields: SetupFieldConfig[];
   defaultExpanded?: boolean;
+  /**
+   * Navigation item (tab) that holds this FastTab. When any section names a tab, the navigation
+   * switches tabs and shows only that tab's FastTabs; otherwise it scrolls to one section each.
+   */
+  tab?: string;
+  /** Short text shown inside the FastTab, e.g. why its settings are read-only. */
+  note?: string;
 }
 
 export interface SetupPageProps {
@@ -46,5 +55,7 @@ export interface SetupPageProps {
   savedMessage?: string;
   headerContent?: ReactNode;
   readOnly?: boolean;
+  /** Shown for a tab that has no FastTabs yet. */
+  emptyTabMessage?: string;
   onSave?: (values: SetupValues) => void | Promise<void>;
 }

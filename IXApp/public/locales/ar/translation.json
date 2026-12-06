@@ -494,7 +494,8 @@
     "vendorPaymentMethods": "طرق الدفع للموردين",
     "cashDiscounts": "الخصومات النقدية",
     "paymentSchedules": "جداول الدفع",
-    "vendorParameters": "معلمات الحسابات الدائنة"
+    "vendorParameters": "معلمات الحسابات الدائنة",
+    "mainAccountCategories": "فئات الحسابات الرئيسية"
   },
   "pages": {
     "login": {
@@ -5138,7 +5139,7 @@
     "ledger": "دفتر الأستاذ وضريبة المبيعات",
     "invoice": "الفاتورة",
     "matching": "التحقق من الفاتورة",
-    "mandatoryTaxGroup": "مجموعة ضريبة المبيعات إلزامية",
+    "mandatoryTaxGroup": "مجموعة الضريبة إلزامية",
     "postingProfile": "ملف تعريف الترحيل",
     "advancePostingProfile": "ملف ترحيل الدفعات المقدمة",
     "checkInvoice": "التحقق من رقم الفاتورة المستخدم",
@@ -5156,7 +5157,56 @@
     "totalPriceTolerancePercentage": "نسبة السماح لإجماليات الفاتورة",
     "useExtendedPriceMatching": "مطابقة صافي سعر الوحدة",
     "extendedPriceTolerancePercentage": "نسبة السماح لصافي سعر الوحدة",
-    "extendedPriceToleranceAmount": "مبلغ السماح لصافي سعر الوحدة"
+    "extendedPriceToleranceAmount": "مبلغ السماح لصافي سعر الوحدة",
+    "defaultValues": "القيم الافتراضية",
+    "vendor": "المورد",
+    "productReceipt": "إيصال استلام المنتجات",
+    "posting": "الترحيل",
+    "vendorApproval": "اعتماد المورد",
+    "vendorBankAccountApproval": "اعتماد الحساب البنكي للمورد",
+    "purchaseOrderWorkflow": "سير عمل أمر الشراء",
+    "notAvailable": "هذه الإعدادات غير متاحة في هذا الإصدار. تُعرض للقراءة فقط.",
+    "markPoNotCalculated": "تمييز أمر الشراء كغير محتسب للتقرير",
+    "exchangeRateDate": "تاريخ سعر الصرف",
+    "oneTimeVendorAccount": "حساب المورد لمرة واحدة",
+    "taxExemptNumberRequirement": "متطلب رقم الإعفاء الضريبي",
+    "defaultVendTransFilter": "عامل التصفية الافتراضي لحركات المورد",
+    "preventDuplicateFederalTaxIds": "منع تكرار المعرّفات الضريبية الفيدرالية",
+    "requireSwiftIban": "طلب SWIFT و IBAN للموردين من خارج الولايات المتحدة",
+    "preventCopyingRegistrationNumber": "منع نسخ رقم التسجيل ورقم الإعفاء الضريبي",
+    "postPackingSlip": "ترحيل إيصال استلام المنتجات في دفتر الأستاذ",
+    "options": {
+      "postingDate": "تاريخ الترحيل",
+      "documentDate": "تاريخ المستند",
+      "none": "لا شيء",
+      "all": "الكل"
+    },
+    "tabs": {
+      "general": "عام",
+      "invoice": "الفاتورة",
+      "invoiceValidation": "التحقق من الفاتورة",
+      "ledgerAndSalesTax": "دفتر الأستاذ وضريبة المبيعات",
+      "creditRating": "التصنيف الائتماني",
+      "settlement": "التسوية",
+      "brokerAndRoyalty": "الوسيط والإتاوة",
+      "electronicDocuments": "المستندات الإلكترونية",
+      "numberSequences": "تسلسلات الأرقام",
+      "vendorInvoiceAutomation": "أتمتة فواتير الموردين",
+      "poInvoiceMatchingValidation": "التحقق من مطابقة أمر الشراء والفاتورة"
+    },
+    "tabDescriptions": {
+      "general": "إعداد متطلبات اعتماد أوامر الشراء ومعلومات الموردين",
+      "invoice": "إعداد ترقيم فواتير الموردين والتحقق منها",
+      "invoiceValidation": "إعداد مطابقة فواتير الموردين مع أوامر الشراء وإيصالات الاستلام",
+      "ledgerAndSalesTax": "إعداد ملفات الترحيل الافتراضية لحركات الموردين",
+      "creditRating": "إعداد التحقق من التصنيف الائتماني للموردين",
+      "settlement": "إعداد طريقة تسوية حركات الموردين",
+      "brokerAndRoyalty": "إعداد مطالبات الوسيط والإتاوة",
+      "electronicDocuments": "إعداد المستندات الإلكترونية للموردين",
+      "numberSequences": "إعداد تسلسلات الأرقام لمستندات الحسابات الدائنة",
+      "vendorInvoiceAutomation": "إعداد المعالجة التلقائية لفواتير الموردين",
+      "poInvoiceMatchingValidation": "إعداد التحقق من المطابقة بين أوامر الشراء والفواتير"
+    }
   },
   "customerBankAccounts": {
     "title": "الحسابات البنكية للعميل",
@@ -5188,5 +5238,43 @@
     "teleFax": "الفاكس",
     "email": "البريد الإلكتروني",
     "url": "الموقع الإلكتروني"
+  },
+  "mainAccountCategory": {
+    "title": "فئات الحسابات الرئيسية",
+    "fields": {
+      "accountCategory": "فئة الحساب الرئيسي",
+      "referenceId": "معرّف المرجع",
+      "description": "الوصف",
+      "accountType": "نوع الحساب الرئيسي",
+      "closed": "مغلقة"
+    },
+    "commands": {
+      "linkMainAccounts": "ربط الحسابات الرئيسية"
+    },
+    "validation": {
+      "categoryRequired": "فئة الحساب الرئيسي مطلوبة.",
+      "categoryTooLong": "20 حرفًا كحد أقصى.",
+      "descriptionRequired": "الوصف مطلوب.",
+      "descriptionTooLong": "60 حرفًا كحد أقصى."
+    },
+    "closeWarning": {
+      "title": "إغلاق فئة الحساب الرئيسي",
+      "message": "هذه الفئة مرتبطة بالحسابات الرئيسية {{accounts}}. بعد إغلاقها لا يمكن ربطها بحسابات رئيسية. هل تريد المتابعة؟",
+      "continue": "متابعة"
+    },
+    "link": {
+      "title": "ربط الحسابات الرئيسية - فئة الحساب: {{category}}",
+      "linked": "مرتبط",
+      "mainAccount": "الحساب الرئيسي",
+      "name": "الاسم",
+      "currentCategory": "الفئة الحالية",
+      "closed": "هذه الفئة مغلقة. لا يمكن ربط حسابات رئيسية بها.",
+      "confirmMove": "الحسابات الرئيسية {{accounts}} مرتبطة بفئة أخرى. هل تريد ربطها بالفئة {{category}}؟",
+      "loadFailed": "تعذر تحميل الحسابات الرئيسية.",
+      "saveFailed": "تعذر ربط الحسابات الرئيسية."
+    },
+    "lookup": {
+      "none": "بدون"
+    }
   }
 }

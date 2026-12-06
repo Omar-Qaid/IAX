@@ -494,7 +494,8 @@
     "vendorPaymentMethods": "Vendor methods of payment",
     "cashDiscounts": "Cash discounts",
     "paymentSchedules": "Payment schedules",
-    "vendorParameters": "Accounts payable parameters"
+    "vendorParameters": "Accounts payable parameters",
+    "mainAccountCategories": "Main account categories"
   },
   "pages": {
     "login": {
@@ -5138,7 +5139,7 @@
     "ledger": "Ledger and sales tax",
     "invoice": "Invoice",
     "matching": "Invoice validation",
-    "mandatoryTaxGroup": "Sales tax group is mandatory",
+    "mandatoryTaxGroup": "Mandatory tax group",
     "postingProfile": "Posting profile",
     "advancePostingProfile": "Prepayment posting profile",
     "checkInvoice": "Check the invoice number used",
@@ -5156,7 +5157,56 @@
     "totalPriceTolerancePercentage": "Invoice totals tolerance percentage",
     "useExtendedPriceMatching": "Match net unit price",
     "extendedPriceTolerancePercentage": "Net unit price tolerance percentage",
-    "extendedPriceToleranceAmount": "Net unit price tolerance amount"
+    "extendedPriceToleranceAmount": "Net unit price tolerance amount",
+    "defaultValues": "Default values",
+    "vendor": "Vendor",
+    "productReceipt": "Product receipt",
+    "posting": "Posting",
+    "vendorApproval": "Vendor approval",
+    "vendorBankAccountApproval": "Vendor bank account approval",
+    "purchaseOrderWorkflow": "Purchase order workflow",
+    "notAvailable": "These settings are not available in this version. They are shown read-only.",
+    "markPoNotCalculated": "Mark PO as not calculated for report",
+    "exchangeRateDate": "Exchange rate date",
+    "oneTimeVendorAccount": "One-time vendor account",
+    "taxExemptNumberRequirement": "Tax exempt number requirement",
+    "defaultVendTransFilter": "Default filter for vendor transactions",
+    "preventDuplicateFederalTaxIds": "Prevent duplicating Federal tax IDs",
+    "requireSwiftIban": "Require SWIFT and IBAN for non-US vendors",
+    "preventCopyingRegistrationNumber": "Prevent copying registration number and tax exempt number",
+    "postPackingSlip": "Post product receipt in ledger",
+    "options": {
+      "postingDate": "Posting date",
+      "documentDate": "Document date",
+      "none": "None",
+      "all": "All"
+    },
+    "tabs": {
+      "general": "General",
+      "invoice": "Invoice",
+      "invoiceValidation": "Invoice validation",
+      "ledgerAndSalesTax": "Ledger and sales tax",
+      "creditRating": "Credit rating",
+      "settlement": "Settlement",
+      "brokerAndRoyalty": "Broker and royalty",
+      "electronicDocuments": "Electronic documents",
+      "numberSequences": "Number sequences",
+      "vendorInvoiceAutomation": "Vendor invoice automation",
+      "poInvoiceMatchingValidation": "PO/Invoice matching validation"
+    },
+    "tabDescriptions": {
+      "general": "Set up requirements for purchase order approval and vendor information",
+      "invoice": "Set up how vendor invoices are numbered and checked",
+      "invoiceValidation": "Set up how vendor invoices are matched to purchase orders and product receipts",
+      "ledgerAndSalesTax": "Set up the default posting profiles for vendor transactions",
+      "creditRating": "Set up credit rating checks for vendors",
+      "settlement": "Set up how vendor transactions are settled",
+      "brokerAndRoyalty": "Set up broker and royalty claims",
+      "electronicDocuments": "Set up electronic documents for vendors",
+      "numberSequences": "Set up number sequences for accounts payable documents",
+      "vendorInvoiceAutomation": "Set up automatic processing of vendor invoices",
+      "poInvoiceMatchingValidation": "Set up matching validation between purchase orders and invoices"
+    }
   },
   "customerBankAccounts": {
     "title": "Customer bank accounts",
@@ -5188,5 +5238,43 @@
     "teleFax": "Fax",
     "email": "Email",
     "url": "Website"
+  },
+  "mainAccountCategory": {
+    "title": "Main account categories",
+    "fields": {
+      "accountCategory": "Main account category",
+      "referenceId": "Reference ID",
+      "description": "Description",
+      "accountType": "Main account type",
+      "closed": "Closed"
+    },
+    "commands": {
+      "linkMainAccounts": "Link main accounts"
+    },
+    "validation": {
+      "categoryRequired": "Main account category is required.",
+      "categoryTooLong": "At most 20 characters.",
+      "descriptionRequired": "Description is required.",
+      "descriptionTooLong": "At most 60 characters."
+    },
+    "closeWarning": {
+      "title": "Close main account category",
+      "message": "This category is linked to main accounts {{accounts}}. After it is closed, it cannot be linked to main accounts. Do you want to continue?",
+      "continue": "Continue"
+    },
+    "link": {
+      "title": "Link main accounts - account category: {{category}}",
+      "linked": "Linked",
+      "mainAccount": "Main account",
+      "name": "Name",
+      "currentCategory": "Current category",
+      "closed": "This category is closed. Main accounts cannot be linked to it.",
+      "confirmMove": "Main accounts {{accounts}} are linked to another category. Do you want to link them to {{category}}?",
+      "loadFailed": "Unable to load the main accounts.",
+      "saveFailed": "The main accounts could not be linked."
+    },
+    "lookup": {
+      "none": "None"
+    }
   }
 }

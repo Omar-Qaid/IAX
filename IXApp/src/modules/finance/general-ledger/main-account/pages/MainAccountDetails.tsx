@@ -9,6 +9,7 @@ import type { ListDetailsTreePageConfig } from '@patterns/list-details-tree';
 import type { DetailValue, DetailValues } from '@patterns/list-details/types';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../routes/generalLedgerRoutePaths';
 import { mainAccountApi, type MainAccountRecord } from '../api/mainAccountApi';
+import { mainAccountCategoryApi } from '../../main-account-category/api/mainAccountCategoryApi';
 
 const text = (value: DetailValue | undefined) => String(value ?? '');
 const int = (value: DetailValue | undefined) => Number(value) || 0;
@@ -40,6 +41,20 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
     (charts.data ?? []).find((row) => row.recId === selected?.ledgerChartOfAccounts) ??
     (charts.data ?? [])[0];
   const title = chart ? `${label('title')}: ${chart.name}` : label('title');
+  // D365 looks the category up in MainAccountCategory; a closed category cannot be newly chosen.
+  const categories = useQuery({
+    queryKey: ['main-account-categories', company],
+    queryFn: ({ signal }) => mainAccountCategoryApi.list(signal),
+  });
+  const categoryOptions = [
+    { value: '0', label: t('mainAccountCategory.lookup.none', 'None') },
+    ...(categories.data ?? [])
+      .filter((row) => !row.closed || row.accountCategoryRef === selected?.accountCategoryRef)
+      .map((row) => ({
+        value: String(row.accountCategoryRef),
+        label: `${row.accountCategory} - ${row.description}`,
+      })),
+  ];
 
   const options = (prefix: string, count: number, from = 0) =>
     Array.from({ length: count }, (_, index) => ({
@@ -213,7 +228,12 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
                 label: label('fields.reportingType'),
                 type: 'number',
               },
-              { name: 'accountCategoryRef', label: label('fields.mainAccountCategory'), type: 'number' },
+              {
+                name: 'accountCategoryRef',
+                label: label('fields.mainAccountCategory'),
+                type: 'select',
+                options: categoryOptions,
+              },
             ],
           },
           {

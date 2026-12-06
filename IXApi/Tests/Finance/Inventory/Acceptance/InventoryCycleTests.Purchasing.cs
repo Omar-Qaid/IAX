@@ -1069,6 +1069,38 @@ public sealed partial class InventoryCycleTests
         Assert.Equal(accrual.InventQuantity, accrual.ReversedInventQuantity);
     }
 
+    /// <summary>
+    /// D365 Accounts payable parameters > Post product receipt in ledger = No: the receipt still updates
+    /// inventory physically but posts no accrual, even when the item model group opts in, and the invoice
+    /// then has no accrual to reverse.
+    /// </summary>
+    [Fact]
+    public async Task Product_receipt_posts_no_accrual_when_the_company_switch_is_off()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var db = fixture.Db;
+        SeedLedgerAndPosting(db);
+        SeedPurchaseMasterData(db);
+        var policy = db.Set<InventModelGroup>().Local.Single();
+        policy.PostPhysicalPurchase = NoYes.Yes;
+        policy.PostOnHandPhysical = NoYes.Yes;
+        db.Set<InventPosting>().AddRange(
+            new InventPosting { RecId = 4, DataAreaId = "dat", InventAccountType = InventAccountType.PurchPackingSlip, ItemCode = TableGroupAll.All, CustVendCode = TableGroupAll.All, LedgerDimension = 1 },
+            new InventPosting { RecId = 5, DataAreaId = "dat", InventAccountType = InventAccountType.PurchPackingSlipOffsetAccount, ItemCode = TableGroupAll.All, CustVendCode = TableGroupAll.All, LedgerDimension = 3 });
+        db.Add(new VendParameters { RecId = 1, DataAreaId = "dat", Key = 0, PostPackingSlip = NoYes.No });
+        await db.SaveChangesAsync();
+        var (orders, _, receipts, invoices) = PurchaseServices(db);
+        Assert.Equal(200, (await orders.CreateAsync(new PurchOrderCreateDto("V-0001", null, "SAR", new DateTime(2026, 10, 1), "S01", "WH-01", null), default)).StatusCode);
+        var order = await db.Set<PurchTable>().SingleAsync();
+        Assert.Equal(200, (await orders.AddLineAsync(order.RecId, new PurchLineInputDto("ITEM-001", 10, "PCS", 50, 1, null, null, null, null), default)).StatusCode);
+        var line = await db.Set<PurchLine>().SingleAsync();
+        Assert.Equal(200, (await receipts.PostAsync(order.RecId, new ProductReceiptPostDto("NOACCRUAL-1", new DateTime(2026, 10, 2), [new(line.RecId, 10)]), default)).StatusCode);
+        Assert.Empty(await db.Set<PurchReceiptAccrual>().ToListAsync());
+        Assert.Empty(await db.Set<GeneralJournalAccountEntry>().ToListAsync());
+        Assert.Equal(200, (await invoices.PostAsync(order.RecId, new VendorInvoicePostDto("NOACCRUAL-I1", new DateTime(2026, 10, 3), [new(line.RecId, 10)]), default)).StatusCode);
+        Assert.Equal(0m, (await db.Set<GeneralJournalAccountEntry>().ToListAsync()).Sum(x => x.AccountingCurrencyAmount));
+    }
+
     [Fact]
     public async Task Correcting_a_receipt_preserves_history_and_reverses_only_the_removed_accrual()
     {
