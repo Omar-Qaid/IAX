@@ -2151,7 +2151,9 @@ namespace IAX.IXApi.Modules.Finance.Common
     public enum DimensionHierarchyStructureType
     {
         AccountStructure = 0,
-        AdvancedRuleStructure = 1
+        AdvancedRuleStructure = 1,
+        /// <summary>A financial dimension set (D365 DimensionHierarchyType::Focus): the dimensions balances are summarized by.</summary>
+        Focus = 2
     }
 
     public enum DimensionHierarchyFocusState

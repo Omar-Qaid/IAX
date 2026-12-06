@@ -31,6 +31,9 @@ namespace IAX.IXApi.Modules.Finance
 
             // GeneralLedger - Ledger
             services.AddScoped<GeneralLedger.Ledger.ILedgerService, GeneralLedger.Ledger.LedgerService>();
+            services.AddScoped<GeneralLedger.Ledger.ILedgerSetupService, GeneralLedger.Ledger.LedgerSetupService>();
+            services.AddScoped<Foundation.Dimensions.DefaultDimension.IFinancialDimensionService, Foundation.Dimensions.DefaultDimension.FinancialDimensionService>();
+            services.AddScoped<Foundation.Dimensions.LedgerDimension.IFinancialDimensionSetService, Foundation.Dimensions.LedgerDimension.FinancialDimensionSetService>();
             services.AddScoped<FluentValidation.IValidator<GeneralLedger.LedgerDto>, GeneralLedger.Ledger.Validation.LedgerDtoValidator>();
 
             // GeneralLedger - LedgerJournalTable

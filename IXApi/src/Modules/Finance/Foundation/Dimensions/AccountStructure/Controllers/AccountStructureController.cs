@@ -41,5 +41,14 @@ namespace IAX.IXApi.Modules.Finance.Foundation.Dimensions.AccountStructure.Contr
             if (result != null) return Ok(result);
             return error == null ? NotFound() : UnprocessableEntity(new { error });
         }
+
+        [HttpPost("{name}/remove-from-ledger")]
+        [DomainPermission("GeneralLedger", "Dimensions", "Edit")]
+        public async Task<IActionResult> RemoveFromLedger(string name, CancellationToken ct)
+        {
+            var (result, error) = await service.RemoveFromLedgerAsync(name, ct);
+            if (result != null) return Ok(result);
+            return error == null ? NotFound() : UnprocessableEntity(new { error });
+        }
     }
 }

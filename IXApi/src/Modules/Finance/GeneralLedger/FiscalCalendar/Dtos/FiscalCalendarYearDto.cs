@@ -13,3 +13,13 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger
         public List<FiscalCalendarPeriodDto> Periods { get; set; } = new List<FiscalCalendarPeriodDto>();
     }
 }
+namespace IAX.IXApi.Modules.Finance.GeneralLedger
+{
+    /// <summary>The New year dialog: year name, dates, and the length of each operating period in months.</summary>
+    public sealed record FiscalCalendarYearCreateDto(
+        long FiscalCalendar,
+        string Name,
+        DateTime StartDate,
+        DateTime EndDate,
+        int PeriodLengthMonths = 1);
+}
