@@ -27,6 +27,7 @@ import {
   FiscalYearSelect,
   PERIOD_STATUS_LABELS,
   PERIOD_TYPE_LABELS,
+  comparePeriods,
   useFiscalCalendarData,
 } from '../components/fiscalCalendarShared';
 
@@ -118,7 +119,7 @@ export function LedgerCalendarsPage(): React.ReactElement {
     () =>
       periods
         .filter((p) => p.fiscalCalendarYear === yearId)
-        .sort((a, b) => a.startDate.localeCompare(b.startDate) || a.type - b.type)
+        .sort(comparePeriods)
         .map((p) => ({ ...p, id: String(p.recId) })),
     [periods, yearId]
   );
@@ -212,7 +213,7 @@ export function LedgerCalendarsPage(): React.ReactElement {
       recordTableName: 'LedgerFiscalCalendarPeriod',
       filterStorageKey: 'ledger-calendars',
       readOnly: true,
-      dataSource: { type: 'static', records },
+      dataSource: { type: 'controlled', records, onRecordsChange: () => undefined },
       createRecord: () => records[0],
       onSelectionChange: setSelectedPeriod,
       getPrimaryText: (x) => x.name,
@@ -223,6 +224,7 @@ export function LedgerCalendarsPage(): React.ReactElement {
       headerFields: [
         {
           id: 'calendar',
+          width: 180,
           label: t('fiscalCalendars.calendar', 'Calendar'),
           sectionTitle: t('ledgerCalendars.calendarGroup', 'Calendar'),
           type: 'display',
@@ -240,6 +242,7 @@ export function LedgerCalendarsPage(): React.ReactElement {
         },
         {
           id: 'startDate',
+          width: 140,
           label: t('fiscalCalendars.startDate', 'Start date'),
           sectionTitle: t('fiscalCalendars.fiscalYear', 'Fiscal year'),
           type: 'display',
@@ -257,6 +260,7 @@ export function LedgerCalendarsPage(): React.ReactElement {
         },
         {
           id: 'type',
+          width: 190,
           label: t('fiscalCalendars.type', 'Type'),
           sectionTitle: t('ledgerCalendars.fiscalPeriod', 'Fiscal period'),
           type: 'display',
@@ -322,6 +326,7 @@ export function LedgerCalendarsPage(): React.ReactElement {
       permissions: { view: PERMISSIONS.FISCAL_CALENDAR_VIEW },
       presentation: {
         mode: 'list',
+        listInitiallyVisible: true,
         listWidth: 240,
         headerContent: (
           <Stack spacing={1.5} sx={{ px: 1, pb: 1 }}>

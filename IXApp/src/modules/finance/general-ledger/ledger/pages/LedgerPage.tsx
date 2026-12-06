@@ -179,12 +179,14 @@ export function LedgerPage(): React.ReactElement {
       headerFields: [
         {
           id: 'description',
+          width: 190,
           label: t('ledger.description', 'Description'),
           getValue: (x) => x.description,
           setValue: (x, v) => ({ ...x, description: String(v ?? '') }),
         },
         {
           id: 'chartOfAccounts',
+          width: 190,
           label: t('ledger.chartOfAccounts', 'Chart of accounts'),
           type: 'select',
           options: options.charts,
@@ -195,6 +197,7 @@ export function LedgerPage(): React.ReactElement {
         },
         {
           id: 'fiscalCalendar',
+          width: 190,
           label: t('ledger.fiscalCalendar', 'Fiscal calendar'),
           type: 'select',
           options: options.calendars,
@@ -203,6 +206,7 @@ export function LedgerPage(): React.ReactElement {
         },
         {
           id: 'balancingDimension',
+          width: 190,
           label: t('ledger.balancingDimension', 'Balancing financial dimension'),
           type: 'display',
           disabled: true,
@@ -271,10 +275,10 @@ export function LedgerPage(): React.ReactElement {
           id: 'currency',
           title: t('ledger.currency', 'Currency'),
           defaultExpanded: true,
+          gridTemplateColumns: 'repeat(5, 205px)',
           groups: [
             {
-              id: 'currency',
-              columns: 5,
+              id: 'accountingCurrency',
               fields: [
                 {
                   name: 'accountingCurrency',
@@ -282,18 +286,33 @@ export function LedgerPage(): React.ReactElement {
                   type: 'select',
                   options: options.currencies,
                 },
+              ],
+            },
+            {
+              id: 'reportingCurrency',
+              fields: [
                 {
                   name: 'reportingCurrency',
                   label: t('ledger.reportingCurrency', 'Reporting currency'),
                   type: 'select',
                   options: options.currencies,
                 },
+              ],
+            },
+            {
+              id: 'defaultExchangeRateType',
+              fields: [
                 {
                   name: 'defaultExchangeRateType',
                   label: t('ledger.accountingRateType', 'Accounting currency exchange rate type'),
                   type: 'select',
                   options: options.rateTypes,
                 },
+              ],
+            },
+            {
+              id: 'reportingCurrencyExchangeRateType',
+              fields: [
                 {
                   name: 'reportingCurrencyExchangeRateType',
                   label: t('ledger.reportingRateType', 'Reporting currency exchange rate type'),
@@ -301,6 +320,11 @@ export function LedgerPage(): React.ReactElement {
                   options: options.rateTypes,
                   disabled: !record.reportingCurrency,
                 },
+              ],
+            },
+            {
+              id: 'budgetExchangeRateType',
+              fields: [
                 {
                   name: 'budgetExchangeRateType',
                   label: t('ledger.budgetRateType', 'Budget exchange rate type'),

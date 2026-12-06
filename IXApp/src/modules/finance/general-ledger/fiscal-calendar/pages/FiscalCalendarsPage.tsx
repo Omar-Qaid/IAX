@@ -20,6 +20,7 @@ import {
 import {
   FiscalCalendarSelect,
   PERIOD_TYPE_LABELS,
+  comparePeriods,
   useFiscalCalendarData,
 } from '../components/fiscalCalendarShared';
 
@@ -198,6 +199,7 @@ export function FiscalCalendarsPage(): React.ReactElement {
       headerFields: [
         {
           id: 'calendar',
+          width: 90,
           label: t('fiscalCalendars.calendar', 'Calendar'),
           type: 'display',
           disabled: true,
@@ -206,6 +208,7 @@ export function FiscalCalendarsPage(): React.ReactElement {
         },
         {
           id: 'description',
+          width: 190,
           label: t('fiscalCalendars.description', 'Description'),
           type: 'display',
           disabled: true,
@@ -216,7 +219,7 @@ export function FiscalCalendarsPage(): React.ReactElement {
       sections: ({ record }) => {
         const rows = periods
           .filter((p) => p.fiscalCalendarYear === record.recId)
-          .sort((a, b) => a.startDate.localeCompare(b.startDate) || a.type - b.type)
+          .sort(comparePeriods)
           .map((p) => ({ ...p, id: String(p.recId) }));
         return [
           {
@@ -226,6 +229,8 @@ export function FiscalCalendarsPage(): React.ReactElement {
             groups: [
               {
                 id: 'year',
+                columns: 4,
+                width: 900,
                 fields: [
                   {
                     name: 'name',
@@ -326,6 +331,7 @@ export function FiscalCalendarsPage(): React.ReactElement {
       },
       presentation: {
         mode: 'list',
+        listInitiallyVisible: true,
         listWidth: 240,
         headerContent: (
           <Box sx={{ px: 1, pb: 1 }}>

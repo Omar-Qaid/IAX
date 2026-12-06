@@ -62,6 +62,7 @@ export function FinancialDimensionsPage(): React.ReactElement {
       headerFields: [
         {
           id: 'useValuesFrom',
+          width: 220,
           label: t('financialDimensions.useValuesFrom', 'Use values from'),
           type: 'display',
           disabled: true,
@@ -70,6 +71,7 @@ export function FinancialDimensionsPage(): React.ReactElement {
         },
         {
           id: 'name',
+          width: 220,
           label: t('financialDimensions.name', 'Dimension name'),
           disabledWhen: (x) => x.recId > 0 && x.inUse,
           getValue: (x) => x.name,
@@ -77,12 +79,14 @@ export function FinancialDimensionsPage(): React.ReactElement {
         },
         {
           id: 'reportColumnName',
+          width: 110,
           label: t('financialDimensions.reportColumnName', 'Report column name'),
           getValue: (x) => x.reportColumnName,
           setValue: (x, v) => ({ ...x, reportColumnName: String(v ?? '') }),
         },
         {
           id: 'status',
+          width: 160,
           label: t('financialDimensions.status', 'Status'),
           type: 'display',
           disabled: true,
@@ -156,7 +160,12 @@ export function FinancialDimensionsPage(): React.ReactElement {
           };
         return {};
       },
-      presentation: { mode: 'list', listWidth: 270, listResizable: true },
+      presentation: {
+        mode: 'list',
+        listInitiallyVisible: true,
+        listWidth: 270,
+        listResizable: true,
+      },
     }),
     [company, custom, navigate, t]
   );

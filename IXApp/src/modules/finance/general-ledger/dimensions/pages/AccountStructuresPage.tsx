@@ -4,6 +4,7 @@ import { Box, Checkbox, FormControlLabel, Stack, TextField, Typography } from '@
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
 import type { EnterpriseListDetailsConfig } from '@patterns/list-details/types';
 import { DualListSelector } from '@shared/components/fields/DualListSelector';
+import { DataGrid } from '@shared/components/data-grid/DataGrid';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useCompanyStore } from '@core/company/useCompanyStore';
@@ -92,6 +93,7 @@ export function AccountStructuresPage(): React.ReactElement {
       headerFields: [
         {
           id: 'name',
+          width: 180,
           label: t('accountStructures.name', 'Name'),
           disabledWhen: (x) => x.recId > 0,
           getValue: (x) => x.name,
@@ -99,6 +101,7 @@ export function AccountStructuresPage(): React.ReactElement {
         },
         {
           id: 'description',
+          width: 220,
           label: t('accountStructures.description', 'Description'),
           disabledWhen: (x) => x.recId > 0,
           getValue: (x) => x.description,
@@ -106,6 +109,7 @@ export function AccountStructuresPage(): React.ReactElement {
         },
         {
           id: 'segments',
+          width: 320,
           label: t('accountStructures.segments', 'Segments'),
           type: 'display',
           disabled: true,
@@ -155,37 +159,66 @@ export function AccountStructuresPage(): React.ReactElement {
             title: t('accountStructures.segmentsAndValues', 'Segments and allowed values'),
             defaultExpanded: true,
             content: (
-              <Stack spacing={1.5} sx={{ maxWidth: 720 }}>
-                {record.segments.map((segment, index) => (
-                  <Box
-                    key={segment.dimension}
-                    sx={{
-                      display: 'grid',
-                      gridTemplateColumns: '200px 1fr',
-                      gap: 2,
-                      alignItems: 'center',
-                    }}
-                  >
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      {segment.dimension}
-                    </Typography>
-                    <TextField
-                      size="small"
-                      value={segment.allowedValues}
-                      disabled={!editing || !isNew}
-                      placeholder="*"
-                      slotProps={{ htmlInput: { 'aria-label': segment.dimension } }}
-                      onChange={(event) =>
-                        onRecordChange({
-                          ...record,
-                          segments: record.segments.map((s, i) =>
-                            i === index ? { ...s, allowedValues: event.target.value } : s
-                          ),
-                        })
-                      }
-                    />
-                  </Box>
-                ))}
+              <Stack spacing={1.5} sx={{ maxWidth: isNew ? 720 : undefined }}>
+                {!isNew && (
+                  // D365 shows the structure as one grid row: a column per segment, its allowed values in the cell.
+                  <DataGrid
+                    rows={[
+                      {
+                        id: record.id,
+                        ...Object.fromEntries(
+                          record.segments.map((segment) => [
+                            segment.dimension,
+                            segment.allowsBlank
+                              ? `${segment.allowedValues};""`
+                              : segment.allowedValues,
+                          ])
+                        ),
+                      },
+                    ]}
+                    columns={record.segments.map((segment) => ({
+                      field: segment.dimension,
+                      headerName: segment.dimension,
+                      width: 200,
+                    }))}
+                    height={200}
+                    hideToolbar
+                    hideSidebar
+                    hideFooter
+                    storageKey={`general-ledger.account-structure-${record.segments.length}`}
+                  />
+                )}
+                {isNew &&
+                  record.segments.map((segment, index) => (
+                    <Box
+                      key={segment.dimension}
+                      sx={{
+                        display: 'grid',
+                        gridTemplateColumns: '200px 1fr',
+                        gap: 2,
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                        {segment.dimension}
+                      </Typography>
+                      <TextField
+                        size="small"
+                        value={segment.allowedValues}
+                        disabled={!editing || !isNew}
+                        placeholder="*"
+                        slotProps={{ htmlInput: { 'aria-label': segment.dimension } }}
+                        onChange={(event) =>
+                          onRecordChange({
+                            ...record,
+                            segments: record.segments.map((s, i) =>
+                              i === index ? { ...s, allowedValues: event.target.value } : s
+                            ),
+                          })
+                        }
+                      />
+                    </Box>
+                  ))}
                 <Typography variant="caption" color="text.secondary">
                   {t(
                     'accountStructures.allowedValuesHelp',
@@ -230,7 +263,12 @@ export function AccountStructuresPage(): React.ReactElement {
           );
         return errors;
       },
-      presentation: { mode: 'list', listWidth: 280, listResizable: true },
+      presentation: {
+        mode: 'list',
+        listInitiallyVisible: true,
+        listWidth: 280,
+        listResizable: true,
+      },
     }),
     // runAndRefresh and the text helpers only read t, key and queryClient.
     // eslint-disable-next-line react-hooks/exhaustive-deps

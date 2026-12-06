@@ -85,6 +85,7 @@ export function FinancialDimensionValuesPage(): React.ReactElement {
       headerFields: [
         {
           id: 'displayValue',
+          width: 220,
           label: t('financialDimensionValues.value', 'Dimension value'),
           disabledWhen: (x) => x.recId > 0,
           getValue: (x) => x.displayValue,
@@ -92,6 +93,7 @@ export function FinancialDimensionValuesPage(): React.ReactElement {
         },
         {
           id: 'description',
+          width: 220,
           label: t('financialDimensionValues.description', 'Description'),
           getValue: (x) => x.description,
           setValue: (x, v) => ({ ...x, description: String(v ?? '') }),
@@ -102,6 +104,7 @@ export function FinancialDimensionValuesPage(): React.ReactElement {
           id: 'general',
           title: t('common.general', 'General'),
           defaultExpanded: true,
+          gridTemplateColumns: 'repeat(3, 270px)',
           groups: [
             {
               id: 'dates',
@@ -179,7 +182,12 @@ export function FinancialDimensionValuesPage(): React.ReactElement {
           );
         return errors;
       },
-      presentation: { mode: 'list', listWidth: 280, listResizable: true },
+      presentation: {
+        mode: 'list',
+        listInitiallyVisible: true,
+        listWidth: 280,
+        listResizable: true,
+      },
     }),
     [company, dimension, navigate, owner?.name, readOnly, t]
   );

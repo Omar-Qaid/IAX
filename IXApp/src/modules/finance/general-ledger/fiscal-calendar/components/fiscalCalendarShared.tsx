@@ -25,6 +25,15 @@ export const PERIOD_STATUS_LABELS: Record<FiscalPeriodStatus, string> = {
   3: 'Year closed',
 };
 
+/** D365 period order: by start date, the opening period first and the closing period last. */
+const PERIOD_TYPE_ORDER: Record<FiscalPeriodType, number> = { 1: 0, 0: 1, 3: 2, 2: 3 };
+export const comparePeriods = (
+  a: { startDate: string; type: FiscalPeriodType },
+  b: { startDate: string; type: FiscalPeriodType }
+) =>
+  a.startDate.slice(0, 10).localeCompare(b.startDate.slice(0, 10)) ||
+  PERIOD_TYPE_ORDER[a.type] - PERIOD_TYPE_ORDER[b.type];
+
 /** Calendars, years and periods shared by the Fiscal calendars and Ledger calendars pages. */
 export function useFiscalCalendarData() {
   const company = useCompanyStore((state) => state.currentCompany);

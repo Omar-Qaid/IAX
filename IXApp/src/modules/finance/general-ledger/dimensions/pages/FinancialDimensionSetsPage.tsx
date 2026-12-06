@@ -60,6 +60,7 @@ export function FinancialDimensionSetsPage(): React.ReactElement {
       headerFields: [
         {
           id: 'name',
+          width: 220,
           label: t('financialDimensionSets.set', 'Financial dimension set'),
           disabledWhen: (x) => x.recId > 0,
           getValue: (x) => x.name,
@@ -67,6 +68,7 @@ export function FinancialDimensionSetsPage(): React.ReactElement {
         },
         {
           id: 'description',
+          width: 220,
           label: t('financialDimensionSets.name', 'Name'),
           getValue: (x) => x.description,
           setValue: (x, v) => ({ ...x, description: String(v ?? '') }),
@@ -137,7 +139,12 @@ export function FinancialDimensionSetsPage(): React.ReactElement {
           );
         return errors;
       },
-      presentation: { mode: 'list', listWidth: 270, listResizable: true },
+      presentation: {
+        mode: 'list',
+        listInitiallyVisible: true,
+        listWidth: 270,
+        listResizable: true,
+      },
     }),
     [company, items, t]
   );
