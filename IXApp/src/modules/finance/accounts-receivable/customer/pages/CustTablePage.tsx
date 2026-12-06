@@ -1,3 +1,4 @@
+import { customerCreditSection } from '../components/customerCreditSection';
 import { TAX_ROUTE_PATHS } from '@modules/finance/tax/routes/taxRoutePaths';
 import { localizedName } from '@shared/utilities/localizedName';
 import { useCompanyStore } from '@core/company/useCompanyStore';
@@ -96,6 +97,11 @@ const createCustomer = (record: CustomerRecord) =>
     blockFloorLimitUseInChannel: record.blockFloorLimitUseInChannel,
     prepaymentValue: record.prepaymentValue,
     prePayType: record.prePayType,
+    creditMax: record.creditMax,
+    mandatoryCreditLimit: record.mandatoryCreditLimit,
+    blocked: record.blocked,
+    custExcludeCollectionFee: record.custExcludeCollectionFee,
+    custExcludeInterestCharges: record.custExcludeInterestCharges,
   });
 
 export function CustTablePage(): React.ReactElement {
@@ -340,6 +346,7 @@ export function CustTablePage(): React.ReactElement {
         },
       ],
     },
+    customerCreditSection(t, record),
     {
       id: 'payment-defaults',
       title: 'Payment defaults',
@@ -472,6 +479,12 @@ export function CustTablePage(): React.ReactElement {
       cashDiscBaseDays: record.cashDiscBaseDays ?? 0,
       blockFloorLimitUseInChannel: Boolean(record.blockFloorLimitUseInChannel),
       prepaymentValue: record.prepaymentValue ?? 0,
+      creditMax: record.creditMax ?? 0,
+      collectionLetterCode: record.collectionLetterCode ?? 0,
+      mandatoryCreditLimit: Boolean(record.mandatoryCreditLimit),
+      blocked: record.blocked ?? 0,
+      custExcludeCollectionFee: Boolean(record.custExcludeCollectionFee),
+      custExcludeInterestCharges: Boolean(record.custExcludeInterestCharges),
     }),
     setValues: (record, values) => ({
       ...record,
@@ -503,6 +516,11 @@ export function CustTablePage(): React.ReactElement {
       cashDiscBaseDays: Number(values.cashDiscBaseDays ?? 0),
       blockFloorLimitUseInChannel: Number(Boolean(values.blockFloorLimitUseInChannel)),
       prepaymentValue: Number(values.prepaymentValue ?? 0),
+      creditMax: Number(values.creditMax ?? 0),
+      mandatoryCreditLimit: Number(Boolean(values.mandatoryCreditLimit)),
+      blocked: Number(values.blocked ?? 0),
+      custExcludeCollectionFee: Number(Boolean(values.custExcludeCollectionFee)),
+      custExcludeInterestCharges: Number(Boolean(values.custExcludeInterestCharges)),
     }),
     headerFields: [
       {
@@ -524,7 +542,8 @@ export function CustTablePage(): React.ReactElement {
         onNewSalesOrder: setNewOrderCustomer,
         onReturnOrder: (customer) => setReturnCustomer({ company, record: customer }),
         onSettleTransactions: (customer) => setSettlementCustomer({ company, record: customer }),
-        onPaymentJournal: () => navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.LEDGER_JOURNAL_LIST_CUST_PAYM),
+        onPaymentJournal: () =>
+          navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.LEDGER_JOURNAL_LIST_CUST_PAYM),
         onChangePartyAssociation: (customer) =>
           setPartyAssociationCustomer({ company, record: customer }),
       }),

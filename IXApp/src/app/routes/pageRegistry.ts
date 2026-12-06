@@ -373,6 +373,51 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'credit-collections-holds',
+    path: ROUTE_PATHS.CREDIT_LIMIT.HOLDS,
+    permission: PERMISSIONS.CUSTOMER_PARAMETERS_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/credit-limit-management/pages/CreditCollectionsPages'),
+      (module) => module.CredManTableListPage
+    ),
+  },
+  {
+    id: 'credit-collections-adjustments',
+    path: ROUTE_PATHS.CREDIT_LIMIT.ADJUSTMENTS,
+    permission: PERMISSIONS.CUSTOMER_PARAMETERS_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/credit-limit-management/pages/CreditCollectionsPages'),
+      (module) => module.CredManCreditLimitAdjTablePage
+    ),
+  },
+  {
+    id: 'credit-collections-adjustment_lines',
+    path: ROUTE_PATHS.CREDIT_LIMIT.ADJUSTMENT_LINES,
+    permission: PERMISSIONS.CUSTOMER_PARAMETERS_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/credit-limit-management/pages/CreditCollectionsPages'),
+      (module) => module.CredManCreditLimitAdjTransPage
+    ),
+  },
+  {
+    id: 'credit-collections-groups',
+    path: ROUTE_PATHS.CREDIT_LIMIT.GROUPS,
+    permission: PERMISSIONS.CUSTOMER_PARAMETERS_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/credit-limit-management/pages/CreditCollectionsPages'),
+      (module) => module.CredManGroupPage
+    ),
+  },
+  {
+    id: 'credit-collections-reasons',
+    path: ROUTE_PATHS.CREDIT_LIMIT.REASONS,
+    permission: PERMISSIONS.CUSTOMER_PARAMETERS_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/credit-limit-management/pages/CreditCollectionsPages'),
+      (module) => module.CredManReasonTablePage
+    ),
+  },
+  {
     id: 'credit-limit-management',
     path: ROUTE_PATHS.CREDIT_LIMIT.PARAMETERS,
     permission: PERMISSIONS.CUSTOMER_PARAMETERS_VIEW,

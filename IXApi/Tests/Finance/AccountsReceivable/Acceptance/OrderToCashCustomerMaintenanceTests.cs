@@ -147,6 +147,33 @@ public sealed partial class AccountsReceivableCycleStageTests
             return new { documents,customer.AccountNum,customer.CustGroupId,customer.PaymTermId,customer.InvoiceAccount,
                 rollbackVerified=true, financialEffects=false };
         });
+        await audit.Stage(["MD-02"], "Customer address fields persist through its own party location", async () =>
+        {
+            var zip = await db.Set<LogisticsAddressZipCode>().AsNoTracking()
+                .FirstAsync(x => x.CountryRegionId == "SA" && x.CityRecId != 0);
+            var input = Input("Address fields customer", null);
+            input.State = zip.State;
+            input.County = zip.County;
+            input.City = zip.City;
+            input.ZipCode = zip.ZipCode;
+            input.Building = "42";
+            input.BuildingComplement = "Unit 2";
+            input.PostBox = "800";
+            var created = await quick.QuickCreateAsync(input);
+            var address = await Address(created.Party.RecId);
+            Assert.Equal(zip.RecId, address.ZipCodeRecId);
+            Assert.Equal(zip.CityRecId, address.CityRecId);
+            Assert.Equal("42", address.StreetNumber);
+            Assert.Equal("Unit 2", address.BuildingCompliment);
+            Assert.Equal("800", address.PostBox);
+            var orderDefaults = await customers.GetSalesOrderDefaultsAsync(created.Customer.AccountNum, default);
+            Assert.Contains(orderDefaults!.Addresses, item => item.Id == address.RecId.ToString()
+                && item.City == zip.City && item.StreetNumber == "42" && item.ZipCode == zip.ZipCode);
+            Assert.Equal(created.Party.RecId, await db.Set<DirPartyLocation>()
+                .Where(x => x.Location == address.Location && x.IsPostalAddress == NoYes.Yes)
+                .Select(x => x.Party).SingleAsync());
+            return new { created.Party.RecId, address.Location, address.ZipCodeRecId };
+        });
         audit.Complete();
     }
 }

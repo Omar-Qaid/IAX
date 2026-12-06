@@ -1,3 +1,4 @@
+using IAX.IXApi.Modules.Finance.AccountsReceivable;
 using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Core.Contracts;
 using IAX.IXApi.Infrastructure.Persistence.SeedingERPV2.Core.Models;
 using IAX.IXApi.Modules.Finance.Entities;
@@ -19,9 +20,14 @@ public sealed class ContactPersonSeeder : IDataSeeder
         var vendor = await c.RequireAsync<DirPartyTable>(x => x.PartyNumber == $"APV2-{c.Company}-LOCAL", ct);
         await c.EnsureAsync<PaymTerm>(x => x.PaymTermId == "FNV2-60", new() { PaymTermId = "FNV2-60", Description = "Foundation two installments", NumOfDays = 60, PaymMethod = PaymMethod.Net, PaymSched = "FNV2" }, ct);
         var dimensions = await c.RequireAsync<DimensionAttributeValueSet>(x => x.DepartmentValue == "FNV2-FIN", ct);
+        // Preserve customer credit settings maintained after the initial fixture was inserted.
+        var customerInvariantFields = c.Db.Model.FindEntityType(typeof(CustTable))!.GetProperties()
+            .Where(p => p.PropertyInfo?.DeclaringType == typeof(CustTable) && !p.IsPrimaryKey()
+                && p.Name is not nameof(CustTable.CreditMax) and not nameof(CustTable.MandatoryCreditLimit))
+            .Select(p => p.Name).ToArray();
         var account = $"FNV2-{c.Company}-CUSTOMER";
         await c.EnsureAsync<IAX.IXApi.Modules.Finance.AccountsReceivable.CustTable>(x => x.AccountNum == account,
-            new() { AccountNum = account, Party = vendor.RecId, CurrencyCode = "SAR", PaymTermId = "FNV2-60", TaxGroupId = "APV2", DlvModeId = "FNV2", DefaultDimension = dimensions.RecId }, ct);
+            new() { AccountNum = account, Party = vendor.RecId, CurrencyCode = "SAR", PaymTermId = "FNV2-60", TaxGroupId = "APV2", DlvModeId = "FNV2", DefaultDimension = dimensions.RecId }, ct, customerInvariantFields);
         await c.EnsureAsync<ContactPerson>(x => x.ContactPersonId == "FNV2-BUYER", new() { ContactPersonId = "FNV2-BUYER", Party = worker.Person, ContactForParty = vendor.RecId, CustAccount = account, MainResponsibleWorker = worker.RecId }, ct);
 
         // The existing Foundation customer and AP demo vendor explicitly share this owner party.

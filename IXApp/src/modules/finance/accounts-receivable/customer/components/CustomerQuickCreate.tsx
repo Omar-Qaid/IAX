@@ -1,6 +1,6 @@
 import { TAX_ROUTE_PATHS } from '@modules/finance/tax/routes/taxRoutePaths';
 import { useCompanyStore } from '@core/company/useCompanyStore';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Box, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { FastTabsDrawer } from '@patterns/drawer-fast-tabs';
@@ -9,6 +9,7 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { customerQuickCreateApi, type CustomerRecord } from '../api/customerQuickCreateApi';
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../routes/accountsReceivableRoutePaths';
 import { FOUNDATION_ROUTE_PATHS } from '@modules/finance/foundation/routes/foundationRoutePaths';
+import { useStates, useCities, useCounties } from '@shared/hooks/useLogisticsAddress';
 
 interface CustomerQuickCreateProps {
   open: boolean;
@@ -30,6 +31,7 @@ const initialValues = (accountNumber: string): Record<string, FastTabValue> => (
   vatNumber: '',
   notes: '',
   country: '',
+  state: '', city: '', county: '', building: '', zipCode: '', buildingComplement: '', postBox: '',
   street: '',
 });
 
@@ -40,6 +42,12 @@ export function CustomerQuickCreate({
   onSave,
 }: CustomerQuickCreateProps): React.ReactElement {
   const company = useCompanyStore((state) => state.currentCompany);
+  const [country, setCountry] = useState('');
+  const [state, setState] = useState('');
+  useEffect(() => { if (!open) { setCountry(''); setState(''); } }, [open]);
+  const states = useStates(open ? country : undefined);
+  const cities = useCities(open ? country : undefined, open ? state : undefined);
+  const counties = useCounties(open ? country : undefined, open ? state : undefined);
   const { t } = useAppTranslation();
   const option = useCallback((value: string, key: string) => ({ value, label: t(key) }), [t]);
   const lookups = useQuery({
@@ -134,11 +142,21 @@ export function CustomerQuickCreate({
             required: true,
             options: lookup?.countryRegions ?? [],
           },
-          { name: 'street', label: t('customerQuickCreate.fields.street') },
+          { name: 'state', label: t('logistics.state'), type: 'select', disabled: !country,
+            options: (states.data ?? []).map((row) => ({ value: row.stateId, label: `${row.stateId} - ${row.name}` })) },
+          { name: 'city', label: t('logistics.city'), type: 'select', disabled: !state,
+            options: (cities.data ?? []).map((row) => ({ value: row.name, label: row.name })) },
+          { name: 'county', label: t('logistics.county'), type: 'select', disabled: !state,
+            options: (counties.data ?? []).map((row) => ({ value: row.countyId, label: row.name })) },
+          { name: 'street', label: t('customerQuickCreate.fields.street'), type: 'multiline', rows: 3 },
+          { name: 'building', label: t('logistics.building') },
+          { name: 'zipCode', label: t('logistics.zipCode') },
+          { name: 'buildingComplement', label: t('logistics.buildingComplement') },
+          { name: 'postBox', label: t('logistics.postBox') },
         ],
       },
     ],
-    [lookup, option, t]
+    [lookup, option, t, country, state, states.data, cities.data, counties.data]
   );
   return (
     <FastTabsDrawer
@@ -151,6 +169,8 @@ export function CustomerQuickCreate({
       loadError={lookups.error instanceof Error ? lookups.error.message : null}
       initialValues={() => initialValues(nextAccount)}
       onFieldChange={(name, value) => {
+        if (name === 'country') { setCountry(String(value)); setState(''); return { state: '', city: '', county: '', zipCode: '' }; }
+        if (name === 'state') { setState(String(value)); return { city: '', county: '', zipCode: '' }; }
         if (name !== 'customerGroupId') return;
         const group = lookup?.customerGroups.find((item) => item.value === String(value));
         return {
@@ -182,6 +202,9 @@ export function CustomerQuickCreate({
           vatNum: String(values.vatNumber),
           countryRegionId: String(values.country),
           street: String(values.street),
+          state: String(values.state), city: String(values.city), county: String(values.county),
+          building: String(values.building), zipCode: String(values.zipCode),
+          buildingComplement: String(values.buildingComplement), postBox: String(values.postBox),
           memo: String(values.notes),
         });
         await onSave(customer, mode === 'save-and-open');

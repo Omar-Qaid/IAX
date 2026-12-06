@@ -30,4 +30,18 @@ public sealed class CreditLimitController(ICreditLimitService service) : Control
         var (result, error) = await service.CustomersAsync(ct);
         return result != null ? Ok(result) : UnprocessableEntity(new { error });
     }
+    [HttpGet("holds")]
+    public async Task<IActionResult> Holds(CancellationToken ct) => Ok(await service.HoldsAsync(ct));
+
+    [HttpGet("adjustments")]
+    public async Task<IActionResult> Adjustments(CancellationToken ct) => Ok(await service.AdjustmentsAsync(ct));
+
+    [HttpGet("adjustments/{journalId}/lines")]
+    public async Task<IActionResult> AdjustmentLines(string journalId, CancellationToken ct) => Ok(await service.AdjustmentLinesAsync(journalId, ct));
+
+    [HttpGet("groups")]
+    public async Task<IActionResult> Groups(CancellationToken ct) => Ok(await service.GroupsAsync(ct));
+
+    [HttpGet("reasons")]
+    public async Task<IActionResult> Reasons(CancellationToken ct) => Ok(await service.ReasonsAsync(ct));
 }

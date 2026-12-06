@@ -429,6 +429,8 @@
     "foundation": "Foundation",
     "tax": "Tax",
     "generalLedger": "General ledger",
+    "chartOfAccounts": "Chart of accounts",
+    "mainAccounts": "Main accounts",
     "currencies": "Currencies",
     "exchangeRateTypes": "Exchange rate types",
     "exchangeRates": "Currency exchange rates",
@@ -495,7 +497,12 @@
     "cashDiscounts": "Cash discounts",
     "paymentSchedules": "Payment schedules",
     "vendorParameters": "Accounts payable parameters",
+<<<<<<< HEAD
     "mainAccountCategories": "Main account categories"
+=======
+    "creditAndCollections": "Credit and collections",
+    "creditManagement": "Credit management"
+>>>>>>> d98acf63c2fe51daa2e47fc54ef88947549dff7b
   },
   "pages": {
     "login": {
@@ -3582,7 +3589,11 @@
     "relatedUnavailable": "The linked account balance is unavailable or you do not have permission to view it.",
     "accessDenied": "You do not have permission to view these transactions.",
     "accountRequired": "Select an account to view its balance.",
-    "openTransactions": "Open transactions"
+    "openTransactions": "Open transactions",
+    "details": "Details",
+    "agingPeriods": "Aging periods",
+    "show": "Show",
+    "all": "All"
   },
   "customerInquiry": {
     "journals": "Journals",
@@ -4499,10 +4510,11 @@
     "working": "Working..."
   },
   "mainAccount": {
+    "postingTypes": { "0": "None", "14": "Ledger journal" },
+    "balanceDemand": { "0": "None", "1": "Demand" },
     "closeType": {
-      "0": "Not applicable",
-      "1": "Opening",
-      "2": "Closing"
+      "0": "Standard",
+      "1": "Result"
     },
     "commands": {
       "additionalConsolidationAccounts": "Additional consolidation accounts",
@@ -4533,11 +4545,14 @@
       "3": "List"
     },
     "fields": {
+      "chartOfAccounts": "Chart of accounts",
       "balanceControl": "Balance control",
       "closeType": "Close type",
       "closing": "Closing",
       "debitCreditDefault": "DB/CR default",
       "debitCreditRequirement": "DB/CR requirement",
+      "doNotAllowManualEntry": "Do not allow manual entry",
+      "affiliateBusinessUnit": "Affiliate business unit",
       "defaultConsolidationAccount": "Default consolidation account",
       "defaultCurrency": "Default currency",
       "exchangeRateType": "Exchange rate type",
@@ -4554,6 +4569,10 @@
       "postingType": "Posting type",
       "postingTypeValidation": "Posting type validation",
       "reportingCurrencyExchangeRateType": "Reporting currency exchange rate type",
+      "reportingGroup": "Reporting group",
+      "reportingCategoryCorp": "Reporting Category Corp.",
+      "reportingSubGroup": "Reporting Sub Group",
+      "isBsReportingGroup": "IS & BS Reporting Group",
       "validateCurrencyCode": "Validate currency code",
       "validateUser": "Validate user",
       "reportingType": "Reporting type",
@@ -4595,6 +4614,9 @@
       "5": "Expense"
     },
     "validation": {
+      "chartRequired": "Select a chart of accounts.",
+      "activeDateOrder": "Active to must be on or after Active from.",
+      "currencyRequired": "Select a default currency for Table validation.",
       "accountRequired": "Enter a main account number.",
       "nameRequired": "Enter a name."
     }
@@ -5239,6 +5261,7 @@
     "email": "Email",
     "url": "Website"
   },
+<<<<<<< HEAD
   "mainAccountCategory": {
     "title": "Main account categories",
     "fields": {
@@ -5276,5 +5299,96 @@
     "lookup": {
       "none": "None"
     }
+=======
+  "customerCredit": {
+    "notAvailable": "Not available",
+    "title": "Credit and collections",
+    "general": "General",
+    "creditRating": "Credit rating",
+    "mandatoryCreditLimit": "Mandatory credit limit",
+    "unlimitedCreditLimit": "Unlimited credit limit",
+    "yes": "Yes",
+    "no": "No",
+    "excludeFromCreditManagement": "Exclude from credit management",
+    "creditManagementGroup": "Credit management group",
+    "totalCreditLimit": "Total credit limit",
+    "creditMax": "Credit limit (requires approval)",
+    "insuranceAndGuarantees": "Insurance and guarantees",
+    "totalCreditLimitAmount": "Total credit limit",
+    "creditLimitExpirationDate": "Credit limit expiration date",
+    "creditLimitChangeDate": "Credit limit change date",
+    "customerCreditGroup": "Customer credit group",
+    "creditReview": "Credit review",
+    "lastReviewDate": "Last review date",
+    "nextScheduledReviewDate": "Next scheduled review date",
+    "eligibleCreditLimit": "Eligible credit limit",
+    "eligibleCreditLimitCurrency": "Eligible credit limit currency",
+    "eligibleCreditLimitChangeDate": "Eligible credit limit change date",
+    "status": "Status",
+    "accountStatus": "Account status",
+    "accountStatusReason": "Account status reason",
+    "withCollectionAgency": "With collection agency",
+    "titleHeld": "Title held",
+    "yearBusinessEstablished": "Year business established",
+    "risk": "Risk",
+    "customerSince": "Customer since",
+    "creditNote": "Note",
+    "notes": "Notes",
+    "collections": "Collections",
+    "blocked": "Confirmation, delivery and invoicing on hold",
+    "invoice": "Invoice",
+    "all": "All",
+    "collectionsContact": "Collections contact",
+    "defaultWriteOffReason": "Default write-off reason",
+    "custExcludeInterestCharges": "Exclude interest charges",
+    "custExcludeCollectionFee": "Exclude collection fees",
+    "creditLimitCustomerCurrency": "Credit limit in customer's currency",
+    "collectionLetter": "Collection letter",
+    "collectionLetterDocument": "Collection letter",
+    "collectionLetterCode": "Collection letter code",
+    "collectionLetterDate": "Date",
+    "validCollectionLetterCode": "Valid collection letter code",
+    "none": "None"
+  },
+  "creditCollections": {
+    "holds": "Credit management hold list",
+    "adjustments": "Credit limit adjustments",
+    "lines": "Credit limit adjustment lines",
+    "groups": "Credit management groups",
+    "reasons": "Credit management reasons",
+    "parameters": "Credit and collections parameters",
+    "show": "Show",
+    "posted": "Posted",
+    "notPosted": "Not posted",
+    "readOnly": "Existing records are shown for reference. Credit hold release and adjustment posting are not available.",
+    "fields": {
+      "credManId": "Credit hold ID",
+      "active": "Active",
+      "reviewDate": "Review date",
+      "salesId": "Sales order",
+      "salesTotal": "Sales total",
+      "documentStatus": "Document status check",
+      "deliveryDate": "Ship date",
+      "paymentTerm": "Terms of payment",
+      "custAccount": "Customer account",
+      "customerName": "Name",
+      "credManGroupId": "Credit management group",
+      "credManReason": "Credit hold reason",
+      "journalId": "Credit limit adjustment",
+      "adjustmentType": "Credit limit adjustment type",
+      "description": "Description",
+      "posted": "Posted",
+      "status": "Approval status",
+      "creditLimitId": "Customer credit group",
+      "creditMax": "Credit limit",
+      "creditMaxNew": "New credit limit",
+      "expiryDate": "Expiration date",
+      "groupId": "Credit management group",
+      "name": "Description",
+      "type": "Reason type",
+      "reasonId": "Reason"
+    },
+    "openLines": "Lines"
+>>>>>>> d98acf63c2fe51daa2e47fc54ef88947549dff7b
   }
 }

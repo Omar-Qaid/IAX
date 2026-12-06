@@ -25,6 +25,30 @@ public class MainAccountPostingControlsTests
         Assert.Empty(MainAccountPostingControls.Unenforced([account]));
     }
 
+    [Fact]
+    public void A_suspended_account_cannot_be_posted()
+    {
+        var account = Account("110100");
+        account.Suspended = NoYes.Yes;
+        Assert.Contains("suspended", MainAccountPostingControls.Check(account,
+            Line("110100", 100m), new DateTime(2026, 12, 5)));
+    }
+
+    [Fact]
+    public void Active_dates_are_inclusive_on_the_voucher_date()
+    {
+        var account = Account("110100");
+        account.ActiveFrom = new DateTime(2026, 1, 1);
+        account.ActiveTo = new DateTime(2026, 12, 31);
+        var line = Line("110100", 100m);
+        Assert.Contains("not active before", MainAccountPostingControls.Check(account, line,
+            new DateTime(2025, 12, 31)));
+        Assert.Null(MainAccountPostingControls.Check(account, line, new DateTime(2026, 1, 1)));
+        Assert.Null(MainAccountPostingControls.Check(account, line, new DateTime(2026, 12, 31)));
+        Assert.Contains("not active after", MainAccountPostingControls.Check(account, line,
+            new DateTime(2027, 1, 1)));
+    }
+
     [Theory]
     [InlineData(DebitCreditProposal.Debit, 100, null)]
     [InlineData(DebitCreditProposal.Debit, -100, "debit amounts only")]

@@ -36,6 +36,7 @@ namespace IAX.IXApi.Modules.Finance.Foundation.LogisticsAddresses
             {
                 LocationId = locationId,
                 Description = description ?? string.Empty,
+                DataAreaId = _currentUser.GetDataAreaId() ?? "dat",
                 IsPostalAddress = isPostalAddress ? IAX.IXApi.Modules.Finance.Common.NoYes.Yes : IAX.IXApi.Modules.Finance.Common.NoYes.No
             };
 

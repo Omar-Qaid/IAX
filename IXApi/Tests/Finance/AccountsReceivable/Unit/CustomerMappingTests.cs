@@ -54,4 +54,30 @@ public sealed class CustomerMappingTests
         Assert.Equal("NET30", result.PaymTermId);
         Assert.Equal("inactive", result.Status);
     }
+    [Fact]
+    public void Credit_settings_round_trip_and_omitted_updates_preserve_existing_limits()
+    {
+        var config = new TypeAdapterConfig();
+        new CustomerQuickMapping().Register(config);
+        new CustomerMapping().Register(config);
+        var input = new CustomerQuickCreateDto { Name = "Customer", CustGroupId = "G", CurrencyCode = "SAR",
+            CreditMax = 10000m, MandatoryCreditLimit = 1, Blocked = 1,
+            CustExcludeCollectionFee = 1, CustExcludeInterestCharges = 1 };
+        var customer = input.Adapt<CustTable>(config);
+        var result = new CustomerMappingSource(customer, null).Adapt<CustomerListDto>(config);
+        Assert.Equal(10000m, result.CreditMax);
+        Assert.Equal(1, result.MandatoryCreditLimit);
+        Assert.Equal(1, result.Blocked);
+        Assert.Equal(1, result.CustExcludeCollectionFee);
+        Assert.Equal(1, result.CustExcludeInterestCharges);
+        var omitted = new CustomerQuickCreateDto { Name = "Renamed", CustGroupId = "G", CurrencyCode = "SAR" };
+        new CustomerQuickUpdateSource(omitted, customer).Adapt(customer, config);
+        Assert.Equal(10000m, customer.CreditMax);
+        Assert.Equal(1, (int)customer.MandatoryCreditLimit);
+        input.CreditMax = 0; input.MandatoryCreditLimit = 0; input.Blocked = 0;
+        new CustomerQuickUpdateSource(input, customer).Adapt(customer, config);
+        Assert.Equal(0m, customer.CreditMax);
+        Assert.Equal(0, (int)customer.MandatoryCreditLimit);
+        Assert.Equal(0, (int)customer.Blocked);
+    }
 }

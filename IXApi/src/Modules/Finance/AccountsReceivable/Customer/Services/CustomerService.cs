@@ -52,7 +52,7 @@ public sealed class CustomerService : BaseService<CustTable>, ICustomerService
             where link.Party == partyId && link.IsPostalAddress == NoYes.Yes
                 && address.DataAreaId == area && address.ValidFrom <= now && address.ValidTo >= now
             orderby link.IsPrimary descending, address.RecId
-            select new { address.RecId, address.Address, Primary = link.IsPrimary == NoYes.Yes }
+            select new { address.RecId, address.Address, Primary = link.IsPrimary == NoYes.Yes, address.CountryRegionId, address.State, address.City, address.DistrictName, address.Street, address.StreetNumber, address.ZipCode }
         ).ToListAsync(cancellationToken);
         var contacts = await (
             from link in _data.Context.Set<DirPartyLocation>().AsNoTracking()
@@ -64,8 +64,7 @@ public sealed class CustomerService : BaseService<CustTable>, ICustomerService
             select new { contact.Type, contact.Locator, Primary = link.IsPrimary == NoYes.Yes || contact.IsPrimary == NoYes.Yes }
         ).ToListAsync(cancellationToken);
         var mappedAddresses = addresses.Select(address =>
-            new CustomerSalesOrderAddressSource(address.RecId, address.Address, address.Primary)
-                .Adapt<CustomerSalesOrderAddressDto>()).ToList();
+            new CustomerSalesOrderAddressDto { Id = address.RecId.ToString(), Address = address.Address, Primary = address.Primary, CountryRegionId = address.CountryRegionId, State = address.State, City = address.City, DistrictName = address.DistrictName, Street = address.Street, StreetNumber = address.StreetNumber, ZipCode = address.ZipCode }).ToList();
         var mappedContacts = contacts.Select(contact =>
             new CustomerSalesOrderContactSource(contact.Type, contact.Locator, contact.Primary)
                 .Adapt<CustomerSalesOrderContactDto>()).ToList();

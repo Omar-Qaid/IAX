@@ -29,9 +29,19 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.LedgerAccount;
 public static class MainAccountPostingControls
 {
     /// <summary>The error refusing this posted line, or null when the account's controls allow it.</summary>
-    public static string? Check(MainAccount account, GeneralJournalAccountEntry line)
+    public static string? Check(MainAccount account, GeneralJournalAccountEntry line, DateTime? postingDate = null)
     {
         var display = line.LedgerAccount.Length > 0 ? line.LedgerAccount : account.MainAccountId;
+
+        if (account.Suspended == NoYes.Yes)
+            return $"Main account '{display}' is suspended.";
+        if (postingDate is { } date)
+        {
+            if (account.ActiveFrom is { } from && date.Date < from.Date)
+                return $"Main account '{display}' is not active before {from:yyyy-MM-dd}.";
+            if (account.ActiveTo is { } to && date.Date > to.Date)
+                return $"Main account '{display}' is not active after {to:yyyy-MM-dd}.";
+        }
 
         if (account.MandatoryPaymentReference == NoYes.Yes && string.IsNullOrWhiteSpace(line.PaymentReference))
             return $"Main account '{display}' requires a payment reference.";

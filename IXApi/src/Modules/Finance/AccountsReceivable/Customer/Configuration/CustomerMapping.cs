@@ -49,6 +49,12 @@ public sealed class CustomerMapping : IRegister
             .Map(d => d.BlockFloorLimitUseInChannel, s => s.Customer.BlockFloorLimitUseInChannel)
             .Map(d => d.PrepaymentValue, s => s.Customer.PrepaymentValue)
             .Map(d => d.PrePayType, s => s.Customer.PrePayType)
+            .Map(d => d.CreditMax, s => s.Customer.CreditMax)
+            .Map(d => d.CollectionLetterCode, s => s.Customer.CollectionLetterCode)
+            .Map(d => d.MandatoryCreditLimit, s => (int)s.Customer.MandatoryCreditLimit)
+            .Map(d => d.Blocked, s => (int)s.Customer.Blocked)
+            .Map(d => d.CustExcludeCollectionFee, s => s.Customer.CustExcludeCollectionFee)
+            .Map(d => d.CustExcludeInterestCharges, s => s.Customer.CustExcludeInterestCharges)
             .Map(d => d.Status, s => s.Customer.IsActive ? "active" : "inactive")
             .Map(d => d.CreatedAt, s => s.Customer.CreatedAt ?? DateTime.UtcNow);
     }

@@ -14,12 +14,17 @@ public sealed class CreditLimitPhaseOneValidator : ISeedValidator
         {
             if (!valid) throw new InvalidOperationException("Credit limit phase-one integrity: " + message);
         }
+        Check(await c.Rows<CredManParameters>().CountAsync(ct) == 1, $"expected one parameters row in {c.Company}.");
         var parameters = await c.RequireAsync<CredManParameters>(x => x.Key == 0, ct);
         foreach (var reason in new[] { parameters.ReleaseReasonReady, parameters.ReleaseReasonCancel, parameters.ReleaseReasonOrderModified }
                      .Where(x => !string.IsNullOrWhiteSpace(x)))
-            Check(await c.Rows<CredManReasonTable>().AnyAsync(x => x.ReasonId == reason, ct),
-                $"release reason {reason} in {c.Company} has no credit management reason.");
-        Check(await c.Rows<CredManStatusCheckSetup>().CountAsync(ct) >= 3, $"credit check points are missing in {c.Company}.");
-        await c.RequireAsync<CredManGroup>(x => x.GroupId == "CLV2", ct);
+            await c.RequireAsync<CredManReasonTable>(x => x.ReasonId == reason, ct);
+        foreach (var status in new[] { 3, 5, 7 })
+        {
+            var checkpoint = await c.RequireAsync<CredManStatusCheckSetup>(x => x.DocumentStatus == status, ct);
+            Check(checkpoint.GraceDays >= 0, $"negative checkpoint grace days in {c.Company}.");
+        }
+        foreach (var id in new[] { "CLV2", "CLV2-LOCAL", "CLV2-USD" })
+            await c.RequireAsync<CredManGroup>(x => x.GroupId == id, ct);
     }
 }

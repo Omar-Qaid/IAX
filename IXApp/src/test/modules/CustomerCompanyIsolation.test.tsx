@@ -64,6 +64,9 @@ it('reloads the same customer route in the new company instead of retaining the 
     </MemoryRouter>
   );
   await screen.findByText('C-dat : Customer dat');
+  expect(screen.getByText('Credit and collections')).toBeTruthy();
+  expect(screen.getByText('Credit limit (requires approval)')).toBeTruthy();
+  expect(screen.getByText('Collection letter code')).toBeTruthy();
   act(() => useCompanyStore.setState({ currentCompany: 'usmf' }));
   await screen.findByText('C-usmf : Customer usmf');
   await waitFor(() => expect(screen.queryByText('C-dat : Customer dat')).toBeNull());

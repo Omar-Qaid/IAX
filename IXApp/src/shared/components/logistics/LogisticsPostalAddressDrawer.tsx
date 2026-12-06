@@ -302,7 +302,7 @@ export function LogisticsPostalAddressDrawer({
             <em>{t('common.none') || 'None'}</em>
           </MenuItem>
           {cities.map((c) => (
-            <MenuItem key={c.cityKey} value={c.cityKey}>
+            <MenuItem key={c.cityKey} value={c.name}>
               {c.name}
             </MenuItem>
           ))}

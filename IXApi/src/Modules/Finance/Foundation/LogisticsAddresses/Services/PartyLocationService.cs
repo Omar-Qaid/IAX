@@ -44,6 +44,7 @@ namespace IAX.IXApi.Modules.Finance.Foundation.LogisticsAddresses
             {
                 Party = partyRecId,
                 Location = locationRecId,
+                DataAreaId = _currentUser.GetDataAreaId() ?? "dat",
                 IsPrimary = isPrimary ? IAX.IXApi.Modules.Finance.Common.NoYes.Yes : IAX.IXApi.Modules.Finance.Common.NoYes.No,
                 IsPostalAddress = noYesPostal
             };

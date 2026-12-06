@@ -57,14 +57,21 @@ public sealed class CustomerQuickService : ICustomerQuickService
                     customerEntity.DataAreaId = _currentUser.GetDataAreaId() ?? "dat";
                     var customer = await _service.AddAsync(customerEntity, cancellationToken);
 
-                    if (!string.IsNullOrWhiteSpace(input.Street))
+                    if (HasAddressDetails(input))
                     {
                         var address = new AddressInfoDto
                         {
                             Description = "Primary address",
                             Primary = true,
-                            Street = input.Street.Trim(),
-                            CountryRegionId = input.CountryRegionId?.Trim() ?? string.Empty
+                            Street = input.Street?.Trim() ?? string.Empty,
+                            CountryRegionId = input.CountryRegionId?.Trim() ?? string.Empty,
+                            State = input.State?.Trim() ?? string.Empty,
+                            City = input.City?.Trim() ?? string.Empty,
+                            County = input.County?.Trim() ?? string.Empty,
+                            ZipCode = input.ZipCode?.Trim() ?? string.Empty,
+                            Building = input.Building?.Trim() ?? string.Empty,
+                            BuildingComplement = input.BuildingComplement?.Trim() ?? string.Empty,
+                            PostBox = input.PostBox?.Trim() ?? string.Empty
                         };
                         var location = await _locations.CreateLocationAsync(address.Description, true, cancellationToken);
                         await _postalAddresses.CreatePostalAddressAsync(location.RecId, address, cancellationToken);
@@ -112,7 +119,7 @@ public sealed class CustomerQuickService : ICustomerQuickService
                     party.Name = input.Name.Trim();
                     party.NameAlias = string.IsNullOrWhiteSpace(input.NameAlias) ? input.Name.Trim() : input.NameAlias.Trim();
                     new CustomerQuickUpdateSource(input, customer).Adapt(customer);
-                    if (!string.IsNullOrWhiteSpace(input.Street))
+                    if (HasAddressDetails(input))
                         await UpdatePrimaryAddressAsync(party.RecId, input, cancellationToken);
 
                     await _service.UpdateAsync(customer, cancellationToken);
@@ -135,7 +142,12 @@ public sealed class CustomerQuickService : ICustomerQuickService
             if (link == null)
             {
                 var address = new AddressInfoDto { Description = "Primary address", Primary = true,
-                    Street = input.Street!.Trim(), CountryRegionId = input.CountryRegionId?.Trim() ?? string.Empty };
+                    Street = input.Street?.Trim() ?? string.Empty, CountryRegionId = input.CountryRegionId?.Trim() ?? string.Empty,
+                    State = input.State?.Trim() ?? string.Empty, City = input.City?.Trim() ?? string.Empty,
+                    County = input.County?.Trim() ?? string.Empty, ZipCode = input.ZipCode?.Trim() ?? string.Empty,
+                    Building = input.Building?.Trim() ?? string.Empty,
+                    BuildingComplement = input.BuildingComplement?.Trim() ?? string.Empty,
+                    PostBox = input.PostBox?.Trim() ?? string.Empty };
                 var location = await _locations.CreateLocationAsync(address.Description, true, cancellationToken);
                 await _postalAddresses.CreatePostalAddressAsync(location.RecId, address, cancellationToken);
                 link = await _partyLocations.LinkLocationToPartyAsync(partyId, location.RecId, true, true, cancellationToken);
@@ -151,11 +163,21 @@ public sealed class CustomerQuickService : ICustomerQuickService
                 ?? throw new ArgumentException($"Primary location {link.Location} has no current postal address; maintain its effective dates in the address book.");
             await _postalAddresses.UpdatePostalAddressAsync(link.Location, new AddressInfoDto
             {
-                Id = postal.RecId.ToString(), Location = link.Location, Primary = true, Street = input.Street!.Trim(),
+                Id = postal.RecId.ToString(), Location = link.Location, Primary = true, Street = input.Street?.Trim() ?? postal.Street,
                 CountryRegionId = input.CountryRegionId?.Trim() ?? postal.CountryRegionId,
-                State = postal.State, County = postal.County, City = postal.City, ZipCode = postal.ZipCode,
+                State = input.State?.Trim() ?? postal.State, County = input.County?.Trim() ?? postal.County,
+                City = input.City?.Trim() ?? postal.City, ZipCode = input.ZipCode?.Trim() ?? postal.ZipCode,
+                Building = input.Building?.Trim() ?? postal.StreetNumber,
+                BuildingComplement = input.BuildingComplement?.Trim() ?? postal.BuildingCompliment,
+                PostBox = input.PostBox?.Trim() ?? postal.PostBox,
                 DistrictName = postal.DistrictName, ValidFrom = postal.ValidFrom, ValidTo = postal.ValidTo
             }, cancellationToken);
         }
+
+        private static bool HasAddressDetails(CustomerQuickCreateDto input) =>
+            !string.IsNullOrWhiteSpace(input.Street) || !string.IsNullOrWhiteSpace(input.State) ||
+            !string.IsNullOrWhiteSpace(input.City) || !string.IsNullOrWhiteSpace(input.County) ||
+            !string.IsNullOrWhiteSpace(input.ZipCode) || !string.IsNullOrWhiteSpace(input.Building) ||
+            !string.IsNullOrWhiteSpace(input.BuildingComplement) || !string.IsNullOrWhiteSpace(input.PostBox);
 
 }

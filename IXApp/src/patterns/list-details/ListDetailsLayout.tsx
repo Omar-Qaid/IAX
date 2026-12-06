@@ -856,11 +856,12 @@ export function ListDetailsLayout({
                                         ) : (
                                           <EditableViewField
                                             value={
-                                              field.type === 'select'
+                                              field.formatValue?.(value) ??
+                                              (field.type === 'select'
                                                 ? (field.options?.find(
                                                     (option) => option.value === String(value)
                                                   )?.label ?? value)
-                                                : value
+                                                : value)
                                             }
                                             numeric={field.type === 'number'}
                                             disabled={field.disabled}

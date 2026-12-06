@@ -43,5 +43,15 @@ public sealed class CustPostalAddressSeeder : IDataSeeder
             party.PrimaryAddressLocation = location.RecId;
             await c.Db.SaveChangesAsync(ct);
         }
+        var deliveryCode = $"ARV2-{c.Company}-LOCAL-DELIVERY";
+        var deliveryLocation = await c.RequireAsync<LogisticsLocation>(x => x.LocationId == deliveryCode, ct);
+        await c.EnsureAsync<LogisticsPostalAddress>(x => x.Location == deliveryLocation.RecId,
+            new() { Location = deliveryLocation.RecId,
+                Address = "7110 King Fahd Road, Al Olaya, Riyadh 12211, Saudi Arabia (demo delivery)",
+                Street = "King Fahd Road", StreetNumber = "7110",
+                ValidFrom = new(2000, 1, 1), ValidTo = new(2099, 12, 31),
+                CountryRegionId = "SA", State = "RIY", County = "RUH",
+                City = city.Name, CityRecId = city.RecId, District = district.RecId, DistrictName = district.Name,
+                ZipCode = zip.ZipCode, ZipCodeRecId = zip.RecId }, ct);
     }
 }

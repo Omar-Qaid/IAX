@@ -9,6 +9,12 @@ public sealed class CredManGroupSeeder : IDataSeeder
 {
     public string Id => "ERPV2.CreditLimit.CredManGroupSeeder";
     public IReadOnlyCollection<string> Dependencies => [];
-    public async Task SeedAsync(SeedContext c, CancellationToken ct) =>
-        await c.EnsureAsync<CredManGroup>(x => x.GroupId == "CLV2", new() { GroupId = "CLV2", Name = "Credit limit example group" }, ct);
+    public async Task SeedAsync(SeedContext c, CancellationToken ct)
+    {
+        foreach (var (id, name) in new[] {
+            ("CLV2", "Credit limit example group"),
+            ("CLV2-LOCAL", "Local customer credit group"),
+            ("CLV2-USD", "Foreign currency customer credit group") })
+            await c.EnsureAsync<CredManGroup>(x => x.GroupId == id, new() { GroupId = id, Name = name }, ct);
+    }
 }

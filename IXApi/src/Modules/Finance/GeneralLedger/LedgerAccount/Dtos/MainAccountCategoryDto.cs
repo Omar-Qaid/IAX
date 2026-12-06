@@ -5,6 +5,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger
 {
     public class MainAccountCategoryDto : EntityDto<long>
     {
+        public int AccountCategoryRef { get; set; }
         public string AccountCategory { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         /// <summary>D365 Reference ID: assigned by the system (1001 and up), read-only for the user.</summary>

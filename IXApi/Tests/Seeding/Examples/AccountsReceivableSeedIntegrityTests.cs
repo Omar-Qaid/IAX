@@ -21,6 +21,64 @@ namespace IAX.IXApi.Tests;
 public sealed class AccountsReceivableSeedIntegrityTests
 {
     [Fact]
+    public async Task Demo_customer_has_two_stable_delivery_choices()
+    {
+        await using var database = await SqliteTestDatabase.CreateAsync();
+        var db = database.Context;
+        using var provider = new ServiceCollection().AddAccountsReceivablePhaseOneSeeding().BuildServiceProvider();
+        var runner = new SeedRunner(db, provider.GetServices<IDataSeeder>(), provider.GetServices<ISeedValidator>());
+        await runner.RunAsync(2026, "two-address-customer");
+        var customer = await db.Set<CustTable>().AsNoTracking()
+            .SingleAsync(x => x.AccountNum == "ARV2-dat-LOCAL");
+        var addresses = await (from link in db.Set<DirPartyLocation>().AsNoTracking()
+            join postal in db.Set<LogisticsPostalAddress>().AsNoTracking() on link.Location equals postal.Location
+            where link.Party == customer.Party && link.IsPostalAddress == NoYes.Yes
+            orderby link.IsPrimary descending
+            select new { postal.RecId, postal.Street, link.IsPrimary }).ToListAsync();
+        Assert.Equal(2, addresses.Count);
+        Assert.Equal(NoYes.Yes, addresses[0].IsPrimary);
+        Assert.Equal("King Fahd Road", addresses[1].Street);
+        var ids = addresses.Select(x => x.RecId).ToArray();
+        db.ChangeTracker.Clear();
+        await runner.RunAsync(2026, "two-address-customer");
+        Assert.Equal(ids, await (from link in db.Set<DirPartyLocation>().AsNoTracking()
+            join postal in db.Set<LogisticsPostalAddress>().AsNoTracking() on link.Location equals postal.Location
+            where link.Party == customer.Party && link.IsPostalAddress == NoYes.Yes
+            orderby link.IsPrimary descending
+            select postal.RecId).ToArrayAsync());
+    }
+
+    [Fact]
+    public async Task Customer_credit_limits_survive_AR_and_Foundation_seed_reruns()
+    {
+        await using var database = await SqliteTestDatabase.CreateAsync();
+        var db = database.Context;
+        using var provider = new ServiceCollection().AddAccountsReceivablePhaseOneSeeding()
+            .AddFoundationPhaseOneSeeding().BuildServiceProvider();
+        var runner = new SeedRunner(db, provider.GetServices<IDataSeeder>(), provider.GetServices<ISeedValidator>());
+        await runner.RunAsync(2026, "credit-preservation");
+        var accounts = new[] { "ARV2-dat-LOCAL", "ARV2-dat-USD", "FNV2-dat-CUSTOMER" };
+        var customers = await db.Set<CustTable>().Where(x => accounts.Contains(x.AccountNum)).ToListAsync();
+        Assert.Equal(3, customers.Count);
+        foreach (var customer in customers) { customer.CreditMax = 12345m; customer.MandatoryCreditLimit = NoYes.Yes; }
+        var parameters = await db.Set<CustParameters>().SingleAsync(x => x.DataAreaId == "dat");
+        parameters.CreditMaxCheck = TypeOfCreditmaxCheck.BalanceAll;
+        parameters.CreditLimitCheckFreeInvoice = NoYes.Yes;
+        await db.SaveChangesAsync(); db.ChangeTracker.Clear();
+        await runner.RunAsync(2026, "credit-preservation");
+        var saved = await db.Set<CustTable>().Where(x => accounts.Contains(x.AccountNum)).ToListAsync();
+        Assert.Equal(3, saved.Count);
+        Assert.All(saved, x => { Assert.Equal(12345m, x.CreditMax); Assert.Equal(NoYes.Yes, x.MandatoryCreditLimit); });
+        Assert.Equal(TypeOfCreditmaxCheck.BalanceAll, (await db.Set<CustParameters>().SingleAsync(x => x.DataAreaId == "dat")).CreditMaxCheck);
+        // Reference conflicts must still fail without resetting the customer's credit settings.
+        saved.Single(x => x.AccountNum == accounts[0]).CurrencyCode = "USD";
+        await db.SaveChangesAsync(); db.ChangeTracker.Clear();
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => runner.RunAsync(2026, "credit-preservation"));
+        Assert.Contains("CustTable.CurrencyCode", error.Message);
+        Assert.Equal(12345m, (await db.Set<CustTable>().SingleAsync(x => x.AccountNum == accounts[0])).CreditMax);
+    }
+
+    [Fact]
     public async Task Inventory_close_sequences_are_prepared_and_consumed_counters_survive_reruns()
     {
         await using var database = await SqliteTestDatabase.CreateAsync();

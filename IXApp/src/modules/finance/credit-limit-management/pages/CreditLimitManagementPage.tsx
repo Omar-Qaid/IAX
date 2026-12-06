@@ -9,7 +9,11 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAuth } from '@core/auth/useAuth';
 import { PERMISSIONS } from '@core/permissions/permissions';
-import { creditLimitApi, type CreditLimitParameters, type CustomerCredit } from '../api/creditLimitApi';
+import {
+  creditLimitApi,
+  type CreditLimitParameters,
+  type CustomerCredit,
+} from '../api/creditLimitApi';
 
 /** Credit limit management: D365 basic customer credit limit (see the module readmeLogic.md). */
 export function CreditLimitManagementPage(): React.ReactElement {
@@ -33,8 +37,43 @@ function CompanyCreditLimits({ company }: { company: string }): React.ReactEleme
     queryFn: ({ signal }) => creditLimitApi.customers(signal),
   });
 
-  const label = (name: string, fallback: string) => t(`creditLimitManagement.fields.${name}`, fallback);
+  const label = (name: string, fallback: string) =>
+    t(`creditLimitManagement.fields.${name}`, fallback);
+  const unavailable = (name: string, text: string) => ({
+    name,
+    label: t(`creditCollections.parametersFields.${name}`, text),
+    type: 'text' as const,
+    disabled: true,
+  });
   const sections: SetupSectionConfig[] = [
+    {
+      id: 'collections',
+      title: t('creditCollections.tabs.collections', 'Collections'),
+      fields: [
+        unavailable('collectionLetter', 'Collection letter'),
+        unavailable('interestAndFees', 'Interest and fees'),
+        unavailable('writeOff', 'Write-off'),
+        unavailable('collectionsDefaults', 'Collections defaults'),
+      ],
+    },
+    {
+      id: 'credit-holds',
+      title: t('creditCollections.tabs.creditHolds', 'Credit holds'),
+      fields: [
+        unavailable('blockingRules', 'Blocking rules'),
+        unavailable('releaseReason', 'Release reason'),
+      ],
+    },
+    {
+      id: 'credit-checkpoints',
+      title: t('creditCollections.tabs.creditCheckpoints', 'Credit management checkpoint'),
+      fields: [unavailable('documentStatus', 'Document status check')],
+    },
+    {
+      id: 'credit-statistics',
+      title: t('creditCollections.tabs.creditStatistics', 'Credit management statistics'),
+      fields: [unavailable('daysSalesOutstanding', 'Days sales outstanding')],
+    },
     {
       id: 'credit-limit',
       title: t('creditLimitManagement.sections.creditLimit', 'Credit limit'),
@@ -79,19 +118,51 @@ function CompanyCreditLimits({ company }: { company: string }): React.ReactEleme
         },
       ],
     },
+    {
+      id: 'number-sequences',
+      title: t('creditCollections.tabs.numberSequences', 'Number sequences'),
+      fields: [unavailable('creditAdjustmentSequence', 'Credit limit adjustment number')],
+    },
+    {
+      id: 'shared-number-sequences',
+      title: t('creditCollections.tabs.sharedNumberSequences', 'Shared number sequences'),
+      fields: [unavailable('creditHoldSequence', 'Credit hold ID')],
+    },
   ];
   const columns: ColumnDef<CustomerCredit>[] = [
-    { field: 'accountNum', headerName: t('creditLimitManagement.columns.account', 'Customer'), width: 120 },
-    { field: 'name', headerName: t('creditLimitManagement.columns.name', 'Name'), flex: 1, minWidth: 160 },
-    { field: 'creditMax', headerName: t('creditLimitManagement.columns.creditMax', 'Credit limit'), width: 120 },
+    {
+      field: 'accountNum',
+      headerName: t('creditLimitManagement.columns.account', 'Customer'),
+      width: 120,
+    },
+    {
+      field: 'name',
+      headerName: t('creditLimitManagement.columns.name', 'Name'),
+      flex: 1,
+      minWidth: 160,
+    },
+    {
+      field: 'creditMax',
+      headerName: t('creditLimitManagement.columns.creditMax', 'Credit limit'),
+      width: 120,
+    },
     {
       field: 'mandatoryCreditLimit',
       headerName: t('creditLimitManagement.columns.mandatory', 'Mandatory'),
       width: 100,
-      renderCell: ({ row }) => (row.mandatoryCreditLimit ? t('common.yes', 'Yes') : t('common.no', 'No')),
+      renderCell: ({ row }) =>
+        row.mandatoryCreditLimit ? t('common.yes', 'Yes') : t('common.no', 'No'),
     },
-    { field: 'balance', headerName: t('creditLimitManagement.columns.balance', 'Balance'), width: 120 },
-    { field: 'exposure', headerName: t('creditLimitManagement.columns.exposure', 'Exposure'), width: 120 },
+    {
+      field: 'balance',
+      headerName: t('creditLimitManagement.columns.balance', 'Balance'),
+      width: 120,
+    },
+    {
+      field: 'exposure',
+      headerName: t('creditLimitManagement.columns.exposure', 'Exposure'),
+      width: 120,
+    },
     {
       field: 'available',
       headerName: t('creditLimitManagement.columns.available', 'Available credit'),
@@ -125,7 +196,7 @@ function CompanyCreditLimits({ company }: { company: string }): React.ReactEleme
   return (
     <Box>
       <SetupPage
-        title={t('creditLimitManagement.title', 'Credit limit management')}
+        title={t('creditCollections.parameters', 'Credit and collections parameters')}
         viewLabel={t('pages.customerParameters.standardView')}
         optionsLabel={t('customerCommands.options')}
         navigationItems={sections.map((section) => ({ id: section.id, label: section.title }))}

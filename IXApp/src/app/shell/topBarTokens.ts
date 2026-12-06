@@ -16,6 +16,6 @@ export const topBarTokens = {
   iconSize: 18,
   actionWidth: 48,
   avatarSize: 34,
-  searchWidth: 510,
+  searchWidth: 380,
   searchBackground: '#29466f',
 } as const;
