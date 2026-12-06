@@ -499,7 +499,18 @@
     "vendorParameters": "Accounts payable parameters",
     "mainAccountCategories": "Main account categories",
     "creditAndCollections": "Credit and collections",
-    "creditManagement": "Credit management"
+    "creditManagement": "Credit management",
+    "financialDimensions": "Financial dimensions",
+    "financialDimensionSets": "Financial dimension sets",
+    "accountStructures": "Account structures",
+    "calendars": "Calendars",
+    "fiscalCalendars": "Fiscal calendars",
+    "ledgerCalendars": "Ledger calendars",
+    "ledger": "Ledger",
+    "ledgerReasons": "Ledger reasons",
+    "vendorReasons": "Vendor reasons",
+    "customerReasons": "Customer reasons",
+    "trialBalance": "Trial balance"
   },
   "pages": {
     "login": {
@@ -4507,8 +4518,14 @@
     "working": "Working..."
   },
   "mainAccount": {
-    "postingTypes": { "0": "None", "14": "Ledger journal" },
-    "balanceDemand": { "0": "None", "1": "Demand" },
+    "postingTypes": {
+      "0": "None",
+      "14": "Ledger journal"
+    },
+    "balanceDemand": {
+      "0": "None",
+      "1": "Demand"
+    },
     "closeType": {
       "0": "Standard",
       "1": "Result"

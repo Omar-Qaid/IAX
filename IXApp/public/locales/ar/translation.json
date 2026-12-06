@@ -499,7 +499,18 @@
     "vendorParameters": "معلمات الحسابات الدائنة",
     "mainAccountCategories": "فئات الحسابات الرئيسية",
     "creditAndCollections": "الائتمان والتحصيل",
-    "creditManagement": "إدارة الائتمان"
+    "creditManagement": "إدارة الائتمان",
+    "financialDimensions": "الأبعاد المالية",
+    "financialDimensionSets": "مجموعات الأبعاد المالية",
+    "accountStructures": "هياكل الحسابات",
+    "calendars": "التقويمات",
+    "fiscalCalendars": "التقويمات المالية",
+    "ledgerCalendars": "تقويمات دفتر الأستاذ",
+    "ledger": "دفتر الأستاذ",
+    "ledgerReasons": "أسباب دفتر الأستاذ",
+    "vendorReasons": "أسباب الموردين",
+    "customerReasons": "أسباب العملاء",
+    "trialBalance": "ميزان المراجعة"
   },
   "pages": {
     "login": {
@@ -4507,8 +4518,14 @@
     "working": "جارٍ التنفيذ..."
   },
   "mainAccount": {
-    "postingTypes": { "0": "بدون", "14": "دفتر اليومية" },
-    "balanceDemand": { "0": "بدون", "1": "مطلوب" },
+    "postingTypes": {
+      "0": "بدون",
+      "14": "دفتر اليومية"
+    },
+    "balanceDemand": {
+      "0": "بدون",
+      "1": "مطلوب"
+    },
     "closeType": {
       "0": "قياسي",
       "1": "نتيجة"

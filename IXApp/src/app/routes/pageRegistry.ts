@@ -446,6 +446,105 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'ledger',
+    path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER,
+    permission: PERMISSIONS.LEDGER_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/ledger/pages/LedgerPage'),
+      (module) => module.LedgerPage
+    ),
+  },
+  {
+    id: 'fiscal-calendars',
+    path: ROUTE_PATHS.GENERAL_LEDGER.FISCAL_CALENDARS,
+    permission: PERMISSIONS.FISCAL_CALENDAR_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/fiscal-calendar/pages/FiscalCalendarsPage'),
+      (module) => module.FiscalCalendarsPage
+    ),
+  },
+  {
+    id: 'ledger-calendars',
+    path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_CALENDARS,
+    permission: PERMISSIONS.FISCAL_CALENDAR_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/fiscal-calendar/pages/LedgerCalendarsPage'),
+      (module) => module.LedgerCalendarsPage
+    ),
+  },
+  {
+    id: 'trial-balance',
+    path: ROUTE_PATHS.GENERAL_LEDGER.TRIAL_BALANCE,
+    permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/trial-balance/pages/TrialBalancePage'),
+      (module) => module.TrialBalancePage
+    ),
+  },
+  {
+    id: 'account-structures',
+    path: ROUTE_PATHS.GENERAL_LEDGER.ACCOUNT_STRUCTURES,
+    permission: PERMISSIONS.DIMENSION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/dimensions/pages/AccountStructuresPage'),
+      (module) => module.AccountStructuresPage
+    ),
+  },
+  {
+    id: 'financial-dimensions',
+    path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_DIMENSIONS,
+    permission: PERMISSIONS.DIMENSION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/dimensions/pages/FinancialDimensionsPage'),
+      (module) => module.FinancialDimensionsPage
+    ),
+  },
+  {
+    id: 'financial-dimension-values',
+    path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_DIMENSION_VALUES,
+    permission: PERMISSIONS.DIMENSION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/dimensions/pages/FinancialDimensionValuesPage'),
+      (module) => module.FinancialDimensionValuesPage
+    ),
+  },
+  {
+    id: 'financial-dimension-sets',
+    path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_DIMENSION_SETS,
+    permission: PERMISSIONS.DIMENSION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/dimensions/pages/FinancialDimensionSetsPage'),
+      (module) => module.FinancialDimensionSetsPage
+    ),
+  },
+  {
+    id: 'ledger-reasons',
+    path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_REASONS,
+    permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/reasons/pages/ReasonAreaPage'),
+      (module) => module.LedgerReasonsPage
+    ),
+  },
+  {
+    id: 'customer-reasons',
+    path: ROUTE_PATHS.GENERAL_LEDGER.CUSTOMER_REASONS,
+    permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/reasons/pages/ReasonAreaPage'),
+      (module) => module.CustReasonsPage
+    ),
+  },
+  {
+    id: 'vendor-reasons',
+    path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_REASONS,
+    permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/reasons/pages/ReasonAreaPage'),
+      (module) => module.VendReasonsPage
+    ),
+  },
+  {
     id: 'financial-reasons',
     path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_REASONS,
     permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,

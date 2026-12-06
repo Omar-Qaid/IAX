@@ -404,14 +404,18 @@ function EnterpriseListDetailsPage<T extends ListDetailRecord>({
                 Boolean(state.selected) && canEdit && !state.saving && !config.interactionLocked
               }
               canDelete={
-                Boolean(state.selected) && canDelete && !state.saving && !config.interactionLocked
+                Boolean(state.selected) &&
+                canDelete &&
+                !config.singleRecord &&
+                !state.saving &&
+                !config.interactionLocked
               }
               editPermission={config.permissions?.edit}
               savePermission={state.isNew ? config.permissions?.create : config.permissions?.edit}
               newPermission={config.permissions?.create}
               deletePermission={config.permissions?.delete}
               onEdit={state.startEdit}
-              onNew={canCreate ? state.startNew : undefined}
+              onNew={canCreate && !config.singleRecord ? state.startNew : undefined}
               onDelete={() => setDeleteConfirmationOpen(true)}
               onSave={state.save}
               onCancel={state.cancel}

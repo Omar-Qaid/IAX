@@ -54,14 +54,12 @@ export const GENERAL_LEDGER_ROUTE_PATHS = {
   TRIAL_BALANCE: '/general-ledger/trial-balance',
   /** D365 Configure account structures (DimensionConfigureAccountStructure). */
   ACCOUNT_STRUCTURES: '/general-ledger/account-structures',
-  ACCOUNT_STRUCTURE_DETAILS: '/general-ledger/account-structures/:name',
-  accountStructureDetails: (name: string) =>
-    `/general-ledger/account-structures/${encodeURIComponent(name)}`,
   /** D365 Financial dimensions (DimensionAttribute). */
   FINANCIAL_DIMENSIONS: '/general-ledger/financial-dimensions',
   /** D365 Financial dimension values of one dimension (DimensionAttributeValue). */
   FINANCIAL_DIMENSION_VALUES: '/general-ledger/financial-dimensions/:recId/values',
-  financialDimensionValues: (recId: number) => `/general-ledger/financial-dimensions/${recId}/values`,
+  financialDimensionValues: (recId: number) =>
+    `/general-ledger/financial-dimensions/${recId}/values`,
   /** D365 Financial dimension sets (DimensionFocus). */
   FINANCIAL_DIMENSION_SETS: '/general-ledger/financial-dimension-sets',
   /** D365 Ledger reasons: ReasonTable codes enabled for the general ledger. */

@@ -204,6 +204,11 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             permission: PERMISSIONS.CUSTOMER_VIEW,
           },
           {
+            label: 'nav.customerReasons',
+            path: ROUTE_PATHS.GENERAL_LEDGER.CUSTOMER_REASONS,
+            permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+          },
+          {
             label: 'nav.customerPostingProfiles',
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_POSTING_PROFILES,
             permission: PERMISSIONS.CUSTOMER_POSTING_PROFILE_VIEW,
@@ -359,6 +364,37 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             path: ROUTE_PATHS.GENERAL_LEDGER.MAIN_ACCOUNTS,
             permission: PERMISSIONS.MAIN_ACCOUNT_VIEW,
           },
+          {
+            label: 'nav.financialDimensions',
+            path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_DIMENSIONS,
+            permission: PERMISSIONS.DIMENSION_VIEW,
+          },
+          {
+            label: 'nav.financialDimensionSets',
+            path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_DIMENSION_SETS,
+            permission: PERMISSIONS.DIMENSION_VIEW,
+          },
+          {
+            label: 'nav.accountStructures',
+            path: ROUTE_PATHS.GENERAL_LEDGER.ACCOUNT_STRUCTURES,
+            permission: PERMISSIONS.DIMENSION_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'calendars',
+        title: 'nav.calendars',
+        links: [
+          {
+            label: 'nav.fiscalCalendars',
+            path: ROUTE_PATHS.GENERAL_LEDGER.FISCAL_CALENDARS,
+            permission: PERMISSIONS.FISCAL_CALENDAR_VIEW,
+          },
+          {
+            label: 'nav.ledgerCalendars',
+            path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_CALENDARS,
+            permission: PERMISSIONS.FISCAL_CALENDAR_VIEW,
+          },
         ],
       },
       {
@@ -381,6 +417,11 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
         id: 'setup',
         title: 'nav.setup',
         links: [
+          {
+            label: 'nav.ledger',
+            path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER,
+            permission: PERMISSIONS.LEDGER_VIEW,
+          },
           {
             label: 'nav.currencies',
             path: ROUTE_PATHS.FOUNDATION.CURRENCIES,
@@ -422,6 +463,11 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
           },
           {
+            label: 'nav.ledgerReasons',
+            path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_REASONS,
+            permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+          },
+          {
             label: 'nav.vendorPaymentMethods',
             path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_PAYMENT_METHODS,
             permission: PERMISSIONS.VENDOR_PAYMENT_METHOD_VIEW,
@@ -431,12 +477,22 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_PARAMETERS,
             permission: PERMISSIONS.VENDOR_PARAMETERS_VIEW,
           },
+          {
+            label: 'nav.vendorReasons',
+            path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_REASONS,
+            permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+          },
         ],
       },
       {
         id: 'inquiries',
         title: 'nav.inquiriesAndReports',
         links: [
+          {
+            label: 'nav.trialBalance',
+            path: ROUTE_PATHS.GENERAL_LEDGER.TRIAL_BALANCE,
+            permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
+          },
           {
             label: 'ledgerTransVoucher.title',
             path: ROUTE_PATHS.GENERAL_LEDGER.VOUCHER_TRANSACTIONS,

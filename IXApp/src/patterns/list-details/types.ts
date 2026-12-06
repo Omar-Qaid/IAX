@@ -156,6 +156,8 @@ export interface EnterpriseListDetailsConfig<T extends ListDetailRecord> {
   interactionLocked?: boolean;
   /** Shows records as a selectable reference list without record-level CRUD actions. */
   readOnly?: boolean;
+  /** A page for one setup record (e.g. the company's ledger): edit only, no New or Delete. */
+  singleRecord?: boolean;
   /** Uses a page-specific editor when a field pencil is clicked. */
   onFieldEdit?: (fieldName: string) => void;
   canEditField?: (fieldName: string) => boolean;
