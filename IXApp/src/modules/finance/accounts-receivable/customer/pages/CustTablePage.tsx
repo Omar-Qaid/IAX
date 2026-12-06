@@ -168,6 +168,17 @@ export function CustTablePage(): React.ReactElement {
     {
       id: 'general',
       title: t('common.general', 'General'),
+      // D365 shows the customer group, sales tax group, terms and method of payment on the heading.
+      summaryItems: [
+        { id: 'customerGroupId', label: t('fields.customerGroup'), value: record.customerGroupId },
+        { id: 'taxGroupId', label: t('fields.salesTaxGroup'), value: record.taxGroupId },
+        { id: 'paymTermId', label: t('fields.termsOfPayment'), value: record.paymTermId },
+        {
+          id: 'paymModeId',
+          label: t('customerQuickCreate.fields.paymentMethod'),
+          value: record.paymModeId,
+        },
+      ].map((item) => ({ ...item, value: item.value || '--', accent: Boolean(item.value) })),
       gridTemplateColumns: 'repeat(5, minmax(150px, 1fr))',
       groups: [
         {
@@ -279,6 +290,42 @@ export function CustTablePage(): React.ReactElement {
       ],
     },
     {
+      id: 'addresses',
+      title: t('customerDetails.sections.addresses', 'Addresses'),
+      minHeight: 145,
+      content: (
+        <PartyPostalAddressPanel
+          partyId={record.party}
+          editing={editing}
+          storageKey="accounts-receivable.customer.addresses"
+        />
+      ),
+    },
+    {
+      id: 'contacts',
+      title: t('customerDetails.sections.contacts', 'Contact information'),
+      minHeight: 145,
+      expanded: contactsExpanded,
+      onExpandedChange: setContactsExpanded,
+      content: (
+        <Box ref={contactAnchor} tabIndex={-1}>
+          <PartyElectronicAddressPanel
+            partyId={record.party}
+            editing={editing}
+            storageKey="accounts-receivable.customer.contacts"
+          />
+        </Box>
+      ),
+    },
+    {
+      id: 'miscellaneous',
+      title: t('customerDetails.sections.miscellaneous', 'Miscellaneous details'),
+      groups: [
+        { id: 'status', fields: [{ name: 'status', label: t('common.status'), type: 'display' }] },
+      ],
+    },
+    customerCreditSection(t, record),
+    {
       id: 'sales-order-defaults',
       title: 'Sales order defaults',
       gridTemplateColumns: 'repeat(5, minmax(150px, 1fr))',
@@ -346,7 +393,6 @@ export function CustTablePage(): React.ReactElement {
         },
       ],
     },
-    customerCreditSection(t, record),
     {
       id: 'payment-defaults',
       title: 'Payment defaults',
@@ -387,41 +433,6 @@ export function CustTablePage(): React.ReactElement {
           title: 'Prepayment',
           fields: [{ name: 'prepaymentValue', label: 'Prepayment value', type: 'number' }],
         },
-      ],
-    },
-    {
-      id: 'addresses',
-      title: t('customerDetails.sections.addresses', 'Addresses'),
-      minHeight: 145,
-      content: (
-        <PartyPostalAddressPanel
-          partyId={record.party}
-          editing={editing}
-          storageKey="accounts-receivable.customer.addresses"
-        />
-      ),
-    },
-    {
-      id: 'contacts',
-      title: t('customerDetails.sections.contacts', 'Contact information'),
-      minHeight: 145,
-      expanded: contactsExpanded,
-      onExpandedChange: setContactsExpanded,
-      content: (
-        <Box ref={contactAnchor} tabIndex={-1}>
-          <PartyElectronicAddressPanel
-            partyId={record.party}
-            editing={editing}
-            storageKey="accounts-receivable.customer.contacts"
-          />
-        </Box>
-      ),
-    },
-    {
-      id: 'miscellaneous',
-      title: t('customerDetails.sections.miscellaneous', 'Miscellaneous details'),
-      groups: [
-        { id: 'status', fields: [{ name: 'status', label: t('common.status'), type: 'display' }] },
       ],
     },
   ];
@@ -522,16 +533,10 @@ export function CustTablePage(): React.ReactElement {
       custExcludeCollectionFee: Number(Boolean(values.custExcludeCollectionFee)),
       custExcludeInterestCharges: Number(Boolean(values.custExcludeInterestCharges)),
     }),
-    headerFields: [
-      {
-        id: 'summary',
-        label: t('pages.customers.title'),
-        type: 'display',
-        getValue: (record) =>
-          `${record.accountNumber} : ${localizedName({ name: record.name, nameAlias: record.nameAr }, isRtl)}`,
-        setValue: (record) => record,
-      },
-    ],
+    subtitle: t('nav.allCustomers', 'All customers'),
+    recordTitle: (record) =>
+      `${record.accountNumber} : ${localizedName({ name: record.name, nameAlias: record.nameAr }, isRtl)}`,
+    headerFields: [],
     sections,
     commands: (record) =>
       buildCustomerCommands(record, {
@@ -623,8 +628,6 @@ export function CustTablePage(): React.ReactElement {
       listMinWidth: 200,
       listMaxWidth: 360,
       listResizable: true,
-      compactRecordHeader: true,
-      recordHeaderMinHeight: 42,
     },
   };
 

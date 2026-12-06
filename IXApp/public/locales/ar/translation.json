@@ -5580,5 +5580,24 @@
       "lineDetails": "تفاصيل البند",
       "quantities": "الشحن الآن / الاستلام الآن"
     }
+  },
+  "partyTransOpen": {
+    "title": "الحركات المفتوحة",
+    "tabs": {
+      "open": "مفتوحة",
+      "cashDiscount": "الخصم النقدي",
+      "collections": "التحصيلات"
+    },
+    "noOpen": "تمت تسوية الحركة بالكامل؛ لا يوجد مبلغ مفتوح.",
+    "fields": {
+      "customerAccount": "حساب العميل",
+      "vendorAccount": "حساب المورد",
+      "date": "التاريخ",
+      "amount": "المبلغ",
+      "amountCur": "المبلغ بعملة الحركة",
+      "dueDate": "تاريخ الاستحقاق",
+      "cashDiscDate": "تاريخ الخصم النقدي",
+      "cashDiscount": "الخصم النقدي"
+    }
   }
 }

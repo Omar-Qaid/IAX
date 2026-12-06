@@ -5580,5 +5580,24 @@
       "lineDetails": "Line details",
       "quantities": "Ship now / Receive now"
     }
+  },
+  "partyTransOpen": {
+    "title": "Open transactions",
+    "tabs": {
+      "open": "Open",
+      "cashDiscount": "Cash discount",
+      "collections": "Collections"
+    },
+    "noOpen": "The transaction is fully settled; nothing is open.",
+    "fields": {
+      "customerAccount": "Customer account",
+      "vendorAccount": "Vendor account",
+      "date": "Date",
+      "amount": "Amount",
+      "amountCur": "Amount in transaction currency",
+      "dueDate": "Due date",
+      "cashDiscDate": "Cash discount date",
+      "cashDiscount": "Cash discount"
+    }
   }
 }

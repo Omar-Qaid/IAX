@@ -12,13 +12,17 @@ import { SimpleListPage } from '@patterns/simple-list/SimpleListPage';
 import { ActionPaneButton } from '@shared/components/action-pane/ActionPaneButton';
 import { ActionPaneMenu } from '@shared/components/action-pane/ActionPaneMenu';
 import type { ColumnDef } from '@shared/components/data-grid/types';
-import { UndoSettlementDrawer, ViewSettlementsDrawer } from '@shared/components/party-settlement';
+import {
+  EditOpenTransactionsDrawer,
+  UndoSettlementDrawer,
+  ViewSettlementsDrawer,
+} from '@shared/components/party-settlement';
 import { CustOpenTrans } from '../../settlement/components/CustOpenTrans';
 import type { CustomerTransaction } from '../api/customerTransactionsApi';
 
 export type CustomerTransactionRow = CustomerTransaction & { id: string };
 type ShowFilter = 'all' | 'open';
-type SettlementDialog = 'view' | 'undo' | 'settle' | null;
+type SettlementDialog = 'edit' | 'view' | 'undo' | 'settle' | null;
 type Translate = (key: string, fallback?: string) => string;
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -118,7 +122,8 @@ export interface CustomerTransactionsListProps {
 
 /**
  * The CustTrans inquiry of D365 (Customer > Transactions), shared by the single-company
- * Transactions page and Global transactions. Read-only: posted transactions are never edited.
+ * Transactions page and Global transactions. Posted amounts are never edited; Edit changes only the
+ * due date of the open part (CustTransOpen).
  */
 export function CustomerTransactionsList({
   accountNum,
@@ -204,11 +209,16 @@ export function CustomerTransactionsList({
           'customer-open-transactions',
           'party-balance-currency',
           'party-settlements',
+          'party-aging',
         ].includes(String(entry.queryKey[0])),
     });
   const actionPane = (
     <>
-      {reference('edit')}
+      <ActionPaneButton
+        label={action('edit')}
+        disabled={!ownSelected}
+        onClick={() => setDialog('edit')}
+      />
       <ActionPaneButton
         label={action('voucher')}
         disabled={!selectedVoucherHref}
@@ -325,6 +335,17 @@ export function CustomerTransactionsList({
           </Box>
         }
       />
+      {ownSelected && (
+        <EditOpenTransactionsDrawer
+          open={dialog === 'edit'}
+          role="customer"
+          transRecId={ownSelected.recId}
+          caption={settlementSubject}
+          canEdit={hasPermission(PERMISSIONS.CUSTOMER_TRANSACTION_EDIT)}
+          onClose={() => setDialog(null)}
+          onChanged={settlementChanged}
+        />
+      )}
       {ownSelected && (
         <ViewSettlementsDrawer
           open={dialog === 'view'}

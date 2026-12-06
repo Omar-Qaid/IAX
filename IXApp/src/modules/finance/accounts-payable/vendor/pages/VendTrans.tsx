@@ -7,7 +7,11 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { SimpleListPage } from '@patterns/simple-list/SimpleListPage';
 import type { ColumnDef } from '@shared/components/data-grid/types';
-import { UndoSettlementDrawer, ViewSettlementsDrawer } from '@shared/components/party-settlement';
+import {
+  EditOpenTransactionsDrawer,
+  UndoSettlementDrawer,
+  ViewSettlementsDrawer,
+} from '@shared/components/party-settlement';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../../general-ledger/routes/generalLedgerRoutePaths';
 import { vendTransApi, type VendTransRow } from '../api/vendTransApi';
 
@@ -22,7 +26,7 @@ const transTypes: Record<number, string> = {
   24: 'Settlement',
 };
 
-/** D365 VendTrans form: the transactions of one vendor (read-only). */
+/** D365 VendTrans form: the transactions of one vendor. Edit changes only an open due date. */
 export function VendTrans() {
   const company = useCompanyStore((state) => state.currentCompany);
   const { accountNum = '' } = useParams();
@@ -30,7 +34,7 @@ export function VendTrans() {
   const { t } = useAppTranslation();
   const { hasPermission } = useAuth();
   const queryClient = useQueryClient();
-  const [dialog, setDialog] = useState<'view' | 'undo' | null>(null);
+  const [dialog, setDialog] = useState<'edit' | 'view' | 'undo' | null>(null);
   const [selected, setSelected] = useState<VendTransRow | null>(null);
   const subject = (row: VendTransRow) => `${row.voucher} : ${date(row.transDate)}`;
   const history = (row: VendTransRow | null) =>
@@ -119,6 +123,17 @@ export function VendTrans() {
           backCommand: { onClick: () => navigate(-1) },
           getCommands: (row) => [
             {
+              id: 'edit-open',
+              label: t('customerInquiry.actions.edit'),
+              requiresSelection: true,
+              disabled: !row,
+              onClick: () => {
+                if (!row) return;
+                setSelected(row);
+                setDialog('edit');
+              },
+            },
+            {
               id: 'view-settlements',
               label: t('customerInquiry.actions.viewSettlements'),
               requiresSelection: true,
@@ -154,6 +169,22 @@ export function VendTrans() {
         }}
         dataGridProps={{ storageKey: `VendTrans:${company}` }}
       />
+      {selected && (
+        <EditOpenTransactionsDrawer
+          open={dialog === 'edit'}
+          role="vendor"
+          transRecId={selected.recId}
+          caption={subject(selected)}
+          canEdit={hasPermission(PERMISSIONS.VENDOR_TRANSACTION_EDIT)}
+          onClose={() => setDialog(null)}
+          onChanged={() =>
+            void queryClient.invalidateQueries({
+              predicate: (entry) =>
+                ['vendor-transactions', 'party-aging'].includes(String(entry.queryKey[0])),
+            })
+          }
+        />
+      )}
       {selected && (
         <ViewSettlementsDrawer
           open={dialog === 'view'}

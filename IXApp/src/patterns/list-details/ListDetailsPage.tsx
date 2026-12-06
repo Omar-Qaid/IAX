@@ -575,8 +575,12 @@ function EnterpriseListDetailsPage<T extends ListDetailRecord>({
                     <RecordHeader
                       onFieldEdit={requestFieldEdit}
                       canEditField={config.canEditField}
-                      title={title}
-                      subtitle={config.subtitle}
+                      title={
+                        config.recordTitle && record ? config.recordTitle(displayedRecord) : title
+                      }
+                      subtitle={
+                        config.recordTitle && record ? (config.subtitle ?? title) : config.subtitle
+                      }
                       status={
                         typeof config.status === 'function'
                           ? config.status(displayedRecord)

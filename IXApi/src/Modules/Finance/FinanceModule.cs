@@ -130,6 +130,7 @@ namespace IAX.IXApi.Modules.Finance
             services.AddScoped<Common.PartySettlement.IPartySettlementReadService, Common.PartySettlement.PartySettlementReadService>();
             services.AddScoped<Common.PartyStatistics.IPartyStatisticsService, Common.PartyStatistics.PartyStatisticsService>();
             services.AddScoped<Common.PartyAging.IPartyAgingService, Common.PartyAging.PartyAgingService>();
+            services.AddScoped<Common.PartyTransOpen.IPartyTransOpenService, Common.PartyTransOpen.PartyTransOpenService>();
             services.AddScoped<AccountsReceivable.Customer.ICustomerGroupService, AccountsReceivable.Customer.CustomerGroupService>();
             services.AddScoped<FluentValidation.IValidator<AccountsReceivable.Customer.CustomerDto>, AccountsReceivable.Customer.CustomerDtoValidator>();
             services.AddScoped<FluentValidation.IValidator<AccountsReceivable.Customer.CustGroupDto>, AccountsReceivable.Customer.CustGroupDtoValidator>();
