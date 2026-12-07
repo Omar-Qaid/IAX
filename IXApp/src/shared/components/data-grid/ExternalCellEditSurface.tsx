@@ -67,7 +67,7 @@ export function ExternalCellEditSurface({
         if (
           next &&
           (event.currentTarget.contains(next) ||
-            next.closest('[role="listbox"], [role="option"], [role="dialog"]'))
+            next.closest('[role="listbox"], [role="option"], [role="dialog"], [data-grid-popup]'))
         )
           return;
         // Opening a lookup can move focus into its portal; it is still row editing.

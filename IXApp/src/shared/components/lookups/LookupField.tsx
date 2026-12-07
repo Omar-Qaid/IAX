@@ -238,7 +238,9 @@ function SelectLookup({
   gridCell = false,
 }: LookupFieldProps & { gridCell?: boolean }) {
   const { t, isRtl } = useAppTranslation();
-  const masterRoute = configuredMasterRoute ?? (previewEntity ? getRecordPreview(previewEntity)?.masterRoute : undefined);
+  const masterRoute =
+    configuredMasterRoute ??
+    (previewEntity ? getRecordPreview(previewEntity)?.masterRoute : undefined);
   const viewMode = useFieldViewMode();
   const usesServerDataSource = sideMode === 'server' && Boolean(fetchPage || onFetchOptions);
   const resolvedFetchPage = useMemo(
@@ -638,7 +640,9 @@ export function LookupField<TFieldValues extends FieldValues = FieldValues>({
   gridCell = false,
 }: LookupFieldProps<TFieldValues> & { gridCell?: boolean }): React.ReactElement {
   const { t, isRtl } = useAppTranslation();
-  const masterRoute = configuredMasterRoute ?? (previewEntity ? getRecordPreview(previewEntity)?.masterRoute : undefined);
+  const masterRoute =
+    configuredMasterRoute ??
+    (previewEntity ? getRecordPreview(previewEntity)?.masterRoute : undefined);
   const viewMode = useFieldViewMode();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedOptionCache, setSelectedOptionCache] = useState<LookupOption | undefined>();

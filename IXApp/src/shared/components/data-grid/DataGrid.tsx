@@ -338,7 +338,9 @@ function DataGridInternal<T>(
       // save would disable the command before its click is dispatched.
       if (target.closest('[data-grid-edit-command]')) return;
       if (
-        target.closest('.MuiAutocomplete-popper, .MuiPopover-root, .MuiDialog-root, .MuiModal-root')
+        target.closest(
+          '.MuiAutocomplete-popper, .MuiPopover-root, .MuiDialog-root, .MuiModal-root, [data-grid-popup]'
+        )
       )
         return;
 

@@ -16,6 +16,7 @@ import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import CloseIcon from '@mui/icons-material/Close';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useTranslation } from 'react-i18next';
@@ -79,10 +80,21 @@ export function LookupGrid<T extends object>({
 
   const [open, setOpen] = useState(false);
   const [searchInput, setSearchInput] = useState('');
+  // D365: lookups open sorted by their first column; a header click sorts by it, again reverses.
+  const [sort, setSort] = useState<{ field: string; descending: boolean }>(() => ({
+    field: String(columns[0]?.field ?? ''),
+    descending: false,
+  }));
+  const toggleSort = (field: string) =>
+    setSort((current) =>
+      current.field === field
+        ? { field, descending: !current.descending }
+        : { field, descending: false }
+    );
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const {
-    rows,
+    rows: loadedRows,
     totalRecords,
     debouncedSearch,
     isLoading,
@@ -98,8 +110,24 @@ export function LookupGrid<T extends object>({
     pageSize,
     search: searchInput,
     debounceMs: searchDebounceMs,
+    sortBy: sort.field,
+    sortDescending: sort.descending,
   });
 
+  // Loaded rows in the chosen order too, so a server that ignores the sort still shows it.
+  const rows = React.useMemo(() => {
+    if (!sort.field) return loadedRows;
+    const direction = sort.descending ? -1 : 1;
+    return [...loadedRows].sort(
+      (a, b) =>
+        direction *
+        String(getLookupValue(a, sort.field as keyof T) ?? '').localeCompare(
+          String(getLookupValue(b, sort.field as keyof T) ?? ''),
+          undefined,
+          { numeric: true, sensitivity: 'base' }
+        )
+    );
+  }, [loadedRows, sort]);
   const rowCount = rows.length + (hasNextPage ? 1 : 0);
 
   // TanStack Virtual returns mutable functions by design; React Compiler safely skips this component.
@@ -520,13 +548,20 @@ export function LookupGrid<T extends object>({
           <ClickAwayListener onClickAway={handleClose}>
             <Paper
               ref={popupRef}
+              // Grids treat clicks here as inside the editing row.
+              data-grid-popup=""
               elevation={0}
               // The popup is a portal inside the field's own cell, so without this its
               // clicks reach the cell's handlers (row selection, the record link).
               // Key events still bubble: the field's handler drives arrows and Enter.
               onClick={(event) => event.stopPropagation()}
               onDoubleClick={(event) => event.stopPropagation()}
-              onMouseDown={(event) => event.stopPropagation()}
+              onMouseDown={(event) => {
+                event.stopPropagation();
+                // Keep focus in the field: a grid cell ends its edit when focus leaves it,
+                // which would drop the row picked here.
+                event.preventDefault();
+              }}
               style={{ top: pos.top, left: pos.left, width: pos.width }}
               sx={{
                 position: 'fixed',
@@ -571,10 +606,30 @@ export function LookupGrid<T extends object>({
                       minWidth: contentMinWidth,
                     }}
                   >
-                    {columns.map((col, index) => (
+                    {columns.map((col) => (
                       <Box
                         key={String(col.field)}
+                        role="columnheader"
+                        tabIndex={0}
+                        aria-sort={
+                          sort.field === String(col.field)
+                            ? sort.descending
+                              ? 'descending'
+                              : 'ascending'
+                            : 'none'
+                        }
+                        onClick={() => toggleSort(String(col.field))}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            toggleSort(String(col.field));
+                          }
+                        }}
                         sx={{
+                          cursor: 'pointer',
+                          userSelect: 'none',
+                          '&:hover': { bgcolor: D365_LOOKUP.hover },
                           ...columnStyle(col),
                           px: 1,
                           display: 'flex',
@@ -587,13 +642,19 @@ export function LookupGrid<T extends object>({
                         <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {t(col.header)}
                         </Box>
-                        {/* D365 marks the sorted column; the list is ordered by its first column. */}
-                        {index === 0 && (
-                          <ArrowUpwardIcon
-                            aria-hidden
-                            sx={{ fontSize: 13, color: 'text.secondary', flexShrink: 0 }}
-                          />
-                        )}
+                        {/* D365 marks the sorted column and its direction. */}
+                        {sort.field === String(col.field) &&
+                          (sort.descending ? (
+                            <ArrowDownwardIcon
+                              aria-hidden
+                              sx={{ fontSize: 13, color: 'text.secondary', flexShrink: 0 }}
+                            />
+                          ) : (
+                            <ArrowUpwardIcon
+                              aria-hidden
+                              sx={{ fontSize: 13, color: 'text.secondary', flexShrink: 0 }}
+                            />
+                          ))}
                       </Box>
                     ))}
                     <MoreVertIcon

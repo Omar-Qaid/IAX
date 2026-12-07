@@ -29,7 +29,8 @@ public sealed class SalesOrderLookupService : ISalesOrderLookupService
         return (new { data, pageNumber, totalRecords, totalPages = (int)Math.Ceiling((double)totalRecords / pageSize) });
     }
 
-    public async Task<object> ItemsAsync(string? search = null, int pageNumber = 1, int pageSize = 25, CancellationToken cancellationToken = default)
+    public async Task<object> ItemsAsync(string? search = null, int pageNumber = 1, int pageSize = 25, CancellationToken cancellationToken = default,
+        string? sortBy = null, bool sortDescending = false)
     {
         pageNumber = Math.Max(1, pageNumber);
         pageSize = Math.Clamp(pageSize, 1, 100);
@@ -37,7 +38,21 @@ public sealed class SalesOrderLookupService : ISalesOrderLookupService
         if (!string.IsNullOrWhiteSpace(search))
             query = query.Where(item => item.ItemId.Contains(search) || item.NameAlias.Contains(search) || item.Name.Contains(search));
         var totalRecords = await query.CountAsync(cancellationToken);
-        var items = await query.OrderBy(item => item.ItemId).Skip((pageNumber - 1) * pageSize).Take(pageSize)
+        // The lookup column the user sorted by, on the server so every page follows the same order.
+        var groupArea = _company.GetDataAreaId();
+        IOrderedQueryable<InventTable> ordered = (sortBy ?? string.Empty).ToLowerInvariant() switch
+        {
+            "searchname" or "name" => sortDescending ? query.OrderByDescending(item => item.NameAlias) : query.OrderBy(item => item.NameAlias),
+            "productname" => sortDescending ? query.OrderByDescending(item => item.Name) : query.OrderBy(item => item.Name),
+            "itemtype" => sortDescending ? query.OrderByDescending(item => item.ItemType) : query.OrderBy(item => item.ItemType),
+            "itemgroup" => sortDescending
+                ? query.OrderByDescending(item => _unitOfWork.Context.Set<InventItemGroupItem>()
+                    .Where(row => row.DataAreaId == groupArea && row.ItemId == item.ItemId).Select(row => row.ItemGroupId).FirstOrDefault())
+                : query.OrderBy(item => _unitOfWork.Context.Set<InventItemGroupItem>()
+                    .Where(row => row.DataAreaId == groupArea && row.ItemId == item.ItemId).Select(row => row.ItemGroupId).FirstOrDefault()),
+            _ => sortDescending ? query.OrderByDescending(item => item.ItemId) : query.OrderBy(item => item.ItemId),
+        };
+        var items = await ordered.ThenBy(item => item.ItemId).Skip((pageNumber - 1) * pageSize).Take(pageSize)
             .ToListAsync(cancellationToken);
         var itemIds = items.Select(item => item.ItemId).ToList();
         var modules = await _unitOfWork.Context.Set<InventTableModule>().AsNoTracking()
