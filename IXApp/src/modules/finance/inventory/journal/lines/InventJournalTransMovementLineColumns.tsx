@@ -1,5 +1,11 @@
 import React from 'react';
 import type { ColumnDef } from '@shared/components/data-grid/types';
+import { LookupGridField } from '@shared/components/lookups/LookupGridField';
+import {
+  salesOrderLinesApi,
+  type SalesItem,
+} from '@modules/finance/accounts-receivable/sales-order/api/salesOrderLinesApi';
+import { salesOrderQueryKeys } from '@modules/finance/accounts-receivable/queries/accountsReceivableQueryKeys';
 import { DataGridLookupField } from '@shared/components/lookups/DataGridLookupField';
 import type { InventJournalLookups } from '../api/inventJournalApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
@@ -40,10 +46,28 @@ export function buildInventJournalTransMovementLineColumns({
       headerName: 'inventJournalTransMovement.fields.itemNumber',
       width: 140,
       editable: true,
-      type: 'singleSelect',
-      valueOptions: options(lookups?.items),
       getDetailHref: (row) =>
         row.itemId ? INVENTORY_ROUTE_PATHS.releasedProductDetails(row.itemId) : undefined,
+      // The released-item lookup of the sales order lines (server paged, searchable).
+      renderEditCell: ({ value, onChange, disabled }) => (
+        <LookupGridField<SalesItem>
+          name="itemId"
+          gridCell
+          label={t('inventJournalTransMovement.fields.itemNumber', 'Item number')}
+          value={value ? String(value) : null}
+          valueField="itemNumber"
+          labelField="itemNumber"
+          queryKey={salesOrderQueryKeys.lookup(company, 'items')}
+          fetchPage={salesOrderLinesApi.items}
+          columns={[
+            { field: 'itemNumber', header: t('salesOrder.itemNumber', 'Item number') },
+            { field: 'name', header: t('fields.name', 'Name') },
+            { field: 'unit', header: t('salesOrder.unit', 'Unit') },
+          ]}
+          disabled={disabled}
+          onChange={(next) => onChange(next == null ? '' : String(next))}
+        />
+      ),
     },
     {
       field: 'productName' as keyof InventJournalTransMovementLine & string,
@@ -167,10 +191,28 @@ export function buildInventJournalTransCountLineColumns({
       headerName: 'inventJournalTransMovement.fields.itemNumber',
       width: 140,
       editable: true,
-      type: 'singleSelect',
-      valueOptions: options(lookups?.items),
       getDetailHref: (row) =>
         row.itemId ? INVENTORY_ROUTE_PATHS.releasedProductDetails(row.itemId) : undefined,
+      // The released-item lookup of the sales order lines (server paged, searchable).
+      renderEditCell: ({ value, onChange, disabled }) => (
+        <LookupGridField<SalesItem>
+          name="itemId"
+          gridCell
+          label={t('inventJournalTransMovement.fields.itemNumber', 'Item number')}
+          value={value ? String(value) : null}
+          valueField="itemNumber"
+          labelField="itemNumber"
+          queryKey={salesOrderQueryKeys.lookup(company, 'items')}
+          fetchPage={salesOrderLinesApi.items}
+          columns={[
+            { field: 'itemNumber', header: t('salesOrder.itemNumber', 'Item number') },
+            { field: 'name', header: t('fields.name', 'Name') },
+            { field: 'unit', header: t('salesOrder.unit', 'Unit') },
+          ]}
+          disabled={disabled}
+          onChange={(next) => onChange(next == null ? '' : String(next))}
+        />
+      ),
     },
     {
       field: 'productName' as keyof InventJournalTransMovementLine & string,
