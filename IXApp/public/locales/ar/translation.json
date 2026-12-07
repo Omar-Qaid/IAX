@@ -5793,6 +5793,9 @@
   },
   "creditLimitManagement": {
     "sections": {
+      "creditHolds": "تعليقات الائتمان",
+      "checkpoints": "نقاط فحص إدارة الائتمان",
+      "statistics": "إحصاءات إدارة الائتمان",
       "creditLimits": "حدود الائتمان"
     },
     "types": {
@@ -5816,7 +5819,48 @@
     },
     "noLimit": "بدون حد",
     "saved": "تم حفظ إعدادات حد الائتمان.",
-    "customers": "ائتمان العملاء"
+    "customers": "ائتمان العملاء",
+    "outOfScopeNote": "إعداد إدارة ائتمان خارج نطاق حد الائتمان الأساسي: للقراءة فقط.",
+    "groups": {
+      "creditHolds": "تعليقات الائتمان",
+      "transportation": "النقل",
+      "autoRelease": "الإفراج التلقائي",
+      "dso": "أيام المبيعات المستحقة",
+      "balanceStatistics": "إحصاءات الرصيد",
+      "temporaryLimits": "حدود الائتمان المؤقتة"
+    },
+    "documentStatus": {
+      "3": "التأكيد",
+      "4": "قائمة الانتقاء",
+      "5": "إيصال التعبئة",
+      "7": "الفاتورة"
+    },
+    "fields": {
+      "allowEditSalesOrder": "السماح بتعديل قيمة أوامر المبيعات بعد الإفراج عن التعليق",
+      "releaseReasonCancel": "أسباب الأوامر الملغاة",
+      "checkPaymTermIncrease": "فحص حد الائتمان عند زيادة شروط الدفع",
+      "checkCashDiscIncrease": "فحص حد الائتمان عند زيادة خصم السداد",
+      "releaseReasonOrderModified": "سبب الإفراج عن الأوامر المعدلة",
+      "checkCreditLimitWithPostLoadValidation": "فحص حد الائتمان عند كل إفراج عن حمولة",
+      "allowBlankCreditLimitExpiryDate": "تجاهل قاعدة انتهاء حد الائتمان عندما يكون تاريخ الانتهاء فارغاً",
+      "skipCreditCheckWhenCancelingPackingSlip": "تخطي فحص حد الائتمان عند إلغاء إيصال التعبئة",
+      "skipCreditCheckWhenReducingPackingSlip": "تخطي فحص حد الائتمان عند تقليل كمية إيصال التعبئة",
+      "preventQtyPickAndReleaseToWhs": "منع تحديث كمية الانتقاء والإفراج إلى المستودع",
+      "deleteBlockedLoadLines": "إزالة بنود الحمولة المحظورة",
+      "releaseReasonReady": "سبب الإفراج التلقائي",
+      "daySalesOutstanding1": "DSO1 (أشهر)",
+      "daySalesOutstanding2": "DSO2 (أشهر)",
+      "avgBalOneMonth": "متوسط الرصيد 1 (أشهر)",
+      "avgBalTwoMonths": "متوسط الرصيد 2 (أشهر)",
+      "avgCreditLimitPercentMonths": "متوسط نسبة حد الائتمان (أشهر)",
+      "avgExposurePercentMonths": "متوسط نسبة التعرض (أشهر)",
+      "creditLimitExchRateType": "نوع سعر الصرف لحد الائتمان",
+      "creditLimitAllowManualEditing": "السماح بالتعديل اليدوي لحدود الائتمان",
+      "credManBypassInventoryReservations": "تجاوز حجوزات المخزون",
+      "restrictViewToOriginatingCompany": "قصر العرض على الشركة المصدرة",
+      "graceDays": "أيام السماح",
+      "proforma": "فاتورة مبدئية"
+    }
   },
   "trialBalance": {
     "title": "ميزان المراجعة",

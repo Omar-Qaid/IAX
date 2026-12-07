@@ -12,6 +12,7 @@ import { PERMISSIONS } from '@core/permissions/permissions';
 import {
   creditLimitApi,
   type CreditLimitParameters,
+  type CreditManagementSettings,
   type CustomerCredit,
 } from '../api/creditLimitApi';
 
@@ -32,6 +33,10 @@ function CompanyCreditLimits({ company }: { company: string }): React.ReactEleme
     queryKey: parametersKey,
     queryFn: ({ signal }) => creditLimitApi.parameters(signal),
   });
+  const management = useQuery({
+    queryKey: ['credit-limit-management', 'credit-management', company] as const,
+    queryFn: ({ signal }) => creditLimitApi.creditManagement(signal),
+  });
   const customers = useQuery({
     queryKey: customersKey,
     queryFn: ({ signal }) => creditLimitApi.customers(signal),
@@ -39,9 +44,152 @@ function CompanyCreditLimits({ company }: { company: string }): React.ReactEleme
 
   const label = (name: string, fallback: string) =>
     t(`creditLimitManagement.fields.${name}`, fallback);
-  // D365 Credit and collections parameters: the Credit tab holds the credit limit FastTab; the
-  // collections, credit hold, checkpoint and statistics settings are outside basic scope.
+  // D365 Credit and collections parameters, Credit tab. Credit holds, checkpoints, statistics and
+  // the advanced credit limit options belong to D365 Credit management, outside basic scope: shown
+  // read only with their stored values (the API has no write for them).
+  const outOfScope = t(
+    'creditLimitManagement.outOfScopeNote',
+    'Credit management setting outside the basic credit limit scope: read only.'
+  );
+  const ro = (
+    name: keyof CreditManagementSettings,
+    fallback: string,
+    type: 'boolean' | 'number' | 'text',
+    column?: string,
+    group?: string
+  ) => ({
+    name: `cm_${name}`,
+    label: label(name, fallback),
+    type,
+    disabled: true,
+    ...(column ? { column } : {}),
+    ...(group ? { group } : {}),
+  });
+  const statusLabel = (status: number) =>
+    t(`creditLimitManagement.documentStatus.${status}`, String(status));
   const sections: SetupSectionConfig[] = [
+    {
+      tab: 'credit',
+      id: 'credit-holds',
+      title: t('creditLimitManagement.sections.creditHolds', 'Credit holds'),
+      note: outOfScope,
+      fields: [
+        ro(
+          'allowEditSalesOrder',
+          'Allow edit of sales orders value after order hold is released',
+          'boolean',
+          'c1',
+          t('creditLimitManagement.groups.creditHolds', 'Credit holds')
+        ),
+        ro('releaseReasonCancel', 'Reasons for canceled orders', 'text', 'c2'),
+        ro(
+          'checkPaymTermIncrease',
+          'Check credit limit when payment terms are increased',
+          'boolean',
+          'c3'
+        ),
+        ro(
+          'checkCashDiscIncrease',
+          'Check credit limit when a settlement discount is increased',
+          'boolean',
+          'c3'
+        ),
+        ro('releaseReasonOrderModified', 'Reason for releasing modified orders', 'text', 'c4'),
+        ro(
+          'checkCreditLimitWithPostLoadValidation',
+          'Check credit limit each time a load is released',
+          'boolean',
+          'c4'
+        ),
+        ro(
+          'allowBlankCreditLimitExpiryDate',
+          'Ignore credit limit expired rule when expiration date is blank',
+          'boolean',
+          'c5'
+        ),
+        ro(
+          'skipCreditCheckWhenCancelingPackingSlip',
+          'Skip the credit limit check when canceling a packing slip',
+          'boolean',
+          'c5'
+        ),
+        ro(
+          'skipCreditCheckWhenReducingPackingSlip',
+          'Skip the credit limit check when reducing a packing slip quantity',
+          'boolean',
+          'c6'
+        ),
+        ro(
+          'preventQtyPickAndReleaseToWhs',
+          'Prevent update picking quantity and release to warehouse',
+          'boolean',
+          'c7'
+        ),
+        ro(
+          'deleteBlockedLoadLines',
+          'Remove blocked load lines',
+          'boolean',
+          'c8',
+          t('creditLimitManagement.groups.transportation', 'Transportation')
+        ),
+        ro(
+          'releaseReasonReady',
+          'Reason to release automatically',
+          'text',
+          'c9',
+          t('creditLimitManagement.groups.autoRelease', 'Auto release')
+        ),
+      ],
+    },
+    {
+      tab: 'credit',
+      id: 'checkpoints',
+      title: t('creditLimitManagement.sections.checkpoints', 'Credit management checkpoint'),
+      note: outOfScope,
+      fields: (management.data?.checkpoints ?? []).flatMap((x) => [
+        {
+          name: `cm_cp_${x.documentStatus}_grace`,
+          label: label('graceDays', 'Grace days'),
+          type: 'number' as const,
+          disabled: true,
+          column: `cp${x.documentStatus}`,
+          group: statusLabel(x.documentStatus),
+        },
+        {
+          name: `cm_cp_${x.documentStatus}_proforma`,
+          label: label('proforma', 'Proforma'),
+          type: 'boolean' as const,
+          disabled: true,
+          column: `cp${x.documentStatus}`,
+        },
+      ]),
+    },
+    {
+      tab: 'credit',
+      id: 'statistics',
+      title: t('creditLimitManagement.sections.statistics', 'Credit management statistics'),
+      note: outOfScope,
+      fields: [
+        ro(
+          'daySalesOutstanding1',
+          'DSO1 (Months)',
+          'number',
+          's1',
+          t('creditLimitManagement.groups.dso', 'Days sales outstanding')
+        ),
+        ro('daySalesOutstanding2', 'DSO2 (Months)', 'number', 's1'),
+        ro(
+          'avgBalOneMonth',
+          'Average balance 1 (Months)',
+          'number',
+          's2',
+          t('creditLimitManagement.groups.balanceStatistics', 'Balance statistics')
+        ),
+        ro('avgBalTwoMonths', 'Average balance 2 (Months)', 'number', 's3'),
+        ro('avgCreditLimitPercentMonths', 'Average credit limit % (Months)', 'number', 's4'),
+        ro('avgExposurePercentMonths', 'Average exposure % (Months)', 'number', 's4'),
+      ],
+    },
     {
       tab: 'credit',
       id: 'credit-limit',
@@ -85,6 +233,16 @@ function CompanyCreditLimits({ company }: { company: string }): React.ReactEleme
             { value: '1', label: t('creditLimitManagement.lineError.warning', 'Warning') },
           ],
         },
+        ro('creditLimitExchRateType', 'Credit limit exchange rate type', 'number'),
+        ro('creditLimitAllowManualEditing', 'Allow manual editing of credit limits', 'boolean'),
+        ro('credManBypassInventoryReservations', 'Bypass inventory reservations', 'boolean'),
+        ro(
+          'restrictViewToOriginatingCompany',
+          'Restrict view to originating company',
+          'boolean',
+          undefined,
+          t('creditLimitManagement.groups.temporaryLimits', 'Temporary credit limits')
+        ),
       ],
     },
   ];
@@ -149,7 +307,7 @@ function CompanyCreditLimits({ company }: { company: string }): React.ReactEleme
     },
   ];
 
-  if (parameters.isLoading)
+  if (parameters.isLoading || management.isLoading)
     return (
       <Box sx={{ p: 2 }}>
         <CircularProgress aria-label={t('common.loading', 'Loading')} />
@@ -183,6 +341,7 @@ function CompanyCreditLimits({ company }: { company: string }): React.ReactEleme
           creditLimitCheckFreeInvoice: p.creditLimitCheckFreeInvoice === 1,
           creditError: p.creditError === 1,
           creditLineError: String(p.creditLineError === 2 ? 0 : p.creditLineError),
+          ...managementValues(management.data),
         }}
         saveLabel={t('actions.save')}
         savedMessage={t('creditLimitManagement.saved', 'Credit limit settings saved.')}
@@ -220,4 +379,39 @@ function CompanyCreditLimits({ company }: { company: string }): React.ReactEleme
       </Box>
     </Box>
   );
+}
+
+/** Stored credit management settings as read-only form values (booleans for NoYes). */
+function managementValues(
+  m: CreditManagementSettings | undefined
+): Record<string, string | number | boolean> {
+  if (!m) return {};
+  const values: Record<string, string | number | boolean> = {};
+  const texts = new Set([
+    'releaseReasonCancel',
+    'releaseReasonOrderModified',
+    'releaseReasonReady',
+  ]);
+  const numbers = new Set([
+    'daySalesOutstanding1',
+    'daySalesOutstanding2',
+    'avgBalOneMonth',
+    'avgBalTwoMonths',
+    'avgCreditLimitPercentMonths',
+    'avgExposurePercentMonths',
+    'creditLimitExchRateType',
+  ]);
+  for (const [key, value] of Object.entries(m)) {
+    if (key === 'checkpoints') continue;
+    values[`cm_${key}`] = texts.has(key)
+      ? String(value ?? '')
+      : numbers.has(key)
+        ? Number(value ?? 0)
+        : value === 1;
+  }
+  for (const x of m.checkpoints) {
+    values[`cm_cp_${x.documentStatus}_grace`] = x.graceDays;
+    values[`cm_cp_${x.documentStatus}_proforma`] = x.proforma === 1;
+  }
+  return values;
 }

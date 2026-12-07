@@ -5793,6 +5793,9 @@
   },
   "creditLimitManagement": {
     "sections": {
+      "creditHolds": "Credit holds",
+      "checkpoints": "Credit management checkpoint",
+      "statistics": "Credit management statistics",
       "creditLimits": "Credit limits"
     },
     "types": {
@@ -5816,7 +5819,48 @@
     },
     "noLimit": "No limit",
     "saved": "Credit limit settings saved.",
-    "customers": "Customer credit"
+    "customers": "Customer credit",
+    "outOfScopeNote": "Credit management setting outside the basic credit limit scope: read only.",
+    "groups": {
+      "creditHolds": "Credit holds",
+      "transportation": "Transportation",
+      "autoRelease": "Auto release",
+      "dso": "Days sales outstanding",
+      "balanceStatistics": "Balance statistics",
+      "temporaryLimits": "Temporary credit limits"
+    },
+    "documentStatus": {
+      "3": "Confirmation",
+      "4": "Picking list",
+      "5": "Packing slip",
+      "7": "Invoice"
+    },
+    "fields": {
+      "allowEditSalesOrder": "Allow edit of sales orders value after order hold is released",
+      "releaseReasonCancel": "Reasons for canceled orders",
+      "checkPaymTermIncrease": "Check credit limit when payment terms are increased",
+      "checkCashDiscIncrease": "Check credit limit when a settlement discount is increased",
+      "releaseReasonOrderModified": "Reason for releasing modified orders",
+      "checkCreditLimitWithPostLoadValidation": "Check credit limit each time a load is released",
+      "allowBlankCreditLimitExpiryDate": "Ignore credit limit expired rule when expiration date is blank",
+      "skipCreditCheckWhenCancelingPackingSlip": "Skip the credit limit check when canceling a packing slip",
+      "skipCreditCheckWhenReducingPackingSlip": "Skip the credit limit check when reducing a packing slip quantity",
+      "preventQtyPickAndReleaseToWhs": "Prevent update picking quantity and release to warehouse",
+      "deleteBlockedLoadLines": "Remove blocked load lines",
+      "releaseReasonReady": "Reason to release automatically",
+      "daySalesOutstanding1": "DSO1 (Months)",
+      "daySalesOutstanding2": "DSO2 (Months)",
+      "avgBalOneMonth": "Average balance 1 (Months)",
+      "avgBalTwoMonths": "Average balance 2 (Months)",
+      "avgCreditLimitPercentMonths": "Average credit limit % (Months)",
+      "avgExposurePercentMonths": "Average exposure % (Months)",
+      "creditLimitExchRateType": "Credit limit exchange rate type",
+      "creditLimitAllowManualEditing": "Allow manual editing of credit limits",
+      "credManBypassInventoryReservations": "Bypass inventory reservations",
+      "restrictViewToOriginatingCompany": "Restrict view to originating company",
+      "graceDays": "Grace days",
+      "proforma": "Proforma"
+    }
   },
   "trialBalance": {
     "title": "Trial balance",
