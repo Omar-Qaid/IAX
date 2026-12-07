@@ -48,6 +48,7 @@ import {
   warehouseInSite,
 } from '@shared/components/site-warehouse-lookup';
 import { enterpriseSurfaces } from '@shared/constants/enterpriseSurfaces';
+import { UnitLookupField } from '@shared/components/unit-lookup';
 
 type DetailLine = SalesOrderLineRecord;
 const { Cell: LineCell, Provider: LineCellProvider } = createCellRenderer<DetailLine>();
@@ -535,21 +536,14 @@ export function SalesOrderLinesGrid({
       );
     if (column.field === 'unit')
       return (
-        <Box sx={{ width: '100%', minWidth: 0, height: 28, display: 'flex', alignItems: 'center' }}>
-          <DataGridLookupField
-            name="unit"
-            label={t('salesOrder.unit', 'Unit')}
-            value={row.unit || null}
-            required
-            autoFocus
-            queryKey={salesOrderQueryKeys.lookup(company, 'unit-lookup')}
-            fetchPage={fetchSalesOrderUnitOptions}
-            disabled={savingLine}
-            onChange={(nextValue) =>
-              handleUnitChange(null, nextValue == null ? null : String(nextValue))
-            }
-          />
-        </Box>
+        <UnitLookupField
+          label={t('salesOrder.unit', 'Unit')}
+          value={row.unit || null}
+          required
+          autoFocus
+          disabled={savingLine}
+          onChange={(unit) => handleUnitChange(null, unit || null)}
+        />
       );
     // Shared D365 site/warehouse editors (shared/components/site-warehouse-lookup).
     if (column.field === 'site')

@@ -71,27 +71,98 @@ export function SalesOrderDetails({
     setTab,
     setLineFilterVisible,
   } = scope;
-  const command = (id: string) => sellRibbonGroups.flatMap((group) => group.actions).find((action) => action.id === id);
-  const unavailable = (id: string, label: string) => ({ id, label: t(`salesOrder.ui.${id}`, label), disabled: true });
+  const command = (id: string) =>
+    sellRibbonGroups.flatMap((group) => group.actions).find((action) => action.id === id);
+  const unavailable = (id: string, label: string) => ({
+    id,
+    label: t(`salesOrder.ui.${id}`, label),
+    disabled: true,
+  });
   const packing = command('post-packing-slip');
   const packingJournal = command('packing-slip-journal');
   const invoice = command('post-invoice');
   const invoiceJournal = command('cust-invoice-journal');
   const pickAndPackGroups: ActionPaneRibbonGroup[] = [
-    { id: 'generate', label: t('salesOrder.ui.generate', 'Generate'), actions: [
-      unavailable('generatePickingList', 'Generate picking list'), unavailable('pickingListRegistration', 'Picking list registration'), unavailable('intercompanyPickingList', 'Intercompany picking list'),
-      ...(packing ? [{ ...packing, label: t('salesOrder.ui.postPackingSlip', 'Post packing slip') }] : []), unavailable('proFormaPackingSlip', 'Pro forma packing slip'),
-    ] },
-    { id: 'journals', label: t('salesOrder.ui.journals', 'Journals'), actions: [unavailable('pickingList', 'Picking list'), ...(packingJournal ? [{ ...packingJournal, label: t('salesOrder.ui.packingSlip', 'Packing slip') }] : [])] },
+    {
+      id: 'generate',
+      label: t('salesOrder.ui.generate', 'Generate'),
+      actions: [
+        unavailable('generatePickingList', 'Generate picking list'),
+        unavailable('pickingListRegistration', 'Picking list registration'),
+        unavailable('intercompanyPickingList', 'Intercompany picking list'),
+        ...(packing
+          ? [{ ...packing, label: t('salesOrder.ui.postPackingSlip', 'Post packing slip') }]
+          : []),
+        unavailable('proFormaPackingSlip', 'Pro forma packing slip'),
+      ],
+    },
+    {
+      id: 'journals',
+      label: t('salesOrder.ui.journals', 'Journals'),
+      actions: [
+        unavailable('pickingList', 'Picking list'),
+        ...(packingJournal
+          ? [{ ...packingJournal, label: t('salesOrder.ui.packingSlip', 'Packing slip') }]
+          : []),
+      ],
+    },
   ];
   const invoiceGroups: ActionPaneRibbonGroup[] = [
-    { id: 'generate', label: t('salesOrder.ui.generate', 'Generate'), actions: [...(invoice ? [invoice] : []), unavailable('proFormaInvoice', 'Pro forma invoice')] },
-    { id: 'bill', label: t('salesOrder.ui.bill', 'Bill'), actions: [unavailable('paymentSchedule', 'Payment schedule'), unavailable('cashFlowForecasts', 'Cash flow forecasts')] },
-    { id: 'settle', label: t('salesOrder.ui.settle', 'Settle'), actions: [{ id: 'open-transactions', label: t('salesOrder.ui.openTransactions', 'Open transactions'), disabled: !canViewSettlement || Boolean(activeHeader) || savingHeader || !order.invoiceAccount, onClick: () => setSettlementOpen(true) }] },
-    { id: 'correction', label: t('salesOrder.ui.correction', 'Correction'), actions: [unavailable('creditInvoicing', 'Credit invoicing')] },
-    { id: 'journals', label: t('salesOrder.ui.journals', 'Journals'), actions: invoiceJournal ? [{ ...invoiceJournal, label: t('salesOrder.ui.invoice', 'Invoice') }] : [] },
-    { id: 'prepayment', label: t('salesOrder.ui.prepayment', 'Prepayment'), actions: [unavailable('prepaymentProposal', 'Prepayment proposal'), unavailable('prepaymentInvoice', 'Prepayment invoice'), unavailable('applyPrepayment', 'Apply prepayment')] },
-    { id: 'deductions', label: t('salesOrder.ui.deductions', 'Deductions'), actions: [unavailable('attachCreditToDeduction', 'Attach credit to deduction'), unavailable('detachCreditFromDeduction', 'Detach credit from deduction')] },
+    {
+      id: 'generate',
+      label: t('salesOrder.ui.generate', 'Generate'),
+      actions: [...(invoice ? [invoice] : []), unavailable('proFormaInvoice', 'Pro forma invoice')],
+    },
+    {
+      id: 'bill',
+      label: t('salesOrder.ui.bill', 'Bill'),
+      actions: [
+        unavailable('paymentSchedule', 'Payment schedule'),
+        unavailable('cashFlowForecasts', 'Cash flow forecasts'),
+      ],
+    },
+    {
+      id: 'settle',
+      label: t('salesOrder.ui.settle', 'Settle'),
+      actions: [
+        {
+          id: 'open-transactions',
+          label: t('salesOrder.ui.openTransactions', 'Open transactions'),
+          disabled:
+            !canViewSettlement || Boolean(activeHeader) || savingHeader || !order.invoiceAccount,
+          onClick: () => setSettlementOpen(true),
+        },
+      ],
+    },
+    {
+      id: 'correction',
+      label: t('salesOrder.ui.correction', 'Correction'),
+      actions: [unavailable('creditInvoicing', 'Credit invoicing')],
+    },
+    {
+      id: 'journals',
+      label: t('salesOrder.ui.journals', 'Journals'),
+      actions: invoiceJournal
+        ? [{ ...invoiceJournal, label: t('salesOrder.ui.invoice', 'Invoice') }]
+        : [],
+    },
+    {
+      id: 'prepayment',
+      label: t('salesOrder.ui.prepayment', 'Prepayment'),
+      actions: [
+        unavailable('prepaymentProposal', 'Prepayment proposal'),
+        unavailable('prepaymentInvoice', 'Prepayment invoice'),
+        unavailable('applyPrepayment', 'Apply prepayment'),
+      ],
+    },
+    {
+      id: 'deductions',
+      label: t('salesOrder.ui.deductions', 'Deductions'),
+      actions: [
+        unavailable('attachCreditToDeduction', 'Attach credit to deduction'),
+        unavailable('detachCreditFromDeduction', 'Detach credit from deduction'),
+      ],
+    },
   ];
   const records = (
     orders.some((record) => record.id === order.id) ? orders : [order, ...orders]
@@ -269,9 +340,14 @@ export function SalesOrderDetails({
         }}
       />
       <SalesOrderDetailsDialogs scope={scope} />
-      <CustOpenTrans open={settlementOpen} accountNum={order.invoiceAccount}
-        customerName={order.invoiceAccount === order.customerAccount ? order.customerName : order.invoiceAccount}
-        onClose={() => setSettlementOpen(false)} />
+      <CustOpenTrans
+        open={settlementOpen}
+        accountNum={order.invoiceAccount}
+        customerName={
+          order.invoiceAccount === order.customerAccount ? order.customerName : order.invoiceAccount
+        }
+        onClose={() => setSettlementOpen(false)}
+      />
     </SalesOrderLinesProvider>
   );
 }

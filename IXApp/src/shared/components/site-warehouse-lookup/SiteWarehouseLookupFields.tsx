@@ -1,13 +1,24 @@
 import React from 'react';
-import { Box } from '@mui/material';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { DataGridLookupField } from '@shared/components/lookups/DataGridLookupField';
+import {
+  DimensionLookupHost,
+  type LookupPlacement,
+} from '@shared/components/lookups/DimensionLookupHost';
 import { useSiteWarehouseOptions } from './siteWarehouseLookupApi';
 
-const cellSx = { width: '100%', minWidth: 0, height: 28, display: 'flex', alignItems: 'center' };
+const SITES_ROUTE = '/inventory/sites';
+const WAREHOUSES_ROUTE = '/inventory/warehouses';
+
+interface CommonProps {
+  disabled?: boolean;
+  label?: string;
+  /** `cell` for line grids (default), `form` for headers and FastTabs. */
+  placement?: LookupPlacement;
+  required?: boolean;
+}
 
 /**
- * D365 Site lookup of a document line, as the sales order lines use it: searchable list of the
+ * D365 Site lookup, as the sales order uses it in its lines and header: searchable list of the
  * company's sites. When the site changes, the caller clears a warehouse of another site
  * (`warehouseInSite`).
  */
@@ -16,34 +27,35 @@ export function SiteLookupField({
   onChange,
   disabled,
   label,
-}: {
+  placement = 'cell',
+  required,
+}: CommonProps & {
   value: string | null | undefined;
   onChange: (siteId: string) => void;
-  disabled?: boolean;
-  label?: string;
 }): React.ReactElement {
   const { t } = useAppTranslation();
   const options = useSiteWarehouseOptions();
   return (
-    <Box sx={cellSx}>
-      <DataGridLookupField
-        name="site"
-        label={label ?? t('siteWarehouseLookup.site', 'Site')}
-        value={String(value ?? '')}
-        options={options.data?.sites ?? []}
-        searchable
-        lazyLoading={false}
-        disabled={disabled || options.isLoading}
-        onChange={(next) => onChange(String(next ?? ''))}
-      />
-    </Box>
+    <DimensionLookupHost
+      placement={placement}
+      name="site"
+      label={label ?? t('siteWarehouseLookup.site', 'Site')}
+      masterRoute={placement === 'form' ? SITES_ROUTE : undefined}
+      value={String(value ?? '')}
+      options={options.data?.sites ?? []}
+      searchable
+      lazyLoading={false}
+      required={required}
+      disabled={disabled || options.isLoading}
+      onChange={(next) => onChange(String(next ?? ''))}
+    />
   );
 }
 
 /**
- * D365 Warehouse lookup of a document line, as the sales order lines use it: the warehouses of the
- * line's site (all of them when no site is set). Picking a warehouse also reports its site, so the
- * caller can fill or correct the line's site.
+ * D365 Warehouse lookup, as the sales order uses it: the warehouses of the given site (all of them
+ * when no site is given). Picking a warehouse also reports its site, so the caller can fill or
+ * correct the site.
  */
 export function WarehouseLookupField({
   value,
@@ -51,34 +63,38 @@ export function WarehouseLookupField({
   onChange,
   disabled,
   label,
-}: {
+  placement = 'cell',
+  required,
+  requireSite = false,
+}: CommonProps & {
   value: string | null | undefined;
-  /** The line's site: only its warehouses are offered. */
+  /** The site: only its warehouses are offered. */
   siteId?: string | null;
+  /** Offer no warehouse until a site is chosen (the sales order header does). */
+  requireSite?: boolean;
   onChange: (warehouseId: string, warehouseSiteId: string) => void;
-  disabled?: boolean;
-  label?: string;
 }): React.ReactElement {
   const { t } = useAppTranslation();
   const options = useSiteWarehouseOptions();
-  const warehouses = (options.data?.warehouses ?? []).filter(
-    (warehouse) => !siteId || warehouse.siteId === siteId
+  const warehouses = (options.data?.warehouses ?? []).filter((warehouse) =>
+    siteId ? warehouse.siteId === siteId : !requireSite
   );
   return (
-    <Box sx={cellSx}>
-      <DataGridLookupField
-        name="warehouse"
-        label={label ?? t('siteWarehouseLookup.warehouse', 'Warehouse')}
-        value={String(value ?? '')}
-        options={warehouses}
-        searchable
-        lazyLoading={false}
-        disabled={disabled || options.isLoading}
-        onChange={(next) => {
-          const id = String(next ?? '');
-          onChange(id, options.data?.warehouses.find((x) => x.id === id)?.siteId ?? '');
-        }}
-      />
-    </Box>
+    <DimensionLookupHost
+      placement={placement}
+      name="warehouse"
+      label={label ?? t('siteWarehouseLookup.warehouse', 'Warehouse')}
+      masterRoute={placement === 'form' ? WAREHOUSES_ROUTE : undefined}
+      value={String(value ?? '')}
+      options={warehouses}
+      searchable
+      lazyLoading={false}
+      required={required}
+      disabled={disabled || options.isLoading}
+      onChange={(next) => {
+        const id = String(next ?? '');
+        onChange(id, options.data?.warehouses.find((x) => x.id === id)?.siteId ?? '');
+      }}
+    />
   );
 }

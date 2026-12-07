@@ -6,6 +6,7 @@ import { DataGridLookupField } from '@shared/components/lookups/DataGridLookupFi
 import { freeTextInvoiceQueryKeys } from '../../queries/accountsReceivableQueryKeys';
 import { FOUNDATION_RECORD_PREVIEWS as FOUNDATION_PREVIEWS } from '../../../foundation/previews/foundationRecordPreviews';
 import { freeTextInvoiceApi } from '../api/freeTextInvoiceApi';
+import { LedgerAccountLookupField } from '@shared/components/ledger-account-lookup';
 import type { Line } from './freeTextInvoiceLine';
 
 /** Invoice-specific columns composed from the generic document grid and lookup editors. */
@@ -38,37 +39,21 @@ export function useFreeTextInvoiceLineColumns({
           ledgerText(row.ledgerDimension) ||
           row.ledgerDisplay ||
           (row.ledgerDimension ? String(row.ledgerDimension) : ''),
+        // Shared D365 ledger account lookup.
         renderEditCell: ({ row, value, onChange, disabled }) => (
-          <DataGridLookupField
-            name="ledgerDimension"
+          <LedgerAccountLookupField
             previewEntity="customerLedgerDimension"
             label={t('freeTextInvoices.ledgerAccount')}
             value={Number(value) || null}
-            options={
-              value
-                ? [
-                    {
-                      id: Number(value),
-                      code: ledgerText(Number(value)) || row.ledgerDisplay || String(value),
-                      name: '',
-                    },
-                  ]
-                : []
-            }
-            queryKey={freeTextInvoiceQueryKeys.lookup(company, 'ledger-dimensions')}
-            fetchPage={freeTextInvoiceApi.ledgerDimensions}
-            searchable
-            lazyLoading
-            sideMode="server"
+            displayText={ledgerText(Number(value)) || row.ledgerDisplay || ''}
             disabled={disabled}
-            onChange={(next, option) => {
-              const selected = Array.isArray(option) ? option[0] : option;
-              if (selected)
+            onChange={(ledgerDimension, option) => {
+              if (option)
                 setLedgerLabels((current) => ({
                   ...current,
-                  [Number(next)]: selected.code || selected.name,
+                  [ledgerDimension]: option.code || option.name,
                 }));
-              onChange(Number(next) || 0);
+              onChange(ledgerDimension);
             }}
           />
         ),

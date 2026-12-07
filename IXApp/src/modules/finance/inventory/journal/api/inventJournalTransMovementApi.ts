@@ -55,7 +55,8 @@ export const createInventJournalDocumentSource = (
           await inventJournalApi.updateLine(document.journalId, line.recId, toLineInput(line));
       } catch (error) {
         throw new Error(
-          `Line ${index + 1}: ${error instanceof Error ? error.message : String(error)}`
+          `Line ${index + 1}: ${error instanceof Error ? error.message : String(error)}`,
+          { cause: error }
         );
       }
     }

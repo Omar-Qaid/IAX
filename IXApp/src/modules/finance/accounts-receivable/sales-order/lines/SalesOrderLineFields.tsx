@@ -13,6 +13,8 @@ import { salesOrderQueryKeys } from '../../queries/accountsReceivableQueryKeys';
 import { lineMasters, toAddressPreview, type DetailLine } from '../details/salesOrderDetailsConfig';
 import type { SalesOrderDocumentView } from '../details/useSalesOrderDocument';
 import type { buildSalesOrderTotals } from '../details/salesOrderTotals';
+import { UnitLookupField } from '@shared/components/unit-lookup';
+import { LedgerAccountLookupField } from '@shared/components/ledger-account-lookup';
 import type { buildSalesOrderHeaderFields } from '../details/SalesOrderHeaderFields';
 
 type Scope = SalesOrderDocumentView &
@@ -243,27 +245,14 @@ export function buildSalesOrderLineFields(scope: Scope) {
     if (!displayedLine) return null;
     if (!activeHeader) return lineMasterValue('unit', label, displayedLine.unit);
     return lineLookupShell(
-      <LookupField
-        name="unit"
-        masterRoute={lineMasters.unit?.masterRoute}
+      <UnitLookupField
+        placement="form"
         label={label}
         value={lineDetailDraft?.unit ?? ''}
-        // Units load page by page from the server as the user searches/scrolls.
-        options={
-          lineDetailDraft?.unit
-            ? [{ id: lineDetailDraft.unit, code: lineDetailDraft.unit, name: lineDetailDraft.unit }]
-            : []
-        }
-        queryKey={salesOrderQueryKeys.lookup(company, 'units')}
-        fetchPage={fetchSalesOrderUnitOptions}
-        displayMode="select"
-        searchable
-        lazyLoading
-        sideMode="server"
         disabled={savingLineDetail}
-        onChange={(value) => {
+        onChange={(unit) => {
           if (!lineDetailDraft) return;
-          const next = { ...lineDetailDraft, unit: String(value ?? '') };
+          const next = { ...lineDetailDraft, unit };
           setLineDetailDraft(next);
           void saveLineDetail(next);
         }}
@@ -275,33 +264,14 @@ export function buildSalesOrderLineFields(scope: Scope) {
     if (!displayedLine) return null;
     if (!activeHeader) return lineMasterValue('packingUnit', label, displayedLine.packingUnit);
     return lineLookupShell(
-      <LookupField
-        name="packingUnit"
-        masterRoute={lineMasters.packingUnit?.masterRoute}
+      <UnitLookupField
+        placement="form"
         label={label}
         value={lineDetailDraft?.packingUnit ?? ''}
-        // Units load page by page from the server as the user searches/scrolls.
-        options={
-          lineDetailDraft?.packingUnit
-            ? [
-                {
-                  id: lineDetailDraft.packingUnit,
-                  code: lineDetailDraft.packingUnit,
-                  name: lineDetailDraft.packingUnit,
-                },
-              ]
-            : []
-        }
-        queryKey={salesOrderQueryKeys.lookup(company, 'units')}
-        fetchPage={fetchSalesOrderUnitOptions}
-        displayMode="select"
-        searchable
-        lazyLoading
-        sideMode="server"
         disabled={savingLineDetail}
-        onChange={(value) => {
+        onChange={(packingUnit) => {
           if (!lineDetailDraft) return;
-          const next = { ...lineDetailDraft, packingUnit: String(value ?? '') };
+          const next = { ...lineDetailDraft, packingUnit };
           setLineDetailDraft(next);
           void saveLineDetail(next);
         }}
@@ -608,38 +578,18 @@ export function buildSalesOrderLineFields(scope: Scope) {
     const label = t('salesOrder.mainAccount', 'Main account');
     if (!activeHeader) return field(label, displayedLine.ledgerDimensionDisplay ?? '', true, true);
     return lineLookupShell(
-      <LookupField
-        name="ledgerDimension"
+      <LedgerAccountLookupField
+        placement="form"
         label={label}
         value={displayedLine.ledgerDimension ?? 0}
-        options={
-          displayedLine.ledgerDimension
-            ? [
-                {
-                  id: displayedLine.ledgerDimension,
-                  code:
-                    displayedLine.ledgerDimensionDisplay ?? String(displayedLine.ledgerDimension),
-                  name:
-                    displayedLine.ledgerDimensionDisplay ?? String(displayedLine.ledgerDimension),
-                },
-              ]
-            : []
-        }
-        queryKey={salesOrderQueryKeys.lookup(company, 'ledger-dimensions')}
-        fetchPage={salesOrderLinesApi.ledgerDimensions}
-        displayMode="select"
-        searchable
-        lazyLoading
-        sideMode="server"
+        displayText={displayedLine.ledgerDimensionDisplay}
         disabled={savingLineDetail}
-        onChange={(value, option) => {
+        onChange={(ledgerDimension, option) => {
           if (!lineDetailDraft) return;
           const next = {
             ...lineDetailDraft,
-            ledgerDimension: Number(value ?? 0),
-            ledgerDimensionDisplay: Array.isArray(option)
-              ? (option[0]?.name ?? '')
-              : (option?.name ?? ''),
+            ledgerDimension,
+            ledgerDimensionDisplay: option?.name ?? '',
           };
           setLineDetailDraft(next);
           void saveLineDetail(next);

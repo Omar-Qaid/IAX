@@ -2,10 +2,10 @@ import React from 'react';
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import { ReleasedProductLookupField } from '@shared/components/released-product-lookup';
 import { SiteLookupField, WarehouseLookupField } from '@shared/components/site-warehouse-lookup';
-import { DataGridLookupField } from '@shared/components/lookups/DataGridLookupField';
 import type { InventJournalLookups } from '../api/inventJournalApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
-import { fetchOffsetAccounts } from '../api/inventJournalTransMovementApi';
+import { UnitLookupField } from '@shared/components/unit-lookup';
+import { LedgerAccountLookupField } from '@shared/components/ledger-account-lookup';
 import type { InventJournalTransMovementLine } from '../details/inventJournalTransMovementModel';
 
 type Option = { code: string; description: string };
@@ -124,8 +124,15 @@ export function buildInventJournalTransMovementLineColumns({
       headerName: 'inventJournalTransMovement.fields.unit',
       width: 75,
       editable: true,
-      type: 'singleSelect',
-      valueOptions: options(lookups?.units),
+      // Shared D365 unit lookup, as on sales order lines.
+      renderEditCell: ({ value, onChange, disabled }) => (
+        <UnitLookupField
+          label={t('inventJournalTransMovement.fields.unit', 'Unit')}
+          value={value ? String(value) : ''}
+          disabled={disabled}
+          onChange={(unit) => onChange(unit)}
+        />
+      ),
     },
     {
       field: 'costPrice',
@@ -148,23 +155,16 @@ export function buildInventJournalTransMovementLineColumns({
       width: 190,
       editable: true,
       renderCell: ({ row }) => offsetText(row.ledgerDimension),
+      // Shared D365 ledger account lookup.
       renderEditCell: ({ value, onChange, disabled }) => (
-        <DataGridLookupField
-          name="ledgerDimension"
+        <LedgerAccountLookupField
           label={t('inventJournalTransMovement.fields.offsetAccount', 'Offset account')}
           value={Number(value) || null}
-          options={
-            Number(value) ? [{ id: Number(value), code: offsetText(Number(value)), name: '' }] : []
-          }
-          queryKey={['inventory', 'movement-journal', company, 'offset-accounts']}
-          fetchPage={fetchOffsetAccounts}
-          searchable
-          sideMode="server"
+          displayText={Number(value) ? offsetText(Number(value)) : ''}
           disabled={disabled}
-          onChange={(next, option) => {
-            const selected = Array.isArray(option) ? option[0] : option;
-            if (selected) onOffsetLabel(Number(next), selected.code);
-            onChange(Number(next) || 0);
+          onChange={(ledgerDimension, option) => {
+            if (option) onOffsetLabel(ledgerDimension, option.code || option.name);
+            onChange(ledgerDimension);
           }}
         />
       ),

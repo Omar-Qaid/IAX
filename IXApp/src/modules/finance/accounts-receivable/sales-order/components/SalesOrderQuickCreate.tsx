@@ -134,7 +134,8 @@ export function SalesOrderQuickCreate({
   const selectedAddressFor = React.useCallback(
     (values: Record<string, FastTabValue>) =>
       customerAddresses.find(
-        (address) => address.id === String(values.deliveryAddress || primaryDeliveryAddress?.id || '')
+        (address) =>
+          address.id === String(values.deliveryAddress || primaryDeliveryAddress?.id || '')
       ) ?? primaryDeliveryAddress,
     [customerAddresses, primaryDeliveryAddress]
   );

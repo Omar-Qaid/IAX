@@ -27,6 +27,7 @@ import {
   type DetailLine,
 } from './salesOrderDetailsConfig';
 import { useSalesOrderOptions } from './useSalesOrderOptions';
+import { SiteLookupField, WarehouseLookupField } from '@shared/components/site-warehouse-lookup';
 import { useSalesOrderDocumentData } from './useSalesOrderDocumentData';
 
 /** Header fields sent as booleans / numbers (everything else is text). */
@@ -628,41 +629,33 @@ export function useSalesOrderDocument() {
   };
   const selectedLine: DetailLine | undefined =
     lines.find((line) => line.id === selectedLineId) ?? lines[0];
-  const headerDimensionInput = (name: 'inventSiteId' | 'inventLocationId', label: string) => {
-    const options =
-      name === 'inventSiteId'
-        ? (dimensionsQuery.data?.sites ?? [])
-        : (dimensionsQuery.data?.warehouses ?? []).filter(
-            (warehouse) =>
-              Boolean(activeHeader?.inventSiteId) && warehouse.siteId === activeHeader?.inventSiteId
-          );
-    return (
-      <Box sx={{ minWidth: 0 }}>
-        <LookupField
-          name={name}
-          masterRoute={headerMasterRoutes[name]}
-          label={label}
-          value={activeHeader?.[name] ?? ''}
-          options={options}
-          displayMode="select"
-          searchable
-          lazyLoading={false}
-          disabled={savingHeader || dimensionsQuery.isLoading}
-          onChange={(value) =>
-            setHeaderDraft((draft) =>
-              draft
-                ? {
-                    ...draft,
-                    [name]: String(value ?? ''),
-                    ...(name === 'inventSiteId' ? { inventLocationId: '' } : {}),
-                  }
-                : draft
-            )
-          }
-        />
-      </Box>
+  // Shared D365 site/warehouse lookups (shared/components/site-warehouse-lookup), form placement.
+  const headerDimensionInput = (name: 'inventSiteId' | 'inventLocationId', label: string) =>
+    name === 'inventSiteId' ? (
+      <SiteLookupField
+        placement="form"
+        label={label}
+        value={activeHeader?.inventSiteId ?? ''}
+        disabled={savingHeader}
+        onChange={(site) =>
+          setHeaderDraft((draft) =>
+            draft ? { ...draft, inventSiteId: site, inventLocationId: '' } : draft
+          )
+        }
+      />
+    ) : (
+      <WarehouseLookupField
+        placement="form"
+        label={label}
+        value={activeHeader?.inventLocationId ?? ''}
+        siteId={activeHeader?.inventSiteId}
+        requireSite
+        disabled={savingHeader}
+        onChange={(warehouse) =>
+          setHeaderDraft((draft) => (draft ? { ...draft, inventLocationId: warehouse } : draft))
+        }
+      />
     );
-  };
   useEffect(() => {
     if (!activeHeader || !selectedLine) {
       setLineDetailDraft(null);

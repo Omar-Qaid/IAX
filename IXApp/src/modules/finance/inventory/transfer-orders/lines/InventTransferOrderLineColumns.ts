@@ -3,6 +3,7 @@ import { ReleasedProductLookupField } from '@shared/components/released-product-
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import type { InventJournalLookups } from '../../journal/api/inventJournalApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
+import { UnitLookupField } from '@shared/components/unit-lookup';
 import type {
   InventTransferOrderDocument,
   InventTransferOrderLine,
@@ -65,8 +66,13 @@ export function buildInventTransferOrderLineColumns(
       headerName: 'inventTransferOrder.fields.unit',
       width: 80,
       editable: true,
-      type: 'singleSelect',
-      valueOptions: options(lookups.data?.units),
+      // Shared D365 unit lookup, as on sales order lines.
+      renderEditCell: ({ value, onChange, disabled }) =>
+        React.createElement(UnitLookupField, {
+          value: value ? String(value) : '',
+          disabled,
+          onChange: (unit: string) => onChange(unit),
+        }),
     },
     {
       field: 'qtyShipped',
