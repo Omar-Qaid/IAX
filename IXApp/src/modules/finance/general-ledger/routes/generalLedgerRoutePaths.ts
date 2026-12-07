@@ -2,6 +2,15 @@
 export const GENERAL_LEDGER_ROUTE_PATHS = {
   VENDOR_PARAMETERS: '/accounts-payable/vendor-parameters',
   MAIN_ACCOUNTS: '/general-ledger/main-accounts',
+  /** Main accounts of one chart; `account` opens a main account, `mode: 'new'` starts a new one. */
+  mainAccountsForChart: (chart: number, options: { account?: string; mode?: 'new' } = {}) => {
+    const params = new URLSearchParams({ chart: String(chart) });
+    if (options.account) params.set('account', options.account);
+    if (options.mode) params.set('mode', options.mode);
+    return `/general-ledger/main-accounts?${params.toString()}`;
+  },
+  /** D365 Chart of accounts (LedgerChartOfAccounts). */
+  CHARTS_OF_ACCOUNTS: '/general-ledger/charts-of-accounts',
   /** D365 Main account categories (MainAccountCategory). */
   MAIN_ACCOUNT_CATEGORIES: '/general-ledger/main-account-categories',
   VOUCHER_TRANSACTIONS: '/general-ledger/LedgerTransVoucher',

@@ -355,6 +355,11 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
         title: 'nav.chartOfAccounts',
         links: [
           {
+            label: 'nav.chartsOfAccounts',
+            path: ROUTE_PATHS.GENERAL_LEDGER.CHARTS_OF_ACCOUNTS,
+            permission: PERMISSIONS.MAIN_ACCOUNT_VIEW,
+          },
+          {
             label: 'nav.mainAccounts',
             path: ROUTE_PATHS.GENERAL_LEDGER.MAIN_ACCOUNTS,
             permission: PERMISSIONS.MAIN_ACCOUNT_VIEW,

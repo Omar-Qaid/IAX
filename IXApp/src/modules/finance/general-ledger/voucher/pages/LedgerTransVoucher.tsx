@@ -16,6 +16,7 @@ import type { ColumnDef } from '@shared/components/data-grid/types';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../routes/generalLedgerRoutePaths';
 import { TAX_ROUTE_PATHS } from '../../../tax/routes/taxRoutePaths';
 import { ledgerTransVoucherApi, type LedgerTransVoucherRecord } from '../api/ledgerTransVoucherApi';
+import { ReverseVoucherFlyout } from '../components/ReverseVoucherFlyout';
 
 type Row = LedgerTransVoucherRecord & { id: string };
 type VoucherTab = 'overview' | 'general';
@@ -49,6 +50,7 @@ export function LedgerTransVoucher(): React.ReactElement {
   const { t, isRtl } = useAppTranslation();
   const [tab, setTab] = React.useState<VoucherTab>('overview');
   const [selected, setSelected] = React.useState<Row | null>(null);
+  const [notice, setNotice] = React.useState('');
   const query = useQuery({
     queryKey: ['ledger-trans-voucher', company, voucher],
     queryFn: ({ signal }) => ledgerTransVoucherApi.load({ voucher }, signal),
@@ -182,7 +184,11 @@ export function LedgerTransVoucher(): React.ReactElement {
           )
         }
       />
-      {menu('reverseTransactions', ['reverse', 'reverseAndTrace'])}
+      <ReverseVoucherFlyout
+        voucher={selected}
+        canReverse={hasPermission(PERMISSIONS.LEDGER_JOURNAL_EDIT)}
+        onReversed={(journalNum) => setNotice(journalNum)}
+      />
       {unavailable('reversedTracing')}
       {unavailable('relatedVouchers')}
       {unavailable('allRelatedVouchers')}
@@ -266,6 +272,14 @@ export function LedgerTransVoucher(): React.ReactElement {
       }}
       filterBar={
         <Box sx={{ mx: { xs: 1, sm: 2.5 } }}>
+          {notice && (
+            <Alert severity="success" onClose={() => setNotice('')} sx={{ mb: 1 }}>
+              {t('ledgerTransVoucher.reverse.done', {
+                defaultValue: 'The voucher was reversed by journal {{journal}}.',
+                journal: notice,
+              })}
+            </Alert>
+          )}
           <Tabs value={tab} onChange={(_, value: VoucherTab) => setTab(value)}>
             <Tab value="overview" label={t('ledgerTransVoucher.overview')} />
             <Tab value="general" label={t('ledgerTransVoucher.general')} />

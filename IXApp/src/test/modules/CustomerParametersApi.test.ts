@@ -53,6 +53,8 @@ describe('customer parameters API', () => {
       expect.objectContaining({
         postingProfile: 'NEW',
         taxOnPrepayment: 1,
+        postPackingSlip: 1,
+        creditLimit: 250,
         rowVersion: 'AQ==',
         recVersion: 2,
         reservation: 2,

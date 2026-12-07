@@ -127,6 +127,7 @@ cannot be verified goes under *Flagged uncertainties* rather than being guessed 
 | 2026-11-01 | The sales invoice now translates a foreign-currency order instead of rejecting it: transaction amounts stay in the order currency, `AmountMst` / `SalesBalanceMst` / `SumTaxMst` / `InvoiceAmountMst` and the ledger's accounting amounts are translated, and cost of goods stays in the accounting currency because inventory cost already is. Covered end to end by `Sales_invoice_translates_a_foreign_currency_order_into_the_accounting_currency`. |
 | 2026-11-01 | Posting now passes the customer scope to inventory posting resolution, so an `InventPosting` rule configured for one customer or customer group is applied instead of silently falling back to the All rule. Fix is in `Common`. |
 | 2026-11-01 | File created from a source scan. Flagged foreign currency as critical, customer aging as high, and recorded the pre-existing `ICustTransService` registration defect. |
+| 2026-12-06 | **Accounts receivable parameters > Updates > Post packing slip in ledger** (`CustParameters.PostPackingSlip`, migration `CustParametersPostPackingSlip`, existing rows default to Yes). With No, a packing slip posts no physical revenue entries whatever the item model group says. The parameters page was rebuilt to the D365 tab layout and now edits **Prices > Date type** (`SalesParameters.PriceDateType`); settings with no engine are read-only. Details in GAP-IMPLEMENTATION-SETTINGS.md section 9. |
 
 ## Sources
 

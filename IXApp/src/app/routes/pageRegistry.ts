@@ -527,6 +527,16 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'charts-of-accounts',
+    path: ROUTE_PATHS.GENERAL_LEDGER.CHARTS_OF_ACCOUNTS,
+    permission: PERMISSIONS.MAIN_ACCOUNT_VIEW,
+    component: lazyPage(
+      () =>
+        import('@modules/finance/general-ledger/chart-of-accounts/pages/LedgerChartOfAccountsPage'),
+      (module) => module.LedgerChartOfAccountsPage
+    ),
+  },
+  {
     id: 'LedgerTransVoucher',
     path: ROUTE_PATHS.GENERAL_LEDGER.VOUCHER_TRANSACTIONS,
     permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,

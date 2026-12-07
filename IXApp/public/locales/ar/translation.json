@@ -1,38 +1,128 @@
 {
   "customerParameterSettings": {
-    "defaults": "الإعدادات الافتراضية للعملاء",
-    "invoicing": "الفوترة",
-    "pricing": "البحث في الاتفاقيات التجارية",
     "notConfigured": "لم يتم إعداد معلمات العملاء لهذه الشركة.",
     "readOnly": "يمكنك عرض هذه الإعدادات، لكن لا تملك صلاحية تعديلها.",
     "tooLong": "يجب ألا يتجاوز {{field}} عدد {{max}} من الأحرف.",
-    "invalidCreditLimit": "أدخل حدًا ائتمانيًا صالحًا.",
     "fields": {
-      "postingProfile": "ملف تعريف ترحيل العملاء",
+      "postingProfile": "ملف الترحيل",
       "autoSettle": "التسوية التلقائية",
-      "mandatoryTaxGroup": "مجموعة ضريبة المبيعات إلزامية",
-      "prepaymentPostingProfile": "ملف تعريف ترحيل الدفعات المقدمة",
-      "taxOnPrepayment": "ضريبة المبيعات على الدفعات المقدمة",
-      "creditLimit": "الحد الائتماني",
-      "paymTermId": "شروط الدفع",
-      "paymMode": "طريقة الدفع",
-      "dlvMode": "طريقة التسليم",
-      "dlvReasonId": "سبب التسليم",
-      "currencyCode": "العملة",
-      "taxGroup": "مجموعة ضريبة المبيعات",
-      "invoiceJournalName": "اسم دفتر يومية الفاتورة",
-      "packingSlipJournalName": "اسم دفتر يومية إيصال التعبئة",
-      "custNumSeqGroup": "مجموعة التسلسل الرقمي",
+      "mandatoryTaxGroup": "مجموعة الضريبة إلزامية",
+      "prepaymentPostingProfile": "ملف الترحيل مع قسيمة يومية الدفع المسبق",
+      "taxOnPrepayment": "ضريبة المبيعات على قسيمة يومية الدفع المسبق",
       "priceDiscSearchPrice": "البحث عن الأسعار",
-      "priceDiscSearchLineDisc": "البحث عن خصومات السطر",
-      "priceDiscSearchMultilineDisc": "البحث عن خصومات متعددة الأسطر",
+      "priceDiscSearchLineDisc": "البحث عن خصومات البنود",
+      "priceDiscSearchMultilineDisc": "البحث عن خصومات البنود المتعددة",
       "priceDiscSearchTotalDisc": "البحث عن الخصومات الإجمالية",
-      "priceDiscMandatory": "اشتراط الاتفاقيات التجارية",
-      "priceDiscJournalNamePrice": "اسم دفتر يومية الأسعار",
-      "priceDiscJournalNameLineDisc": "اسم دفتر يومية خصومات السطر",
-      "priceDiscJournalNameMultilineDisc": "اسم دفتر يومية الخصومات متعددة الأسطر",
-      "priceDiscJournalNameTotalDisc": "اسم دفتر يومية الخصومات الإجمالية"
-    }
+      "minRefund": "الحد الأدنى للاسترداد",
+      "returnOrdersReasonReq": "طلب أسباب لأوامر الإرجاع",
+      "cancelPaymentReasonReq": "طلب أسباب لإلغاء الدفعات",
+      "transReversalReasonReq": "طلب أسباب لعكس الحركات",
+      "creditNoteReasonReq": "طلب أسباب للإشعارات الدائنة",
+      "postPackingSlip": "ترحيل إيصال التعبئة في دفتر الأستاذ",
+      "priceDateType": "نوع التاريخ",
+      "invoiceTaxExemptNumberRequirement": "متطلب رقم الإعفاء الضريبي للفاتورة",
+      "oneTimeCustomerAccount": "حساب عميل لمرة واحدة",
+      "taxExemptNumberRequirement": "متطلب رقم الإعفاء الضريبي",
+      "defaultCustTransFilter": "عامل التصفية الافتراضي لحركات العملاء",
+      "suppressPaymentScheduleDepreciation": "منع إهلاك جدول الدفع",
+      "assignEmployeeResponsible": "تعيين الموظف المسؤول من عميل آخر",
+      "preventCopyingRegistrationNumber": "منع نسخ رقم التسجيل ورقم الإعفاء الضريبي",
+      "orderType": "نوع الأمر",
+      "periodOfValidity": "فترة الصلاحية",
+      "salesOrderPool": "مجمع أوامر المبيعات",
+      "salesOrigin": "مصدر المبيعات",
+      "autoBatchReservation": "حجز الدفعات التلقائي",
+      "invoiceTimeZone": "تفضيل المنطقة الزمنية للفواتير",
+      "freeTextInvoiceTimeZone": "تفضيل المنطقة الزمنية لفواتير النص الحر",
+      "reservation": "الحجز",
+      "salesOriginEnterprisePortal": "مصدر المبيعات من بوابة المؤسسة",
+      "salesDocumentTimeZone": "تفضيل المنطقة الزمنية لمستندات المبيعات",
+      "packingSlipTimeZone": "تفضيل المنطقة الزمنية لإيصالات التعبئة",
+      "deferDirectDeliveryChains": "تأجيل إنشاء سلاسل التسليم المباشر",
+      "markOrderAsVoided": "وضع علامة على الأمر كملغى",
+      "promptQuantityOnPosting": "اقتراح قيمة حقل الكمية عند ترحيل المستندات",
+      "onHoldSalesStatus": "حالة أمر المبيعات \"معلق\"",
+      "promptForItemList": "المطالبة بقائمة الأصناف",
+      "promptForCustomerInformation": "المطالبة بمعلومات العميل",
+      "useBillingClassifications": "استخدام تصنيفات الفوترة",
+      "maxSalesOrdersForPosting": "الحد الأقصى لعدد أوامر المبيعات للترحيل",
+      "defaultNoteType": "نوع الملاحظة الافتراضي",
+      "returnOrderValidityDays": "فترة صلاحية أوامر الإرجاع (RMA)",
+      "copyNotesToSalesOrder": "نسخ الملاحظات عند التحويل إلى أمر مبيعات",
+      "quotationTypeCustomer": "نوع عرض الأسعار للعميل",
+      "daysCampaignExpires": "أيام انتهاء الحملة",
+      "daysBeforeFollowUp": "الأيام قبل المتابعة"
+    },
+    "tabs": {
+      "general": "عام",
+      "updates": "التحديثات",
+      "project": "المشروع",
+      "summaryUpdate": "التحديث الموجز",
+      "shipments": "الشحنات",
+      "ledgerAndSalesTax": "دفتر الأستاذ وضريبة المبيعات",
+      "settlement": "التسوية",
+      "directDebit": "الخصم المباشر",
+      "creditCard": "بطاقة الائتمان",
+      "creditManagement": "إدارة الائتمان",
+      "collections": "التحصيلات",
+      "collectionsAutomation": "أتمتة عملية التحصيل",
+      "deductions": "الاستقطاعات",
+      "prices": "الأسعار",
+      "electronicDocuments": "المستندات الإلكترونية",
+      "inventoryDimensions": "أبعاد المخزون",
+      "rebateProgram": "برنامج الخصم",
+      "marginAlerts": "تنبيهات الهامش",
+      "numberSequences": "التسلسلات الرقمية",
+      "warehouseManagement": "إدارة المستودعات"
+    },
+    "tabDescriptions": {
+      "general": "إعداد متطلبات اعتماد أوامر المبيعات ومعلومات العملاء",
+      "updates": "إعداد طريقة تحديث مستندات المبيعات وترحيلها",
+      "project": "إعداد الإعدادات الافتراضية للمشروع لفواتير العملاء",
+      "summaryUpdate": "إعداد طريقة تلخيص المستندات عند ترحيلها",
+      "shipments": "إعداد مواصفات الشحن وبوالص الشحن",
+      "ledgerAndSalesTax": "إعداد ملفات الترحيل وضريبة المبيعات لحركات العملاء",
+      "settlement": "إعداد طريقة تسوية حركات العملاء",
+      "directDebit": "إعداد تفويضات الخصم المباشر",
+      "creditCard": "إعداد معالجة بطاقات الائتمان",
+      "creditManagement": "إعداد عمليات التحقق من حد الائتمان",
+      "collections": "إعداد التحصيلات والفوائد والشطب",
+      "collectionsAutomation": "إعداد عمليات التحصيل الآلية",
+      "deductions": "إعداد استقطاعات العملاء",
+      "prices": "إعداد طريقة إيجاد الأسعار والخصومات",
+      "electronicDocuments": "إعداد تنسيقات المستندات الإلكترونية",
+      "inventoryDimensions": "إعداد أبعاد المخزون في مستندات المبيعات",
+      "rebateProgram": "إعداد برامج خصم العملاء",
+      "marginAlerts": "إعداد تنبيهات الهامش في أوامر المبيعات",
+      "numberSequences": "إعداد التسلسلات الرقمية للذمم المدينة",
+      "warehouseManagement": "إعداد إدارة المستودعات للمبيعات"
+    },
+    "sections": {
+      "customer": "العميل",
+      "salesDefaultValues": "القيم الافتراضية للمبيعات",
+      "salesSetup": "إعداد المبيعات",
+      "salesQuotations": "عروض أسعار المبيعات",
+      "packingSlip": "إيصال التعبئة",
+      "posting": "الترحيل",
+      "prepayment": "الدفع المسبق",
+      "settlement": "التسوية",
+      "creditLimits": "حدود الائتمان",
+      "tradeAgreements": "الاتفاقيات التجارية"
+    },
+    "options": {
+      "none": "بلا",
+      "all": "الكل",
+      "salesOrder": "أمر مبيعات",
+      "legalEntity": "الكيان القانوني",
+      "user": "المستخدم",
+      "manual": "يدوي",
+      "today": "اليوم",
+      "deliveryDate": "تاريخ التسليم",
+      "orderDate": "تاريخ الأمر (غير محدد)"
+    },
+    "notAvailable": "هذه الإعدادات غير متاحة في هذا النظام بعد.",
+    "creditManagementNote": "يتم إعداد عمليات التحقق من حد الائتمان في صفحة إدارة حد الائتمان (الذمم المدينة > الإعداد).",
+    "invalidMinRefund": "أدخل حدًا أدنى للاسترداد يساوي صفرًا أو أكثر."
   },
   "workspaceHelp": {
     "previewOnly": "الحفظ غير متاح في هذه الشاشة. القيم المعروضة معاينة للقراءة فقط، وليست إعدادات محفوظة مؤكدة.",
@@ -497,12 +587,10 @@
     "cashDiscounts": "الخصومات النقدية",
     "paymentSchedules": "جداول الدفع",
     "vendorParameters": "معلمات الحسابات الدائنة",
-<<<<<<< HEAD
-    "mainAccountCategories": "فئات الحسابات الرئيسية"
-=======
+    "mainAccountCategories": "فئات الحسابات الرئيسية",
     "creditAndCollections": "الائتمان والتحصيل",
-    "creditManagement": "إدارة الائتمان"
->>>>>>> d98acf63c2fe51daa2e47fc54ef88947549dff7b
+    "creditManagement": "إدارة الائتمان",
+    "chartsOfAccounts": "دليل الحسابات"
   },
   "pages": {
     "login": {
@@ -4618,10 +4706,22 @@
       "activeDateOrder": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البداية أو مساويًا له.",
       "currencyRequired": "اختر عملة افتراضية عند التحقق من جدول العملات.",
       "accountRequired": "أدخل رقم الحساب الرئيسي.",
-      "nameRequired": "أدخل اسمًا."
+      "nameRequired": "أدخل اسمًا.",
+      "maskMismatch": "الحساب الرئيسي لا يطابق قناع الحساب الرئيسي {{mask}}."
     }
   },
   "ledgerTransVoucher": {
+    "reverse": {
+      "title": "عكس الحركات",
+      "checking": "جارٍ التحقق...",
+      "summary": "يمكن عكس {{vouchers}} من القسائم تحتوي على {{lines}} من البنود:",
+      "useExistingDates": "استخدام التواريخ الحالية للعكس",
+      "reversalDate": "تاريخ العكس",
+      "reasonComment": "تعليق السبب",
+      "reverse": "عكس",
+      "failed": "تعذر عكس القسيمة.",
+      "done": "تم عكس القسيمة بواسطة اليومية {{journal}}."
+    },
     "title": "حركات الإيصال",
     "journalNumber": "رقم دفتر اليومية",
     "voucher": "الإيصال",
@@ -5261,7 +5361,6 @@
     "email": "البريد الإلكتروني",
     "url": "الموقع الإلكتروني"
   },
-<<<<<<< HEAD
   "mainAccountCategory": {
     "title": "فئات الحسابات الرئيسية",
     "fields": {
@@ -5299,7 +5398,7 @@
     "lookup": {
       "none": "بدون"
     }
-=======
+  },
   "customerCredit": {
     "title": "الائتمان والتحصيل",
     "general": "عام",
@@ -5389,6 +5488,39 @@
       "reasonId": "السبب"
     },
     "openLines": "السطور"
->>>>>>> d98acf63c2fe51daa2e47fc54ef88947549dff7b
+  },
+  "ledgerChartOfAccounts": {
+    "title": "دليل الحسابات - الكل",
+    "fields": {
+      "chartOfAccounts": "دليل الحسابات",
+      "description": "الوصف",
+      "mainAccountMask": "قناع الحساب الرئيسي"
+    },
+    "sections": {
+      "mainAccounts": "الحسابات الرئيسية"
+    },
+    "commands": {
+      "newFromTemplate": "جديد من قالب",
+      "automaticAccountTypeSelection": "التحديد التلقائي لنوع الحساب"
+    },
+    "hints": {
+      "templates": "قوالب الحسابات الرئيسية غير متاحة في هذا النظام."
+    },
+    "mainAccounts": {
+      "mainAccount": "الحساب الرئيسي",
+      "name": "الاسم",
+      "mainAccountType": "نوع الحساب الرئيسي",
+      "mainAccountCategory": "فئة الحساب الرئيسي",
+      "loadFailed": "تعذر تحميل الحسابات الرئيسية.",
+      "deleteFailed": "تعذر حذف الحساب الرئيسي.",
+      "deleteTitle": "حذف حساب رئيسي",
+      "deleteMessage": "هل تريد حذف الحساب الرئيسي {{account}}؟"
+    },
+    "validation": {
+      "nameRequired": "دليل الحسابات مطلوب.",
+      "tooLong60": "60 حرفًا كحد أقصى.",
+      "maskTooLong": "20 حرفًا كحد أقصى.",
+      "maskSpaces": "لا يمكن أن يحتوي قناع الحساب الرئيسي على مسافات."
+    }
   }
 }

@@ -1216,4 +1216,65 @@ public sealed partial class InventoryCycleTests
         Assert.Equal(0m, line.RemainSalesPhysical);
         Assert.Equal(ledgerCount, await db.Set<GeneralJournalAccountEntry>().CountAsync());
     }
+
+    [Fact]
+    public async Task Packing_slip_posts_no_physical_ledger_entries_when_the_company_switch_is_off()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var db = fixture.Db;
+        SeedLedgerAndPosting(db);
+        SeedPurchaseMasterData(db);
+        SeedSalesMasterData(db);
+        var policy = db.Set<InventModelGroup>().Local.Single();
+        policy.PostPhysicalRevenue = NoYes.Yes;
+        policy.PostOnHandPhysical = NoYes.Yes;
+        db.AddRange(
+            new InventPosting { RecId = 13, DataAreaId = "dat", InventAccountType = InventAccountType.SalesPackingSlip, ItemCode = TableGroupAll.All, CustVendCode = TableGroupAll.All, LedgerDimension = 1 },
+            new InventPosting { RecId = 14, DataAreaId = "dat", InventAccountType = InventAccountType.SalesPackingSlipOffsetAccount, ItemCode = TableGroupAll.All, CustVendCode = TableGroupAll.All, LedgerDimension = 2 });
+        db.Add(new CustParameters { RecId = 1, DataAreaId = "dat", Key = 0, PostPackingSlip = NoYes.No });
+        await db.SaveChangesAsync();
+        var work = new TestUnitOfWork(db);
+        var company = new TestCompany();
+        var numbers = new TestInventNumbers();
+
+        var (orders, _, receipts, vendorInvoices) = PurchaseServices(db, numbers);
+        await orders.CreateAsync(new PurchOrderCreateDto("V-0001", null, "SAR", new DateTime(2026, 10, 1), "S01", "WH-01", null), default);
+        var po = await db.Set<PurchTable>().SingleAsync();
+        await orders.AddLineAsync(po.RecId, new PurchLineInputDto("ITEM-001", 20, "PCS", 60, 1, null, null, null, null), default);
+        var pl = await db.Set<PurchLine>().SingleAsync();
+        await receipts.PostAsync(po.RecId, new ProductReceiptPostDto("PR-1", new DateTime(2026, 10, 2), [new(pl.RecId, 20)]), default);
+        Assert.Equal(200, (await vendorInvoices.PostAsync(po.RecId, new VendorInvoicePostDto("VI-1", new DateTime(2026, 10, 3), [new(pl.RecId, 20)]), default)).StatusCode);
+
+        var order = new SalesTable
+        {
+            DataAreaId = "dat", SalesId = "SO-0001", CustAccount = "C-001", InvoiceAccount = "C-001", CurrencyCode = "SAR",
+            SalesStatus = SalesStatus.Backorder, InventSiteId = "S01", InventLocationId = "WH-01", OrderDate = new DateTime(2026, 10, 5)
+        };
+        db.Set<SalesTable>().Add(order);
+        await db.SaveChangesAsync();
+        var line = new SalesLine
+        {
+            DataAreaId = "dat", SalesId = order.SalesId, LineNum = 1, ItemId = "ITEM-001", SalesQty = 5, QtyOrdered = 5,
+            RemainSalesPhysical = 5, RemainSalesFinancial = 5, SalesUnit = "PCS", SalesPrice = 100, PriceUnit = 1,
+            LineAmount = 500, SalesStatus = SalesStatus.Backorder, StockedProduct = NoYes.Yes, CurrencyCode = "SAR",
+            TaxGroup = "VAT15", TaxItemGroup = "VAT15", ReceiptDateRequested = new DateTime(2026, 10, 10)
+        };
+        var demand = new SalesInventoryDemandService(work, numbers, new InventDimensionResolver(work, numbers));
+        await demand.CreateAsync(order, line, "S01", "WH-01");
+        db.Set<SalesLine>().Add(line);
+        await db.SaveChangesAsync();
+
+        var packingSlips = new PackingSlipJournalService(work, company, Sequence());
+        Assert.Equal(200, (await packingSlips.PostAsync(order.RecId, new PostPackingSlipRequest(new DateTime(2026, 10, 6), "All", true, "ps-off",
+            [new PackingSlipPostingLineRequest(line.RecId.ToString(), 5)]), default)).StatusCode);
+        Assert.Equal(15m, (await db.Set<InventSum>().SingleAsync()).PhysicalInvent);
+        Assert.DoesNotContain(await db.Set<GeneralJournalAccountEntry>().ToListAsync(), x =>
+            x.PostingType is LedgerPostingType.SalesPackingSlip or LedgerPostingType.SalesOffsetAccountPackingSlip);
+
+        var invoices = new SalesInvoiceService(work, company, Sequence());
+        Assert.Equal(200, (await invoices.PostAsync(order.RecId, new SalesInvoicePostDto(new DateTime(2026, 10, 7), "inv-off"), default)).StatusCode);
+        Assert.DoesNotContain(await db.Set<GeneralJournalAccountEntry>().ToListAsync(), x =>
+            x.PostingType is LedgerPostingType.SalesPackingSlip or LedgerPostingType.SalesOffsetAccountPackingSlip);
+        Assert.Equal(0m, (await db.Set<GeneralJournalAccountEntry>().ToListAsync()).Sum(x => x.AccountingCurrencyAmount));
+    }
 }

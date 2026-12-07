@@ -200,6 +200,8 @@ internal sealed class SubledgerPostingSupport(DbContext db)
         // D365 Accounts payable parameters > Post product receipt in ledger switches receipt accruals off
         // for the whole company; the item model group can only narrow it further.
         if (side == PhysicalPostingSide.Purchase && !await PostsProductReceiptInLedgerAsync(area, ct)) return false;
+        // Accounts receivable parameters > Updates > Post packing slip in ledger does the same for packing slips.
+        if (side == PhysicalPostingSide.Revenue && !await PostsPackingSlipInLedgerAsync(area, ct)) return false;
         var model = await ResolveItemModelPolicyAsync(area, itemId, ct);
         var opted = side == PhysicalPostingSide.Purchase ? model?.PostPhysicalPurchase : model?.PostPhysicalRevenue;
         if (opted != NoYes.Yes) return false;
@@ -214,6 +216,13 @@ internal sealed class SubledgerPostingSupport(DbContext db)
     /// </summary>
     public async Task<bool> PostsProductReceiptInLedgerAsync(string area, CancellationToken ct) =>
         await db.Set<VendParameters>().AsNoTracking()
+            .Where(x => x.DataAreaId == area && x.Key == 0)
+            .Select(x => (NoYes?)x.PostPackingSlip)
+            .FirstOrDefaultAsync(ct) != NoYes.No;
+
+    /// <summary>CustParameters.PostPackingSlip for the company; no parameter record means Yes, as before the switch.</summary>
+    public async Task<bool> PostsPackingSlipInLedgerAsync(string area, CancellationToken ct) =>
+        await db.Set<CustParameters>().AsNoTracking()
             .Where(x => x.DataAreaId == area && x.Key == 0)
             .Select(x => (NoYes?)x.PostPackingSlip)
             .FirstOrDefaultAsync(ct) != NoYes.No;

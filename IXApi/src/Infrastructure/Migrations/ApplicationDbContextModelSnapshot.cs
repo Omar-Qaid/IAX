@@ -7539,6 +7539,9 @@ namespace IAX.IXApi.Infrastructure.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
+                    b.Property<int>("PostPackingSlip")
+                        .HasColumnType("int");
+
                     b.Property<string>("PostingProfile")
                         .IsRequired()
                         .HasMaxLength(10)

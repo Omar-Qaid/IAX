@@ -108,3 +108,43 @@ export const auditTrailApi = {
     return data.data;
   },
 };
+
+/** D365 Reverse transactions: what the voucher's reversal covers, or why it is refused. */
+export interface VoucherReversalPreview {
+  vouchers: number;
+  lines: number;
+  journalNum: string;
+  error: string | null;
+}
+
+export interface VoucherReversalRequest {
+  voucher: string;
+  transDate: string;
+  useExistingDate: boolean;
+  reversalDate: string | null;
+  reasonComment: string;
+}
+
+/** Reverse transactions on the voucher page; the server reverses the general journal that posted it. */
+export const voucherReversalApi = {
+  async preview(
+    voucher: string,
+    transDate: string,
+    signal?: AbortSignal
+  ): Promise<VoucherReversalPreview> {
+    const { data } = await apiClient.get<ApiResponse<VoucherReversalPreview>>(
+      '/v1/LedgerJournalTable/vouchers/reversal-preview',
+      { params: { voucher, transDate: transDate.slice(0, 10) }, signal }
+    );
+    if (!data.success || !data.data)
+      throw new ApiError(data.message || 'Unable to check the voucher reversal.', 500);
+    return data.data;
+  },
+  async reverse(request: VoucherReversalRequest): Promise<{ journalNum: string }> {
+    const { data } = await apiClient.post<{ journalNum: string }>(
+      '/v1/LedgerJournalTable/vouchers/reverse',
+      { ...request, transDate: request.transDate.slice(0, 10) }
+    );
+    return data;
+  },
+};

@@ -29,6 +29,13 @@ namespace IAX.IXApi.Modules.Finance.AccountsReceivable
         /// </summary>
         public NoYes AutoSettle { get; set; } = NoYes.Yes;
 
+        /// <summary>
+        /// D365 PostPackingSlip ("Post packing slip in ledger", Updates tab): when No, a packing slip
+        /// updates inventory physically but posts no physical revenue entries, whatever the item model
+        /// group says. Yes keeps the behaviour from before this field existed.
+        /// </summary>
+        public NoYes PostPackingSlip { get; set; } = NoYes.Yes;
+
         /// <summary>D365 MinRefund: the smallest customer credit balance the reimbursement transfers.</summary>
         [Column(TypeName = "decimal(32, 6)")]
         public decimal MinRefund { get; set; }

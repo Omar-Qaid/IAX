@@ -28,9 +28,63 @@ public sealed class LedgerJournalReversalService(
     private DbContext Db => unitOfWork.Context;
 
     public Task<(LedgerJournalPostResultDto? Result, string? Error)> ReverseAsync(long recId, DateTime? reversalDate, CancellationToken ct) =>
-        Db.Database.CreateExecutionStrategy().ExecuteAsync(() => ReverseCoreAsync(recId, reversalDate, ct));
+        Db.Database.CreateExecutionStrategy().ExecuteAsync(() => ReverseCoreAsync(recId, reversalDate, null, ct));
 
-    private async Task<(LedgerJournalPostResultDto? Result, string? Error)> ReverseCoreAsync(long recId, DateTime? reversalDate, CancellationToken ct)
+    public async Task<LedgerVoucherReversalPreviewDto> PreviewVoucherReversalAsync(string voucher, DateTime transDate, CancellationToken ct)
+    {
+        var (journal, lines, _, error) = await FindVoucherJournalAsync(voucher, transDate, ct);
+        return new LedgerVoucherReversalPreviewDto(error == null ? 1 : 0, lines, journal?.JournalNum ?? string.Empty, error);
+    }
+
+    public async Task<(LedgerJournalPostResultDto? Result, string? Error)> ReverseVoucherAsync(LedgerVoucherReversalRequest request, CancellationToken ct)
+    {
+        var (journal, _, accountingDate, error) = await FindVoucherJournalAsync(request.Voucher, request.TransDate, ct);
+        if (error != null) return (null, error);
+        var date = request.UseExistingDate ? accountingDate : (request.ReversalDate ?? DateTime.UtcNow).Date;
+        var recId = journal!.RecId;
+        return await Db.Database.CreateExecutionStrategy()
+            .ExecuteAsync(() => ReverseCoreAsync(recId, date, request.ReasonComment, ct));
+    }
+
+    /// <summary>
+    /// The general journal that posted the voucher. Subledger vouchers (invoices, settlements,
+    /// inventory) are reversed in their own module, and a journal that posted several vouchers is
+    /// reversed as a whole from the journal, because the reversal mirrors a complete journal.
+    /// </summary>
+    private async Task<(JournalHeader? Journal, int Lines, DateTime AccountingDate, string? Error)> FindVoucherJournalAsync(
+        string voucher, DateTime transDate, CancellationToken ct)
+    {
+        var area = currentUser.GetDataAreaId();
+        if (string.IsNullOrWhiteSpace(area)) return (null, 0, default, "A company must be selected.");
+        voucher = (voucher ?? string.Empty).Trim();
+        var day = transDate.Date;
+        var entries = await Db.Set<GeneralJournalEntry>().AsNoTracking()
+            .Where(x => x.DataAreaId == area && x.SubledgerVoucher == voucher
+                && x.AccountingDate >= day && x.AccountingDate < day.AddDays(1))
+            .Select(x => new { x.RecId, x.JournalNumber, x.AccountingDate })
+            .ToListAsync(ct);
+        if (entries.Count == 0) return (null, 0, default, $"Voucher '{voucher}' was not found on {day:yyyy-MM-dd}.");
+        var entryIds = entries.Select(x => x.RecId).ToList();
+        var lineCount = await Db.Set<GeneralJournalAccountEntry>().AsNoTracking()
+            .CountAsync(x => x.DataAreaId == area && entryIds.Contains(x.GeneralJournalEntry), ct);
+        var journalNums = entries.Select(x => x.JournalNumber).Distinct().ToList();
+        var journal = journalNums.Count == 1
+            ? await Db.Set<JournalHeader>().AsNoTracking()
+                .SingleOrDefaultAsync(x => x.DataAreaId == area && x.JournalNum == journalNums[0], ct)
+            : null;
+        if (journal == null)
+            return (null, lineCount, entries[0].AccountingDate,
+                $"Voucher '{voucher}' was not posted from a general journal. Reverse it from the document that posted it.");
+        var journalVouchers = await Db.Set<LedgerJournalTrans>().AsNoTracking()
+            .Where(x => x.DataAreaId == area && x.JournalNum == journal.JournalNum)
+            .Select(x => x.Voucher).Distinct().CountAsync(ct);
+        if (journalVouchers > 1)
+            return (journal, lineCount, entries[0].AccountingDate,
+                $"Voucher '{voucher}' is one of {journalVouchers} vouchers of journal '{journal.JournalNum}'. Reverse the journal instead.");
+        return (journal, lineCount, entries[0].AccountingDate, null);
+    }
+
+    private async Task<(LedgerJournalPostResultDto? Result, string? Error)> ReverseCoreAsync(long recId, DateTime? reversalDate, string? reasonComment, CancellationToken ct)
     {
         var area = currentUser.GetDataAreaId();
         if (string.IsNullOrWhiteSpace(area)) return (null, "A company must be selected.");
@@ -52,7 +106,7 @@ public sealed class LedgerJournalReversalService(
             // The posting engine derives the side from the sign, so it cannot post that; refuse by name.
             if ((await LedgerParameters.LedgerParametersService.PeekAsync(Db, area, ct))?.ReverseOppositeSignAmounts == NoYes.Yes)
                 throw new SubledgerPostingException("The general ledger parameter 'Reverse entries opposite sign' is switched on, and reversal with opposite-sign amounts on the same side is not implemented.");
-            var reversal = await BuildReversalAsync(area, original, (reversalDate ?? DateTime.UtcNow).Date, ct);
+            var reversal = await BuildReversalAsync(area, original, (reversalDate ?? DateTime.UtcNow).Date, reasonComment, ct);
             var result = await new LedgerJournalPosting(Db, currentUser.GetCurrentUserId()).PostAsync(area, reversal, ct);
             await unitOfWork.CompleteAsync(ct); // The posted lines must exist before they can be marked.
             await EnsureReversalCancelsOriginalAsync(area, original.JournalNum, reversal.JournalNum, ct);
@@ -127,7 +181,7 @@ public sealed class LedgerJournalReversalService(
         foreach (var line in lines) line.IsCorrection = NoYes.Yes;
     }
 
-    private async Task<JournalHeader> BuildReversalAsync(string area, JournalHeader original, DateTime reversalDate, CancellationToken ct)
+    private async Task<JournalHeader> BuildReversalAsync(string area, JournalHeader original, DateTime reversalDate, string? reasonComment, CancellationToken ct)
     {
         var support = new SubledgerPostingSupport(Db);
         await support.LockAsync($"GeneralJournal:{area}:{original.JournalNum}", ct);
@@ -201,7 +255,10 @@ public sealed class LedgerJournalReversalService(
             DataAreaId = area,
             JournalNum = (await numbers.NextAsync("LedgerJournalTable", area, ct)).Code,
             JournalName = original.JournalName,
-            Name = Truncate($"Reversal of {original.JournalNum}", FieldLengths.Name),
+            // D365 keeps the reason comment of a reversal with it; here it extends the journal description.
+            Name = Truncate(string.IsNullOrWhiteSpace(reasonComment)
+                ? $"Reversal of {original.JournalNum}"
+                : $"Reversal of {original.JournalNum}: {reasonComment.Trim()}", FieldLengths.Name),
             JournalType = original.JournalType,
             NumberSequenceTable = journalName.NumberSequenceTable,
             VoucherAllocatedAtPosting = journalName.VoucherAllocatedAtPosting,
