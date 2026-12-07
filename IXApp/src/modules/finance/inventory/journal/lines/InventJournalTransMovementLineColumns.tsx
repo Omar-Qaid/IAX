@@ -99,6 +99,13 @@ export function buildInventJournalTransMovementLineColumns({
       editable: true,
     },
     {
+      // D365 inventory dimension: required when the item's tracking dimension group tracks serials.
+      field: 'inventSerialId',
+      headerName: 'inventJournalTransMovement.fields.serialNumber',
+      width: 120,
+      editable: true,
+    },
+    {
       field: 'wmsLocationId',
       headerName: 'inventJournalTransMovement.fields.location',
       width: 110,
