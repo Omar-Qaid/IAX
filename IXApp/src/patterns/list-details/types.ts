@@ -156,6 +156,8 @@ export interface EnterpriseListDetailsConfig<T extends ListDetailRecord> {
   interactionLocked?: boolean;
   /** Shows records as a selectable reference list without record-level CRUD actions. */
   readOnly?: boolean;
+  /** A page for one setup record (e.g. the company's ledger): edit only, no New or Delete. */
+  singleRecord?: boolean;
   /** Uses a page-specific editor when a field pencil is clicked. */
   onFieldEdit?: (fieldName: string) => void;
   canEditField?: (fieldName: string) => boolean;
@@ -166,6 +168,11 @@ export interface EnterpriseListDetailsConfig<T extends ListDetailRecord> {
   detailNotice?: ReactNode;
   /** Small description above the record title. */
   subtitle?: string;
+  /**
+   * D365 details form title ("C-0000001 : Name"). When set, the page title moves to the caption
+   * above it, beside the view name ("All customers | Standard view").
+   */
+  recordTitle?: (record: T) => string;
   status?: ReactNode | ((record: T) => ReactNode);
   onSearch?: () => void;
   backCommand?: { onClick: () => void };

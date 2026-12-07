@@ -141,6 +141,15 @@ public sealed class InventTransService : BaseService<InventTrans>, IInventTransS
             .Select(group => new { InventTransId = group.Key, UnitPrice = group.Select(line => line.SalesPrice).FirstOrDefault() })
             .ToDictionaryAsync(row => row.InventTransId, row => row.UnitPrice, cancellationToken);
 
+        var itemIds = transactions.Select(transaction => transaction.ItemId).Distinct().ToList();
+        var unitRows = await unitOfWork.Context.Set<InventTableModule>()
+            .AsNoTracking()
+            .Where(module => module.DataAreaId == dataAreaId && itemIds.Contains(module.ItemId)
+                && module.ModuleType == Common.ModuleInventPurchSales.Inventory)
+            .Select(module => new { module.ItemId, module.UnitId })
+            .ToListAsync(cancellationToken);
+        var units = unitRows.GroupBy(row => row.ItemId).ToDictionary(group => group.Key, group => group.First().UnitId);
+
         var result = transactions.Select(transaction =>
         {
             origins.TryGetValue(transaction.InventTransOrigin, out var origin);
@@ -149,7 +158,8 @@ public sealed class InventTransService : BaseService<InventTrans>, IInventTransS
                 + transaction.CostAmountPhysical
                 + transaction.CostAmountAdjustment;
             var unitPrice = origin != null && salesPrices.TryGetValue(origin.InventTransId, out var salesPrice) ? salesPrice : 0;
-            return new InventTransMappingSource(transaction, origin, dimension, unitPrice, costAmount).Adapt<InventTransListDto>();
+            return new InventTransMappingSource(transaction, origin, dimension, unitPrice, costAmount,
+                units.GetValueOrDefault(transaction.ItemId) ?? string.Empty).Adapt<InventTransListDto>();
         }).ToList();
 
         return result;

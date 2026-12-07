@@ -45,3 +45,14 @@ public sealed record InventTransferOrderDto(
     DateTime ShipDate,
     DateTime ReceiveDate,
     IReadOnlyList<InventTransferLineDto> Lines);
+
+/// <summary>One row of the D365 Transfer orders list page.</summary>
+public sealed record InventTransferOrderListDto(
+    string TransferId,
+    InventTransferStatus TransferStatus,
+    string InventLocationIdFrom,
+    string InventLocationIdTransit,
+    string InventLocationIdTo,
+    DateTime ShipDate,
+    DateTime ReceiveDate,
+    int LineCount);

@@ -61,6 +61,8 @@ export function setupInterceptors(axiosInstance: AxiosInstance): void {
       return Promise.reject(
         new ApiError(
           (data as { message?: string } | undefined)?.message ||
+            // Action endpoints answer a refusal with { error } (HTTP 422).
+            (data as { error?: string } | undefined)?.error ||
             error.message ||
             `HTTP Request failed with status ${status}`,
           status

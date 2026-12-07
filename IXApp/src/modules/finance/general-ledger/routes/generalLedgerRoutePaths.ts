@@ -53,6 +53,29 @@ export const GENERAL_LEDGER_ROUTE_PATHS = {
   LEDGER_JOURNAL_SETUP: '/general-ledger/LedgerJournalSetup',
   /** D365 General ledger parameters (LedgerParameters). */
   LEDGER_PARAMETERS: '/general-ledger/parameters',
+  /** D365 Ledger: the legal entity's ledger setup. */
+  LEDGER: '/general-ledger/ledger',
+  /** D365 Fiscal calendars (FiscalCalendar, FiscalCalendarYear, FiscalCalendarPeriod). */
+  FISCAL_CALENDARS: '/general-ledger/fiscal-calendars',
+  /** D365 Ledger calendars: period status and module access per legal entity. */
+  LEDGER_CALENDARS: '/general-ledger/ledger-calendars',
+  /** D365 Trial balance list page (LedgerTrialBalanceListPage). */
+  TRIAL_BALANCE: '/general-ledger/trial-balance',
+  /** D365 Configure account structures (DimensionConfigureAccountStructure). */
+  ACCOUNT_STRUCTURES: '/general-ledger/account-structures',
+  /** D365 Financial dimensions (DimensionAttribute). */
+  FINANCIAL_DIMENSIONS: '/general-ledger/financial-dimensions',
+  /** D365 Financial dimension values of one dimension (DimensionAttributeValue). */
+  FINANCIAL_DIMENSION_VALUES: '/general-ledger/financial-dimensions/:recId/values',
+  financialDimensionValues: (recId: number) =>
+    `/general-ledger/financial-dimensions/${recId}/values`,
+  /** D365 Financial dimension sets (DimensionFocus). */
+  FINANCIAL_DIMENSION_SETS: '/general-ledger/financial-dimension-sets',
+  /** D365 Ledger reasons: ReasonTable codes enabled for the general ledger. */
+  LEDGER_REASONS: '/general-ledger/ledger-reasons',
+  /** D365 Customer reasons and Vendor reasons: the same ReasonTable grid for AR / AP. */
+  CUSTOMER_REASONS: '/accounts-receivable/customer-reasons',
+  VENDOR_REASONS: '/accounts-payable/vendor-reasons',
   /** D365 financial reasons (ReasonTable). */
   FINANCIAL_REASONS: '/general-ledger/financial-reasons',
   /** D365 vendor methods of payment (VendPaymModeTable). Listed here until an AP menu exists. */

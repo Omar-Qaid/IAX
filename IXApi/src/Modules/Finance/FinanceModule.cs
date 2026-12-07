@@ -31,6 +31,9 @@ namespace IAX.IXApi.Modules.Finance
 
             // GeneralLedger - Ledger
             services.AddScoped<GeneralLedger.Ledger.ILedgerService, GeneralLedger.Ledger.LedgerService>();
+            services.AddScoped<GeneralLedger.Ledger.ILedgerSetupService, GeneralLedger.Ledger.LedgerSetupService>();
+            services.AddScoped<Foundation.Dimensions.DefaultDimension.IFinancialDimensionService, Foundation.Dimensions.DefaultDimension.FinancialDimensionService>();
+            services.AddScoped<Foundation.Dimensions.LedgerDimension.IFinancialDimensionSetService, Foundation.Dimensions.LedgerDimension.FinancialDimensionSetService>();
             services.AddScoped<FluentValidation.IValidator<GeneralLedger.LedgerDto>, GeneralLedger.Ledger.Validation.LedgerDtoValidator>();
 
             // GeneralLedger - LedgerJournalTable
@@ -127,6 +130,7 @@ namespace IAX.IXApi.Modules.Finance
             services.AddScoped<Common.PartySettlement.IPartySettlementReadService, Common.PartySettlement.PartySettlementReadService>();
             services.AddScoped<Common.PartyStatistics.IPartyStatisticsService, Common.PartyStatistics.PartyStatisticsService>();
             services.AddScoped<Common.PartyAging.IPartyAgingService, Common.PartyAging.PartyAgingService>();
+            services.AddScoped<Common.PartyTransOpen.IPartyTransOpenService, Common.PartyTransOpen.PartyTransOpenService>();
             services.AddScoped<AccountsReceivable.Customer.ICustomerGroupService, AccountsReceivable.Customer.CustomerGroupService>();
             services.AddScoped<FluentValidation.IValidator<AccountsReceivable.Customer.CustomerDto>, AccountsReceivable.Customer.CustomerDtoValidator>();
             services.AddScoped<FluentValidation.IValidator<AccountsReceivable.Customer.CustGroupDto>, AccountsReceivable.Customer.CustGroupDtoValidator>();
@@ -214,6 +218,8 @@ namespace IAX.IXApi.Modules.Finance
             services.AddScoped<FluentValidation.IValidator<Foundation.Markup.MarkupTransDto>, Foundation.Markup.MarkupTransValidator>();
             services.AddScoped<Foundation.Markup.IMarkupTableService, Foundation.Markup.MarkupTableService>();
             services.AddScoped<FluentValidation.IValidator<Foundation.Markup.MarkupTableDto>, Foundation.Markup.MarkupTableDtoValidator>();
+            services.AddScoped<Foundation.Markup.IMarkupGroupService, Foundation.Markup.MarkupGroupService>();
+            services.AddScoped<FluentValidation.IValidator<Foundation.Markup.MarkupGroupDto>, Foundation.Markup.MarkupGroupDtoValidator>();
             services.AddScoped<Tax.ITaxTableService, Tax.TaxTableService>();
             services.AddScoped<Tax.ITaxGroupService, Tax.TaxGroupService>();
             services.AddScoped<Tax.ITaxItemGroupService, Tax.TaxItemGroupService>();

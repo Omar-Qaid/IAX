@@ -11,4 +11,7 @@ public interface IInventTransferOrderService
     Task<(InventTransferOrderDto? Order, string? Error)> ReceiveAsync(string transferId, InventTransferPostDto input, CancellationToken ct);
 
     Task<(InventTransferOrderDto? Order, string? Error)> GetAsync(string transferId, CancellationToken ct);
+
+    /// <summary>The transfer orders of the company, newest first; null when no company is selected.</summary>
+    Task<IReadOnlyList<InventTransferOrderListDto>?> ListAsync(CancellationToken ct);
 }

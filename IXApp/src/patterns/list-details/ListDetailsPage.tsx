@@ -304,6 +304,7 @@ function EnterpriseListDetailsPage<T extends ListDetailRecord>({
       rowHeight={config.presentation?.masterRowHeight}
       onQueryChange={state.setQuery}
       onSelect={state.choose}
+      showEmpty={!state.loading && !state.error}
     />
   );
   const fullscreen = config.presentation?.fullscreenCanvas;
@@ -404,14 +405,19 @@ function EnterpriseListDetailsPage<T extends ListDetailRecord>({
                 Boolean(state.selected) && canEdit && !state.saving && !config.interactionLocked
               }
               canDelete={
-                Boolean(state.selected) && canDelete && !state.saving && !config.interactionLocked
+                Boolean(state.selected) &&
+                canDelete &&
+                !config.singleRecord &&
+                (config.dataSource.type !== 'remote' || Boolean(config.dataSource.delete)) &&
+                !state.saving &&
+                !config.interactionLocked
               }
               editPermission={config.permissions?.edit}
               savePermission={state.isNew ? config.permissions?.create : config.permissions?.edit}
               newPermission={config.permissions?.create}
               deletePermission={config.permissions?.delete}
               onEdit={state.startEdit}
-              onNew={canCreate ? state.startNew : undefined}
+              onNew={canCreate && !config.singleRecord ? state.startNew : undefined}
               onDelete={() => setDeleteConfirmationOpen(true)}
               onSave={state.save}
               onCancel={state.cancel}
@@ -570,8 +576,12 @@ function EnterpriseListDetailsPage<T extends ListDetailRecord>({
                     <RecordHeader
                       onFieldEdit={requestFieldEdit}
                       canEditField={config.canEditField}
-                      title={title}
-                      subtitle={config.subtitle}
+                      title={
+                        config.recordTitle && record ? config.recordTitle(displayedRecord) : title
+                      }
+                      subtitle={
+                        config.recordTitle && record ? (config.subtitle ?? title) : config.subtitle
+                      }
                       status={
                         typeof config.status === 'function'
                           ? config.status(displayedRecord)
@@ -614,11 +624,6 @@ function EnterpriseListDetailsPage<T extends ListDetailRecord>({
                 </Box>
               }
             />
-          )}
-          {!record && !state.loading && !state.error && (
-            <Box sx={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-              <EmptyDataWatermark />
-            </Box>
           )}
           {state.filterPanelOpen && config.advancedFilter && (
             <Box sx={sidePanelSx}>
@@ -694,6 +699,7 @@ export function RecordList<T extends ListDetailRecord>({
   batchSize = 30,
   headerContent,
   rowHeight = d365.recordListRowHeight,
+  showEmpty = false,
   onQueryChange,
   onSelect,
 }: {
@@ -711,6 +717,8 @@ export function RecordList<T extends ListDetailRecord>({
   batchSize?: number;
   headerContent?: React.ReactNode;
   rowHeight?: number;
+  /** D365 shows "nothing to show" in the list pane itself when it holds no records. */
+  showEmpty?: boolean;
   onQueryChange: (value: string) => void;
   onSelect: (record: T) => void;
 }) {
@@ -864,6 +872,7 @@ export function RecordList<T extends ListDetailRecord>({
             </ListItemButton>
           ))}
         </List>
+        {showEmpty && records.length === 0 && <EmptyDataWatermark />}
         {hasMore && (
           <Box
             ref={loadMoreRef}
@@ -1011,131 +1020,173 @@ function RecordHeader<T>({
         </Box>
       </Box>
     );
+  const renderField = (field: ListDetailsHeaderField<T>) => {
+    const value = editing
+      ? field.getValue(record)
+      : (field.getDisplayValue?.(record) ?? field.getValue(record));
+    const fieldDisabled = field.disabled || field.disabledWhen?.(record);
+    const editable = editing && !fieldDisabled && field.type !== 'display';
+    const editField =
+      !editing &&
+      !fieldDisabled &&
+      field.type !== 'display' &&
+      (!canEditField || canEditField(field.id)) &&
+      onFieldEdit
+        ? () => onFieldEdit(field.id)
+        : undefined;
+    return (
+      <Box key={field.id}>
+        <Typography
+          noWrap
+          title={field.label}
+          sx={{
+            mb: '2px',
+            fontSize: d365.labelFontSize,
+            lineHeight: 1.1,
+            color: 'text.primary',
+          }}
+        >
+          {(field.type === 'select' || field.masterRoute) && !editing ? (
+            <LookupNavigationLabel label={field.label} masterRoute={field.masterRoute} />
+          ) : (
+            field.label
+          )}
+        </Typography>
+        {field.type === 'boolean' && !editing ? (
+          <EditableViewField
+            value={value ? yesLabel : noLabel}
+            label={field.label}
+            onEdit={editField}
+            disabled={fieldDisabled}
+          />
+        ) : field.type === 'boolean' ? (
+          <Box sx={{ display: 'flex', alignItems: 'center', height: d365.fieldControlHeight }}>
+            <Switch
+              size="small"
+              checked={Boolean(value)}
+              slotProps={{ input: { 'aria-label': field.label } }}
+              disabled={!editable}
+              onChange={(_, checked) => onChange(field.id, checked)}
+            />
+            <Typography sx={{ fontSize: d365.fontSize }}>{value ? yesLabel : noLabel}</Typography>
+          </Box>
+        ) : editable && field.type === 'select' ? (
+          <TextField
+            select
+            slotProps={{ select: { SelectDisplayProps: { 'aria-label': field.label } } }}
+            value={value}
+            onChange={(event) => onChange(field.id, event.target.value)}
+            sx={headerEditFieldSx}
+          >
+            {(field.options ?? []).map((option) => (
+              <MenuItem key={option.value} value={option.value}>
+                {option.label}
+              </MenuItem>
+            ))}
+          </TextField>
+        ) : editable ? (
+          <TextField
+            type={field.type === 'number' ? 'number' : 'text'}
+            slotProps={{ htmlInput: { 'aria-label': field.label } }}
+            value={value}
+            onChange={(event) =>
+              onChange(
+                field.id,
+                field.type === 'number' ? Number(event.target.value) : event.target.value
+              )
+            }
+            sx={headerEditFieldSx}
+          />
+        ) : (
+          <EditableViewField
+            value={
+              field.type === 'select'
+                ? (field.options?.find((option) => option.value === String(value))?.label ?? value)
+                : value
+            }
+            numeric={field.type === 'number'}
+            label={field.label}
+            lookup={field.type === 'select' || Boolean(field.linkStyle)}
+            disabled={fieldDisabled}
+            onEdit={editField}
+          />
+        )}
+      </Box>
+    );
+  };
+  // D365 groups header fields under captions (CALENDAR | FISCAL YEAR | ...) when a field names a column.
+  const columns = fields.some((field) => field.column !== undefined)
+    ? [...new Set(fields.map((field) => String(field.column ?? '')))]
+    : null;
   return (
     <Box sx={{ px: 0, minHeight, boxSizing: 'border-box' }}>
       <DocumentHeader title={title} subtitle={subtitle} viewLabel={viewLabel} status={status} />
-      <Box
-        sx={{
-          display: 'grid',
-          mt: fields.length ? '5px' : 0,
-          width: '100%',
-          maxWidth,
-          gridTemplateColumns: {
-            xs: '1fr',
-            sm: 'repeat(2, minmax(0, 1fr))',
-            lg: fields.some((field) => field.width)
-              ? fields
-                  .map((field) =>
-                    typeof field.width === 'number'
-                      ? `${field.width}px`
-                      : (field.width ?? 'minmax(100px, 1fr)')
-                  )
-                  .join(' ')
-              : `repeat(${Math.max(1, Math.min(7, fields.length))},minmax(140px,1fr))`,
-          },
-          gap: '10px',
-        }}
-      >
-        {fields.map((field) => {
-          const value = editing
-            ? field.getValue(record)
-            : (field.getDisplayValue?.(record) ?? field.getValue(record));
-          const fieldDisabled = field.disabled || field.disabledWhen?.(record);
-          const editable = editing && !fieldDisabled && field.type !== 'display';
-          const editField =
-            !editing &&
-            !fieldDisabled &&
-            field.type !== 'display' &&
-            (!canEditField || canEditField(field.id)) &&
-            onFieldEdit
-              ? () => onFieldEdit(field.id)
-              : undefined;
-          return (
-            <Box key={field.id}>
-              <Typography
-                noWrap
-                title={field.label}
+      {columns ? (
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            columnGap: '10px',
+            rowGap: 1,
+            mt: '5px',
+            maxWidth,
+          }}
+        >
+          {columns.map((column) => {
+            const columnFields = fields.filter((field) => String(field.column ?? '') === column);
+            const caption = columnFields.find((field) => field.sectionTitle)?.sectionTitle;
+            return (
+              <Box
+                key={column}
                 sx={{
-                  mb: '2px',
-                  fontSize: d365.labelFontSize,
-                  lineHeight: 1.1,
-                  color: 'text.primary',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 0.75,
+                  width: columnFields[0].width ?? 180,
                 }}
               >
-                {(field.type === 'select' || field.masterRoute) && !editing ? (
-                  <LookupNavigationLabel label={field.label} masterRoute={field.masterRoute} />
-                ) : (
-                  field.label
-                )}
-              </Typography>
-              {field.type === 'boolean' && !editing ? (
-                <EditableViewField
-                  value={value ? yesLabel : noLabel}
-                  label={field.label}
-                  onEdit={editField}
-                  disabled={fieldDisabled}
-                />
-              ) : field.type === 'boolean' ? (
-                <Box
-                  sx={{ display: 'flex', alignItems: 'center', height: d365.fieldControlHeight }}
-                >
-                  <Switch
-                    size="small"
-                    checked={Boolean(value)}
-                    slotProps={{ input: { 'aria-label': field.label } }}
-                    disabled={!editable}
-                    onChange={(_, checked) => onChange(field.id, checked)}
-                  />
-                  <Typography sx={{ fontSize: d365.fontSize }}>
-                    {value ? yesLabel : noLabel}
+                {caption && (
+                  <Typography
+                    sx={{
+                      fontSize: d365.labelFontSize,
+                      fontWeight: 700,
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    {caption}
                   </Typography>
-                </Box>
-              ) : editable && field.type === 'select' ? (
-                <TextField
-                  select
-                  slotProps={{ select: { SelectDisplayProps: { 'aria-label': field.label } } }}
-                  value={value}
-                  onChange={(event) => onChange(field.id, event.target.value)}
-                  sx={headerEditFieldSx}
-                >
-                  {(field.options ?? []).map((option) => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </TextField>
-              ) : editable ? (
-                <TextField
-                  type={field.type === 'number' ? 'number' : 'text'}
-                  slotProps={{ htmlInput: { 'aria-label': field.label } }}
-                  value={value}
-                  onChange={(event) =>
-                    onChange(
-                      field.id,
-                      field.type === 'number' ? Number(event.target.value) : event.target.value
+                )}
+                {columnFields.map(renderField)}
+              </Box>
+            );
+          })}
+        </Box>
+      ) : (
+        <Box
+          sx={{
+            display: 'grid',
+            mt: fields.length ? '5px' : 0,
+            width: '100%',
+            maxWidth,
+            gridTemplateColumns: {
+              xs: '1fr',
+              sm: 'repeat(2, minmax(0, 1fr))',
+              lg: fields.some((field) => field.width)
+                ? fields
+                    .map((field) =>
+                      typeof field.width === 'number'
+                        ? `${field.width}px`
+                        : (field.width ?? 'minmax(100px, 1fr)')
                     )
-                  }
-                  sx={headerEditFieldSx}
-                />
-              ) : (
-                <EditableViewField
-                  value={
-                    field.type === 'select'
-                      ? (field.options?.find((option) => option.value === String(value))?.label ??
-                        value)
-                      : value
-                  }
-                  numeric={field.type === 'number'}
-                  label={field.label}
-                  lookup={field.type === 'select' || Boolean(field.linkStyle)}
-                  disabled={fieldDisabled}
-                  onEdit={editField}
-                />
-              )}
-            </Box>
-          );
-        })}
-      </Box>
+                    .join(' ')
+                : `repeat(${Math.max(1, Math.min(7, fields.length))},minmax(140px,1fr))`,
+            },
+            gap: '10px',
+          }}
+        >
+          {fields.map(renderField)}
+        </Box>
+      )}
     </Box>
   );
 }

@@ -1581,7 +1581,9 @@ namespace IAX.IXApi.Modules.Finance.Common
         None = 0,
         Customer = 1,
         Vendor = 2,
-        Sales = 3
+        Sales = 3,
+        /// <summary>D365 Invent: item charge groups.</summary>
+        Inventory = 4
     }
     public enum MarkupModuleCategory
     {
@@ -2151,7 +2153,9 @@ namespace IAX.IXApi.Modules.Finance.Common
     public enum DimensionHierarchyStructureType
     {
         AccountStructure = 0,
-        AdvancedRuleStructure = 1
+        AdvancedRuleStructure = 1,
+        /// <summary>A financial dimension set (D365 DimensionHierarchyType::Focus): the dimensions balances are summarized by.</summary>
+        Focus = 2
     }
 
     public enum DimensionHierarchyFocusState

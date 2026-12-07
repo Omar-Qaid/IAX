@@ -27,20 +27,30 @@ import {
   buildMovementHeaderSummary,
   movementHeaderValues,
 } from './InventJournalTransMovementHeaderSections';
-import { buildInventJournalTransMovementLineColumns } from '../lines/InventJournalTransMovementLineColumns';
+import {
+  buildInventJournalTransCountLineColumns,
+  buildInventJournalTransMovementLineColumns,
+} from '../lines/InventJournalTransMovementLineColumns';
+import { COUNTING_JOURNAL_KIND, type InventJournalKind } from '../components/inventJournalKinds';
+import { CountingCreateLinesDialog } from '../components/CountingCreateLinesDialog';
 import {
   newMovementLine,
   type InventJournalTransMovementLine,
 } from './inventJournalTransMovementModel';
 
 export interface InventJournalTransMovementDetailsProps extends InventJournalTransMovementDocumentOptions {
+  kind: InventJournalKind;
   listPath: string;
   onSelect: (id: string) => void;
   onBack: () => void;
   onNew: () => void;
 }
 
-/** D365 inventory movement journal: journal list, header details, lines and line details. */
+/**
+ * D365 inventory journal lines (movement or counting): journal list, header details, lines and
+ * line details. A counting journal adds the count cycle: create lines from on-hand, freeze the
+ * on-hand, confirm the counted quantities, then post the differences.
+ */
 export function InventJournalTransMovementDetails(
   props: InventJournalTransMovementDetailsProps
 ): React.ReactElement {
@@ -71,14 +81,19 @@ export function InventJournalTransMovementDetails(
   const [lineTab, setLineTab] = useState('general');
   const [offsetLabels, setOffsetLabels] = useState<Record<number, string>>({});
   const [working, setWorking] = useState(false);
+  const [creatingLines, setCreatingLines] = useState(false);
   const busy = saving || working;
+  const counting = props.kind.journalType === COUNTING_JOURNAL_KIND.journalType;
+  const listTitle = t(`${props.kind.listKey}.title`, props.kind.title);
   const lookups = useQuery({
     queryKey: ['inventory', 'movement-journal', props.company, 'lookups'],
     queryFn: ({ signal }) => inventJournalApi.lookups(signal),
   });
 
   const posted = document?.posted ?? false;
-  const canChange = props.canEdit && !posted;
+  const frozen = document?.countingFrozen ?? false;
+  const confirmed = document?.countingConfirmed ?? false;
+  const canChange = props.canEdit && !posted && !frozen;
   const lines = document?.lines ?? [];
   const selectedLine = lines.find((line) => line.id === selectedLineId);
   const offsetText = (ledgerDimension: number) =>
@@ -93,14 +108,16 @@ export function InventJournalTransMovementDetails(
 
   const columns = useMemo(
     () =>
-      buildInventJournalTransMovementLineColumns({
-        t,
-        lookups: lookups.data,
-        company: props.company,
-        offsetText: (id) => (!id ? '' : (offsetLabels[id] ?? String(id))),
-        onOffsetLabel: (id, text) => setOffsetLabels((current) => ({ ...current, [id]: text })),
-      }),
-    [lookups.data, offsetLabels, props.company, t]
+      counting
+        ? buildInventJournalTransCountLineColumns({ lookups: lookups.data })
+        : buildInventJournalTransMovementLineColumns({
+            t,
+            lookups: lookups.data,
+            company: props.company,
+            offsetText: (id) => (!id ? '' : (offsetLabels[id] ?? String(id))),
+            onOffsetLabel: (id, text) => setOffsetLabels((current) => ({ ...current, [id]: text })),
+          }),
+    [counting, lookups.data, offsetLabels, props.company, t]
   );
 
   const run = async (action: () => Promise<unknown>, done: string) => {
@@ -170,7 +187,7 @@ export function InventJournalTransMovementDetails(
           ref={grid}
           rows={lines}
           columns={columns}
-          storageKey="inventory.movement-journal.lines"
+          storageKey={`${props.kind.storageKey}.lines`}
           editing={editing}
           busy={busy}
           canEdit={canChange}
@@ -197,6 +214,7 @@ export function InventJournalTransMovementDetails(
                             line.unit)
                           : String(row.unit ?? line.unit),
                       qty: Number(row.qty ?? line.qty),
+                      counted: Number(row.counted ?? line.counted),
                       costPrice: Number(row.costPrice ?? line.costPrice),
                       ledgerDimension: Number(row.ledgerDimension ?? line.ledgerDimension),
                       transDate: String(row.transDate ?? line.transDate).slice(0, 10),
@@ -231,23 +249,41 @@ export function InventJournalTransMovementDetails(
           label={label('productName', 'Product name')}
           value={productName(line.itemId)}
         />
+        {counting && (
+          <>
+            <MasterDetailField
+              label={t('inventJournalCount.fields.onHand', 'On-hand')}
+              value={line.inventOnHand}
+              numeric
+            />
+            <MasterDetailField
+              label={t('inventJournalCount.fields.counted', 'Counted')}
+              value={line.counted}
+              numeric
+            />
+          </>
+        )}
         <MasterDetailField label={label('quantity', 'Quantity')} value={line.qty} numeric />
         <MasterDetailField label={label('unit', 'Unit')} value={line.unit} />
-        <MasterDetailField
-          label={label('costPrice', 'Cost price')}
-          value={amount(line.costPrice)}
-          numeric
-        />
-        <MasterDetailField
-          label={label('costAmount', 'Cost amount')}
-          value={editing ? '—' : amount(line.costAmount)}
-          numeric
-        />
-        <MasterDetailField
-          label={label('offsetAccount', 'Offset account')}
-          value={offsetText(line.ledgerDimension)}
-          lookup
-        />
+        {!counting && (
+          <>
+            <MasterDetailField
+              label={label('costPrice', 'Cost price')}
+              value={amount(line.costPrice)}
+              numeric
+            />
+            <MasterDetailField
+              label={label('costAmount', 'Cost amount')}
+              value={editing ? '—' : amount(line.costAmount)}
+              numeric
+            />
+            <MasterDetailField
+              label={label('offsetAccount', 'Offset account')}
+              value={offsetText(line.ledgerDimension)}
+              lookup
+            />
+          </>
+        )}
       </>
     ) : lineTab === 'inventoryDimensions' ? (
       <>
@@ -278,10 +314,18 @@ export function InventJournalTransMovementDetails(
       ariaLabel={t('inventJournalTransMovement.groups.lineDetails', 'Line details')}
       tabs={[
         { value: 'general', label: t('common.general', 'General') },
-        {
-          value: 'financialDimension',
-          label: t('inventJournalTransMovement.groups.financialDimension', 'Financial dimension'),
-        },
+        // Counting differences post to the inventory profit/loss accounts of the posting setup.
+        ...(counting
+          ? []
+          : [
+              {
+                value: 'financialDimension',
+                label: t(
+                  'inventJournalTransMovement.groups.financialDimension',
+                  'Financial dimension'
+                ),
+              },
+            ]),
         {
           value: 'inventoryDimensions',
           label: t('inventJournalTransMovement.groups.inventoryDimensions', 'Inventory dimensions'),
@@ -318,126 +362,211 @@ export function InventJournalTransMovementDetails(
   ];
 
   return (
-    <MasterDetailPage
-      breadcrumb={{ listPath: props.listPath, labelKey: 'inventJournalMovement.title' }}
-      records={records}
-      selectedId={props.documentId}
-      onSelect={(id) => {
-        if (!editing && !busy) props.onSelect(id);
-      }}
-      title={document?.title ?? t('common.loading', 'Loading')}
-      subtitle={t('inventJournalMovement.title', 'Movement')}
-      viewLabel={t('common.standardView', 'Standard view')}
-      status={
-        document
-          ? posted
-            ? t('inventJournalTransMovement.posted', 'Posted')
-            : t('inventJournalTransMovement.notPosted', 'Not posted')
-          : undefined
-      }
-      loading={loading}
-      error={loadError?.message}
-      onRetry={refresh}
-      onRefresh={refresh}
-      filterLabel={t('actions.filter', 'Filter')}
-      emptyLabel={t('messages.noRecords', 'No records')}
-      editing={editing || busy}
-      navigationWidthStorageKey="inventory-movement-journal"
-      backAction={
-        <ActionPaneBackButton
-          label={t('actions.back', 'Back')}
-          onClick={props.onBack}
-          disabled={editing || busy}
-        />
-      }
-      actionPane={
-        <CommitAwareCrudActions
-          editLabel={t('actions.edit', 'Edit')}
-          newLabel={t('actions.new', 'New')}
-          deleteLabel={t('actions.delete', 'Delete')}
-          saveLabel={t('actions.save', 'Save')}
-          cancelLabel={t('actions.cancel', 'Cancel')}
-          editPermission={PERMISSIONS.INVENTORY_TRANSACTION_EDIT}
-          newPermission={PERMISSIONS.INVENTORY_TRANSACTION_CREATE}
-          deletePermission={PERMISSIONS.INVENTORY_TRANSACTION_DELETE}
-          savePermission={PERMISSIONS.INVENTORY_TRANSACTION_EDIT}
-          canEdit={canChange && Boolean(document) && !busy}
-          canNew={!busy}
-          canDelete={Boolean(document) && !posted && !busy}
-          editing={editing}
-          saving={busy}
-          onEdit={beginEdit}
-          onNew={props.onNew}
-          onDelete={() =>
-            document &&
-            void run(
-              async () => {
-                await inventJournalApi.delete(document.journalId);
-                props.onBack();
-              },
-              t('inventJournalMovement.messages.deleted', 'Journal deleted.')
-            )
-          }
-          onSave={() => save()}
-          onCancel={() => {
-            cancel();
-            setSelectedLineId(undefined);
+    <>
+      <MasterDetailPage
+        breadcrumb={{ listPath: props.listPath, labelKey: `${props.kind.listKey}.title` }}
+        records={records}
+        selectedId={props.documentId}
+        onSelect={(id) => {
+          if (!editing && !busy) props.onSelect(id);
+        }}
+        title={document?.title ?? t('common.loading', 'Loading')}
+        subtitle={listTitle}
+        viewLabel={t('common.standardView', 'Standard view')}
+        status={
+          document
+            ? posted
+              ? t('inventJournalTransMovement.posted', 'Posted')
+              : confirmed
+                ? t('inventJournalCount.status.confirmed', 'Count confirmed')
+                : frozen
+                  ? t('inventJournalCount.status.frozen', 'Counting in progress')
+                  : t('inventJournalTransMovement.notPosted', 'Not posted')
+            : undefined
+        }
+        loading={loading}
+        error={loadError?.message}
+        onRetry={refresh}
+        onRefresh={refresh}
+        filterLabel={t('actions.filter', 'Filter')}
+        emptyLabel={t('messages.noRecords', 'No records')}
+        editing={editing || busy}
+        navigationWidthStorageKey={props.kind.storageKey}
+        backAction={
+          <ActionPaneBackButton
+            label={t('actions.back', 'Back')}
+            onClick={props.onBack}
+            disabled={editing || busy}
+          />
+        }
+        actionPane={
+          <CommitAwareCrudActions
+            editLabel={t('actions.edit', 'Edit')}
+            newLabel={t('actions.new', 'New')}
+            deleteLabel={t('actions.delete', 'Delete')}
+            saveLabel={t('actions.save', 'Save')}
+            cancelLabel={t('actions.cancel', 'Cancel')}
+            editPermission={PERMISSIONS.INVENTORY_TRANSACTION_EDIT}
+            newPermission={PERMISSIONS.INVENTORY_TRANSACTION_CREATE}
+            deletePermission={PERMISSIONS.INVENTORY_TRANSACTION_DELETE}
+            savePermission={PERMISSIONS.INVENTORY_TRANSACTION_EDIT}
+            canEdit={canChange && Boolean(document) && !busy}
+            canNew={!busy}
+            canDelete={Boolean(document) && !posted && !frozen && !busy}
+            editing={editing}
+            saving={busy}
+            onEdit={beginEdit}
+            onNew={props.onNew}
+            onDelete={() =>
+              document &&
+              void run(
+                async () => {
+                  await inventJournalApi.delete(document.journalId);
+                  props.onBack();
+                },
+                t('inventJournalMovement.messages.deleted', 'Journal deleted.')
+              )
+            }
+            onSave={() => save()}
+            onCancel={() => {
+              cancel();
+              setSelectedLineId(undefined);
+            }}
+          />
+        }
+        commands={[
+          {
+            id: 'validate',
+            label: t('inventJournalMovement.commands.validate', 'Validate'),
+            disabled: true,
+          },
+          {
+            id: 'post',
+            label: t('inventJournalMovement.commands.post', 'Post'),
+            // A counting journal posts its confirmed differences only.
+            disabled:
+              !document ||
+              posted ||
+              (counting && !confirmed) ||
+              editing ||
+              busy ||
+              lines.length === 0,
+            onClick: () =>
+              document &&
+              void run(
+                () => inventJournalApi.post(document.journalId),
+                t('inventJournalMovement.messages.posted', 'Journal {{journal}} posted.', {
+                  journal: document.journalId,
+                })
+              ),
+          },
+          ...(counting
+            ? [
+                {
+                  id: 'createLines',
+                  label: t('inventJournalCount.commands.createLines', 'Create lines: on-hand'),
+                  disabled: !document || !canChange || editing || busy,
+                  onClick: () => setCreatingLines(true),
+                },
+                {
+                  id: 'freeze',
+                  label: t('inventJournalCount.commands.freeze', 'Start count'),
+                  disabled: !document || posted || frozen || editing || busy || lines.length === 0,
+                  onClick: () =>
+                    document &&
+                    void run(
+                      () => inventJournalApi.freezeCount(document.journalId),
+                      t(
+                        'inventJournalCount.messages.frozen',
+                        'On-hand is frozen on the lines. Enter the count and confirm it.'
+                      )
+                    ),
+                },
+                {
+                  id: 'confirm',
+                  label: t('inventJournalCount.commands.confirm', 'Confirm count'),
+                  disabled: !document || posted || !frozen || confirmed || editing || busy,
+                  onClick: () =>
+                    document &&
+                    void run(
+                      () =>
+                        inventJournalApi.confirmCount(
+                          document.journalId,
+                          Object.fromEntries(
+                            lines.map((line) => [line.recId, Number(line.counted)])
+                          )
+                        ),
+                      t('inventJournalCount.messages.confirmed', 'Count confirmed.')
+                    ),
+                },
+                {
+                  id: 'cancelCount',
+                  label: t('inventJournalCount.commands.cancel', 'Cancel count'),
+                  disabled: !document || posted || !frozen || editing || busy,
+                  onClick: () =>
+                    document &&
+                    void run(
+                      () => inventJournalApi.cancelCount(document.journalId),
+                      t('inventJournalCount.messages.cancelled', 'Count cancelled.')
+                    ),
+                },
+              ]
+            : [
+                {
+                  id: 'functions',
+                  label: t('inventJournalMovement.commands.functions', 'Functions'),
+                  disabled: true,
+                },
+              ]),
+          {
+            id: 'viewPostings',
+            label: t('inventJournalMovement.commands.viewPostings', 'View postings'),
+            disabled: true,
+          },
+          {
+            id: 'print',
+            label: t('inventJournalMovement.commands.print', 'Print'),
+            disabled: true,
+          },
+        ]}
+        viewTabs={{ value: tab, onChange: (value) => void switchTab(value) }}
+        onSearch={() => void onSearch()}
+        values={movementHeaderValues(document)}
+        canEditField={() => false}
+        sections={sections}
+        recordTableName="InventJournalTable"
+        getAuditRecordId={() => document?.recId ?? 0}
+        relatedInformation={{
+          title: t('relatedInformation.title', 'Related information'),
+          sections: [
+            {
+              id: 'journal',
+              label: label('journal', 'Journal'),
+              defaultExpanded: true,
+              content: (
+                <Typography sx={{ fontSize: '0.75rem', whiteSpace: 'pre-line' }}>
+                  {document ? `${document.journalId}\n${document.description}` : ''}
+                </Typography>
+              ),
+            },
+          ],
+        }}
+      />
+      {counting && document && (
+        <CountingCreateLinesDialog
+          open={creatingLines}
+          journalId={document.journalId}
+          siteId={document.inventSiteId}
+          warehouseId={document.inventLocationId}
+          lookups={lookups.data}
+          onClose={() => setCreatingLines(false)}
+          onCreated={(message) => {
+            setCreatingLines(false);
+            notifySuccess(message);
+            refresh();
           }}
         />
-      }
-      commands={[
-        {
-          id: 'validate',
-          label: t('inventJournalMovement.commands.validate', 'Validate'),
-          disabled: true,
-        },
-        {
-          id: 'post',
-          label: t('inventJournalMovement.commands.post', 'Post'),
-          disabled: !document || posted || editing || busy || lines.length === 0,
-          onClick: () =>
-            document &&
-            void run(
-              () => inventJournalApi.post(document.journalId),
-              t('inventJournalMovement.messages.posted', 'Journal {{journal}} posted.', {
-                journal: document.journalId,
-              })
-            ),
-        },
-        {
-          id: 'functions',
-          label: t('inventJournalMovement.commands.functions', 'Functions'),
-          disabled: true,
-        },
-        {
-          id: 'viewPostings',
-          label: t('inventJournalMovement.commands.viewPostings', 'View postings'),
-          disabled: true,
-        },
-        { id: 'print', label: t('inventJournalMovement.commands.print', 'Print'), disabled: true },
-      ]}
-      viewTabs={{ value: tab, onChange: (value) => void switchTab(value) }}
-      onSearch={() => void onSearch()}
-      values={movementHeaderValues(document)}
-      canEditField={() => false}
-      sections={sections}
-      recordTableName="InventJournalTable"
-      getAuditRecordId={() => document?.recId ?? 0}
-      relatedInformation={{
-        title: t('relatedInformation.title', 'Related information'),
-        sections: [
-          {
-            id: 'journal',
-            label: label('journal', 'Journal'),
-            defaultExpanded: true,
-            content: (
-              <Typography sx={{ fontSize: '0.75rem', whiteSpace: 'pre-line' }}>
-                {document ? `${document.journalId}\n${document.description}` : ''}
-              </Typography>
-            ),
-          },
-        ],
-      }}
-    />
+      )}
+    </>
   );
 }

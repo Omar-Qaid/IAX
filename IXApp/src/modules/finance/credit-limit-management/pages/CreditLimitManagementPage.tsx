@@ -39,44 +39,13 @@ function CompanyCreditLimits({ company }: { company: string }): React.ReactEleme
 
   const label = (name: string, fallback: string) =>
     t(`creditLimitManagement.fields.${name}`, fallback);
-  const unavailable = (name: string, text: string) => ({
-    name,
-    label: t(`creditCollections.parametersFields.${name}`, text),
-    type: 'text' as const,
-    disabled: true,
-  });
+  // D365 Credit and collections parameters: the Credit tab holds the credit limit FastTab; the
+  // collections, credit hold, checkpoint and statistics settings are outside basic scope.
   const sections: SetupSectionConfig[] = [
     {
-      id: 'collections',
-      title: t('creditCollections.tabs.collections', 'Collections'),
-      fields: [
-        unavailable('collectionLetter', 'Collection letter'),
-        unavailable('interestAndFees', 'Interest and fees'),
-        unavailable('writeOff', 'Write-off'),
-        unavailable('collectionsDefaults', 'Collections defaults'),
-      ],
-    },
-    {
-      id: 'credit-holds',
-      title: t('creditCollections.tabs.creditHolds', 'Credit holds'),
-      fields: [
-        unavailable('blockingRules', 'Blocking rules'),
-        unavailable('releaseReason', 'Release reason'),
-      ],
-    },
-    {
-      id: 'credit-checkpoints',
-      title: t('creditCollections.tabs.creditCheckpoints', 'Credit management checkpoint'),
-      fields: [unavailable('documentStatus', 'Document status check')],
-    },
-    {
-      id: 'credit-statistics',
-      title: t('creditCollections.tabs.creditStatistics', 'Credit management statistics'),
-      fields: [unavailable('daysSalesOutstanding', 'Days sales outstanding')],
-    },
-    {
+      tab: 'credit',
       id: 'credit-limit',
-      title: t('creditLimitManagement.sections.creditLimit', 'Credit limit'),
+      title: t('creditLimitManagement.sections.creditLimits', 'Credit limits'),
       fields: [
         {
           name: 'creditMaxCheck',
@@ -118,17 +87,19 @@ function CompanyCreditLimits({ company }: { company: string }): React.ReactEleme
         },
       ],
     },
-    {
-      id: 'number-sequences',
-      title: t('creditCollections.tabs.numberSequences', 'Number sequences'),
-      fields: [unavailable('creditAdjustmentSequence', 'Credit limit adjustment number')],
-    },
-    {
-      id: 'shared-number-sequences',
-      title: t('creditCollections.tabs.sharedNumberSequences', 'Shared number sequences'),
-      fields: [unavailable('creditHoldSequence', 'Credit hold ID')],
-    },
   ];
+  const navigationItems = [
+    ['collections', 'Collections'],
+    ['credit', 'Credit', 'Set up options for credit management'],
+    ['number-sequences', 'Number sequences'],
+    ['shared-number-sequences', 'Shared number sequences'],
+  ].map(([id, text, description]) => ({
+    id,
+    label: t(`creditCollections.tabs.${id}`, text),
+    description: description
+      ? t(`creditCollections.tabDescriptions.${id}`, description)
+      : undefined,
+  }));
   const columns: ColumnDef<CustomerCredit>[] = [
     {
       field: 'accountNum',
@@ -199,7 +170,12 @@ function CompanyCreditLimits({ company }: { company: string }): React.ReactEleme
         title={t('creditCollections.parameters', 'Credit and collections parameters')}
         viewLabel={t('pages.customerParameters.standardView')}
         optionsLabel={t('customerCommands.options')}
-        navigationItems={sections.map((section) => ({ id: section.id, label: section.title }))}
+        navigationItems={navigationItems}
+        initialTab="credit"
+        emptyTabMessage={t(
+          'creditCollections.emptyTab',
+          'These settings are outside the basic credit management scope.'
+        )}
         sections={sections}
         initialValues={{
           creditMaxCheck: String(p.creditMaxCheck),

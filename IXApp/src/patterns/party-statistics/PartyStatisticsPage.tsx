@@ -42,31 +42,55 @@ export function PartyStatisticsPage({
   const label = (key: string) => t(`partyStatistics.fields.${key}`);
   const empty = '';
 
-  const groups: { id: string; fields: { id: string; value: string }[] }[] = statistics
+  type Field = { id: string; value: string; numeric?: boolean };
+  // D365 lays each group out left to right: the date first, then the document and its amount.
+  const groups: { id: string; columns: Field[][] }[] = statistics
     ? [
         {
           id: 'invoice',
-          fields: [
-            { id: 'lastInvoiceDate', value: day(statistics.lastInvoiceDate) },
-            { id: 'lastInvoice', value: statistics.lastInvoice },
-            { id: 'lastInvoiceAmount', value: money.format(statistics.lastInvoiceAmount) },
+          columns: [
+            [{ id: 'lastInvoiceDate', value: day(statistics.lastInvoiceDate) }],
+            [
+              { id: 'lastInvoice', value: statistics.lastInvoice },
+              {
+                id: 'lastInvoiceAmount',
+                value: money.format(statistics.lastInvoiceAmount),
+                numeric: true,
+              },
+            ],
           ],
         },
         {
           id: 'payment',
-          fields: [
-            { id: 'lastPaymentDate', value: day(statistics.lastPaymentDate) },
-            { id: 'lastPaymentNumber', value: statistics.lastPaymentNumber },
-            { id: 'lastPaymentAmount', value: money.format(statistics.lastPaymentAmount) },
+          columns: [
+            [{ id: 'lastPaymentDate', value: day(statistics.lastPaymentDate) }],
+            [
+              { id: 'lastPaymentNumber', value: statistics.lastPaymentNumber },
+              {
+                id: 'lastPaymentAmount',
+                value: money.format(statistics.lastPaymentAmount),
+                numeric: true,
+              },
+            ],
           ],
         },
         {
           id: 'general',
-          fields: [
-            { id: 'created', value: stamp(statistics.created) },
-            { id: 'modified', value: stamp(statistics.modified) },
-            { id: 'highestBalance', value: money.format(statistics.highestBalance) },
-            { id: 'averageInvoice', value: money.format(statistics.averageInvoice) },
+          columns: [
+            [{ id: 'created', value: stamp(statistics.created) }],
+            [
+              { id: 'modified', value: stamp(statistics.modified) },
+              {
+                id: 'highestBalance',
+                value: money.format(statistics.highestBalance),
+                numeric: true,
+              },
+              {
+                id: 'averageInvoice',
+                value: money.format(statistics.averageInvoice),
+                numeric: true,
+              },
+            ],
           ],
         },
       ]
@@ -123,8 +147,8 @@ export function PartyStatisticsPage({
 
   return (
     <SimpleListPage<Row>
-      title={t('partyStatistics.title')}
-      enterpriseConfig={{ readOnly: true, contextLabel: subject || t('partyStatistics.title') }}
+      title={subject || t('partyStatistics.title')}
+      enterpriseConfig={{ readOnly: true, contextLabel: t('partyStatistics.title') }}
       columns={columns}
       dataSource={{ type: 'controlled', rows, refresh }}
       loading={loading}
@@ -132,33 +156,44 @@ export function PartyStatisticsPage({
       onRetry={refresh}
       dataGridProps={{ storageKey: 'party-statistics.periods', selectionMode: 'single' }}
       filterBar={
-        <Box
-          sx={{
-            mx: { xs: 1, sm: 2.5 },
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' },
-            gap: 3,
-          }}
-        >
-          {groups.map((group) => (
-            <Box key={group.id} sx={{ display: 'grid', alignContent: 'start', gap: 0.75 }}>
-              <Typography
-                variant="overline"
-                sx={{ fontSize: 10, fontWeight: 700, lineHeight: 1.5 }}
-              >
-                {t(`partyStatistics.groups.${group.id}`)}
-              </Typography>
-              {group.fields.map((field) => (
-                <Box key={field.id}>
-                  <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>
-                    {label(field.id)}
-                  </Typography>
-                  <ListInfoValue value={field.value} empty={empty} />
-                </Box>
-              ))}
-            </Box>
-          ))}
-          <Typography variant="subtitle2" sx={{ gridColumn: '1 / -1', fontWeight: 600, mt: 1 }}>
+        <Box sx={{ mx: { xs: 1, sm: 2.5 } }}>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 3, rowGap: 2 }}>
+            {groups.map((group) => (
+              <Box key={group.id} sx={{ display: 'flex', columnGap: 1.5 }}>
+                {group.columns.map((fields, index) => (
+                  <Box
+                    key={index}
+                    sx={{ display: 'grid', alignContent: 'start', rowGap: 0.75, width: 150 }}
+                  >
+                    <Typography
+                      variant="overline"
+                      sx={{ fontSize: 10, fontWeight: 700, lineHeight: 1.5, minHeight: 15 }}
+                    >
+                      {index === 0 ? t(`partyStatistics.groups.${group.id}`) : ''}
+                    </Typography>
+                    {fields.map((field) => (
+                      <Box key={field.id}>
+                        <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>
+                          {label(field.id)}
+                        </Typography>
+                        <Box
+                          sx={{
+                            borderBottom: 1,
+                            borderColor: 'divider',
+                            minHeight: 22,
+                            textAlign: field.numeric ? 'end' : 'start',
+                          }}
+                        >
+                          <ListInfoValue value={field.value} empty={empty} />
+                        </Box>
+                      </Box>
+                    ))}
+                  </Box>
+                ))}
+              </Box>
+            ))}
+          </Box>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600, mt: 2, mb: 0.5 }}>
             {t('partyStatistics.periodStatistics')}
           </Typography>
         </Box>

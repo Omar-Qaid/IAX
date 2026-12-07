@@ -37,6 +37,18 @@ const navigationMetadata: RouteMetadata[] = Object.values(AVAILABLE_MODULE_NAV_C
 
 export const ROUTE_METADATA: RouteMetadata[] = [
   {
+    path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_DIMENSION_VALUES,
+    breadcrumbs: [
+      home,
+      { labelKey: 'nav.generalLedger', path: ROUTE_PATHS.GENERAL_LEDGER.MAIN_ACCOUNTS },
+      {
+        labelKey: 'nav.financialDimensions',
+        path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_DIMENSIONS,
+      },
+      { labelKey: 'Financial dimension values' },
+    ],
+  },
+  {
     path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.LEDGER_JOURNAL_TRANS_CUST_PAYM,
     breadcrumbs: [
       home,

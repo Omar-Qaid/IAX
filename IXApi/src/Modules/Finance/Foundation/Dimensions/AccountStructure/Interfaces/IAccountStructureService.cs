@@ -18,5 +18,8 @@ public interface IAccountStructureService
     /// <summary>Assigns an activated structure to the company's ledger.</summary>
     Task<(AccountStructureDto? Result, string? Error)> AssignToLedgerAsync(string name, CancellationToken ct);
 
+    /// <summary>Removes a structure from the company's ledger; the structure itself is kept.</summary>
+    Task<(AccountStructureDto? Result, string? Error)> RemoveFromLedgerAsync(string name, CancellationToken ct);
+
     Task<(IReadOnlyList<AccountStructureDto>? Items, string? Error)> ListAsync(CancellationToken ct);
 }

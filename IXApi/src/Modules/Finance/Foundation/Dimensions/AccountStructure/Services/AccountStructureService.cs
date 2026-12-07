@@ -42,6 +42,14 @@ public sealed class AccountStructureService(
         return structure == null ? (null, error) : (await Builder.DescribeAsync(area, structure, ct), null);
     }
 
+    public async Task<(AccountStructureDto? Result, string? Error)> RemoveFromLedgerAsync(string name, CancellationToken ct)
+    {
+        var area = currentUser.GetDataAreaId();
+        if (string.IsNullOrWhiteSpace(area)) return (null, "A company must be selected.");
+        var (structure, error) = await Builder.RemoveFromLedgerAsync(area, name, ct);
+        return structure == null ? (null, error) : (await Builder.DescribeAsync(area, structure, ct), null);
+    }
+
     public async Task<(IReadOnlyList<AccountStructureDto>? Items, string? Error)> ListAsync(CancellationToken ct)
     {
         var area = currentUser.GetDataAreaId();

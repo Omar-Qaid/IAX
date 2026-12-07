@@ -6,10 +6,6 @@ import {
   DialogContent,
   DialogTitle,
   Button,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
   Stack,
   Typography,
 } from '@mui/material';
@@ -18,44 +14,55 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SimpleListPage, type EnterpriseListConfig } from '@patterns/simple-list/SimpleListPage';
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
+import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
 import { inventTransApi, type InventTransRecord } from '../api/inventTransApi';
 import { summarizeInventTransRows } from '../components/summarizeInventTransRows';
+import {
+  InventDimensionsDisplayDialog,
+  loadDimensionsDisplay,
+  type InventDimensionsDisplay,
+  type InventDisplayDimension,
+} from '../components/InventDimensionsDisplayDialog';
 
-type TransactionFilter = 'all' | 'receipts' | 'issues' | 'open';
-type DialogMode = 'details' | 'dimensions' | 'summary' | null;
+type DialogMode = 'details' | 'summary' | null;
 
-const hasReceipt = (row: InventTransRecord): boolean => Boolean(row.receiptStatus);
-const hasIssue = (row: InventTransRecord): boolean => Boolean(row.issueStatus);
+const DIMENSIONS_STORAGE_KEY = 'inventory.transactions.dimensions-display';
+/** D365 shows site, warehouse and batch number on Inventory transactions by default. */
+const DEFAULT_DISPLAY: InventDimensionsDisplay = { dimensions: ['site', 'warehouse', 'batch'] };
+const DIMENSION_COLUMNS: Array<[InventDisplayDimension, keyof InventTransRecord & string]> = [
+  ['site', 'site'],
+  ['warehouse', 'warehouse'],
+  ['batch', 'batchNumber'],
+  ['serial', 'serialNumber'],
+];
 
+/** D365 Inventory management > Inquiries and reports > Transactions (InventTransListPage). */
 export function InventTransPage(): React.ReactElement {
   const { t, currentLanguage } = useAppTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const itemIdFilter = searchParams.get('itemId')?.trim() ?? '';
   const salesIdFilter = searchParams.get('salesId')?.trim() ?? '';
-  const [transactionFilter, setTransactionFilter] = useState<TransactionFilter>('all');
   const [selected, setSelected] = useState<InventTransRecord | null>(null);
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
+  const [display, setDisplay] = useState(() =>
+    loadDimensionsDisplay(DIMENSIONS_STORAGE_KEY, DEFAULT_DISPLAY)
+  );
+  const [dimensionsOpen, setDimensionsOpen] = useState(false);
   const query = useQuery({
     queryKey: ['inventory', 'transactions'],
     queryFn: ({ signal }) => inventTransApi.list(signal),
   });
 
-  const rows = useMemo(() => {
-    const transactions = (query.data ?? []).filter(
-      (row) =>
-        (!itemIdFilter || row.itemNumber === itemIdFilter) &&
-        (!salesIdFilter || row.referenceNumber === salesIdFilter)
-    );
-    if (transactionFilter === 'receipts') return transactions.filter(hasReceipt);
-    if (transactionFilter === 'issues') return transactions.filter(hasIssue);
-    if (transactionFilter === 'open') {
-      return transactions.filter(
-        (row) => row.issueStatus === 'On order' || row.receiptStatus === 'Ordered'
-      );
-    }
-    return transactions;
-  }, [itemIdFilter, query.data, salesIdFilter, transactionFilter]);
+  const rows = useMemo(
+    () =>
+      (query.data ?? []).filter(
+        (row) =>
+          (!itemIdFilter || row.itemNumber === itemIdFilter) &&
+          (!salesIdFilter || row.referenceNumber === salesIdFilter)
+      ),
+    [itemIdFilter, query.data, salesIdFilter]
+  );
 
   useEffect(() => {
     setSelected((current) =>
@@ -63,153 +70,181 @@ export function InventTransPage(): React.ReactElement {
     );
   }, [rows]);
 
-  const columns = useMemo<ColumnDef<InventTransRecord>[]>(
-    () => [
+  const columns = useMemo<ColumnDef<InventTransRecord>[]>(() => {
+    const dimensionLabels: Partial<Record<InventDisplayDimension, string>> = {
+      site: t('inventTrans.fields.site', 'Site'),
+      warehouse: t('inventTrans.fields.warehouse', 'Warehouse'),
+      batch: t('inventTrans.fields.batchNumber', 'Batch number'),
+      serial: t('inventTrans.fields.serialNumber', 'Serial number'),
+    };
+    return [
       {
         field: 'itemNumber',
-        headerName: t('inventTrans.fields.itemNumber'),
-        width: 145,
+        headerName: t('inventTrans.fields.itemNumber', 'Item number'),
+        width: 100,
         pinned: 'left',
+        getDetailHref: (row) => INVENTORY_ROUTE_PATHS.releasedProductDetails(row.itemNumber),
       },
       {
         field: 'physicalDate',
-        headerName: t('inventTrans.fields.physicalDate'),
-        width: 130,
+        headerName: t('inventTrans.fields.physicalDate', 'Physical date'),
+        width: 100,
         type: 'date',
       },
       {
         field: 'financialDate',
-        headerName: t('inventTrans.fields.financialDate'),
-        width: 130,
+        headerName: t('inventTrans.fields.financialDate', 'Financial date'),
+        width: 100,
         type: 'date',
       },
-      { field: 'reference', headerName: t('inventTrans.fields.reference'), width: 175 },
-      { field: 'referenceNumber', headerName: t('inventTrans.fields.number'), width: 160 },
-      { field: 'receiptStatus', headerName: t('inventTrans.fields.receipt'), width: 120 },
-      { field: 'issueStatus', headerName: t('inventTrans.fields.issue'), width: 120 },
+      {
+        field: 'reference',
+        headerName: t('inventTrans.fields.reference', 'Reference'),
+        width: 138,
+      },
+      {
+        field: 'referenceNumber',
+        headerName: t('inventTrans.fields.number', 'Number'),
+        width: 63,
+      },
+      {
+        field: 'receiptStatus',
+        headerName: t('inventTrans.fields.receipt', 'Receipt'),
+        width: 138,
+      },
+      { field: 'issueStatus', headerName: t('inventTrans.fields.issue', 'Issue'), width: 138 },
       {
         field: 'quantity',
-        headerName: t('inventTrans.fields.quantity'),
-        width: 110,
+        headerName: t('inventTrans.fields.quantity', 'Quantity'),
+        width: 63,
         type: 'number',
         align: 'right',
       },
-      {
-        field: 'unitPrice',
-        headerName: t('inventTrans.fields.unitPrice'),
-        width: 110,
-        type: 'number',
-        align: 'right',
-      },
-      {
-        field: 'unitCost',
-        headerName: t('inventTrans.fields.unitCost'),
-        width: 110,
-        type: 'number',
-        align: 'right',
-      },
+      { field: 'unit', headerName: t('inventTrans.fields.unit', 'Unit'), width: 72 },
       {
         field: 'costAmount',
-        headerName: t('inventTrans.fields.costAmount'),
-        width: 125,
+        headerName: t('inventTrans.fields.costAmount', 'Cost amount'),
+        width: 63,
         type: 'number',
         align: 'right',
+        // D365 leaves the cost blank until the transaction carries one.
+        renderCell: ({ row }) =>
+          row.costAmount
+            ? row.costAmount.toLocaleString(currentLanguage.code, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })
+            : '',
       },
-      { field: 'site', headerName: t('inventTrans.fields.site'), width: 90 },
-      { field: 'warehouse', headerName: t('inventTrans.fields.warehouse'), width: 115 },
-      { preview: { entity: 'currency' },  field: 'currencyCode', headerName: t('fields.currency'), width: 95 },
-    ],
-    [t]
-  );
+      ...DIMENSION_COLUMNS.filter(([dimension]) => display.dimensions.includes(dimension)).map(
+        ([dimension, field]): ColumnDef<InventTransRecord> => ({
+          field,
+          headerName: dimensionLabels[dimension] ?? dimension,
+          width: 100,
+        })
+      ),
+    ];
+  }, [currentLanguage.code, display.dimensions, t]);
 
+  const filterFields: Array<{ field: keyof InventTransRecord & string; label: string }> = [
+    { field: 'itemNumber', label: t('inventTrans.fields.itemNumber', 'Item number') },
+    { field: 'reference', label: t('inventTrans.fields.reference', 'Reference') },
+    { field: 'referenceNumber', label: t('inventTrans.fields.number', 'Number') },
+    { field: 'site', label: t('inventTrans.fields.site', 'Site') },
+    { field: 'warehouse', label: t('inventTrans.fields.warehouse', 'Warehouse') },
+    { field: 'serialNumber', label: t('inventTrans.fields.serialNumber', 'Serial number') },
+    { field: 'batchNumber', label: t('inventTrans.fields.batchNumber', 'Batch number') },
+  ];
   const config: EnterpriseListConfig<InventTransRecord> = {
     readOnly: true,
-    showFilterOnLoad: true,
     backCommand: { label: t('actions.back'), onClick: () => navigate(-1) },
     showSearchCommand: true,
     recordTableName: 'InventTrans',
     getAuditRecordId: (row) => row.recId,
-    contextLabel: t('pages.inventTrans.title'),
+    contextLabel: t('pages.inventTrans.title', 'Inventory transactions'),
     searchFields: [
-      { field: 'itemNumber', label: t('inventTrans.fields.itemNumber') },
-      { field: 'referenceNumber', label: t('inventTrans.fields.number') },
-      { field: 'inventTransId', label: t('inventTrans.fields.transactionId') },
+      { field: 'itemNumber', label: t('inventTrans.fields.itemNumber', 'Item number') },
+      { field: 'referenceNumber', label: t('inventTrans.fields.number', 'Number') },
+      { field: 'inventTransId', label: t('inventTrans.fields.transactionId', 'Lot ID') },
     ],
     locale: currentLanguage.code,
     commands: [
       {
         id: 'details',
-        label: t('inventTrans.actions.details'),
+        label: t('inventTrans.actions.details', 'Transaction details'),
         disabled: !selected,
         onClick: () => setDialogMode('details'),
       },
       {
         id: 'dimensions',
-        label: t('inventTrans.actions.dimensions'),
-        disabled: !selected,
-        onClick: () => setDialogMode('dimensions'),
+        label: t('inventTrans.actions.dimensions', 'Display dimensions'),
+        onClick: () => setDimensionsOpen(true),
       },
       {
         id: 'summation',
-        label: t('inventTrans.actions.summation'),
+        label: t('inventTrans.actions.summation', 'Summation'),
         disabled: rows.length === 0,
         onClick: () => setDialogMode('summary'),
       },
-      { id: 'split', label: t('inventTrans.actions.split'), disabled: true },
-      { id: 'archived', label: t('inventTrans.actions.archived'), disabled: true },
-      { id: 'inventory', label: t('inventTrans.actions.inventory'), disabled: true },
-      { id: 'ledger', label: t('inventTrans.actions.ledger'), disabled: true },
+      { id: 'split', label: t('inventTrans.actions.split', 'Split'), disabled: true },
+      {
+        id: 'archived',
+        label: t('inventTrans.actions.archived', 'Archived transactions'),
+        disabled: true,
+      },
+      {
+        id: 'inventory',
+        label: t('inventTrans.actions.inventory', 'Inventory'),
+        disabled: !selected,
+        onClick: () => navigate(INVENTORY_ROUTE_PATHS.ON_HAND),
+      },
+      { id: 'ledger', label: t('inventTrans.actions.ledger', 'Ledger'), disabled: true },
     ],
     advancedFilter: {
-      title: t('filters.title'),
-      fieldLabel: t('filters.field'),
-      operatorLabel: t('filters.operator'),
-      fields: columns.map((column) => ({
-        field: column.field as keyof InventTransRecord & string,
-        label: column.headerName,
+      fields: filterFields,
+      // D365 pre-fills the filter pane; Reference is matched exactly, the rest by prefix.
+      defaultConditions: filterFields.map(({ field }) => ({
+        field,
+        operator: field === 'reference' ? 'equals' : 'startsWith',
       })),
-      matches: () => true,
     },
+    advancedFilterOpenOnLoad: true,
   };
 
   return (
     <SimpleListPage
-      title={t('pages.inventTrans.title')}
+      title={t('pages.inventTrans.title', 'Inventory transactions')}
       enterpriseConfig={config}
       dataSource={{ type: 'controlled', rows }}
       columns={columns}
       loading={query.isLoading}
       error={query.error instanceof Error ? query.error.message : null}
       onRetry={() => query.refetch()}
-      filterBar={
-        <Box sx={{ mx: { xs: 1, sm: 2.5 }, mb: 1, width: 180 }}>
-          <FormControl fullWidth size="small">
-            <InputLabel>{t('inventTrans.transactionFilter')}</InputLabel>
-            <Select
-              value={transactionFilter}
-              label={t('inventTrans.transactionFilter')}
-              onChange={(event) => setTransactionFilter(event.target.value as TransactionFilter)}
-            >
-              <MenuItem value="all">{t('inventTrans.filters.all')}</MenuItem>
-              <MenuItem value="receipts">{t('inventTrans.filters.receipts')}</MenuItem>
-              <MenuItem value="issues">{t('inventTrans.filters.issues')}</MenuItem>
-              <MenuItem value="open">{t('inventTrans.filters.open')}</MenuItem>
-            </Select>
-          </FormControl>
-        </Box>
-      }
       dataGridProps={{
-        storageKey: 'inventory.transactions.standard-view',
+        storageKey: `inventory.transactions.${display.dimensions.join('-') || 'item'}`,
         onRowClick: setSelected,
         onSelectionChange: (ids) => setSelected(rows.find((row) => ids.includes(row.id)) ?? null),
       }}
       dialogs={
-        <InventTransDialog
-          mode={dialogMode}
-          selected={selected}
-          rows={rows}
-          onClose={() => setDialogMode(null)}
-        />
+        <>
+          <InventTransDialog
+            mode={dialogMode}
+            selected={selected}
+            rows={rows}
+            onClose={() => setDialogMode(null)}
+          />
+          <InventDimensionsDisplayDialog
+            open={dimensionsOpen}
+            value={display}
+            storageKey={DIMENSIONS_STORAGE_KEY}
+            available={DIMENSION_COLUMNS.map(([dimension]) => dimension)}
+            onClose={() => setDimensionsOpen(false)}
+            onApply={(next) => {
+              setDisplay(next);
+              setDimensionsOpen(false);
+            }}
+          />
+        </>
       }
     />
   );
@@ -229,55 +264,50 @@ function InventTransDialog({
   const { t } = useAppTranslation();
   const summary = useMemo(() => summarizeInventTransRows(rows), [rows]);
   const values =
-    mode === 'dimensions' && selected
+    mode === 'details' && selected
       ? [
+          [t('inventTrans.fields.transactionId'), selected.inventTransId],
+          [t('inventTrans.fields.reference'), selected.reference],
           [t('inventTrans.fields.site'), selected.site],
           [t('inventTrans.fields.warehouse'), selected.warehouse],
           [t('inventTrans.fields.batchNumber'), selected.batchNumber],
           [t('inventTrans.fields.serialNumber'), selected.serialNumber],
+          [t('inventTrans.fields.number'), selected.referenceNumber],
+          [t('inventTrans.fields.expectedDate'), selected.expectedDate ?? ''],
+          [t('inventTrans.fields.voucher'), selected.voucher],
+          [t('inventTrans.fields.physicalVoucher'), selected.physicalVoucher],
+          [
+            t('inventTrans.fields.physicalCostAmount'),
+            selected.physicalCostAmount.toLocaleString(),
+          ],
+          [t('inventTrans.fields.postedCostAmount'), selected.postedCostAmount.toLocaleString()],
+          [
+            t('inventTrans.fields.costAdjustmentAmount'),
+            selected.costAdjustmentAmount.toLocaleString(),
+          ],
+          [t('fields.currency'), selected.currencyCode],
         ]
-      : mode === 'details' && selected
-        ? [
-            [t('inventTrans.fields.transactionId'), selected.inventTransId],
-            [t('inventTrans.fields.reference'), selected.reference],
-            [t('inventTrans.fields.number'), selected.referenceNumber],
-            [t('inventTrans.fields.expectedDate'), selected.expectedDate ?? ''],
-            [t('inventTrans.fields.voucher'), selected.voucher],
-            [t('inventTrans.fields.physicalVoucher'), selected.physicalVoucher],
-            [
-              t('inventTrans.fields.physicalCostAmount'),
-              selected.physicalCostAmount.toLocaleString(),
-            ],
-            [t('inventTrans.fields.postedCostAmount'), selected.postedCostAmount.toLocaleString()],
-            [
-              t('inventTrans.fields.costAdjustmentAmount'),
-              selected.costAdjustmentAmount.toLocaleString(),
-            ],
-            [t('fields.currency'), selected.currencyCode],
-          ]
-        : [
-            [t('inventTrans.summary.transactions'), String(rows.length)],
-            [t('inventTrans.summary.receipts'), String(summary.receipts)],
-            [t('inventTrans.summary.issues'), String(summary.issues)],
-            [
-              t('inventTrans.fields.quantity'),
-              summary.quantity === null
-                ? t('inventTrans.summary.multipleItems', 'Multiple items')
-                : summary.quantity.toLocaleString(),
-            ],
-            [
-              t('inventTrans.fields.costAmount'),
-              summary.costAmount === null
-                ? t('inventTrans.summary.multipleCurrencies', 'Multiple currencies')
-                : summary.costAmount.toLocaleString(),
-            ],
-          ];
+      : [
+          [t('inventTrans.summary.transactions'), String(rows.length)],
+          [t('inventTrans.summary.receipts'), String(summary.receipts)],
+          [t('inventTrans.summary.issues'), String(summary.issues)],
+          [
+            t('inventTrans.fields.quantity'),
+            summary.quantity === null
+              ? t('inventTrans.summary.multipleItems', 'Multiple items')
+              : summary.quantity.toLocaleString(),
+          ],
+          [
+            t('inventTrans.fields.costAmount'),
+            summary.costAmount === null
+              ? t('inventTrans.summary.multipleCurrencies', 'Multiple currencies')
+              : summary.costAmount.toLocaleString(),
+          ],
+        ];
   const title =
-    mode === 'dimensions'
-      ? t('inventTrans.actions.dimensions')
-      : mode === 'summary'
-        ? t('inventTrans.actions.summation')
-        : t('inventTrans.actions.details');
+    mode === 'summary'
+      ? t('inventTrans.actions.summation', 'Summation')
+      : t('inventTrans.actions.details', 'Transaction details');
 
   return (
     <Dialog open={mode !== null} onClose={onClose} fullWidth maxWidth="sm">

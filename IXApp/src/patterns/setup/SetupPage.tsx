@@ -131,6 +131,16 @@ function SetupField({
   );
 }
 
+/** Fields grouped by their `column`, in the order the columns first appear. */
+function fieldColumns(fields: SetupFieldConfig[]): Array<[string, SetupFieldConfig[]]> {
+  const columns = new Map<string, SetupFieldConfig[]>();
+  fields.forEach((field) => {
+    const key = field.column ?? field.name;
+    columns.set(key, [...(columns.get(key) ?? []), field]);
+  });
+  return [...columns.entries()];
+}
+
 export function SetupPage({
   title,
   viewLabel,
@@ -144,6 +154,7 @@ export function SetupPage({
   headerContent,
   readOnly = false,
   emptyTabMessage,
+  initialTab,
   onSave,
 }: SetupPageProps): React.ReactElement {
   const navigate = useNavigate();
@@ -166,7 +177,9 @@ export function SetupPage({
       }),
     [sections, query]
   );
-  const [activeId, setActiveId] = useState(navigationItems[0]?.id ?? sections[0]?.id ?? '');
+  const [activeId, setActiveId] = useState(
+    initialTab ?? navigationItems[0]?.id ?? sections[0]?.id ?? ''
+  );
   /** D365 parameter forms: each navigation item is a tab holding several FastTabs. */
   const tabbed = sections.some((section) => section.tab);
   const sectionKey = (section: SetupSectionConfig) => (tabbed ? section.tab : section.id);
@@ -354,32 +367,72 @@ export function SetupPage({
                   {section.note}
                 </Typography>
               )}
-              <Box
-                sx={{
-                  display: 'grid',
-                  gridTemplateColumns: {
-                    xs: '1fr',
-                    sm: 'repeat(2, minmax(160px, 1fr))',
-                    lg: 'repeat(4, minmax(170px, 1fr))',
-                    xl: 'repeat(6, minmax(160px, 1fr))',
-                  },
-                  columnGap: 3,
-                  rowGap: 1,
-                }}
-              >
-                {section.fields.map((field) => (
-                  <SetupField
-                    key={field.name}
-                    field={onSave && !readOnly && !saving ? field : { ...field, disabled: true }}
-                    value={values[field.name]}
-                    yesLabel={yesLabel}
-                    noLabel={noLabel}
-                    onChange={(value) =>
-                      setValues((current) => ({ ...current, [field.name]: value }))
-                    }
-                  />
-                ))}
-              </Box>
+              {section.fields.some((field) => field.column) ? (
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 3, rowGap: 1.5 }}>
+                  {fieldColumns(section.fields).map(([column, fields]) => (
+                    <Box
+                      key={column}
+                      sx={{ display: 'flex', flexDirection: 'column', gap: 1, width: 205 }}
+                    >
+                      {fields.map((field) => (
+                        <React.Fragment key={field.name}>
+                          {field.group && (
+                            <Typography
+                              component="h3"
+                              sx={{
+                                fontSize: enterpriseUiTokens.labelFontSize,
+                                fontWeight: 700,
+                                textTransform: 'uppercase',
+                                mt: field === fields[0] ? 0 : 0.75,
+                              }}
+                            >
+                              {field.group}
+                            </Typography>
+                          )}
+                          <SetupField
+                            field={
+                              onSave && !readOnly && !saving ? field : { ...field, disabled: true }
+                            }
+                            value={values[field.name]}
+                            yesLabel={yesLabel}
+                            noLabel={noLabel}
+                            onChange={(value) =>
+                              setValues((current) => ({ ...current, [field.name]: value }))
+                            }
+                          />
+                        </React.Fragment>
+                      ))}
+                    </Box>
+                  ))}
+                </Box>
+              ) : (
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: {
+                      xs: '1fr',
+                      sm: 'repeat(2, minmax(160px, 1fr))',
+                      lg: 'repeat(4, minmax(170px, 1fr))',
+                      xl: 'repeat(6, minmax(160px, 1fr))',
+                    },
+                    columnGap: 3,
+                    rowGap: 1,
+                  }}
+                >
+                  {section.fields.map((field) => (
+                    <SetupField
+                      key={field.name}
+                      field={onSave && !readOnly && !saving ? field : { ...field, disabled: true }}
+                      value={values[field.name]}
+                      yesLabel={yesLabel}
+                      noLabel={noLabel}
+                      onChange={(value) =>
+                        setValues((current) => ({ ...current, [field.name]: value }))
+                      }
+                    />
+                  ))}
+                </Box>
+              )}
             </FastTab>
           ))}
         </Box>

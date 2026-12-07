@@ -51,7 +51,22 @@
       "copyNotesToSalesOrder": "Copy notes when transferring to sales order",
       "quotationTypeCustomer": "Quotation type customer",
       "daysCampaignExpires": "Days campaign expires",
-      "daysBeforeFollowUp": "Days before follow-up"
+      "daysBeforeFollowUp": "Days before follow-up",
+      "creditLimit": "Credit limit",
+      "paymTermId": "Terms of payment",
+      "paymMode": "Method of payment",
+      "dlvMode": "Mode of delivery",
+      "dlvReasonId": "Delivery reason",
+      "currencyCode": "Currency",
+      "taxGroup": "Sales tax group",
+      "invoiceJournalName": "Invoice journal name",
+      "packingSlipJournalName": "Packing slip journal name",
+      "custNumSeqGroup": "Number sequence group",
+      "priceDiscMandatory": "Require trade agreements",
+      "priceDiscJournalNamePrice": "Price journal name",
+      "priceDiscJournalNameLineDisc": "Line discount journal name",
+      "priceDiscJournalNameMultilineDisc": "Multiline discount journal name",
+      "priceDiscJournalNameTotalDisc": "Total discount journal name"
     },
     "tabs": {
       "general": "General",
@@ -73,7 +88,10 @@
       "rebateProgram": "Rebate program",
       "marginAlerts": "Margin alerts",
       "numberSequences": "Number sequences",
-      "warehouseManagement": "Warehouse management"
+      "warehouseManagement": "Warehouse management",
+      "ledger": "Ledger and sales tax",
+      "credit": "Credit management",
+      "number-sequences": "Number sequences"
     },
     "tabDescriptions": {
       "general": "Set up requirements for sales order approval and customer information",
@@ -95,7 +113,8 @@
       "rebateProgram": "Set up customer rebate programs",
       "marginAlerts": "Set up margin alerts on sales orders",
       "numberSequences": "Set up number sequences for accounts receivable",
-      "warehouseManagement": "Set up warehouse management for sales"
+      "warehouseManagement": "Set up warehouse management for sales",
+      "ledger": "Set up ledger and sales tax posting"
     },
     "sections": {
       "customer": "Customer",
@@ -107,7 +126,15 @@
       "prepayment": "Prepayment",
       "settlement": "Settlement",
       "creditLimits": "Credit limits",
-      "tradeAgreements": "Trade agreements"
+      "tradeAgreements": "Trade agreements",
+      "sales-defaults": "Sales default values",
+      "reasons": "Reasons",
+      "invoice": "Invoice",
+      "ledger": "Ledger",
+      "sales-tax": "Sales tax",
+      "credit-limits": "Credit limits",
+      "trade-agreement-search": "Trade agreement search",
+      "number-sequences": "Number sequences"
     },
     "options": {
       "none": "None",
@@ -122,7 +149,12 @@
     },
     "notAvailable": "These settings are not available in this system yet.",
     "creditManagementNote": "Credit limit checks are set up on the Credit limit management page (Accounts receivable > Setup).",
-    "invalidMinRefund": "Enter a minimum reimbursement of zero or more."
+    "invalidMinRefund": "Enter a minimum reimbursement of zero or more.",
+    "defaults": "Customer defaults",
+    "invoicing": "Invoicing",
+    "pricing": "Trade agreement search",
+    "invalidCreditLimit": "Enter a valid credit limit.",
+    "emptyTab": "These settings are outside the basic accounts receivable scope."
   },
   "workspaceHelp": {
     "previewOnly": "Saving is unavailable on this screen. Displayed values are a read-only preview, not confirmed saved settings.",
@@ -168,7 +200,8 @@
       "interest": "Interest",
       "collectionLetter": "Collection letter",
       "close": "Close"
-    }
+    },
+    "selectLedger": "Select ledger accounts from the account lookup."
   },
   "salesOrder": {
     "addLines": "Add lines",
@@ -590,7 +623,23 @@
     "mainAccountCategories": "Main account categories",
     "creditAndCollections": "Credit and collections",
     "creditManagement": "Credit management",
-    "chartsOfAccounts": "Chart of accounts"
+    "chartsOfAccounts": "Chart of accounts",
+    "financialDimensions": "Financial dimensions",
+    "financialDimensionSets": "Financial dimension sets",
+    "accountStructures": "Account structures",
+    "calendars": "Calendars",
+    "fiscalCalendars": "Fiscal calendars",
+    "ledgerCalendars": "Ledger calendars",
+    "ledger": "Ledger",
+    "ledgerReasons": "Ledger reasons",
+    "vendorReasons": "Vendor reasons",
+    "customerReasons": "Customer reasons",
+    "trialBalance": "Trial balance",
+    "itemChargesGroups": "Item charges groups",
+    "customerChargesGroups": "Customer charges groups",
+    "vendorChargesGroups": "Vendor charges groups",
+    "outboundOrders": "Outbound orders",
+    "periodicTasks": "Periodic tasks"
   },
   "pages": {
     "login": {
@@ -1116,7 +1165,8 @@
     "select": "Select",
     "signIn": "Sign in",
     "toggleList": "Toggle record list",
-    "unpinActionPane": "Collapse action pane"
+    "unpinActionPane": "Collapse action pane",
+    "create": "Create"
   },
   "common": {
     "accessDenied": "Access denied",
@@ -2481,7 +2531,8 @@
       "posting": "Posting",
       "invoiceUpdate": "Invoice update",
       "fileFormats": "File formats",
-      "paymentAccount": "PAYMENT ACCOUNT"
+      "paymentAccount": "PAYMENT ACCOUNT",
+      "electronicPaymentProcessing": "Electronic payment processing"
     },
     "options": {
       "ledger": "Ledger",
@@ -2579,7 +2630,8 @@
       "cashAccount": "Cash",
       "certifiedCompanyCheck": "Certified company check",
       "paymentType": "Payment type",
-      "creditCheck": "Credit check"
+      "creditCheck": "Credit check",
+      "cash": "Cash"
     },
     "methods": {
       "net": "Net",
@@ -2592,6 +2644,10 @@
       "authorize": "Authorize",
       "payment": "Payment",
       "refund": "Refund"
+    },
+    "dueDateUpdates": {
+      "noUpdate": "No update",
+      "update": "Update"
     }
   },
   "currencyDetails": {
@@ -3578,7 +3634,26 @@
     "physicalValue": "Physical value",
     "postedValue": "Posted value",
     "statusBlocked": "Status blocked",
-    "title": "On-hand inventory"
+    "title": "On-hand inventory",
+    "listTitle": "On-hand",
+    "location": "Location",
+    "licensePlate": "License plate",
+    "searchName": "Search name",
+    "orderedInTotal": "Ordered in total",
+    "onOrder": "On order",
+    "orderedReserved": "Ordered reserved",
+    "availableForReservation": "Available for reservation",
+    "totalAvailable": "Total available",
+    "productIdentification": "Product identification",
+    "commands": {
+      "transactions": "Transactions",
+      "warehouseTransactions": "Warehouse transactions",
+      "quantityAdjustment": "Quantity adjustment",
+      "releasedProductDetails": "Released product details",
+      "dimensions": "Dimensions",
+      "countingHistory": "Counting history",
+      "batchTracking": "Batch tracking"
+    }
   },
   "inventTrans": {
     "actions": {
@@ -3612,7 +3687,8 @@
       "unitCost": "Unit cost",
       "unitPrice": "Unit price",
       "voucher": "Voucher",
-      "warehouse": "Warehouse"
+      "warehouse": "Warehouse",
+      "unit": "Unit"
     },
     "filters": {
       "all": "Display all",
@@ -4598,8 +4674,14 @@
     "working": "Working..."
   },
   "mainAccount": {
-    "postingTypes": { "0": "None", "14": "Ledger journal" },
-    "balanceDemand": { "0": "None", "1": "Demand" },
+    "postingTypes": {
+      "0": "None",
+      "14": "Ledger journal"
+    },
+    "balanceDemand": {
+      "0": "None",
+      "1": "Demand"
+    },
     "closeType": {
       "0": "Standard",
       "1": "Result"
@@ -5487,7 +5569,17 @@
       "type": "Reason type",
       "reasonId": "Reason"
     },
-    "openLines": "Lines"
+    "openLines": "Lines",
+    "tabs": {
+      "collections": "Collections",
+      "credit": "Credit",
+      "number-sequences": "Number sequences",
+      "shared-number-sequences": "Shared number sequences"
+    },
+    "tabDescriptions": {
+      "credit": "Set up options for credit management"
+    },
+    "emptyTab": "These settings are outside the basic credit management scope."
   },
   "ledgerChartOfAccounts": {
     "title": "Charts of accounts - all",
@@ -5522,5 +5614,203 @@
       "maskTooLong": "At most 20 characters.",
       "maskSpaces": "The main account mask cannot contain spaces."
     }
+  },
+  "chargesGroups": {
+    "group": "Charges group",
+    "description": "Description",
+    "groupRequired": "Charges group is required.",
+    "groupTooLong": "At most 10 characters."
+  },
+  "inventDimensionsDisplay": {
+    "title": "Dimensions display",
+    "productDimensions": "Product dimensions",
+    "storageDimensions": "Storage dimensions",
+    "trackingDimensions": "Tracking dimensions",
+    "transactions": "Transactions",
+    "site": "Site",
+    "warehouse": "Warehouse",
+    "location": "Location",
+    "inventoryStatus": "Inventory status",
+    "licensePlate": "License plate",
+    "batchNumber": "Batch number",
+    "serialNumber": "Serial number",
+    "configuration": "Configuration",
+    "size": "Size",
+    "color": "Color",
+    "style": "Style",
+    "version": "Version",
+    "itemNumber": "Item number",
+    "closedTransactions": "Closed transactions",
+    "saveSetup": "Save setup"
+  },
+  "inventJournalCount": {
+    "title": "Counting",
+    "selectWarehouse": "Select a site and a warehouse.",
+    "createLinesTitle": "On-hand",
+    "fields": {
+      "onHand": "On-hand",
+      "counted": "Counted"
+    },
+    "status": {
+      "confirmed": "Count confirmed",
+      "frozen": "Counting in progress"
+    },
+    "commands": {
+      "createLines": "Create lines: on-hand",
+      "freeze": "Start count",
+      "confirm": "Confirm count",
+      "cancel": "Cancel count"
+    },
+    "messages": {
+      "linesCreated": "{{count}} lines created.",
+      "frozen": "On-hand is frozen on the lines. Enter the count and confirm it.",
+      "confirmed": "Count confirmed.",
+      "cancelled": "Count cancelled."
+    }
+  },
+  "inventClosing": {
+    "title": "Closing and adjustment",
+    "all": "All",
+    "selectRun": "Select a closing.",
+    "noNote": "No note.",
+    "closeHelp": "Issues up to this date are settled against receipts and their cost is adjusted. The period is then closed for inventory.",
+    "recalculationHelp": "Issue costs up to this date are adjusted to the current running average. The period stays open.",
+    "type": {
+      "cancellation": "Cancellation",
+      "recalculation": "Recalculation",
+      "closing": "Closing",
+      "adjustment": "Adjustment"
+    },
+    "messages": {
+      "closed": "Inventory close completed.",
+      "recalculated": "Inventory recalculation completed.",
+      "reversed": "Inventory cost run cancelled."
+    },
+    "commands": {
+      "closeProcedure": "Close procedure",
+      "close": "Close inventory",
+      "preClosing": "Pre-closing",
+      "calculation": "Calculation",
+      "recalculation": "Recalculation",
+      "reverse": "Reverse",
+      "adjustment": "Adjustment",
+      "details": "Details"
+    },
+    "fields": {
+      "active": "Active",
+      "date": "Date",
+      "voucher": "Voucher",
+      "type": "Type",
+      "executed": "Executed",
+      "reverse": "Reverse",
+      "ok": "OK",
+      "runNumber": "Run number",
+      "item": "Item number",
+      "note": "Note"
+    }
+  },
+  "inventTransferOrder": {
+    "title": "Transfer order",
+    "listTitle": "Transfer orders",
+    "newOrder": "New",
+    "selectLine": "Select a transfer order line.",
+    "createdReadOnly": "A created transfer order changes by shipping and receiving.",
+    "status": {
+      "created": "Created",
+      "shipped": "Shipped",
+      "received": "Received",
+      "cancelled": "Cancelled"
+    },
+    "messages": {
+      "shipped": "Transfer order {{id}} shipped.",
+      "received": "Transfer order {{id}} received."
+    },
+    "commands": {
+      "ship": "Ship",
+      "receive": "Receive",
+      "returnShortages": "Return shortages",
+      "overview": "Transfer overview"
+    },
+    "fields": {
+      "transferNumber": "Transfer number",
+      "transferStatus": "Transfer status",
+      "fromWarehouse": "From warehouse",
+      "toWarehouse": "To warehouse",
+      "transitWarehouse": "Transit warehouse",
+      "shipDate": "Ship date",
+      "receiptDate": "Receipt date",
+      "lines": "Lines",
+      "lineNumber": "Line number",
+      "itemNumber": "Item number",
+      "productName": "Product name",
+      "unit": "Unit",
+      "remaining": "Remaining",
+      "transferQuantity": "Transfer quantity",
+      "shippedQuantity": "Shipped quantity",
+      "remainShip": "Remaining to ship",
+      "receivedQuantity": "Received quantity",
+      "remainReceive": "Remaining to receive",
+      "shipmentLotId": "Shipment lot ID",
+      "transitShipmentLotId": "Transit shipment lot ID",
+      "transitReceiveLotId": "Transit receive lot ID",
+      "receiveLotId": "Receive lot ID"
+    },
+    "groups": {
+      "transferOrderHeader": "Transfer order header",
+      "overview": "Overview",
+      "status": "Status",
+      "general": "General",
+      "transferOrder": "Transfer order",
+      "delivery": "Delivery",
+      "transferOrderLines": "Transfer order lines",
+      "lineDetails": "Line details",
+      "quantities": "Ship now / Receive now"
+    }
+  },
+  "partyTransOpen": {
+    "title": "Open transactions",
+    "tabs": {
+      "open": "Open",
+      "cashDiscount": "Cash discount",
+      "collections": "Collections"
+    },
+    "noOpen": "The transaction is fully settled; nothing is open.",
+    "fields": {
+      "customerAccount": "Customer account",
+      "vendorAccount": "Vendor account",
+      "date": "Date",
+      "amount": "Amount",
+      "amountCur": "Amount in transaction currency",
+      "dueDate": "Due date",
+      "cashDiscDate": "Cash discount date",
+      "cashDiscount": "Cash discount"
+    }
+  },
+  "creditLimitManagement": {
+    "sections": {
+      "creditLimits": "Credit limits"
+    },
+    "types": {
+      "none": "None",
+      "balance": "Balance",
+      "balanceDelivered": "Balance + packing slip",
+      "balanceAll": "Balance + all"
+    },
+    "lineError": {
+      "error": "Error",
+      "warning": "Warning"
+    },
+    "columns": {
+      "account": "Customer",
+      "name": "Name",
+      "creditMax": "Credit limit",
+      "mandatory": "Mandatory",
+      "balance": "Balance",
+      "exposure": "Exposure",
+      "available": "Available credit"
+    },
+    "noLimit": "No limit",
+    "saved": "Credit limit settings saved.",
+    "customers": "Customer credit"
   }
 }

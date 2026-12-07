@@ -51,7 +51,22 @@
       "copyNotesToSalesOrder": "نسخ الملاحظات عند التحويل إلى أمر مبيعات",
       "quotationTypeCustomer": "نوع عرض الأسعار للعميل",
       "daysCampaignExpires": "أيام انتهاء الحملة",
-      "daysBeforeFollowUp": "الأيام قبل المتابعة"
+      "daysBeforeFollowUp": "الأيام قبل المتابعة",
+      "creditLimit": "الحد الائتماني",
+      "paymTermId": "شروط الدفع",
+      "paymMode": "طريقة الدفع",
+      "dlvMode": "طريقة التسليم",
+      "dlvReasonId": "سبب التسليم",
+      "currencyCode": "العملة",
+      "taxGroup": "مجموعة ضريبة المبيعات",
+      "invoiceJournalName": "اسم دفتر يومية الفاتورة",
+      "packingSlipJournalName": "اسم دفتر يومية إيصال التعبئة",
+      "custNumSeqGroup": "مجموعة التسلسل الرقمي",
+      "priceDiscMandatory": "اشتراط الاتفاقيات التجارية",
+      "priceDiscJournalNamePrice": "اسم دفتر يومية الأسعار",
+      "priceDiscJournalNameLineDisc": "اسم دفتر يومية خصومات السطر",
+      "priceDiscJournalNameMultilineDisc": "اسم دفتر يومية الخصومات متعددة الأسطر",
+      "priceDiscJournalNameTotalDisc": "اسم دفتر يومية الخصومات الإجمالية"
     },
     "tabs": {
       "general": "عام",
@@ -73,7 +88,10 @@
       "rebateProgram": "برنامج الخصم",
       "marginAlerts": "تنبيهات الهامش",
       "numberSequences": "التسلسلات الرقمية",
-      "warehouseManagement": "إدارة المستودعات"
+      "warehouseManagement": "إدارة المستودعات",
+      "ledger": "دفتر الأستاذ وضريبة المبيعات",
+      "credit": "إدارة الائتمان",
+      "number-sequences": "التسلسلات الرقمية"
     },
     "tabDescriptions": {
       "general": "إعداد متطلبات اعتماد أوامر المبيعات ومعلومات العملاء",
@@ -95,7 +113,8 @@
       "rebateProgram": "إعداد برامج خصم العملاء",
       "marginAlerts": "إعداد تنبيهات الهامش في أوامر المبيعات",
       "numberSequences": "إعداد التسلسلات الرقمية للذمم المدينة",
-      "warehouseManagement": "إعداد إدارة المستودعات للمبيعات"
+      "warehouseManagement": "إعداد إدارة المستودعات للمبيعات",
+      "ledger": "إعداد ترحيل دفتر الأستاذ وضريبة المبيعات"
     },
     "sections": {
       "customer": "العميل",
@@ -107,7 +126,15 @@
       "prepayment": "الدفع المسبق",
       "settlement": "التسوية",
       "creditLimits": "حدود الائتمان",
-      "tradeAgreements": "الاتفاقيات التجارية"
+      "tradeAgreements": "الاتفاقيات التجارية",
+      "sales-defaults": "القيم الافتراضية للمبيعات",
+      "reasons": "الأسباب",
+      "invoice": "الفاتورة",
+      "ledger": "دفتر الأستاذ",
+      "sales-tax": "ضريبة المبيعات",
+      "credit-limits": "حدود الائتمان",
+      "trade-agreement-search": "البحث في الاتفاقيات التجارية",
+      "number-sequences": "التسلسلات الرقمية"
     },
     "options": {
       "none": "بلا",
@@ -122,7 +149,12 @@
     },
     "notAvailable": "هذه الإعدادات غير متاحة في هذا النظام بعد.",
     "creditManagementNote": "يتم إعداد عمليات التحقق من حد الائتمان في صفحة إدارة حد الائتمان (الذمم المدينة > الإعداد).",
-    "invalidMinRefund": "أدخل حدًا أدنى للاسترداد يساوي صفرًا أو أكثر."
+    "invalidMinRefund": "أدخل حدًا أدنى للاسترداد يساوي صفرًا أو أكثر.",
+    "defaults": "الإعدادات الافتراضية للعملاء",
+    "invoicing": "الفوترة",
+    "pricing": "البحث في الاتفاقيات التجارية",
+    "invalidCreditLimit": "أدخل حدًا ائتمانيًا صالحًا.",
+    "emptyTab": "هذه الإعدادات خارج النطاق الأساسي للحسابات المدينة."
   },
   "workspaceHelp": {
     "previewOnly": "الحفظ غير متاح في هذه الشاشة. القيم المعروضة معاينة للقراءة فقط، وليست إعدادات محفوظة مؤكدة.",
@@ -168,7 +200,8 @@
       "interest": "الفائدة",
       "collectionLetter": "خطاب التحصيل",
       "close": "إغلاق"
-    }
+    },
+    "selectLedger": "اختر حسابات دفتر الأستاذ من قائمة البحث."
   },
   "salesOrder": {
     "addLines": "إضافة سطور",
@@ -590,7 +623,23 @@
     "mainAccountCategories": "فئات الحسابات الرئيسية",
     "creditAndCollections": "الائتمان والتحصيل",
     "creditManagement": "إدارة الائتمان",
-    "chartsOfAccounts": "دليل الحسابات"
+    "chartsOfAccounts": "دليل الحسابات",
+    "financialDimensions": "الأبعاد المالية",
+    "financialDimensionSets": "مجموعات الأبعاد المالية",
+    "accountStructures": "هياكل الحسابات",
+    "calendars": "التقويمات",
+    "fiscalCalendars": "التقويمات المالية",
+    "ledgerCalendars": "تقويمات دفتر الأستاذ",
+    "ledger": "دفتر الأستاذ",
+    "ledgerReasons": "أسباب دفتر الأستاذ",
+    "vendorReasons": "أسباب الموردين",
+    "customerReasons": "أسباب العملاء",
+    "trialBalance": "ميزان المراجعة",
+    "itemChargesGroups": "مجموعات رسوم الأصناف",
+    "customerChargesGroups": "مجموعات رسوم العملاء",
+    "vendorChargesGroups": "مجموعات رسوم الموردين",
+    "outboundOrders": "الطلبات الصادرة",
+    "periodicTasks": "المهام الدورية"
   },
   "pages": {
     "login": {
@@ -1116,7 +1165,8 @@
     "select": "تحديد",
     "signIn": "تسجيل الدخول",
     "toggleList": "إظهار قائمة السجلات أو إخفاؤها",
-    "unpinActionPane": "طي جزء الإجراءات"
+    "unpinActionPane": "طي جزء الإجراءات",
+    "create": "إنشاء"
   },
   "common": {
     "accessDenied": "الوصول مرفوض",
@@ -2481,7 +2531,8 @@
       "posting": "الترحيل",
       "invoiceUpdate": "تحديث الفاتورة",
       "fileFormats": "تنسيقات الملفات",
-      "paymentAccount": "حساب الدفع"
+      "paymentAccount": "حساب الدفع",
+      "electronicPaymentProcessing": "معالجة الدفع الإلكتروني"
     },
     "options": {
       "ledger": "دفتر الأستاذ",
@@ -2579,7 +2630,8 @@
       "cashAccount": "النقد",
       "certifiedCompanyCheck": "شيك شركة معتمد",
       "paymentType": "نوع الدفع",
-      "creditCheck": "فحص الائتمان"
+      "creditCheck": "فحص الائتمان",
+      "cash": "النقدية"
     },
     "methods": {
       "net": "صافي",
@@ -2592,6 +2644,10 @@
       "authorize": "تفويض",
       "payment": "دفع",
       "refund": "استرداد"
+    },
+    "dueDateUpdates": {
+      "noUpdate": "بدون تحديث",
+      "update": "تحديث"
     }
   },
   "currencyDetails": {
@@ -3578,7 +3634,26 @@
     "physicalValue": "القيمة الفعلية",
     "postedValue": "القيمة المرحلة",
     "statusBlocked": "الحالة محجوبة",
-    "title": "المخزون الفعلي"
+    "title": "المخزون الفعلي",
+    "listTitle": "المخزون الفعلي",
+    "location": "الموضع",
+    "licensePlate": "لوحة الترخيص",
+    "searchName": "اسم البحث",
+    "orderedInTotal": "إجمالي المطلوب",
+    "onOrder": "قيد الطلب",
+    "orderedReserved": "المحجوز من المطلوب",
+    "availableForReservation": "المتاح للحجز",
+    "totalAvailable": "إجمالي المتاح",
+    "productIdentification": "تعريف المنتج",
+    "commands": {
+      "transactions": "الحركات",
+      "warehouseTransactions": "حركات المستودع",
+      "quantityAdjustment": "تسوية الكمية",
+      "releasedProductDetails": "تفاصيل المنتج المحرر",
+      "dimensions": "الأبعاد",
+      "countingHistory": "سجل الجرد",
+      "batchTracking": "تتبع الدفعات"
+    }
   },
   "inventTrans": {
     "actions": {
@@ -3612,7 +3687,8 @@
       "unitCost": "تكلفة الوحدة",
       "unitPrice": "سعر الوحدة",
       "voucher": "القسيمة",
-      "warehouse": "المستودع"
+      "warehouse": "المستودع",
+      "unit": "الوحدة"
     },
     "filters": {
       "all": "عرض الكل",
@@ -4598,8 +4674,14 @@
     "working": "جارٍ التنفيذ..."
   },
   "mainAccount": {
-    "postingTypes": { "0": "بدون", "14": "دفتر اليومية" },
-    "balanceDemand": { "0": "بدون", "1": "مطلوب" },
+    "postingTypes": {
+      "0": "بدون",
+      "14": "دفتر اليومية"
+    },
+    "balanceDemand": {
+      "0": "بدون",
+      "1": "مطلوب"
+    },
     "closeType": {
       "0": "قياسي",
       "1": "نتيجة"
@@ -5487,7 +5569,17 @@
       "type": "نوع السبب",
       "reasonId": "السبب"
     },
-    "openLines": "السطور"
+    "openLines": "السطور",
+    "tabs": {
+      "collections": "التحصيلات",
+      "credit": "الائتمان",
+      "number-sequences": "التسلسلات الرقمية",
+      "shared-number-sequences": "التسلسلات الرقمية المشتركة"
+    },
+    "tabDescriptions": {
+      "credit": "إعداد خيارات إدارة الائتمان"
+    },
+    "emptyTab": "هذه الإعدادات خارج النطاق الأساسي لإدارة الائتمان."
   },
   "ledgerChartOfAccounts": {
     "title": "دليل الحسابات - الكل",
@@ -5522,5 +5614,203 @@
       "maskTooLong": "20 حرفًا كحد أقصى.",
       "maskSpaces": "لا يمكن أن يحتوي قناع الحساب الرئيسي على مسافات."
     }
+  },
+  "chargesGroups": {
+    "group": "مجموعة الرسوم",
+    "description": "الوصف",
+    "groupRequired": "مجموعة الرسوم مطلوبة.",
+    "groupTooLong": "بحد أقصى 10 أحرف."
+  },
+  "inventDimensionsDisplay": {
+    "title": "عرض الأبعاد",
+    "productDimensions": "أبعاد المنتج",
+    "storageDimensions": "أبعاد التخزين",
+    "trackingDimensions": "أبعاد التتبع",
+    "transactions": "الحركات",
+    "site": "الموقع",
+    "warehouse": "المستودع",
+    "location": "الموضع",
+    "inventoryStatus": "حالة المخزون",
+    "licensePlate": "لوحة الترخيص",
+    "batchNumber": "رقم الدفعة",
+    "serialNumber": "الرقم التسلسلي",
+    "configuration": "التكوين",
+    "size": "المقاس",
+    "color": "اللون",
+    "style": "النمط",
+    "version": "الإصدار",
+    "itemNumber": "رقم الصنف",
+    "closedTransactions": "الحركات المغلقة",
+    "saveSetup": "حفظ الإعداد"
+  },
+  "inventJournalCount": {
+    "title": "الجرد",
+    "selectWarehouse": "اختر موقعًا ومستودعًا.",
+    "createLinesTitle": "المخزون الفعلي",
+    "fields": {
+      "onHand": "المخزون الفعلي",
+      "counted": "المجرود"
+    },
+    "status": {
+      "confirmed": "تم تأكيد الجرد",
+      "frozen": "الجرد قيد التنفيذ"
+    },
+    "commands": {
+      "createLines": "إنشاء البنود: المخزون الفعلي",
+      "freeze": "بدء الجرد",
+      "confirm": "تأكيد الجرد",
+      "cancel": "إلغاء الجرد"
+    },
+    "messages": {
+      "linesCreated": "تم إنشاء {{count}} بند.",
+      "frozen": "تم تثبيت المخزون الفعلي على البنود. أدخل الكميات المجرودة ثم أكدها.",
+      "confirmed": "تم تأكيد الجرد.",
+      "cancelled": "تم إلغاء الجرد."
+    }
+  },
+  "inventClosing": {
+    "title": "الإقفال والتسوية",
+    "all": "الكل",
+    "selectRun": "اختر عملية إقفال.",
+    "noNote": "لا توجد ملاحظة.",
+    "closeHelp": "تتم تسوية الصرف حتى هذا التاريخ مقابل الاستلام وتعديل تكلفته، ثم تُقفل الفترة للمخزون.",
+    "recalculationHelp": "تُعدل تكلفة الصرف حتى هذا التاريخ إلى المتوسط الجاري، وتبقى الفترة مفتوحة.",
+    "type": {
+      "cancellation": "إلغاء",
+      "recalculation": "إعادة حساب",
+      "closing": "إقفال",
+      "adjustment": "تسوية"
+    },
+    "messages": {
+      "closed": "اكتمل إقفال المخزون.",
+      "recalculated": "اكتملت إعادة حساب المخزون.",
+      "reversed": "تم إلغاء عملية تكلفة المخزون."
+    },
+    "commands": {
+      "closeProcedure": "إجراء الإقفال",
+      "close": "إقفال المخزون",
+      "preClosing": "ما قبل الإقفال",
+      "calculation": "الحساب",
+      "recalculation": "إعادة الحساب",
+      "reverse": "عكس",
+      "adjustment": "تسوية",
+      "details": "التفاصيل"
+    },
+    "fields": {
+      "active": "نشط",
+      "date": "التاريخ",
+      "voucher": "القسيمة",
+      "type": "النوع",
+      "executed": "تاريخ التنفيذ",
+      "reverse": "معكوس",
+      "ok": "سليم",
+      "runNumber": "رقم التشغيل",
+      "item": "رقم الصنف",
+      "note": "ملاحظة"
+    }
+  },
+  "inventTransferOrder": {
+    "title": "أمر التحويل",
+    "listTitle": "أوامر التحويل",
+    "newOrder": "جديد",
+    "selectLine": "اختر بند أمر تحويل.",
+    "createdReadOnly": "يتغير أمر التحويل بعد إنشائه بالشحن والاستلام فقط.",
+    "status": {
+      "created": "تم الإنشاء",
+      "shipped": "تم الشحن",
+      "received": "تم الاستلام",
+      "cancelled": "ملغى"
+    },
+    "messages": {
+      "shipped": "تم شحن أمر التحويل {{id}}.",
+      "received": "تم استلام أمر التحويل {{id}}."
+    },
+    "commands": {
+      "ship": "شحن",
+      "receive": "استلام",
+      "returnShortages": "إرجاع النواقص",
+      "overview": "نظرة عامة على التحويل"
+    },
+    "fields": {
+      "transferNumber": "رقم التحويل",
+      "transferStatus": "حالة التحويل",
+      "fromWarehouse": "من مستودع",
+      "toWarehouse": "إلى مستودع",
+      "transitWarehouse": "مستودع العبور",
+      "shipDate": "تاريخ الشحن",
+      "receiptDate": "تاريخ الاستلام",
+      "lines": "البنود",
+      "lineNumber": "رقم البند",
+      "itemNumber": "رقم الصنف",
+      "productName": "اسم المنتج",
+      "unit": "الوحدة",
+      "remaining": "المتبقي",
+      "transferQuantity": "كمية التحويل",
+      "shippedQuantity": "الكمية المشحونة",
+      "remainShip": "المتبقي للشحن",
+      "receivedQuantity": "الكمية المستلمة",
+      "remainReceive": "المتبقي للاستلام",
+      "shipmentLotId": "معرف دفعة الشحن",
+      "transitShipmentLotId": "معرف دفعة شحن العبور",
+      "transitReceiveLotId": "معرف دفعة استلام العبور",
+      "receiveLotId": "معرف دفعة الاستلام"
+    },
+    "groups": {
+      "transferOrderHeader": "رأس أمر التحويل",
+      "overview": "نظرة عامة",
+      "status": "الحالة",
+      "general": "عام",
+      "transferOrder": "أمر التحويل",
+      "delivery": "التسليم",
+      "transferOrderLines": "بنود أمر التحويل",
+      "lineDetails": "تفاصيل البند",
+      "quantities": "الشحن الآن / الاستلام الآن"
+    }
+  },
+  "partyTransOpen": {
+    "title": "الحركات المفتوحة",
+    "tabs": {
+      "open": "مفتوحة",
+      "cashDiscount": "الخصم النقدي",
+      "collections": "التحصيلات"
+    },
+    "noOpen": "تمت تسوية الحركة بالكامل؛ لا يوجد مبلغ مفتوح.",
+    "fields": {
+      "customerAccount": "حساب العميل",
+      "vendorAccount": "حساب المورد",
+      "date": "التاريخ",
+      "amount": "المبلغ",
+      "amountCur": "المبلغ بعملة الحركة",
+      "dueDate": "تاريخ الاستحقاق",
+      "cashDiscDate": "تاريخ الخصم النقدي",
+      "cashDiscount": "الخصم النقدي"
+    }
+  },
+  "creditLimitManagement": {
+    "sections": {
+      "creditLimits": "حدود الائتمان"
+    },
+    "types": {
+      "none": "لا شيء",
+      "balance": "الرصيد",
+      "balanceDelivered": "الرصيد + إيصال التعبئة",
+      "balanceAll": "الرصيد + الكل"
+    },
+    "lineError": {
+      "error": "خطأ",
+      "warning": "تحذير"
+    },
+    "columns": {
+      "account": "العميل",
+      "name": "الاسم",
+      "creditMax": "حد الائتمان",
+      "mandatory": "إلزامي",
+      "balance": "الرصيد",
+      "exposure": "التعرض",
+      "available": "الائتمان المتاح"
+    },
+    "noLimit": "بدون حد",
+    "saved": "تم حفظ إعدادات حد الائتمان.",
+    "customers": "ائتمان العملاء"
   }
 }

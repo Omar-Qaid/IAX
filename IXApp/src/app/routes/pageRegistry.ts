@@ -446,6 +446,105 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'ledger',
+    path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER,
+    permission: PERMISSIONS.LEDGER_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/ledger/pages/LedgerPage'),
+      (module) => module.LedgerPage
+    ),
+  },
+  {
+    id: 'fiscal-calendars',
+    path: ROUTE_PATHS.GENERAL_LEDGER.FISCAL_CALENDARS,
+    permission: PERMISSIONS.FISCAL_CALENDAR_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/fiscal-calendar/pages/FiscalCalendarsPage'),
+      (module) => module.FiscalCalendarsPage
+    ),
+  },
+  {
+    id: 'ledger-calendars',
+    path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_CALENDARS,
+    permission: PERMISSIONS.FISCAL_CALENDAR_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/fiscal-calendar/pages/LedgerCalendarsPage'),
+      (module) => module.LedgerCalendarsPage
+    ),
+  },
+  {
+    id: 'trial-balance',
+    path: ROUTE_PATHS.GENERAL_LEDGER.TRIAL_BALANCE,
+    permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/trial-balance/pages/TrialBalancePage'),
+      (module) => module.TrialBalancePage
+    ),
+  },
+  {
+    id: 'account-structures',
+    path: ROUTE_PATHS.GENERAL_LEDGER.ACCOUNT_STRUCTURES,
+    permission: PERMISSIONS.DIMENSION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/dimensions/pages/AccountStructuresPage'),
+      (module) => module.AccountStructuresPage
+    ),
+  },
+  {
+    id: 'financial-dimensions',
+    path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_DIMENSIONS,
+    permission: PERMISSIONS.DIMENSION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/dimensions/pages/FinancialDimensionsPage'),
+      (module) => module.FinancialDimensionsPage
+    ),
+  },
+  {
+    id: 'financial-dimension-values',
+    path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_DIMENSION_VALUES,
+    permission: PERMISSIONS.DIMENSION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/dimensions/pages/FinancialDimensionValuesPage'),
+      (module) => module.FinancialDimensionValuesPage
+    ),
+  },
+  {
+    id: 'financial-dimension-sets',
+    path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_DIMENSION_SETS,
+    permission: PERMISSIONS.DIMENSION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/dimensions/pages/FinancialDimensionSetsPage'),
+      (module) => module.FinancialDimensionSetsPage
+    ),
+  },
+  {
+    id: 'ledger-reasons',
+    path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_REASONS,
+    permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/reasons/pages/ReasonAreaPage'),
+      (module) => module.LedgerReasonsPage
+    ),
+  },
+  {
+    id: 'customer-reasons',
+    path: ROUTE_PATHS.GENERAL_LEDGER.CUSTOMER_REASONS,
+    permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/reasons/pages/ReasonAreaPage'),
+      (module) => module.CustReasonsPage
+    ),
+  },
+  {
+    id: 'vendor-reasons',
+    path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_REASONS,
+    permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/reasons/pages/ReasonAreaPage'),
+      (module) => module.VendReasonsPage
+    ),
+  },
+  {
     id: 'financial-reasons',
     path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_REASONS,
     permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
@@ -746,6 +845,61 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'inventory-counting-journals',
+    path: ROUTE_PATHS.INVENTORY.COUNTING_JOURNALS,
+    permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/inventory/journal/pages/InventJournalTableCountPage'),
+      (module) => module.InventJournalTableCountPage
+    ),
+  },
+  {
+    id: 'inventory-counting-journal-details',
+    path: ROUTE_PATHS.INVENTORY.COUNTING_JOURNAL_DETAILS,
+    permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/inventory/journal/pages/InventJournalTransCountDetailsPage'),
+      (module) => module.InventJournalTransCountDetailsPage
+    ),
+  },
+  {
+    id: 'inventory-transfer-orders',
+    path: ROUTE_PATHS.INVENTORY.TRANSFER_ORDERS,
+    permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/inventory/transfer-orders/pages/InventTransferOrderListPage'),
+      (module) => module.InventTransferOrderListPage
+    ),
+  },
+  {
+    id: 'inventory-transfer-order-details',
+    path: ROUTE_PATHS.INVENTORY.TRANSFER_ORDER_DETAILS,
+    permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+    component: lazyPage(
+      () =>
+        import('@modules/finance/inventory/transfer-orders/pages/InventTransferOrderDetailsPage'),
+      (module) => module.InventTransferOrderDetailsPage
+    ),
+  },
+  {
+    id: 'inventory-closing',
+    path: ROUTE_PATHS.INVENTORY.CLOSING,
+    permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/inventory/closing/pages/InventClosingPage'),
+      (module) => module.InventClosingPage
+    ),
+  },
+  {
+    id: 'inventory-charge-groups',
+    path: ROUTE_PATHS.INVENTORY.CHARGE_GROUPS,
+    permission: PERMISSIONS.MARKUP_TABLE_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/foundation/charges/pages/MarkupGroupPage'),
+      (module) => module.InventMarkupGroupPage
+    ),
+  },
+  {
     id: 'inventory-units-of-measure',
     path: ROUTE_PATHS.INVENTORY.UNITS_OF_MEASURE,
     permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
@@ -871,6 +1025,24 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     component: lazyPage(
       () => import('@modules/finance/foundation/charges/pages/MarkupTablePage'),
       (module) => module.MarkupTablePage
+    ),
+  },
+  {
+    id: 'customer-charges-groups',
+    path: ROUTE_PATHS.FOUNDATION.CUSTOMER_CHARGES_GROUPS,
+    permission: PERMISSIONS.MARKUP_TABLE_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/foundation/charges/pages/MarkupGroupPage'),
+      (module) => module.CustMarkupGroupPage
+    ),
+  },
+  {
+    id: 'vendor-charges-groups',
+    path: ROUTE_PATHS.FOUNDATION.VENDOR_CHARGES_GROUPS,
+    permission: PERMISSIONS.MARKUP_TABLE_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/foundation/charges/pages/MarkupGroupPage'),
+      (module) => module.VendMarkupGroupPage
     ),
   },
   {

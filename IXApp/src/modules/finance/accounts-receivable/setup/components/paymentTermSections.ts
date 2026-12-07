@@ -22,6 +22,11 @@ export function paymentTermValues(source: Record<string, unknown>): DetailValues
     ...Object.fromEntries(paymentTermNumberFields.map((name) => [name, String(source[name] ?? 0)])),
     paymSched: String(source.paymSched ?? ''),
     paymDayId: String(source.paymDayId ?? ''),
+    // Shown as D365 shows them; no operation reads them yet, so the form keeps them read only.
+    customerUpdateDueDate: String(source.customerUpdateDueDate ?? 0),
+    cashLedgerDimension: Number(source.cashLedgerDimension ?? 0)
+      ? String(source.cashLedgerDimension)
+      : '',
   };
 }
 
@@ -93,6 +98,29 @@ export function paymentTermSections(t: TFunction): DetailSectionConfig[] {
         {
           id: 'cutoff',
           fields: [{ name: 'cutOffDay', label: label('cutoffDay'), type: 'number', width: 86 }],
+        },
+        {
+          id: 'due-date',
+          fields: [
+            {
+              name: 'customerUpdateDueDate',
+              label: label('dueDateUpdate'),
+              type: 'select',
+              width: 184,
+              disabled: true,
+              options: ['noUpdate', 'update'].map((key, value) => ({
+                value: String(value),
+                label: t(`paymentTerms.dueDateUpdates.${key}`),
+              })),
+            },
+            {
+              name: 'cashLedgerDimension',
+              label: label('cash'),
+              type: 'text',
+              width: 184,
+              disabled: true,
+            },
+          ],
         },
       ],
     },

@@ -129,6 +129,28 @@ public sealed class AccountStructureBuilder(DbContext db)
         return (structure, null);
     }
 
+    /// <summary>
+    /// Removes a structure from the company's ledger (the Remove command of the ledger's Account
+    /// structures grid). The structure itself is kept; it simply stops validating postings.
+    /// </summary>
+    public async Task<(DimensionHierarchy? Structure, string? Error)> RemoveFromLedgerAsync(
+        string area, string name, CancellationToken ct)
+    {
+        var structure = await db.Set<DimensionHierarchy>().AsNoTracking()
+            .FirstOrDefaultAsync(x => x.DataAreaId == area && x.Name == (name ?? string.Empty).Trim(), ct);
+        if (structure == null) return (null, null);
+        var ledger = await db.Set<LedgerTable>().AsNoTracking().FirstOrDefaultAsync(x => x.DataAreaId == area, ct);
+        if (ledger == null) return (null, "A ledger is required for the selected company.");
+        var links = await db.Set<LedgerStructure>()
+            .Where(x => x.Ledger == ledger.RecId && x.DimensionHierarchy == structure.RecId).ToListAsync(ct);
+        if (links.Count > 0)
+        {
+            db.RemoveRange(links);
+            await db.SaveChangesAsync(ct);
+        }
+        return (structure, null);
+    }
+
     public async Task<AccountStructureDto> DescribeAsync(string area, DimensionHierarchy structure, CancellationToken ct)
     {
         var levels = await db.Set<DimensionHierarchyLevel>().AsNoTracking()

@@ -49,7 +49,8 @@ public sealed class InventClosingQueryService : BaseService<InventClosing>, IInv
         AdjustmentType = row.AdjustmentType, InventCostStatus = row.InventCostStatus,
         Cancellation = row.Cancellation == NoYes.Yes,
         CancelClosing = row.CancelClosing == NoYes.Yes,
-        RunRecalculation = row.RunRecalculation == NoYes.Yes, Notes = row.Notes
+        RunRecalculation = row.RunRecalculation == NoYes.Yes, Notes = row.Notes,
+        Active = row.Active == NoYes.Yes
     };
 
     private string RequireCompany() => _company.GetDataAreaId()

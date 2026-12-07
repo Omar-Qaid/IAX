@@ -26,6 +26,12 @@ export interface SetupFieldConfig {
   min?: number;
   max?: number;
   width?: number;
+  /**
+   * D365 parameter FastTabs lay fields out in columns, each headed by an upper-case group caption.
+   * Fields sharing `column` stack in one column; `group` starts a caption above the field.
+   */
+  column?: string;
+  group?: string;
 }
 
 export interface SetupSectionConfig {
@@ -57,5 +63,7 @@ export interface SetupPageProps {
   readOnly?: boolean;
   /** Shown for a tab that has no FastTabs yet. */
   emptyTabMessage?: string;
+  /** Tab open on arrival when it is not the first, as D365 opens some parameter forms. */
+  initialTab?: string;
   onSave?: (values: SetupValues) => void | Promise<void>;
 }
