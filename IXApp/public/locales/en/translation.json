@@ -6081,5 +6081,9 @@
     "productName": "Product name",
     "itemGroup": "Item group",
     "itemType": "Item type"
+  },
+  "siteWarehouseLookup": {
+    "site": "Site",
+    "warehouse": "Warehouse"
   }
 }

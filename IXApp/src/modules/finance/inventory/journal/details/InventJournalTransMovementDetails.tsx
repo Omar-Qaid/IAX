@@ -34,6 +34,7 @@ import {
 import { COUNTING_JOURNAL_KIND, type InventJournalKind } from '../components/inventJournalKinds';
 import { CountingCreateLinesDialog } from '../components/CountingCreateLinesDialog';
 import { recordTableId } from '@shared/components/documents/recordTableIds';
+import { useSiteWarehouseOptions, warehouseInSite } from '@shared/components/site-warehouse-lookup';
 import {
   newMovementLine,
   type InventJournalTransMovementLine,
@@ -86,6 +87,22 @@ export function InventJournalTransMovementDetails(
   const busy = saving || working;
   const counting = props.kind.journalType === COUNTING_JOURNAL_KIND.journalType;
   const listTitle = t(`${props.kind.listKey}.title`, props.kind.title);
+  const siteWarehouseOptions = useSiteWarehouseOptions();
+  const siteWarehouse = (
+    line: InventJournalTransMovementLine,
+    row: Partial<InventJournalTransMovementLine>
+  ): Partial<InventJournalTransMovementLine> => {
+    const warehouse = String(row.inventLocationId ?? line.inventLocationId ?? '');
+    if (warehouse && warehouse !== line.inventLocationId) {
+      const site = siteWarehouseOptions.data?.warehouses.find((x) => x.id === warehouse)?.siteId;
+      return site ? { inventSiteId: site } : {};
+    }
+    const site = String(row.inventSiteId ?? line.inventSiteId ?? '');
+    return site !== line.inventSiteId &&
+      !warehouseInSite(siteWarehouseOptions.data, warehouse, site)
+      ? { inventLocationId: '' }
+      : {};
+  };
   const lookups = useQuery({
     queryKey: ['inventory', 'movement-journal', props.company, 'lookups'],
     queryFn: ({ signal }) => inventJournalApi.lookups(signal),
@@ -219,6 +236,9 @@ export function InventJournalTransMovementDetails(
                       costPrice: Number(row.costPrice ?? line.costPrice),
                       ledgerDimension: Number(row.ledgerDimension ?? line.ledgerDimension),
                       transDate: String(row.transDate ?? line.transDate).slice(0, 10),
+                      // As on sales order lines: a warehouse sets its site; a site change clears
+                      // a warehouse of another site.
+                      ...siteWarehouse(line, row),
                     }
                   : line
               ),

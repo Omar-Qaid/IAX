@@ -42,6 +42,11 @@ import { salesLineNetAmount, synchronizeSalesLineDiscount } from './salesLineDis
 import { salesOrderQueryKeys } from '../../queries/accountsReceivableQueryKeys';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { ReleasedProductLookupField } from '@shared/components/released-product-lookup';
+import {
+  SiteLookupField,
+  WarehouseLookupField,
+  warehouseInSite,
+} from '@shared/components/site-warehouse-lookup';
 import { enterpriseSurfaces } from '@shared/constants/enterpriseSurfaces';
 
 type DetailLine = SalesOrderLineRecord;
@@ -546,50 +551,42 @@ export function SalesOrderLinesGrid({
           />
         </Box>
       );
-    if (column.field === 'site' || column.field === 'warehouse') {
-      const isSite = column.field === 'site';
-      const options = isSite
-        ? (dimensionsQuery.data?.sites ?? [])
-        : (dimensionsQuery.data?.warehouses ?? []).filter(
-            (warehouse) => !row.site || warehouse.siteId === row.site
-          );
+    // Shared D365 site/warehouse editors (shared/components/site-warehouse-lookup).
+    if (column.field === 'site')
       return (
-        <Box sx={{ width: '100%', minWidth: 0, height: 28, display: 'flex', alignItems: 'center' }}>
-          <DataGridLookupField
-            name={column.field}
-            label={t(column.headerName)}
-            value={String(value ?? '')}
-            options={options}
-            searchable
-            lazyLoading={false}
-            disabled={savingLine || dimensionsQuery.isLoading}
-            onChange={(nextValue) => {
-              const next = {
-                ...row,
-                [column.field]: String(nextValue ?? ''),
-                ...(!isSite && nextValue
-                  ? {
-                      site:
-                        dimensionsQuery.data?.warehouses.find(
-                          (warehouse) => warehouse.id === String(nextValue)
-                        )?.siteId || row.site,
-                    }
-                  : {}),
-                ...(isSite &&
-                row.warehouse &&
-                !dimensionsQuery.data?.warehouses.some(
-                  (warehouse) =>
-                    warehouse.id === row.warehouse && warehouse.siteId === String(nextValue ?? '')
-                )
-                  ? { warehouse: '' }
-                  : {}),
-              };
-              setDraftLine({ ...next, orderId: order.id });
-            }}
-          />
-        </Box>
+        <SiteLookupField
+          label={t(column.headerName)}
+          value={String(value ?? '')}
+          disabled={savingLine}
+          onChange={(site) =>
+            setDraftLine({
+              ...row,
+              site,
+              ...(warehouseInSite(dimensionsQuery.data, row.warehouse, site)
+                ? {}
+                : { warehouse: '' }),
+              orderId: order.id,
+            })
+          }
+        />
       );
-    }
+    if (column.field === 'warehouse')
+      return (
+        <WarehouseLookupField
+          label={t(column.headerName)}
+          value={String(value ?? '')}
+          siteId={row.site}
+          disabled={savingLine}
+          onChange={(warehouse, warehouseSite) =>
+            setDraftLine({
+              ...row,
+              warehouse,
+              ...(warehouse ? { site: warehouseSite || row.site } : {}),
+              orderId: order.id,
+            })
+          }
+        />
+      );
     if (column.field === 'lineType' || column.field === 'deliveryType') {
       const options = column.field === 'lineType' ? LINE_TYPE_OPTIONS : DELIVERY_TYPE_OPTIONS;
       return (

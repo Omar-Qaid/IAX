@@ -1,6 +1,7 @@
 import React from 'react';
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import { ReleasedProductLookupField } from '@shared/components/released-product-lookup';
+import { SiteLookupField, WarehouseLookupField } from '@shared/components/site-warehouse-lookup';
 import { DataGridLookupField } from '@shared/components/lookups/DataGridLookupField';
 import type { InventJournalLookups } from '../api/inventJournalApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
@@ -65,16 +66,31 @@ export function buildInventJournalTransMovementLineColumns({
       headerName: 'inventJournalTransMovement.fields.site',
       width: 95,
       editable: true,
-      type: 'singleSelect',
-      valueOptions: options(lookups?.sites),
+      // Shared D365 site editor, as on sales order lines.
+      renderEditCell: ({ value, onChange, disabled }) => (
+        <SiteLookupField
+          label={t('inventJournalTransMovement.fields.site', 'Site')}
+          value={value ? String(value) : ''}
+          disabled={disabled}
+          onChange={(site) => onChange(site)}
+        />
+      ),
     },
     {
       field: 'inventLocationId',
       headerName: 'inventJournalTransMovement.fields.warehouse',
       width: 110,
       editable: true,
-      type: 'singleSelect',
-      valueOptions: options(lookups?.warehouses),
+      // Shared D365 warehouse editor: only the warehouses of the line's site.
+      renderEditCell: ({ row, value, onChange, disabled }) => (
+        <WarehouseLookupField
+          label={t('inventJournalTransMovement.fields.warehouse', 'Warehouse')}
+          value={value ? String(value) : ''}
+          siteId={row.inventSiteId}
+          disabled={disabled}
+          onChange={(warehouse) => onChange(warehouse)}
+        />
+      ),
     },
     {
       field: 'inventBatchId',
@@ -199,16 +215,31 @@ export function buildInventJournalTransCountLineColumns({
       headerName: 'inventJournalTransMovement.fields.site',
       width: 95,
       editable: true,
-      type: 'singleSelect',
-      valueOptions: options(lookups?.sites),
+      // Shared D365 site editor, as on sales order lines.
+      renderEditCell: ({ value, onChange, disabled }) => (
+        <SiteLookupField
+          label={t('inventJournalTransMovement.fields.site', 'Site')}
+          value={value ? String(value) : ''}
+          disabled={disabled}
+          onChange={(site) => onChange(site)}
+        />
+      ),
     },
     {
       field: 'inventLocationId',
       headerName: 'inventJournalTransMovement.fields.warehouse',
       width: 110,
       editable: true,
-      type: 'singleSelect',
-      valueOptions: options(lookups?.warehouses),
+      // Shared D365 warehouse editor: only the warehouses of the line's site.
+      renderEditCell: ({ row, value, onChange, disabled }) => (
+        <WarehouseLookupField
+          label={t('inventJournalTransMovement.fields.warehouse', 'Warehouse')}
+          value={value ? String(value) : ''}
+          siteId={row.inventSiteId}
+          disabled={disabled}
+          onChange={(warehouse) => onChange(warehouse)}
+        />
+      ),
     },
     {
       field: 'inventOnHand',
