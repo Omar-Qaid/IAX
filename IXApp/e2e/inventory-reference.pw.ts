@@ -51,7 +51,9 @@ const onHand = (warehouse: string, qty: number) => ({
   productIdentification: 'A',
 });
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('i18nextLng', 'en'));
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('i18nextLng')) localStorage.setItem('i18nextLng', 'en');
+  });
   await page.route('http://localhost:33319/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
     let data: unknown = [];
@@ -326,4 +328,31 @@ test('transfer Receive sends the shipped quantity still outstanding', async ({ p
   await page.goto('/inventory/transfer-orders/TR-001');
   await page.locator('main').getByRole('button', { name: 'Receive', exact: true }).click();
   await expect.poll(() => payload).toMatchObject({ quantities: { '1': 7 } });
+});
+
+test('on-hand reference drawer and dimension variants', async ({ page }, info) => {
+  await page.setViewportSize({ width: 1942, height: 884 });
+  await page.goto('/inventory/on-hand');
+  await page.getByRole('button', { name: 'Dimensions', exact: true }).click();
+  await expect(page.getByRole('checkbox', { name: 'Warehouse', exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Dimensions display' })).toBeVisible();
+  await page.screenshot({
+    path: info.outputPath('on-hand-dimensions-drawer.png'),
+    animations: 'disabled',
+  });
+  await page.getByRole('checkbox', { name: 'Site', exact: true }).check();
+  await page.getByRole('checkbox', { name: 'Warehouse', exact: true }).check();
+  await page.getByRole('checkbox', { name: 'Location', exact: true }).check();
+  await page.getByRole('button', { name: 'OK', exact: true }).click();
+  await expect(page.locator('main').getByText('4.00', { exact: true }).first()).toBeVisible();
+  await page
+    .locator('main')
+    .screenshot({ path: info.outputPath('on-hand-dimensions-grid.png'), animations: 'disabled' });
+  await page.evaluate(() => localStorage.setItem('i18nextLng', 'ar'));
+  await page.reload();
+  await expect(page.locator('main h1').first()).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await page
+    .locator('main')
+    .screenshot({ path: info.outputPath('on-hand-arabic.png'), animations: 'disabled' });
 });

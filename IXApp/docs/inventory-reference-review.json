@@ -26,7 +26,9 @@
         "Filter detailed inventory before aggregation; preserve server-calculated quantities.",
         "Retain supported dimension filters during transaction drill-down.",
         "Validate stored dimension settings.",
-        "Use Standard view title and working refresh action."
+        "Use Standard view title and working refresh action.",
+        "Use shared AppActionDrawer to prevent the app header covering the dimensions title and to respect RTL anchoring.",
+        "Do not preselect a raw dimension record before the displayed aggregate row is chosen."
       ],
       "tests": [
         "Rendering",
@@ -140,11 +142,14 @@
     "inventoryUnitTests": 33,
     "sharedPatternTests": 5,
     "screenRenderTests": 21,
-    "actionTests": "Pending final counting rerun",
+    "actionTests": 8,
     "build": "Passed TypeScript and Vite production build",
     "lint": "Changed inventory/shared files passed; full lint originally reported a fixed test const error and one unrelated SalesOrderQuickCreate hook warning.",
     "staticAudit": "Passed architecture, master-detail, generator checks and UTF-8 encoding",
-    "artifacts": ".artifacts/inventory-2026-12-07"
+    "artifacts": ".artifacts/inventory-2026-12-07",
+    "countingRerun": "Passed with explicit checkbox selection; also refreshed model-group screenshot.",
+    "visualVariants": "Passed dimensions drawer, dimension grid and Arabic RTL screenshot checks after adopting the shared drawer.",
+    "browserUniqueTests": 30
   },
   "limits": [
     "Browser actions use isolated API fixtures. Live persistence, stock posting and accounting effects were not certified.",

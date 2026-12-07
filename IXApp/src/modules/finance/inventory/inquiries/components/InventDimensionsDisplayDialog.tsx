@@ -1,14 +1,6 @@
+import { AppActionDrawer } from '@shared/components/dialogs/AppActionDrawer';
 import React, { useEffect, useState } from 'react';
-import {
-  Box,
-  Button,
-  Checkbox,
-  Drawer,
-  FormControlLabel,
-  Stack,
-  Switch,
-  Typography,
-} from '@mui/material';
+import { Box, Button, Checkbox, FormControlLabel, Stack, Switch, Typography } from '@mui/material';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 
 /** Inventory dimensions an inquiry can display (InventDim fields in the basic scope). */
@@ -46,9 +38,11 @@ export function loadDimensionsDisplay(
     const allowed = [...STORAGE_DIMENSIONS, ...TRACKING_DIMENSIONS];
     return {
       ...fallback,
-      dimensions: [...new Set(candidate.dimensions.filter(d => allowed.includes(d)))],
-      closedTransactions: typeof candidate.closedTransactions === 'boolean'
-        ? candidate.closedTransactions : fallback.closedTransactions,
+      dimensions: [...new Set(candidate.dimensions.filter((d) => allowed.includes(d)))],
+      closedTransactions:
+        typeof candidate.closedTransactions === 'boolean'
+          ? candidate.closedTransactions
+          : fallback.closedTransactions,
     };
   } catch {
     return fallback;
@@ -142,18 +136,23 @@ export function InventDimensionsDisplayDialog({
   };
 
   return (
-    <Drawer
-      anchor="right"
+    <AppActionDrawer
       open={open}
       onClose={onClose}
-      slotProps={{ paper: { sx: { width: 250, p: 2, display: 'flex' } } }}
+      width={250}
+      title={label('title', 'Dimensions display')}
+      viewLabel={t('common.standardView', 'Standard view')}
+      actions={
+        <Stack direction="row" spacing={1} sx={{ mt: 'auto', justifyContent: 'flex-end' }}>
+          <Button variant="contained" size="small" onClick={apply}>
+            {t('common.ok', 'OK')}
+          </Button>
+          <Button variant="outlined" size="small" onClick={onClose}>
+            {t('actions.cancel', 'Cancel')}
+          </Button>
+        </Stack>
+      }
     >
-      <Typography sx={{ fontSize: '0.75rem' }}>
-        {t('common.standardView', 'Standard view')}
-      </Typography>
-      <Typography component="h2" sx={{ fontSize: '1.05rem', fontWeight: 600, mb: 2 }}>
-        {label('title', 'Dimensions display')}
-      </Typography>
       <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 1, rowGap: 2 }}>
         {group(
           label('productDimensions', 'Product dimensions'),
@@ -197,14 +196,6 @@ export function InventDimensionsDisplayDialog({
         }
         sx={{ m: 0 }}
       />
-      <Stack direction="row" spacing={1} sx={{ mt: 'auto', justifyContent: 'flex-end' }}>
-        <Button variant="contained" size="small" onClick={apply}>
-          {t('common.ok', 'OK')}
-        </Button>
-        <Button variant="outlined" size="small" onClick={onClose}>
-          {t('actions.cancel', 'Cancel')}
-        </Button>
-      </Stack>
-    </Drawer>
+    </AppActionDrawer>
   );
 }

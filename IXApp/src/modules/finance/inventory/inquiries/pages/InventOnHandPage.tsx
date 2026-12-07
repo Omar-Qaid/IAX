@@ -146,6 +146,7 @@ export function InventOnHandPage(): React.ReactElement {
   const config: EnterpriseListConfig<InventOnHandListRow> = {
     readOnly: true,
     titleIsView: true,
+    initialSelection: 'none',
     onAdvancedFiltersChange: setAppliedFilters,
     transformFilteredRows: (rows) => aggregateInventOnHandRows(rows, display),
     showSearchCommand: true,
