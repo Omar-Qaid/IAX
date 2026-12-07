@@ -279,6 +279,8 @@ function CompanyFiscalCalendars({ company }: { company: string }): React.ReactEl
                 rows={rows}
                 columns={periodColumns}
                 height={460}
+                showCellBorders={false}
+                showColumnBorders={false}
                 hideToolbar
                 hideSidebar
                 hideFooter

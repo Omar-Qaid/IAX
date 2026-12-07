@@ -9,8 +9,7 @@ import type {
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { useCompanyStore } from '@core/company/useCompanyStore';
-import { sysNumberSequenceApi } from '@modules/administration/api/sysNumberSequenceApi';
-import { ADMINISTRATION_ROUTE_PATHS } from '@modules/administration/routes/administrationRoutePaths';
+import { GENERAL_LEDGER_ROUTE_PATHS } from '../../routes/generalLedgerRoutePaths';
 import { currencyApi } from '@modules/finance/foundation/currency/api/currencyApi';
 import { FOUNDATION_ROUTE_PATHS } from '@modules/finance/foundation/routes/foundationRoutePaths';
 import { ledgerJournalApiFor } from '../api/ledgerJournalApi';
@@ -77,7 +76,7 @@ function CompanyJournalSetup({ company }: { company: string }): React.ReactEleme
   const { t } = useAppTranslation();
   const numberSequences = useQuery({
     queryKey: ['ledger-journal-setup', company, 'number-sequences'],
-    queryFn: ({ signal }) => sysNumberSequenceApi.list(signal),
+    queryFn: ({ signal }) => ledgerJournalNameApi.numberSequences(signal),
   });
   const currencies = useQuery({
     queryKey: ['ledger-journal-setup', company, 'currencies'],
@@ -160,7 +159,7 @@ function CompanyJournalSetup({ company }: { company: string }): React.ReactEleme
                 name: 'numberSequenceTable',
                 label: label('voucherSeries', 'Voucher series'),
                 type: 'select',
-                masterRoute: ADMINISTRATION_ROUTE_PATHS.NUMBER_SEQUENCES,
+                masterRoute: GENERAL_LEDGER_ROUTE_PATHS.NUMBER_SEQUENCES,
                 options: [
                   { value: '0', label: '' },
                   ...(numberSequences.data ?? []).map((x) => ({

@@ -5708,7 +5708,8 @@
       "runNumber": "Run number",
       "item": "Item number",
       "note": "Note"
-    }
+    },
+    "confirmReverse": "Reverse run {{voucher}}? Its cost adjustments are cancelled."
   },
   "inventTransferOrder": {
     "title": "Transfer order",

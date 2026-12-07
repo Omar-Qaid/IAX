@@ -192,7 +192,7 @@ export function LedgerTransAccount(): React.ReactElement {
           setSelected(rows.find((row) => row.id === String(ids[0])) ?? null),
       }}
       filterBar={
-        <Box sx={{ mx: { xs: 1, sm: 2.5 } }}>
+        <Box sx={{ mx: { xs: 1, sm: 2.5 }, mt: 4 }}>
           <Tabs value={tab} onChange={(_, value: AccountTab) => setTab(value)}>
             <Tab value="overview" label={t('ledgerTransVoucher.overview')} />
             <Tab value="general" label={t('ledgerTransVoucher.general')} />

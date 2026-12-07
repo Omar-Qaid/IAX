@@ -3,7 +3,6 @@ import CheckIcon from '@mui/icons-material/Check';
 import { Alert, Box, Button, Stack, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../../accounts-receivable/routes/accountsReceivableRoutePaths';
 import { useAuth } from '@core/auth/useAuth';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
@@ -68,23 +67,23 @@ export function LedgerTransVoucher(): React.ReactElement {
     maximumFractionDigits: 2,
   });
   const columns: ColumnDef<Row>[] = [
-    { field: 'journalNumber', headerName: t('ledgerTransVoucher.journalNumber'), width: 150 },
-    { field: 'voucher', headerName: t('ledgerTransVoucher.voucher'), width: 180 },
+    { field: 'journalNumber', headerName: t('ledgerTransVoucher.journalNumber'), width: 194 },
+    { field: 'voucher', headerName: t('ledgerTransVoucher.voucher'), width: 237 },
     {
       field: 'transDate',
       headerName: t('ledgerTransVoucher.date'),
-      width: 120,
+      width: 150,
       valueGetter: ({ row }) => row.transDate.slice(0, 10),
     },
     {
       field: 'yearClosed',
       headerName: t('ledgerTransVoucher.yearClosed'),
-      width: 110,
+      width: 97,
       align: 'center',
       renderCell: ({ row }) => (row.yearClosed ? <CheckIcon sx={{ fontSize: 16 }} /> : null),
     },
-    { field: 'ledgerAccount', headerName: t('ledgerTransVoucher.ledgerAccount'), width: 300 },
-    { field: 'accountName', headerName: t('ledgerTransVoucher.accountName'), width: 260 },
+    { field: 'ledgerAccount', headerName: t('ledgerTransVoucher.ledgerAccount'), width: 354 },
+    { field: 'accountName', headerName: t('ledgerTransVoucher.accountName'), width: 304 },
     { field: 'description', headerName: t('ledgerTransVoucher.description'), width: 260 },
     { field: 'currencyCode', headerName: t('ledgerTransVoucher.currency'), width: 100 },
     {
@@ -140,11 +139,9 @@ export function LedgerTransVoucher(): React.ReactElement {
       />
       <ActionPaneButton
         label={t('ledgerTransVoucher.actions.transactions')}
-        disabled={!selected}
+        disabled={!selected?.mainAccountId}
         onClick={() =>
-          navigate(
-            `${ACCOUNTS_RECEIVABLE_ROUTE_PATHS.CUST_INVOICE_JOURNAL}?voucher=${encodeURIComponent(selected?.voucher ?? '')}`
-          )
+          navigate(GENERAL_LEDGER_ROUTE_PATHS.ledgerTransAccount(selected?.mainAccountId ?? ''))
         }
       />
       <ActionPaneButton
@@ -281,7 +278,7 @@ export function LedgerTransVoucher(): React.ReactElement {
           setSelected(rows.find((row) => row.id === String(ids[0])) ?? null),
       }}
       filterBar={
-        <Box sx={{ mx: { xs: 1, sm: 2.5 } }}>
+        <Box sx={{ mx: { xs: 1, sm: 2.5 }, mt: 4 }}>
           {notice && (
             <Alert severity="success" onClose={() => setNotice('')} sx={{ mb: 1 }}>
               {t('ledgerTransVoucher.reverse.done', {

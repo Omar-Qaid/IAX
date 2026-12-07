@@ -5,6 +5,7 @@ import { SimpleListPage, type EnterpriseListConfig } from '@patterns/simple-list
 import { ListInfoValue } from '@patterns/simple-list/ListInfoValue';
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import { FormDialog } from '@shared/components/dialogs/FormDialog';
+import { ConfirmationDialog } from '@shared/components/dialogs/ConfirmationDialog';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { PERMISSIONS } from '@core/permissions/permissions';
@@ -38,6 +39,7 @@ export function InventClosingPage(): React.ReactElement {
   const [activeFilter, setActiveFilter] = useState<ActiveFilter>('active');
   const [run, setRun] = useState<{ kind: RunKind; cutoff: string } | null>(null);
   const [working, setWorking] = useState(false);
+  const [reversing, setReversing] = useState<ClosingRow | null>(null);
   const closings = useQuery({
     queryKey: ['inventory', 'closings', company],
     queryFn: ({ signal }) => inventClosingApi.list(signal),
@@ -171,12 +173,8 @@ export function InventClosingPage(): React.ReactElement {
         permission: PERMISSIONS.INVENTORY_TRANSACTION_EDIT,
         requiresSelection: true,
         disabled: !row || row.cancellation || row.cancelClosing || working,
-        onClick: () =>
-          row &&
-          void execute(
-            () => inventClosingApi.cancel(row.recId),
-            t('inventClosing.messages.reversed', 'Inventory cost run cancelled.')
-          ),
+        // Reversing a run cancels its cost adjustments: confirm first.
+        onClick: () => row && setReversing(row),
       },
       {
         id: 'adjustment',
@@ -252,45 +250,66 @@ export function InventClosingPage(): React.ReactElement {
       }
       dataGridProps={{ storageKey: 'inventory.closing' }}
       dialogs={
-        <FormDialog
-          open={Boolean(run)}
-          onClose={() => setRun(null)}
-          title={
-            run?.kind === 'close'
-              ? t('inventClosing.commands.close', 'Close inventory')
-              : t('inventClosing.commands.recalculation', 'Recalculation')
-          }
-          onSubmit={submitRun}
-          submitLabel={t('common.ok', 'OK')}
-          cancelLabel={t('actions.cancel', 'Cancel')}
-          submitDisabled={!run?.cutoff}
-          maxWidth="xs"
-          fullWidth
-        >
-          <Stack spacing={2} sx={{ pt: 1 }}>
-            <TextField
-              type="date"
-              size="small"
-              label={label('date', 'Date')}
-              value={run?.cutoff ?? ''}
-              onChange={(event) =>
-                setRun((current) => current && { ...current, cutoff: event.target.value })
-              }
-              slotProps={{ inputLabel: { shrink: true } }}
-            />
-            <Typography variant="caption" color="text.secondary">
-              {run?.kind === 'close'
-                ? t(
-                    'inventClosing.closeHelp',
-                    'Issues up to this date are settled against receipts and their cost is adjusted. The period is then closed for inventory.'
-                  )
-                : t(
-                    'inventClosing.recalculationHelp',
-                    'Issue costs up to this date are adjusted to the current running average. The period stays open.'
-                  )}
-            </Typography>
-          </Stack>
-        </FormDialog>
+        <>
+          <ConfirmationDialog
+            open={Boolean(reversing)}
+            loading={working}
+            onClose={() => setReversing(null)}
+            onConfirm={() => {
+              const target = reversing;
+              setReversing(null);
+              if (target)
+                void execute(
+                  () => inventClosingApi.cancel(target.recId),
+                  t('inventClosing.messages.reversed', 'Inventory cost run cancelled.')
+                );
+            }}
+            message={t('inventClosing.confirmReverse', {
+              defaultValue: 'Reverse run {{voucher}}? Its cost adjustments are cancelled.',
+              voucher: reversing?.voucher ?? '',
+            })}
+            confirmLabel={t('inventClosing.commands.reverse', 'Reverse')}
+          />
+          <FormDialog
+            open={Boolean(run)}
+            onClose={() => setRun(null)}
+            title={
+              run?.kind === 'close'
+                ? t('inventClosing.commands.close', 'Close inventory')
+                : t('inventClosing.commands.recalculation', 'Recalculation')
+            }
+            onSubmit={submitRun}
+            submitLabel={t('common.ok', 'OK')}
+            cancelLabel={t('actions.cancel', 'Cancel')}
+            submitDisabled={!run?.cutoff}
+            maxWidth="xs"
+            fullWidth
+          >
+            <Stack spacing={2} sx={{ pt: 1 }}>
+              <TextField
+                type="date"
+                size="small"
+                label={label('date', 'Date')}
+                value={run?.cutoff ?? ''}
+                onChange={(event) =>
+                  setRun((current) => current && { ...current, cutoff: event.target.value })
+                }
+                slotProps={{ inputLabel: { shrink: true } }}
+              />
+              <Typography variant="caption" color="text.secondary">
+                {run?.kind === 'close'
+                  ? t(
+                      'inventClosing.closeHelp',
+                      'Issues up to this date are settled against receipts and their cost is adjusted. The period is then closed for inventory.'
+                    )
+                  : t(
+                      'inventClosing.recalculationHelp',
+                      'Issue costs up to this date are adjusted to the current running average. The period stays open.'
+                    )}
+              </Typography>
+            </Stack>
+          </FormDialog>
+        </>
       }
     />
   );

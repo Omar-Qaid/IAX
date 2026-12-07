@@ -1,5 +1,7 @@
 /** General ledger routes. */
 export const GENERAL_LEDGER_ROUTE_PATHS = {
+  /** Cross-module navigation contract; maintenance remains in System administration. */
+  NUMBER_SEQUENCES: '/system-administration/number-sequences',
   VENDOR_PARAMETERS: '/accounts-payable/vendor-parameters',
   MAIN_ACCOUNTS: '/general-ledger/main-accounts',
   /** Main accounts of one chart; `account` opens a main account, `mode: 'new'` starts a new one. */

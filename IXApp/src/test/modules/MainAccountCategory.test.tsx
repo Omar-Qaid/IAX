@@ -103,7 +103,9 @@ describe('Main account categories page', () => {
   it('does not close a category when checking linked accounts fails', async () => {
     show();
     vi.mocked(apiClient.get).mockRejectedValue(new Error('Linked accounts unavailable'));
-    await expect(renderedConfig.dataGridProps.onRowSave({ ...category, closed: true }, false)).rejects.toThrow('Linked accounts unavailable');
+    await expect(
+      renderedConfig.dataGridProps.onRowSave({ ...category, closed: true }, false)
+    ).rejects.toThrow('Linked accounts unavailable');
     expect(apiClient.put).not.toHaveBeenCalled();
   });
 });

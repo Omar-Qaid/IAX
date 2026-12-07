@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+test.setTimeout(120_000);
+
 const line = {
   recId: 1,
   journalNumber: 'GJ-001',
@@ -36,7 +38,10 @@ const references = [
   ['Ledger', 'ledger'],
   ['LedgerParameters', 'parameters'],
   ['LedgerReasons', 'ledger-reasons'],
-  ['Reasons', 'financial-reasons'],
+  ['Reasons', '/accounts-receivable/customer-reasons'],
+  ['VendorReasons', '/accounts-payable/vendor-reasons'],
+  ['TaxTrans', '/tax/TaxTrans?voucher=GL-001'],
+  ['FinancialReasons', 'financial-reasons'],
   ['LedgerJournalTable', 'LedgerJournalListDaily'],
   ['LedgerJournalTransCustPaym', 'LedgerJournalTransDaily/1'],
   ['LedgerJournalSetup', 'LedgerJournalSetup'],
@@ -47,7 +52,23 @@ test.beforeEach(async ({ page }) => {
   await page.route('http://localhost:33319/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
     let data: unknown = [];
-    const journal = { recId: 1, journalNum: 'GJ-001', journalName: 'GEN', name: 'General journal', journalType: 0, posted: 0, postedDateTime: '', systemBlocked: 0, currencyCode: 'SAR', offsetAccountType: 0, offsetLedgerDimension: 0, defaultDimension: 0, fixedOffsetAccount: 0, numOfLines: 0, dataAreaId: 'USMF' };
+    const journal = {
+      recId: 1,
+      journalNum: 'GJ-001',
+      journalName: 'GEN',
+      name: 'General journal',
+      journalType: 0,
+      posted: 0,
+      postedDateTime: '',
+      systemBlocked: 0,
+      currencyCode: 'SAR',
+      offsetAccountType: 0,
+      offsetLedgerDimension: 0,
+      defaultDimension: 0,
+      fixedOffsetAccount: 0,
+      numOfLines: 0,
+      dataAreaId: 'USMF',
+    };
     if (path.endsWith('/LedgerJournalTable/by-type/0')) data = [journal];
     if (path.endsWith('/LedgerJournalTable/1')) data = journal;
     const raw =
@@ -55,6 +76,43 @@ test.beforeEach(async ({ page }) => {
         path
       );
     if (path.endsWith('/LedgerTransVoucher')) data = [line];
+    if (path.endsWith('/MainAccount'))
+      data = [
+        {
+          recId: 1,
+          mainAccountId: '110100',
+          name: 'Cash',
+          type: 1,
+          currencyCode: 'SAR',
+          accountCategoryRef: 1001,
+          ledgerChartOfAccounts: 1,
+          offsetLedgerDimension: 0,
+          openingAccount: 0,
+          postingType: 0,
+          debitCreditProposal: 0,
+          debitCreditCheck: 0,
+          debitCreditBalanceDemand: 0,
+          mandatoryPaymentReference: 0,
+          validateCurrency: 0,
+          validatePosting: 0,
+          validateUser: 0,
+          userId: '',
+          activeFrom: null,
+          activeTo: null,
+          suspended: 0,
+          closeType: 0,
+          closing: 0,
+          monetary: 0,
+          exchangeAdjustmentRateType: 0,
+          reportingExchangeAdjustmentRateType: 0,
+          reportingAccountType: 0,
+          consolidationMainAccount: '',
+          groupLevel01: '',
+          groupLevel02: '',
+          groupLevel03: '',
+          doNotAllowManualEntry: false,
+        },
+      ];
     if (path.endsWith('/origin'))
       data = [
         {
@@ -212,7 +270,7 @@ for (const [reference, path] of references) {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.setViewportSize({ width: 1873, height: 837 });
-    await page.goto(`/general-ledger/${path}`, { timeout: 60_000 });
+    await page.goto(path.startsWith('/') ? path : `/general-ledger/${path}`, { timeout: 60_000 });
     const main = page.locator('main');
     if (reference === 'LedgerJournalSetup') {
       await expect(main.getByText('Journal names:', { exact: true })).toBeVisible({
@@ -287,4 +345,35 @@ test('trial balance Calculate and Period use the calculated range', async ({ pag
   await page.getByText('110100', { exact: true }).click();
   await page.getByRole('button', { name: 'Period', exact: true }).click();
   await expect(page).toHaveURL(/mainAccount=110100&fromDate=2026-02-01&toDate=2026-02-28/);
+});
+
+test('voucher Transactions opens the selected main account, including a general journal voucher', async ({
+  page,
+}) => {
+  await page.goto('/general-ledger/LedgerTransVoucher?voucher=GL-001');
+  await page.locator('main').getByText('110100-ADMIN', { exact: true }).click();
+  await page.getByRole('button', { name: 'Transactions', exact: true }).click();
+  await expect(page).toHaveURL(/LedgerTransAccount\?mainAccount=110100/);
+});
+
+test('account structures overview opens its selected detail and keeps saved structure read-only', async ({
+  page,
+}) => {
+  await page.goto('/general-ledger/account-structures');
+  await page.locator('main').getByText('BS', { exact: true }).click();
+  await expect(page).toHaveURL(/account-structures\?record=1/);
+  await expect(
+    page.locator('main').getByRole('button', { name: 'Edit', exact: true })
+  ).toBeDisabled();
+});
+
+test('main account categories provides the reference grid and linked-account action', async ({
+  page,
+}) => {
+  await page.goto('/general-ledger/main-account-categories');
+  const main = page.locator('main');
+  await main.getByText('CASH', { exact: true }).click();
+  await main.getByRole('button', { name: 'Link main accounts', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('dialog').getByText(/CASH/).first()).toBeVisible();
 });
