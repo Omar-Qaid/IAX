@@ -3,6 +3,7 @@ interface CustomerSellActions {
   onNewSalesOrder?: () => void;
   onReturnOrder?: () => void;
   onOrderLines?: () => void;
+  onBackorderLines?: () => void;
   onSalesOrders?: () => void;
   onPackingSlips?: () => void;
   onTradeAgreementJournals?: () => void;
@@ -77,12 +78,8 @@ export function buildCustomerSellRibbonGroups(
                   {
                     id: 'backorder-lines',
                     label: tr('customerSellRibbon.backorderLines', 'Backorder lines'),
-                    disabled: true,
-                    tooltip: tr(
-                      'customerSellRibbon.backorderLinesUnavailable',
-                      'Backorder lines are not available yet.'
-                    ),
-                    onClick: () => {},
+                    disabled: !actions.onBackorderLines,
+                    onClick: actions.onBackorderLines ?? (() => {}),
                   },
                 ],
               },

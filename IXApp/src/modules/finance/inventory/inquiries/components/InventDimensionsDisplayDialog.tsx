@@ -38,7 +38,18 @@ export function loadDimensionsDisplay(
 ): InventDimensionsDisplay {
   try {
     const saved = localStorage.getItem(storageKey);
-    return saved ? { ...fallback, ...(JSON.parse(saved) as InventDimensionsDisplay) } : fallback;
+    if (!saved) return fallback;
+    const parsed: unknown = JSON.parse(saved);
+    if (!parsed || typeof parsed !== 'object') return fallback;
+    const candidate = parsed as Partial<InventDimensionsDisplay>;
+    if (!Array.isArray(candidate.dimensions)) return fallback;
+    const allowed = [...STORAGE_DIMENSIONS, ...TRACKING_DIMENSIONS];
+    return {
+      ...fallback,
+      dimensions: [...new Set(candidate.dimensions.filter(d => allowed.includes(d)))],
+      closedTransactions: typeof candidate.closedTransactions === 'boolean'
+        ? candidate.closedTransactions : fallback.closedTransactions,
+    };
   } catch {
     return fallback;
   }

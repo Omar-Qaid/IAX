@@ -40,7 +40,7 @@ import {
   useInlineEdit,
   NEW_ROW_ID,
 } from './hooks';
-import { computeFlexWidths, generateCSV, downloadFile } from './DataGridUtils';
+import { computeFlexWidths, generateCSV, downloadFile, getNestedValue } from './DataGridUtils';
 import { useNotifications } from '@shared/hooks/useNotifications';
 import { uiDensity } from '@shared/constants/uiDensity';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
@@ -1427,6 +1427,31 @@ function DataGridInternal<T>(
                 : t('grid.totalRows', { count: rows.length })}
           </Typography>
 
+          {columns
+            .filter((column) => column.aggregate === 'sum' && !column.hidden)
+            .map((column) => {
+              const sum = processedRows.reduce((total, row) => {
+                const raw = getNestedValue(row, String(column.field));
+                const value = typeof raw === 'number' ? raw : Number(raw);
+                return Number.isFinite(value) ? total + value : total;
+              }, 0);
+              return (
+                <Typography
+                  key={String(column.field)}
+                  variant="caption"
+                  data-testid={`grid-sum-${String(column.field)}`}
+                  sx={{ fontWeight: 600, marginInlineStart: 3 }}
+                >
+                  {t('grid.sum', {
+                    column: t(column.headerName || ''),
+                    value: sum.toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    }),
+                  })}
+                </Typography>
+              );
+            })}
           {selectedIds.length > 0 && (
             <Typography
               variant="caption"

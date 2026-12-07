@@ -215,6 +215,11 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             permission: PERMISSIONS.SALES_ORDER_VIEW,
           },
           {
+            label: 'nav.backorderLines',
+            path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.BACKORDER_LINES,
+            permission: PERMISSIONS.SALES_ORDER_VIEW,
+          },
+          {
             label: 'custInvoiceJournal.title',
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUST_INVOICE_JOURNAL,
             permission: PERMISSIONS.SALES_ORDER_VIEW,

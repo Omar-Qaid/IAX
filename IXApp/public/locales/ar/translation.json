@@ -640,7 +640,8 @@
     "vendorChargesGroups": "مجموعات رسوم الموردين",
     "outboundOrders": "الطلبات الصادرة",
     "periodicTasks": "المهام الدورية",
-    "paymentDays": "أيام الدفع"
+    "paymentDays": "أيام الدفع",
+    "backorderLines": "بنود الطلبات المتأخرة"
   },
   "pages": {
     "login": {
@@ -1397,7 +1398,8 @@
       "after": "بعد",
       "before": "قبل",
       "matches": "يطابق"
-    }
+    },
+    "sum": "مجموع {{column}}: {{value}}"
   },
   "settings": {
     "title": "الإعدادات",
@@ -5840,7 +5842,9 @@
     "dimensionSet": "مجموعة الأبعاد المالية",
     "mainAccountSet": "مجموعة الحساب الرئيسي",
     "postingLayer": "طبقة الترحيل",
-    "layers": { "0": "الحالية" },
+    "layers": {
+      "0": "الحالية"
+    },
     "calculate": "حساب الأرصدة",
     "debitTotal": "إجمالي المدين",
     "creditTotal": "إجمالي الدائن",
@@ -5878,6 +5882,61 @@
       "friday": "الجمعة",
       "saturday": "السبت",
       "sunday": "الأحد"
+    }
+  },
+  "salesLineBackOrder": {
+    "title": "بنود الطلبات المتأخرة",
+    "backorderDate": "تاريخ التأخر",
+    "requestedShipDate": "تاريخ الشحن المطلوب",
+    "confirmedShipDate": "تاريخ الشحن المؤكد",
+    "customer": "العميل",
+    "salesOrder": "أمر المبيعات",
+    "itemNumber": "رقم الصنف",
+    "salesCategory": "فئة المبيعات",
+    "site": "الموقع",
+    "warehouse": "المستودع",
+    "batchNumber": "رقم الدفعة",
+    "quantity": "الكمية",
+    "unit": "الوحدة",
+    "quantityTab": "الكمية",
+    "salesQuantity": "كمية المبيعات",
+    "delivered": "تم التسليم",
+    "invoiced": "تمت الفوترة",
+    "invoiceRemainder": "المتبقي للفوترة",
+    "deliverRemainder": "المتبقي للتسليم",
+    "picked": "تم الانتقاء",
+    "physicalReserved": "محجوز فعلياً",
+    "onOrder": "قيد الطلب",
+    "salesOrderTab": "أمر المبيعات",
+    "customerGroup": "العميل",
+    "customerAccount": "حساب العميل",
+    "customerName": "اسم العميل",
+    "contact": "جهة الاتصال",
+    "telephone": "الهاتف",
+    "email": "البريد الإلكتروني",
+    "statusGroup": "الحالة",
+    "orderType": "نوع الأمر",
+    "status": "الحالة",
+    "documentStatus": "حالة المستند",
+    "deadline": "الموعد النهائي",
+    "salesTypes": {
+      "Sales": "أمر مبيعات",
+      "ReturnItem": "أمر مرتجع",
+      "Journal": "دفتر يومية",
+      "Subscription": "اشتراك"
+    },
+    "salesStatuses": {
+      "Backorder": "أمر مفتوح",
+      "Delivered": "تم التسليم",
+      "Invoiced": "تمت الفوترة",
+      "Canceled": "ملغى"
+    },
+    "documentStatuses": {
+      "None": "لا شيء",
+      "Confirmation": "تأكيد",
+      "PickingList": "قائمة انتقاء",
+      "PackingSlip": "إيصال تعبئة",
+      "Invoice": "فاتورة"
     }
   }
 }

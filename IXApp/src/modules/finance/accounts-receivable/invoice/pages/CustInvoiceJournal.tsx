@@ -93,6 +93,7 @@ export function CustInvoiceJournal(): React.ReactElement {
       field: 'invoiceAmount',
       headerName: t('custInvoiceJournal.amount'),
       width: 150,
+      aggregate: 'sum',
       align: 'right',
       renderCell: ({ row }) => number.format(row.invoiceAmount),
     },

@@ -1,3 +1,4 @@
+import { useCompanyStore } from '@core/company/useCompanyStore';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Box,
@@ -40,6 +41,7 @@ const DIMENSION_COLUMNS: Array<[InventDisplayDimension, keyof InventTransRecord 
 export function InventTransPage(): React.ReactElement {
   const { t, currentLanguage } = useAppTranslation();
   const navigate = useNavigate();
+  const company = useCompanyStore(state => state.currentCompany);
   const [searchParams] = useSearchParams();
   const itemIdFilter = searchParams.get('itemId')?.trim() ?? '';
   const salesIdFilter = searchParams.get('salesId')?.trim() ?? '';
@@ -50,7 +52,7 @@ export function InventTransPage(): React.ReactElement {
   );
   const [dimensionsOpen, setDimensionsOpen] = useState(false);
   const query = useQuery({
-    queryKey: ['inventory', 'transactions'],
+    queryKey: ['inventory', 'transactions', company],
     queryFn: ({ signal }) => inventTransApi.list(signal),
   });
 
@@ -66,7 +68,7 @@ export function InventTransPage(): React.ReactElement {
 
   useEffect(() => {
     setSelected((current) =>
-      current && rows.some((row) => row.id === current.id) ? current : (rows[0] ?? null)
+      rows.find((row) => row.id === current?.id) ?? rows[0] ?? null
     );
   }, [rows]);
 

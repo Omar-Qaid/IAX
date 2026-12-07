@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { SimpleListPage, type EnterpriseListConfig } from '@patterns/simple-list/SimpleListPage';
@@ -29,6 +29,8 @@ export function InventTransferOrderListPage(): React.ReactElement {
   const company = useCompanyStore((state) => state.currentCompany);
   const { notifySuccess, notifyError } = useNotifications();
   const statusLabel = useTransferStatusLabel();
+  const posting = useRef(false);
+  const [busy, setBusy] = useState(false);
   const orders = useQuery({
     queryKey: ['inventory', 'transfer-orders', company, 'list-page'],
     queryFn: ({ signal }) => inventTransferOrderApi.list(signal),
@@ -81,6 +83,9 @@ export function InventTransferOrderListPage(): React.ReactElement {
   );
 
   const post = async (row: TransferOrderRow, action: 'ship' | 'receive') => {
+    if (posting.current) return;
+    posting.current = true;
+    setBusy(true);
     try {
       const order = await inventTransferOrderApi.get(row.transferId);
       await inventTransferOrderApi.post(order, action);
@@ -96,7 +101,12 @@ export function InventTransferOrderListPage(): React.ReactElement {
     } catch (error) {
       notifyError(error instanceof Error ? error.message : String(error));
     } finally {
-      await queryClient.invalidateQueries({ queryKey: ['inventory', 'transfer-orders'] });
+      try {
+        await queryClient.invalidateQueries({ queryKey: ['inventory', 'transfer-orders'] });
+      } finally {
+        posting.current = false;
+        setBusy(false);
+      }
     }
   };
 
@@ -123,7 +133,7 @@ export function InventTransferOrderListPage(): React.ReactElement {
         label: t('inventTransferOrder.commands.ship', 'Ship'),
         permission: PERMISSIONS.INVENTORY_TRANSACTION_EDIT,
         requiresSelection: true,
-        disabled: !row || row.transferStatus !== TRANSFER_STATUS.Created,
+        disabled: busy || !row || row.transferStatus !== TRANSFER_STATUS.Created,
         onClick: () => row && void post(row, 'ship'),
       },
       {
@@ -131,7 +141,7 @@ export function InventTransferOrderListPage(): React.ReactElement {
         label: t('inventTransferOrder.commands.receive', 'Receive'),
         permission: PERMISSIONS.INVENTORY_TRANSACTION_EDIT,
         requiresSelection: true,
-        disabled: !row || row.transferStatus !== TRANSFER_STATUS.Shipped,
+        disabled: busy || !row || row.transferStatus !== TRANSFER_STATUS.Shipped,
         onClick: () => row && void post(row, 'receive'),
       },
       {

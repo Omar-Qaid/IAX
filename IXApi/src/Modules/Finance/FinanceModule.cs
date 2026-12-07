@@ -44,6 +44,7 @@ namespace IAX.IXApi.Modules.Finance
             services.AddScoped<FluentValidation.IValidator<Foundation.Dimensions.AccountStructure.AccountStructureCreateDto>, Foundation.Dimensions.AccountStructure.Validation.AccountStructureCreateDtoValidator>();
             services.AddScoped<GeneralLedger.JournalEntry.ILedgerTrialBalanceService, GeneralLedger.JournalEntry.LedgerTrialBalanceService>();
             services.AddScoped<GeneralLedger.JournalEntry.ILedgerTransVoucherService, GeneralLedger.JournalEntry.LedgerTransVoucherService>();
+            services.AddScoped<AccountsReceivable.SalesOrder.ISalesLineBackOrderService, AccountsReceivable.SalesOrder.SalesLineBackOrderService>();
             services.AddScoped<GeneralLedger.JournalEntry.ITransactionOriginService, GeneralLedger.JournalEntry.TransactionOriginService>();
             services.AddScoped<GeneralLedger.LedgerParameters.ILedgerParametersService, GeneralLedger.LedgerParameters.LedgerParametersService>();
             services.AddScoped<GeneralLedger.LedgerJournalTable.ILedgerJournalTransService, GeneralLedger.LedgerJournalTable.LedgerJournalTransService>();

@@ -1,0 +1,79 @@
+import type { ColumnDef } from '@shared/components/data-grid/types';
+import type { InventJournalLookups } from '../../journal/api/inventJournalApi';
+import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
+import type {
+  InventTransferOrderDocument,
+  InventTransferOrderLine,
+} from '../details/inventTransferOrderModel';
+type Option = { code: string; description: string };
+const options = (rows: Option[] | undefined) =>
+  (rows ?? []).map((x) => ({ value: x.code, label: x.code }));
+export function buildInventTransferOrderLineColumns(
+  document: InventTransferOrderDocument | null,
+  data: InventJournalLookups | undefined
+): ColumnDef<InventTransferOrderLine>[] {
+  const lookups = { data };
+  const productName = (itemId: string) =>
+    data?.items.find((x) => x.code === itemId)?.description ?? '';
+  return [
+    {
+      field: 'itemId',
+      headerName: 'inventTransferOrder.fields.itemNumber',
+      width: 130,
+      editable: true,
+      type: 'singleSelect',
+      valueOptions: options(lookups.data?.items),
+      getDetailHref: (row) =>
+        row.itemId ? INVENTORY_ROUTE_PATHS.releasedProductDetails(row.itemId) : undefined,
+    },
+    {
+      field: 'qtyTransfer',
+      headerName: 'inventTransferOrder.fields.transferQuantity',
+      width: 110,
+      type: 'number',
+      align: 'right',
+      editable: true,
+    },
+    {
+      field: 'shipDate' as keyof InventTransferOrderLine & string,
+      headerName: 'inventTransferOrder.fields.shipDate',
+      width: 110,
+      valueGetter: () => document?.shipDate ?? '',
+    },
+    {
+      field: 'receiveDate' as keyof InventTransferOrderLine & string,
+      headerName: 'inventTransferOrder.fields.receiptDate',
+      width: 110,
+      valueGetter: () => document?.receiveDate ?? '',
+    },
+    {
+      field: 'productName' as keyof InventTransferOrderLine & string,
+      headerName: 'inventTransferOrder.fields.productName',
+      minWidth: 200,
+      flex: 1,
+      valueGetter: ({ row }) => productName(row.itemId),
+    },
+    {
+      field: 'unitId',
+      headerName: 'inventTransferOrder.fields.unit',
+      width: 80,
+      editable: true,
+      type: 'singleSelect',
+      valueOptions: options(lookups.data?.units),
+    },
+    {
+      field: 'qtyShipped',
+      headerName: 'inventTransferOrder.fields.shippedQuantity',
+      width: 110,
+      type: 'number',
+      align: 'right',
+    },
+    {
+      field: 'qtyReceived',
+      headerName: 'inventTransferOrder.fields.receivedQuantity',
+      width: 110,
+      type: 'number',
+      align: 'right',
+    },
+  ];
+}

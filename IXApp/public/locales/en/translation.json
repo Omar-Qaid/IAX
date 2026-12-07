@@ -640,7 +640,8 @@
     "vendorChargesGroups": "Vendor charges groups",
     "outboundOrders": "Outbound orders",
     "periodicTasks": "Periodic tasks",
-    "paymentDays": "Payment days"
+    "paymentDays": "Payment days",
+    "backorderLines": "Backorder lines"
   },
   "pages": {
     "login": {
@@ -1397,7 +1398,8 @@
       "after": "After",
       "before": "Before",
       "matches": "Matches"
-    }
+    },
+    "sum": "Sum of {{column}}: {{value}}"
   },
   "settings": {
     "title": "Settings",
@@ -5840,7 +5842,9 @@
     "dimensionSet": "Financial dimension set",
     "mainAccountSet": "Main account set",
     "postingLayer": "Posting layer",
-    "layers": { "0": "Current" },
+    "layers": {
+      "0": "Current"
+    },
     "calculate": "Calculate balances",
     "debitTotal": "Debit total",
     "creditTotal": "Credit total",
@@ -5878,6 +5882,61 @@
       "friday": "Friday",
       "saturday": "Saturday",
       "sunday": "Sunday"
+    }
+  },
+  "salesLineBackOrder": {
+    "title": "Backorder lines",
+    "backorderDate": "Backorder date",
+    "requestedShipDate": "Requested ship date",
+    "confirmedShipDate": "Confirmed ship date",
+    "customer": "Customer",
+    "salesOrder": "Sales order",
+    "itemNumber": "Item number",
+    "salesCategory": "Sales category",
+    "site": "Site",
+    "warehouse": "Warehouse",
+    "batchNumber": "Batch number",
+    "quantity": "Quantity",
+    "unit": "Unit",
+    "quantityTab": "Quantity",
+    "salesQuantity": "Sales quantity",
+    "delivered": "Delivered",
+    "invoiced": "Invoiced",
+    "invoiceRemainder": "Invoice remainder",
+    "deliverRemainder": "Deliver remainder",
+    "picked": "Picked",
+    "physicalReserved": "Physical reserved",
+    "onOrder": "On order",
+    "salesOrderTab": "Sales order",
+    "customerGroup": "Customer",
+    "customerAccount": "Customer account",
+    "customerName": "Customer name",
+    "contact": "Contact",
+    "telephone": "Telephone",
+    "email": "Email",
+    "statusGroup": "Status",
+    "orderType": "Order type",
+    "status": "Status",
+    "documentStatus": "Document status",
+    "deadline": "Deadline",
+    "salesTypes": {
+      "Sales": "Sales order",
+      "ReturnItem": "Returned order",
+      "Journal": "Journal",
+      "Subscription": "Subscription"
+    },
+    "salesStatuses": {
+      "Backorder": "Open order",
+      "Delivered": "Delivered",
+      "Invoiced": "Invoiced",
+      "Canceled": "Canceled"
+    },
+    "documentStatuses": {
+      "None": "None",
+      "Confirmation": "Confirmation",
+      "PickingList": "Picking list",
+      "PackingSlip": "Packing slip",
+      "Invoice": "Invoice"
     }
   }
 }

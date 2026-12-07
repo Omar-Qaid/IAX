@@ -75,6 +75,9 @@ export const ACCOUNTS_RECEIVABLE_ROUTE_PATHS = {
   PRICE_DISCOUNT_GROUPS: '/accounts-receivable/price-discount-groups',
   TRADE_AGREEMENT_JOURNAL_NAMES: '/accounts-receivable/trade-agreement-journal-names',
   SALES_ORDERS: '/accounts-receivable/sales-orders',
+  BACKORDER_LINES: '/accounts-receivable/backorder-lines',
+  backorderLines: (custAccount?: string) =>
+    `/accounts-receivable/backorder-lines${custAccount ? `?custAccount=${encodeURIComponent(custAccount)}` : ''}`,
   SALES_ORDER_DETAILS: '/accounts-receivable/sales-orders/:salesOrderId',
   SALES_ORDER_CHARGES: '/accounts-receivable/sales-orders/:salesOrderId/charges',
   CUST_CONFIRM_JOURNAL: '/accounts-receivable/sales-orders/:salesOrderId/confirmations',

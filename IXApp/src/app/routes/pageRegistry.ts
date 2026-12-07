@@ -590,6 +590,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'backorder-lines',
+    path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.BACKORDER_LINES,
+    permission: PERMISSIONS.SALES_ORDER_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/accounts-receivable/sales-order/pages/SalesLineBackOrderPage'),
+      (module) => module.SalesLineBackOrderPage
+    ),
+  },
+  {
     id: 'sales-orders',
     path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.SALES_ORDERS,
     permission: PERMISSIONS.SALES_ORDER_VIEW,
