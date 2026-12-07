@@ -6074,5 +6074,12 @@
       "serialNumber": "الرقم التسلسلي",
       "owner": "المالك"
     }
+  },
+  "releasedProductLookup": {
+    "itemNumber": "رقم الصنف",
+    "searchName": "اسم البحث",
+    "productName": "اسم المنتج",
+    "itemGroup": "مجموعة الصنف",
+    "itemType": "نوع الصنف"
   }
 }

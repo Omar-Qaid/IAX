@@ -102,6 +102,10 @@ export interface SalesItem {
   unit?: string;
   unitPrice?: number;
   itemType?: string;
+  /** D365 released products lookup columns. */
+  searchName?: string;
+  productName?: string;
+  itemGroup?: string;
 }
 export interface InventoryDimensionOption {
   id: string;

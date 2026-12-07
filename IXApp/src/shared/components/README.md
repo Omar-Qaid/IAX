@@ -13,6 +13,7 @@
 | `logistics`      | Postal/electronic address drawers                                | [README](logistics/README.md)      |
 | `lookups`        | Field, dialog, grid, filtering, and lookup state                 | [README](lookups/README.md)        |
 | `record-preview` | D365 hover/focus record cards for master data in grids and forms | [README](record-preview/README.md) |
+| `released-product-lookup` | D365 item number lookup (released products) for document lines | [README](released-product-lookup/README.md) |
 | `page`           | Page primitives, status, related info, and unsaved guard         | [README](page/README.md)           |
 | `status`         | Record/document status presentation                              | [README](status/README.md)         |
 

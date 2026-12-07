@@ -1,3 +1,5 @@
+import React from 'react';
+import { ReleasedProductLookupField } from '@shared/components/released-product-lookup';
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import type { InventJournalLookups } from '../../journal/api/inventJournalApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
@@ -21,10 +23,15 @@ export function buildInventTransferOrderLineColumns(
       headerName: 'inventTransferOrder.fields.itemNumber',
       width: 130,
       editable: true,
-      type: 'singleSelect',
-      valueOptions: options(lookups.data?.items),
       getDetailHref: (row) =>
         row.itemId ? INVENTORY_ROUTE_PATHS.releasedProductDetails(row.itemId) : undefined,
+      // The shared released-products lookup, as on sales order and journal lines.
+      renderEditCell: ({ value, onChange, disabled }) =>
+        React.createElement(ReleasedProductLookupField, {
+          value: value ? String(value) : null,
+          disabled,
+          onChange: (itemNumber: string) => onChange(itemNumber),
+        }),
     },
     {
       field: 'qtyTransfer',

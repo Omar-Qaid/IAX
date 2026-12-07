@@ -34,6 +34,7 @@ function LookupGridFieldInner<T extends object>({
   permissionResource,
   gridCell = false,
   previewEntity,
+  popupWidth,
 }: LookupGridFieldBaseProps<T>) {
   const { t, i18n } = useTranslation();
   const isRtl = i18n.language.startsWith('ar');
@@ -107,6 +108,7 @@ function LookupGridFieldInner<T extends object>({
         pageSize={pageSize}
         actions={actions}
         gridCell={gridCell}
+        popupWidth={popupWidth}
         previewEntity={previewEntity}
       />
       {!hasAccess && permissionModule && permissionResource && (

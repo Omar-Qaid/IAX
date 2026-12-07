@@ -23,7 +23,6 @@ import { usePermission } from '@core/permissions/usePermission';
 import { PatternDataGrid } from '@shared/components/data-grid/PatternDataGrid';
 import type { ColumnDef, DataGridHandle } from '@shared/components/data-grid/types';
 import { ErrorState } from '@shared/components/feedback/ErrorState';
-import { LookupGridField } from '@shared/components/lookups/LookupGridField';
 import { DataGridLookupField } from '@shared/components/lookups/DataGridLookupField';
 import { CellEditHost } from '@shared/components/data-grid/body/CellEditHost';
 import { BufferedValueField } from '@shared/components/fields/BufferedValueField';
@@ -42,6 +41,7 @@ import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../routes/accountsReceivable
 import { salesLineNetAmount, synchronizeSalesLineDiscount } from './salesLineDiscount';
 import { salesOrderQueryKeys } from '../../queries/accountsReceivableQueryKeys';
 import { useCompanyStore } from '@core/company/useCompanyStore';
+import { ReleasedProductLookupField } from '@shared/components/released-product-lookup';
 import { enterpriseSurfaces } from '@shared/constants/enterpriseSurfaces';
 
 type DetailLine = SalesOrderLineRecord;
@@ -522,21 +522,10 @@ export function SalesOrderLinesGrid({
     }
     if (column.field === 'itemNumber' && !row.itemNumber)
       return (
-        <LookupGridField<SalesItem>
-          name="itemNumber"
-          gridCell
+        <ReleasedProductLookupField
           label={t('salesOrder.itemNumber', 'Item number')}
           value={null}
-          valueField="itemNumber"
-          labelField="itemNumber"
-          queryKey={salesOrderQueryKeys.lookup(company, 'items')}
-          fetchPage={salesOrderLinesApi.items}
-          columns={[
-            { field: 'itemNumber', header: t('salesOrder.itemNumber', 'Item number') },
-            { field: 'name', header: t('fields.name', 'Name') },
-            { field: 'unit', header: t('salesOrder.unit', 'Unit') },
-          ]}
-          onChange={handleItemChange}
+          onChange={(_, item) => handleItemChange(null, item)}
         />
       );
     if (column.field === 'unit')
