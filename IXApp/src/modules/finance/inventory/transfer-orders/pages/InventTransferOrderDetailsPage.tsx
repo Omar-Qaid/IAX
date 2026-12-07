@@ -18,7 +18,11 @@ export function InventTransferOrderDetailsPage(): React.ReactElement {
       key={JSON.stringify([company, transferId])}
       company={company}
       documentId={transferId}
-      canEdit={hasPermission(PERMISSIONS.INVENTORY_TRANSACTION_EDIT)}
+      canEdit={hasPermission(
+        transferId === NEW_TRANSFER_ID
+          ? PERMISSIONS.INVENTORY_TRANSACTION_CREATE
+          : PERMISSIONS.INVENTORY_TRANSACTION_EDIT
+      )}
       onSelect={(id) => navigate(INVENTORY_ROUTE_PATHS.transferOrder(id))}
       onBack={() => navigate(INVENTORY_ROUTE_PATHS.TRANSFER_ORDERS)}
       onNew={() => navigate(INVENTORY_ROUTE_PATHS.transferOrder(NEW_TRANSFER_ID))}

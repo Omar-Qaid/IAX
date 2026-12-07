@@ -5938,5 +5938,48 @@
       "PackingSlip": "Packing slip",
       "Invoice": "Invoice"
     }
+  },
+  "chargesCodes": {
+    "title": "Charges codes",
+    "code": "Charges code",
+    "taxItemGroup": "Item sales tax group",
+    "module": "Module",
+    "prorate": "Prorate",
+    "posting": "Posting",
+    "debit": "Debit",
+    "credit": "Credit",
+    "type": "Type",
+    "account": "Account",
+    "matching": "Matching",
+    "useInMatching": "Use in matching",
+    "maxAmount": "Maximum amount",
+    "brokerFee": "Broker contract fee",
+    "foreignTrade": "Foreign trade",
+    "intrastatInvoice": "Intrastat invoice value",
+    "intrastatStatistical": "Intrastat statistical value",
+    "commerce": "Commerce",
+    "shipping": "Shipping charge",
+    "refundable": "Refundable",
+    "taxRateType": "Tax rate type",
+    "withholdingGroup": "Withholding tax item group",
+    "translations": "Translations",
+    "externalCodes": "External codes",
+    "types": {
+      "ledger": "Ledger account",
+      "custVend": "Customer/Vendor",
+      "item": "Item"
+    },
+    "postings": {
+      "none": "None",
+      "salesCharge": "Sales order charge",
+      "purchCharge": "Purchase order charge",
+      "salesDiscount": "Sales order discount",
+      "purchDiscount": "Purchase order discount"
+    },
+    "modules": {
+      "inventory": "Inventory",
+      "purchase": "Purchase",
+      "sales": "Sales"
+    }
   }
 }

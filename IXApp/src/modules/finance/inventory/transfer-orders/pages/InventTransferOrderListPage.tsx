@@ -111,6 +111,7 @@ export function InventTransferOrderListPage(): React.ReactElement {
   };
 
   const config: EnterpriseListConfig<TransferOrderRow> = {
+    titleIsView: true,
     showSearchCommand: true,
     contextLabel: t('inventTransferOrder.listTitle', 'Transfer orders'),
     searchFields: [
@@ -161,7 +162,7 @@ export function InventTransferOrderListPage(): React.ReactElement {
     <SimpleListPage
       title={t('inventTransferOrder.listTitle', 'Transfer orders')}
       enterpriseConfig={config}
-      dataSource={{ type: 'controlled', rows }}
+      dataSource={{ type: 'controlled', rows, refresh: () => void orders.refetch() }}
       columns={columns}
       loading={orders.isLoading}
       error={orders.error instanceof Error ? orders.error.message : null}

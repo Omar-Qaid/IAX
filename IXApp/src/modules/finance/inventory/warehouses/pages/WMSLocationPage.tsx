@@ -77,7 +77,8 @@ export function WMSLocationPage(): React.ReactElement {
             {
               id: 'location',
               fields: [
-                { masterRoute: MASTER_INVENTORY_ROUTES.WAREHOUSES, 
+                {
+                  masterRoute: MASTER_INVENTORY_ROUTES.WAREHOUSES,
                   name: 'inventLocationId',
                   label: t('wmsLocation.fields.warehouse', 'Warehouse'),
                   type: 'select',

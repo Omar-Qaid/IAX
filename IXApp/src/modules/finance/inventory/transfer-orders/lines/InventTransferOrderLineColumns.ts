@@ -9,7 +9,7 @@ type Option = { code: string; description: string };
 const options = (rows: Option[] | undefined) =>
   (rows ?? []).map((x) => ({ value: x.code, label: x.code }));
 export function buildInventTransferOrderLineColumns(
-  document: InventTransferOrderDocument | null,
+  document: InventTransferOrderDocument | null | undefined,
   data: InventJournalLookups | undefined
 ): ColumnDef<InventTransferOrderLine>[] {
   const lookups = { data };

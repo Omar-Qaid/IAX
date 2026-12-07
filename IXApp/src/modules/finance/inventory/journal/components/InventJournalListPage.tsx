@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { SimpleListPage, type EnterpriseListConfig } from '@patterns/simple-list/SimpleListPage';
@@ -39,6 +39,8 @@ export function InventJournalListPage({ kind }: { kind: InventJournalKind }): Re
   const { t } = useAppTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const pending = useRef(false);
+  const [working, setWorking] = useState(false);
   const company = useCompanyStore((state) => state.currentCompany);
   const { notifySuccess, notifyError } = useNotifications();
   const [creating, setCreating] = useState(false);
@@ -113,18 +115,27 @@ export function InventJournalListPage({ kind }: { kind: InventJournalKind }): Re
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['inventory-journals'] });
   const run = async (action: () => Promise<unknown>, done: string) => {
+    if (pending.current) return;
+    pending.current = true;
+    setWorking(true);
     try {
       await action();
       notifySuccess(done);
     } catch (error) {
       notifyError(error instanceof Error ? error.message : String(error));
     } finally {
-      await refresh();
+      try {
+        await refresh();
+      } finally {
+        pending.current = false;
+        setWorking(false);
+      }
     }
   };
 
   const title = t(`${kind.listKey}.title`, kind.title);
   const config: EnterpriseListConfig<InventJournalRow> = {
+    titleIsView: true,
     showSearchCommand: true,
     recordTableName: 'InventJournalTable',
     getAuditRecordId: (row) => row.recId,
@@ -159,7 +170,7 @@ export function InventJournalListPage({ kind }: { kind: InventJournalKind }): Re
         label: t('inventJournalMovement.commands.post', 'Post'),
         permission: PERMISSIONS.INVENTORY_TRANSACTION_EDIT,
         requiresSelection: true,
-        disabled: !row || !row.canPost || row.numOfLines === 0,
+        disabled: working || !row || !row.canPost || row.numOfLines === 0,
         onClick: () =>
           row &&
           void run(

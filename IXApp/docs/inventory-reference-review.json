@@ -1,0 +1,157 @@
+{
+  "module": "Inventory",
+  "date": "2026-12-07",
+  "scope": "Frontend reference review using the existing basic ERP scope and shared patterns. No inventory backend edits.",
+  "skills": [
+    ".agents/skills/d365-parity/SKILL.md"
+  ],
+  "sources": [
+    "https://learn.microsoft.com/en-us/dynamics365/supply-chain/inventory/inventory-on-hand-list",
+    "https://learn.microsoft.com/en-us/dynamics365/supply-chain/inventory/inventory-journals",
+    "https://learn.microsoft.com/en-us/dynamics365/supply-chain/inventory/inventory-transactions-details",
+    "https://learn.microsoft.com/en-us/dynamics365/finance/general-ledger/inventory-posting",
+    "https://learn.microsoft.com/en-us/dynamics365/supply-chain/cost-management/inventory-close"
+  ],
+  "references": [
+    {
+      "images": [
+        "InventOnhandItemListPage.png",
+        "InventOnhandItemListPage1.png",
+        "InventOnhandItemListPage2.png",
+        "InventOnhandItemListPage3.png"
+      ],
+      "route": "/inventory/on-hand",
+      "analysis": "Item aggregation, optional storage/tracking dimensions, quantity columns, right filter pane, dimension setup drawer and save-setup option.",
+      "changes": [
+        "Filter detailed inventory before aggregation; preserve server-calculated quantities.",
+        "Retain supported dimension filters during transaction drill-down.",
+        "Validate stored dimension settings.",
+        "Use Standard view title and working refresh action."
+      ],
+      "tests": [
+        "Rendering",
+        "Dimension grouping",
+        "Warehouse filtering before grouping",
+        "Hidden-dimension drill-down"
+      ]
+    },
+    {
+      "images": [
+        "InventTransferOrderListPage.png",
+        "InventTransferOrderDetailsPage.png",
+        "InventTransferOrderDetailsPage1.png"
+      ],
+      "route": "/inventory/transfer-orders",
+      "analysis": "Transfer list and Lines/Header document views; source, transit and destination warehouses; dates, quantities, shipment and receipt status.",
+      "changes": [
+        "Adopt shared master-detail controller, model, header and line-column structure.",
+        "Prevent duplicate shipping/receiving requests.",
+        "Honor edit/create permissions.",
+        "Use unique increasing line numbers after deletion.",
+        "Remove empty informational FastTab and wire list refresh."
+      ],
+      "tests": [
+        "List, new document and existing document render",
+        "Header values",
+        "Rapid repeated Ship activation",
+        "Receive outstanding quantity"
+      ]
+    },
+    {
+      "images": [
+        "InventJournalTableCount.png"
+      ],
+      "route": "/inventory/InventJournalTableCount",
+      "analysis": "Counting journal list with journal name, description, line count, posted state and Create lines from on-hand.",
+      "changes": [
+        "Standard view title.",
+        "Lock selectors and prevent duplicate Create lines requests.",
+        "Reset dialog validation when journal changes.",
+        "Prevent repeated journal posting."
+      ],
+      "tests": [
+        "List rendering",
+        "Create lines request and pending-state controls"
+      ]
+    },
+    {
+      "images": [
+        "InventClosing.png"
+      ],
+      "route": "/inventory/closing",
+      "analysis": "Closing and recalculation history; active filter, voucher, date, execution status and reversal.",
+      "changes": [
+        "Standard view title.",
+        "Prevent duplicate close/recalculate/reverse submissions and keep busy state through refresh."
+      ],
+      "tests": [
+        "Rendering",
+        "Reverse confirmation cancellation sends no request"
+      ]
+    },
+    {
+      "images": [
+        "InventTransListPage.png"
+      ],
+      "route": "/inventory/transactions",
+      "analysis": "Inventory transaction inquiry with dates, source reference, quantities, costs and selected inventory dimensions.",
+      "changes": [
+        "Company-scoped query cache.",
+        "Resolve refreshed selected record.",
+        "Apply carried on-hand dimension filters.",
+        "Standard view title and working refresh action."
+      ],
+      "tests": [
+        "Rendering",
+        "Filtered drill-down",
+        "Existing transaction summarization unit tests"
+      ]
+    },
+    {
+      "images": [
+        "item-model-group.png"
+      ],
+      "route": "/inventory/model-groups",
+      "analysis": "Left record list and header fields; costing, inventory policy, physical posting and reservation field groups.",
+      "changes": [
+        "Show the existing 232-pixel record list initially.",
+        "Retain basic-scope validation and disabled advanced fields."
+      ],
+      "tests": [
+        "Rendering",
+        "Existing item-model-group validation tests"
+      ]
+    },
+    {
+      "images": [
+        "MarkupGroup_invent.png"
+      ],
+      "route": "/inventory/charge-groups",
+      "analysis": "Charge group/description list using the shared finance charge-group implementation.",
+      "changes": [
+        "Reused existing shared page; no duplicate customer/vendor implementation."
+      ],
+      "tests": [
+        "Rendering"
+      ]
+    }
+  ],
+  "validation": {
+    "inventoryUnitTests": 33,
+    "sharedPatternTests": 5,
+    "screenRenderTests": 21,
+    "actionTests": "Pending final counting rerun",
+    "build": "Passed TypeScript and Vite production build",
+    "lint": "Changed inventory/shared files passed; full lint originally reported a fixed test const error and one unrelated SalesOrderQuickCreate hook warning.",
+    "staticAudit": "Passed architecture, master-detail, generator checks and UTF-8 encoding",
+    "artifacts": ".artifacts/inventory-2026-12-07"
+  },
+  "limits": [
+    "Browser actions use isolated API fixtures. Live persistence, stock posting and accounting effects were not certified.",
+    "Reference review and screenshots are not a zero-difference pixel certification: project shell, typography, data, expanded ribbon state and basic-scope controls differ from D365 screenshots.",
+    "Advanced WHS/license-plate workflows, custom Van requests, workflow, manufacturing and unsupported operations remain outside the basic skill scope.",
+    "Transaction API exposes site, warehouse, batch and serial; location/status/license-plate drill-down cannot be certified from this contract.",
+    "The smoke suite verifies screen rendering; it is not exhaustive proof of every button on every setup/detail page.",
+    "On-hand filtering fetches full dimension-granularity rows through the existing unpaged list API. Large-company data performance requires live-volume verification."
+  ]
+}

@@ -1,3 +1,7 @@
+import {
+  parseInventoryTransactionFilters,
+  matchesInventoryTransactionFilters,
+} from '../components/inventoryTransactionFilters';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -41,10 +45,15 @@ const DIMENSION_COLUMNS: Array<[InventDisplayDimension, keyof InventTransRecord 
 export function InventTransPage(): React.ReactElement {
   const { t, currentLanguage } = useAppTranslation();
   const navigate = useNavigate();
-  const company = useCompanyStore(state => state.currentCompany);
+  const company = useCompanyStore((state) => state.currentCompany);
   const [searchParams] = useSearchParams();
   const itemIdFilter = searchParams.get('itemId')?.trim() ?? '';
+  const carriedFilters = searchParams.get('inventoryFilters') ?? '[]';
   const salesIdFilter = searchParams.get('salesId')?.trim() ?? '';
+  const dimensionFilters = ['site', 'warehouse', 'batchNumber', 'serialNumber'].map(
+    (field) => [field, searchParams.get(field) ?? ''] as const
+  );
+  const dimensionScope = JSON.stringify(dimensionFilters);
   const [selected, setSelected] = useState<InventTransRecord | null>(null);
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
   const [display, setDisplay] = useState(() =>
@@ -60,16 +69,22 @@ export function InventTransPage(): React.ReactElement {
     () =>
       (query.data ?? []).filter(
         (row) =>
+          matchesInventoryTransactionFilters(
+            row,
+            parseInventoryTransactionFilters(carriedFilters),
+            currentLanguage.code
+          ) &&
           (!itemIdFilter || row.itemNumber === itemIdFilter) &&
-          (!salesIdFilter || row.referenceNumber === salesIdFilter)
+          (!salesIdFilter || row.referenceNumber === salesIdFilter) &&
+          (JSON.parse(dimensionScope) as [keyof InventTransRecord, string][]).every(
+            ([field, value]) => !value || row[field] === value
+          )
       ),
-    [itemIdFilter, query.data, salesIdFilter]
+    [itemIdFilter, query.data, salesIdFilter, dimensionScope, carriedFilters, currentLanguage.code]
   );
 
   useEffect(() => {
-    setSelected((current) =>
-      rows.find((row) => row.id === current?.id) ?? rows[0] ?? null
-    );
+    setSelected((current) => rows.find((row) => row.id === current?.id) ?? rows[0] ?? null);
   }, [rows]);
 
   const columns = useMemo<ColumnDef<InventTransRecord>[]>(() => {
@@ -160,6 +175,7 @@ export function InventTransPage(): React.ReactElement {
   const config: EnterpriseListConfig<InventTransRecord> = {
     readOnly: true,
     backCommand: { label: t('actions.back'), onClick: () => navigate(-1) },
+    titleIsView: true,
     showSearchCommand: true,
     recordTableName: 'InventTrans',
     getAuditRecordId: (row) => row.recId,
@@ -217,7 +233,7 @@ export function InventTransPage(): React.ReactElement {
     <SimpleListPage
       title={t('pages.inventTrans.title', 'Inventory transactions')}
       enterpriseConfig={config}
-      dataSource={{ type: 'controlled', rows }}
+      dataSource={{ type: 'controlled', rows, refresh: () => void query.refetch() }}
       columns={columns}
       loading={query.isLoading}
       error={query.error instanceof Error ? query.error.message : null}

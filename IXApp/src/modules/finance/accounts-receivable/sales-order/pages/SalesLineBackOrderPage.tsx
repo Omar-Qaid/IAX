@@ -11,7 +11,7 @@ import type { ColumnDef } from '@shared/components/data-grid/types';
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../routes/accountsReceivableRoutePaths';
 import { salesLineBackOrderApi, type SalesLineBackOrderRecord } from '../api/salesLineBackOrderApi';
 
-type Row = SalesLineBackOrderRecord & { rowId: string };
+type Row = Omit<SalesLineBackOrderRecord, 'id'> & { id: string };
 
 const today = () => {
   const d = new Date();
@@ -45,7 +45,7 @@ export function SalesLineBackOrderPage(): React.ReactElement {
       {text}
     </Box>
   );
-  const rows: Row[] = (query.data ?? []).map((x) => ({ ...x, rowId: String(x.id) }));
+  const rows: Row[] = (query.data ?? []).map((x) => ({ ...x, id: String(x.id) }));
   const columns: ColumnDef<Row>[] = [
     {
       field: 'requestedShipDate',
@@ -134,7 +134,7 @@ export function SalesLineBackOrderPage(): React.ReactElement {
       columns={columns}
       dataSource={{
         type: 'controlled',
-        rows: rows.map((x) => ({ ...x, id: x.rowId }) as Row),
+        rows,
         refresh: () => void query.refetch(),
       }}
       loading={query.isFetching}

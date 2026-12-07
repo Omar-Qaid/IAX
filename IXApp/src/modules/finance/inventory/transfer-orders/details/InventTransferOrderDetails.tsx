@@ -5,7 +5,7 @@ import {
 } from './InventTransferOrderHeaderSections';
 import { buildInventTransferOrderLineColumns } from '../lines/InventTransferOrderLineColumns';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Box, Typography } from '@mui/material';
+import { Alert, Box } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
 import { useQuery } from '@tanstack/react-query';
@@ -317,20 +317,6 @@ export function InventTransferOrderDetails(
 
   const sections: DetailSectionConfig[] = [
     ...(saveError ? [fastTab('save-error', '', <Alert severity="error">{saveError}</Alert>)] : []),
-    ...(!isNew && document
-      ? [
-          fastTab(
-            'read-only',
-            '',
-            <Typography variant="body2" color="text.secondary">
-              {t(
-                'inventTransferOrder.createdReadOnly',
-                'A created transfer order changes by shipping and receiving.'
-              )}
-            </Typography>
-          ),
-        ]
-      : []),
     ...(tab === 'header' ? headerSections : [headerSummary, linesSection, lineDetails]),
   ];
 

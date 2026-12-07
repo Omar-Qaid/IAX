@@ -9,7 +9,7 @@ export const HEADER_FIELDS = [
   'receiveDate',
 ];
 export function buildInventTransferOrderHeaderSections(
-  document: InventTransferOrderDocument | null,
+  document: InventTransferOrderDocument | null | undefined,
   data: InventJournalLookups | undefined,
   status: number,
   statusLabel: (value: number) => string,

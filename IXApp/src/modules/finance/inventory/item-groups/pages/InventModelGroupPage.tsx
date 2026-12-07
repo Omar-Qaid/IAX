@@ -410,7 +410,10 @@ export function InventModelGroupPage(): React.ReactElement {
                 },
                 {
                   name: 'mcrReservation',
-                  label: t('inventModelGroup.fields.itemSalesReservation', 'Item sales reservation'),
+                  label: t(
+                    'inventModelGroup.fields.itemSalesReservation',
+                    'Item sales reservation'
+                  ),
                   type: 'select',
                   options: [
                     option(0, 'Default'),
@@ -488,9 +491,16 @@ export function InventModelGroupPage(): React.ReactElement {
                 },
                 {
                   name: 'pdsVendorCheckItem',
-                  label: t('inventModelGroup.fields.approvedVendorCheck', 'Approved vendor check method'),
+                  label: t(
+                    'inventModelGroup.fields.approvedVendorCheck',
+                    'Approved vendor check method'
+                  ),
                   type: 'select',
-                  options: [option(0, 'No check'), option(1, 'Warning only'), option(2, 'Not allowed')],
+                  options: [
+                    option(0, 'No check'),
+                    option(1, 'Warning only'),
+                    option(2, 'Not allowed'),
+                  ],
                   disabled: true,
                   sectionTitle: t('inventModelGroup.groups.approvedVendor', 'APPROVED VENDOR LIST'),
                 },
@@ -537,6 +547,7 @@ export function InventModelGroupPage(): React.ReactElement {
       }),
       presentation: {
         mode: 'list',
+        listInitiallyVisible: true,
         listWidth: 232,
         listMinWidth: 200,
         listMaxWidth: 360,

@@ -5938,5 +5938,48 @@
       "PackingSlip": "إيصال تعبئة",
       "Invoice": "فاتورة"
     }
+  },
+  "chargesCodes": {
+    "title": "رموز الرسوم",
+    "code": "رمز الرسوم",
+    "taxItemGroup": "مجموعة ضريبة المبيعات للصنف",
+    "module": "الوحدة",
+    "prorate": "التوزيع النسبي",
+    "posting": "الترحيل",
+    "debit": "المدين",
+    "credit": "الدائن",
+    "type": "النوع",
+    "account": "الحساب",
+    "matching": "المطابقة",
+    "useInMatching": "الاستخدام في المطابقة",
+    "maxAmount": "الحد الأقصى للمبلغ",
+    "brokerFee": "رسوم عقد الوسيط",
+    "foreignTrade": "التجارة الخارجية",
+    "intrastatInvoice": "قيمة فاتورة Intrastat",
+    "intrastatStatistical": "القيمة الإحصائية Intrastat",
+    "commerce": "التجارة",
+    "shipping": "رسوم الشحن",
+    "refundable": "قابل للاسترداد",
+    "taxRateType": "نوع معدل الضريبة",
+    "withholdingGroup": "مجموعة ضريبة الاستقطاع للصنف",
+    "translations": "الترجمات",
+    "externalCodes": "الرموز الخارجية",
+    "types": {
+      "ledger": "حساب دفتر الأستاذ",
+      "custVend": "عميل/مورد",
+      "item": "صنف"
+    },
+    "postings": {
+      "none": "لا شيء",
+      "salesCharge": "رسوم أمر المبيعات",
+      "purchCharge": "رسوم أمر الشراء",
+      "salesDiscount": "خصم أمر المبيعات",
+      "purchDiscount": "خصم أمر الشراء"
+    },
+    "modules": {
+      "inventory": "المخزون",
+      "purchase": "المشتريات",
+      "sales": "المبيعات"
+    }
   }
 }

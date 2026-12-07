@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Box, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SimpleListPage, type EnterpriseListConfig } from '@patterns/simple-list/SimpleListPage';
@@ -39,6 +39,7 @@ export function InventClosingPage(): React.ReactElement {
   const [activeFilter, setActiveFilter] = useState<ActiveFilter>('active');
   const [run, setRun] = useState<{ kind: RunKind; cutoff: string } | null>(null);
   const [working, setWorking] = useState(false);
+  const pending = useRef(false);
   const [reversing, setReversing] = useState<ClosingRow | null>(null);
   const closings = useQuery({
     queryKey: ['inventory', 'closings', company],
@@ -89,6 +90,8 @@ export function InventClosingPage(): React.ReactElement {
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['inventory', 'closings'] });
   const execute = async (action: () => Promise<unknown>, done: string) => {
+    if (pending.current) return;
+    pending.current = true;
     setWorking(true);
     try {
       await action();
@@ -96,8 +99,12 @@ export function InventClosingPage(): React.ReactElement {
     } catch (error) {
       notifyError(error instanceof Error ? error.message : String(error));
     } finally {
-      setWorking(false);
-      await refresh();
+      try {
+        await refresh();
+      } finally {
+        pending.current = false;
+        setWorking(false);
+      }
     }
   };
   const startRun = (kind: RunKind) =>
@@ -117,6 +124,7 @@ export function InventClosingPage(): React.ReactElement {
 
   const config: EnterpriseListConfig<ClosingRow> = {
     readOnly: true,
+    titleIsView: true,
     showSearchCommand: true,
     recordTableName: 'InventClosing',
     getAuditRecordId: (row) => row.recId,

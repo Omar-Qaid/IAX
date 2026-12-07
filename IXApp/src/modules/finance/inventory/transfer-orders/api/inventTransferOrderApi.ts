@@ -1,11 +1,16 @@
-import { TRANSFER_STATUS, NEW_TRANSFER_ID, newTransferDocument, toTransferDocument, type InventTransferOrder, type InventTransferOrderListRow, type InventTransferOrderDocument } from '../details/inventTransferOrderModel';
+import {
+  NEW_TRANSFER_ID,
+  newTransferDocument,
+  toTransferDocument,
+  type InventTransferOrder,
+  type InventTransferOrderListRow,
+  type InventTransferOrderDocument,
+} from '../details/inventTransferOrderModel';
 export * from '../details/inventTransferOrderModel';
 import { isAxiosError } from 'axios';
 import { apiClient } from '@core/api/apiClient';
 import { ApiError } from '@core/api/apiError';
-import type {
-  MasterDetailDocumentSource,
-} from '@patterns/master-detail';
+import type { MasterDetailDocumentSource } from '@patterns/master-detail';
 
 const endpoint = '/v1/InventTransferOrder';
 const today = () => new Date().toISOString().slice(0, 10);
