@@ -24,6 +24,7 @@ export const EnterpriseListHeader: React.FC<EnterpriseListHeaderProps> = ({
       pt: 0.25,
       color: 'text.primary',
       textAlign: 'start',
+      flexShrink: 0,
       ...documentTypographySx,
       ...(titleIsView ? { '& h1': { fontSize: 22, fontWeight: 600 } } : {}),
     }}

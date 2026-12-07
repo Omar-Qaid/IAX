@@ -5447,6 +5447,7 @@
   "mainAccountCategory": {
     "title": "فئات الحسابات الرئيسية",
     "fields": {
+      "displayOrder": "ترتيب العرض",
       "accountCategory": "فئة الحساب الرئيسي",
       "referenceId": "معرّف المرجع",
       "description": "الوصف",
@@ -5816,7 +5817,37 @@
     "customers": "ائتمان العملاء"
   },
   "trialBalance": {
+    "title": "ميزان المراجعة",
+    "parameters": "المعلمات",
+    "totals": "الإجماليات",
+    "mainAccount": "الحساب الرئيسي",
+    "name": "الاسم",
+    "opening": "الرصيد الافتتاحي",
+    "debit": "مدين",
+    "credit": "دائن",
+    "closing": "الرصيد الختامي",
+    "dateRange": "نطاق التاريخ",
+    "fromDate": "من تاريخ",
+    "toDate": "إلى تاريخ",
+    "interval": "الفترة الزمنية",
+    "intervals": {
+      "month": "الشهر الحالي",
+      "quarter": "الربع الحالي",
+      "year": "السنة الحالية",
+      "previousYear": "السنة السابقة"
+    },
+    "dataToInclude": "البيانات المطلوب تضمينها",
+    "dimensionSet": "مجموعة الأبعاد المالية",
+    "mainAccountSet": "مجموعة الحساب الرئيسي",
+    "postingLayer": "طبقة الترحيل",
+    "layers": { "0": "الحالية" },
+    "calculate": "حساب الأرصدة",
+    "debitTotal": "إجمالي المدين",
+    "creditTotal": "إجمالي الدائن",
+    "balance": "الرصيد",
     "commands": {
+      "sourceExplorer": "مستكشف المصدر المحاسبي",
+      "allTransactions": "جميع الحركات",
       "fiscalYearTransactions": "حركات السنة المالية",
       "byCurrency": "حسب العملة",
       "period": "الفترة",

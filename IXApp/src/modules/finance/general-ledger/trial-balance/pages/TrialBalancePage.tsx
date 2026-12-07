@@ -15,7 +15,13 @@ const sectionSx = {
   border: 0,
   boxShadow: 'none',
   '&:before': { display: 'none' },
-  '&& .MuiAccordionSummary-root': { minHeight: 24, px: 0, bgcolor: 'transparent', border: 0, flexDirection: 'row-reverse' },
+  '&& .MuiAccordionSummary-root': {
+    minHeight: 24,
+    px: 0,
+    bgcolor: 'transparent',
+    border: 0,
+    flexDirection: 'row-reverse',
+  },
   '&& .MuiAccordionSummary-content': { my: 0 },
   '&& .MuiAccordionSummary-expandIconWrapper': { border: 0, width: 16, height: 16, mr: 0.5 },
   '&& .page-section-title': { fontSize: 10, fontWeight: 400 },
@@ -205,9 +211,15 @@ export function TrialBalancePage(): React.ReactElement {
         hideSidebar: true,
       }}
       filterBar={
-        <Box sx={{ mx: { xs: 1, sm: 2.5 }, mb: 1.5, '& .MuiInputBase-root': { height: 25, minHeight: 25 } }}>
+        <Box
+          sx={{
+            mx: { xs: 1, sm: 2.5 },
+            mb: 1.5,
+            '& .MuiInputBase-root': { height: 25, minHeight: 25 },
+          }}
+        >
           <FastTab
-            title={t('common.parameters', 'Parameters')}
+            title={t('trialBalance.parameters', 'Parameters')}
             appearance="enterprise"
             sx={sectionSx}
           >
@@ -307,7 +319,7 @@ export function TrialBalancePage(): React.ReactElement {
         </Box>
       }
       belowGridContent={
-        <FastTab title={t('common.totals', 'Totals')} appearance="enterprise" sx={sectionSx}>
+        <FastTab title={t('trialBalance.totals', 'Totals')} appearance="enterprise" sx={sectionSx}>
           <Stack direction="row" spacing={5} sx={{ py: 1.5 }}>
             {[
               [t('trialBalance.debitTotal', 'Debit total'), totals?.totalDebit ?? 0],

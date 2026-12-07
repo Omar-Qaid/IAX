@@ -5447,6 +5447,7 @@
   "mainAccountCategory": {
     "title": "Main account categories",
     "fields": {
+      "displayOrder": "Display order",
       "accountCategory": "Main account category",
       "referenceId": "Reference ID",
       "description": "Description",
@@ -5816,7 +5817,37 @@
     "customers": "Customer credit"
   },
   "trialBalance": {
+    "title": "Trial balance",
+    "parameters": "Parameters",
+    "totals": "Totals",
+    "mainAccount": "MainAccount",
+    "name": "Name",
+    "opening": "Opening balance",
+    "debit": "Debit",
+    "credit": "Credit",
+    "closing": "Closing balance",
+    "dateRange": "Date range",
+    "fromDate": "From date",
+    "toDate": "To date",
+    "interval": "Date interval",
+    "intervals": {
+      "month": "Current month",
+      "quarter": "Current quarter",
+      "year": "Current year",
+      "previousYear": "Previous year"
+    },
+    "dataToInclude": "Data to include",
+    "dimensionSet": "Financial dimension set",
+    "mainAccountSet": "Main account set",
+    "postingLayer": "Posting layer",
+    "layers": { "0": "Current" },
+    "calculate": "Calculate balances",
+    "debitTotal": "Debit total",
+    "creditTotal": "Credit total",
+    "balance": "Balance",
     "commands": {
+      "sourceExplorer": "Accounting source explorer",
+      "allTransactions": "All transactions",
       "fiscalYearTransactions": "Fiscal year transactions",
       "byCurrency": "By currency",
       "period": "Period",

@@ -141,8 +141,17 @@ test('trial balance and category grid remain usable in Arabic at tablet width', 
   await arabic.goto('/general-ledger/trial-balance');
   await expect(arabic.locator('main h1')).toBeVisible();
   await expect(arabic.locator('main')).toHaveCSS('direction', 'rtl');
+  await expect(arabic.getByRole('button', { name: 'حساب الأرصدة', exact: true })).toBeVisible();
   await arabic.locator('main').screenshot({ path: info.outputPath('trial-balance-ar.png') });
   await arabic.goto('/general-ledger/main-account-categories');
   await expect(arabic.locator('main').getByText('CASH', { exact: true })).toBeVisible();
+  const caption = await arabic
+    .locator('main')
+    .getByText('فئات الحسابات الرئيسية', { exact: true })
+    .boundingBox();
+  const heading = await arabic.locator('main h1').boundingBox();
+  expect(caption).not.toBeNull();
+  expect(heading).not.toBeNull();
+  expect(heading!.y).toBeGreaterThanOrEqual(caption!.y + caption!.height);
   await arabic.locator('main').screenshot({ path: info.outputPath('categories-ar.png') });
 });

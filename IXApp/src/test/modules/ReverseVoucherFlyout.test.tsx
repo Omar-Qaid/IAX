@@ -47,12 +47,26 @@ describe('Reverse transactions flyout', () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const company = useCompanyStore.getState().currentCompany;
     client.setQueryData(['voucher-reversal-preview', company, voucher.voucher, voucher.transDate], {
-      vouchers: 1, lines: 2, journalNum: 'J1', error: null,
+      vouchers: 1,
+      lines: 2,
+      journalNum: 'J1',
+      error: null,
     });
     let rejectPreview!: (reason: Error) => void;
-    vi.mocked(apiClient.get).mockImplementation(() => new Promise((_, reject) => { rejectPreview = reject; }));
-    render(<QueryClientProvider client={client}><ReverseVoucherFlyout voucher={voucher} canReverse onReversed={vi.fn()} /></QueryClientProvider>);
-    fireEvent.click(screen.getByRole('button', { name: 'ledgerTransVoucher.actions.reverseTransactions' }));
+    vi.mocked(apiClient.get).mockImplementation(
+      () =>
+        new Promise((_, reject) => {
+          rejectPreview = reject;
+        })
+    );
+    render(
+      <QueryClientProvider client={client}>
+        <ReverseVoucherFlyout voucher={voucher} canReverse onReversed={vi.fn()} />
+      </QueryClientProvider>
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'ledgerTransVoucher.actions.reverseTransactions' })
+    );
     expect(screen.getByRole('button', { name: 'Reverse' })).toBeDisabled();
     await act(async () => rejectPreview(new Error('Preview unavailable')));
     expect(await screen.findByText('Preview unavailable')).toBeInTheDocument();
@@ -62,9 +76,16 @@ describe('Reverse transactions flyout', () => {
   });
 
   it('requires a date and locks input while a reversal request is pending', async () => {
-    vi.mocked(apiClient.get).mockResolvedValue({ data: { success: true, data: { vouchers: 1, lines: 2, journalNum: 'J1', error: null } } });
+    vi.mocked(apiClient.get).mockResolvedValue({
+      data: { success: true, data: { vouchers: 1, lines: 2, journalNum: 'J1', error: null } },
+    });
     let finish!: (value: { data: { journalNum: string } }) => void;
-    vi.mocked(apiClient.post).mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
+    vi.mocked(apiClient.post).mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        })
+    );
     const done = renderFlyout();
     await screen.findByText('1 vouchers containing a total of 2 lines could be reversed:');
     fireEvent.change(screen.getByLabelText('Reversal date'), { target: { value: '' } });
