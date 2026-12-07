@@ -5728,7 +5728,8 @@
     },
     "messages": {
       "shipped": "Transfer order {{id}} shipped.",
-      "received": "Transfer order {{id}} received."
+      "received": "Transfer order {{id}} received.",
+      "deleted": "Transfer order {{transfer}} deleted."
     },
     "commands": {
       "ship": "Ship",
@@ -5770,6 +5771,18 @@
       "transferOrderLines": "Transfer order lines",
       "lineDetails": "Line details",
       "quantities": "Ship now / Receive now"
+    },
+    "confirmDelete": "Delete transfer order {{transfer}}? Its planned inventory transactions are removed.",
+    "ribbon": {
+      "transferOrder": "Transfer order",
+      "print": "Print",
+      "view": "View",
+      "cleanUp": "Clean up",
+      "transferOverview": "Transfer overview",
+      "history": "Transfer order history",
+      "qualityOrders": "Quality orders",
+      "nonConformances": "Non conformances",
+      "manualCorrection": "Transfer order manual correction"
     }
   },
   "partyTransOpen": {

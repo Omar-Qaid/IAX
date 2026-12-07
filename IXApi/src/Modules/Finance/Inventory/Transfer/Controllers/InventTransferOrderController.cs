@@ -28,6 +28,19 @@ namespace IAX.IXApi.Modules.Finance.Inventory.Transfer
         public async Task<IActionResult> Create(InventTransferCreateDto input, CancellationToken ct) =>
             Result(await service.CreateAsync(input, ct));
 
+        [HttpPut("{transferId}")]
+        [DomainPermission("Inventory", "Posting", "Edit")]
+        public async Task<IActionResult> Update(string transferId, InventTransferCreateDto input, CancellationToken ct) =>
+            Result(await service.UpdateAsync(transferId, input, ct));
+
+        [HttpDelete("{transferId}")]
+        [DomainPermission("Inventory", "Posting", "Edit")]
+        public async Task<IActionResult> Delete(string transferId, CancellationToken ct)
+        {
+            var error = await service.DeleteAsync(transferId, ct);
+            return error == null ? NoContent() : UnprocessableEntity(new { error });
+        }
+
         [HttpPost("{transferId}/ship")]
         [DomainPermission("Inventory", "Posting", "Edit")]
         public async Task<IActionResult> Ship(string transferId, InventTransferPostDto input, CancellationToken ct) =>

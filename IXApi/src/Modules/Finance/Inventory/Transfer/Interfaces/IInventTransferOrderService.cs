@@ -10,6 +10,12 @@ public interface IInventTransferOrderService
     /// <summary>Receives the requested quantities: stock leaves transit into the destination.</summary>
     Task<(InventTransferOrderDto? Order, string? Error)> ReceiveAsync(string transferId, InventTransferPostDto input, CancellationToken ct);
 
+    /// <summary>Replaces a Created (nothing shipped) order's header and lines, keeping its number.</summary>
+    Task<(InventTransferOrderDto? Order, string? Error)> UpdateAsync(string transferId, InventTransferCreateDto input, CancellationToken ct);
+
+    /// <summary>Deletes a Created (nothing shipped) order with its planned inventory transactions.</summary>
+    Task<string?> DeleteAsync(string transferId, CancellationToken ct);
+
     Task<(InventTransferOrderDto? Order, string? Error)> GetAsync(string transferId, CancellationToken ct);
 
     /// <summary>The transfer orders of the company, newest first; null when no company is selected.</summary>

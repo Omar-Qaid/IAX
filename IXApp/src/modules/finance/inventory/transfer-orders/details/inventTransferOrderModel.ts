@@ -28,6 +28,8 @@ export interface InventTransferOrder {
   shipDate: string;
   receiveDate: string;
   lines: InventTransferLine[];
+  /** InventTransferTable RecId, for attachments. */
+  recId?: number;
 }
 
 export interface InventTransferOrderListRow {
@@ -57,6 +59,7 @@ export interface InventTransferOrderDocument extends MasterDetailDocumentRecord<
   receiveDate: string;
   /** Not yet created: the page composes header and lines, Save creates the order. */
   isNew: boolean;
+  recId: number;
 }
 
 /** The route id of a transfer order being created. */
@@ -77,6 +80,7 @@ export function toTransferDocument(order: InventTransferOrder): InventTransferOr
     shipDate: order.shipDate.slice(0, 10),
     receiveDate: order.receiveDate.slice(0, 10),
     isNew: false,
+    recId: order.recId ?? 0,
     lines: order.lines.map((line) => ({ ...line, id: String(line.lineNum) })),
   };
 }
@@ -93,6 +97,7 @@ export function newTransferDocument(): InventTransferOrderDocument {
     shipDate: today(),
     receiveDate: today(),
     isNew: true,
+    recId: 0,
     lines: [],
   };
 }

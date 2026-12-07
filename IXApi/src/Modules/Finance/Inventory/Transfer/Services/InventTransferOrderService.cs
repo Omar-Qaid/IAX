@@ -40,6 +40,61 @@ public sealed class InventTransferOrderService(
     public Task<(InventTransferOrderDto? Order, string? Error)> ReceiveAsync(string transferId, InventTransferPostDto input, CancellationToken ct) =>
         ExecuteAsync(area => PostCoreAsync(area, transferId, input, receive: true, ct), ct);
 
+    public Task<(InventTransferOrderDto? Order, string? Error)> UpdateAsync(string transferId, InventTransferCreateDto input, CancellationToken ct) =>
+        ExecuteAsync(async area =>
+        {
+            var id = transferId.Trim();
+            await RemoveCreatedAsync(area, id, ct);
+            await unitOfWork.CompleteAsync(ct);
+            return await CreateCoreAsync(area, input with { TransferId = id }, ct);
+        }, ct);
+
+    public async Task<string?> DeleteAsync(string transferId, CancellationToken ct)
+    {
+        var (_, error) = await ExecuteAsync(async area =>
+        {
+            var header = await RemoveCreatedAsync(area, transferId.Trim(), ct);
+            return header;
+        }, ct, map: false);
+        return error;
+    }
+
+    /// <summary>
+    /// D365 lets a transfer order be changed or deleted while it is Created and nothing has shipped:
+    /// only its planned (ordered) inventory transactions exist. They are removed with their origins
+    /// and links, and the source on-order and destination ordered quantities are given back.
+    /// </summary>
+    private async Task<InventTransferTable> RemoveCreatedAsync(string area, string transferId, CancellationToken ct)
+    {
+        await LockAsync(area, transferId, ct);
+        var header = await Db.Set<InventTransferTable>().SingleOrDefaultAsync(x => x.DataAreaId == area && x.TransferId == transferId, ct)
+            ?? throw new InvalidOperationException($"Transfer order '{transferId}' was not found.");
+        var lines = await Db.Set<InventTransferLine>().Where(x => x.DataAreaId == area && x.TransferId == transferId).ToListAsync(ct);
+        if (header.TransferStatus != InventTransferStatus.Created || lines.Any(x => x.QtyRemainShip != x.QtyTransfer))
+            throw new InvalidOperationException($"Transfer order '{transferId}' has been shipped and can no longer be changed or deleted.");
+        var transIds = lines.SelectMany(x => new[] { x.InventTransId, x.InventTransIdReceive }).Where(x => x != "").ToList();
+        var origins = await Db.Set<InventTransOrigin>().Where(x => x.DataAreaId == area && x.ReferenceId == transferId
+            && transIds.Contains(x.InventTransId)).ToListAsync(ct);
+        var originIds = origins.Select(x => x.RecId).ToList();
+        var transactions = await Db.Set<InventTrans>().Where(x => x.DataAreaId == area && originIds.Contains(x.InventTransOrigin)).ToListAsync(ct);
+        foreach (var trans in transactions)
+        {
+            var sum = await Db.Set<InventSum>().SingleOrDefaultAsync(x => x.DataAreaId == area && x.ItemId == trans.ItemId
+                && x.InventDimId == trans.InventDimId, ct);
+            if (sum == null) continue;
+            // Issue leg reserved on-order at the source; receipt leg was ordered at the destination.
+            if (trans.Qty < 0) sum.OnOrder -= -trans.Qty; else sum.Ordered -= trans.Qty;
+            sum.AvailOrdered = sum.AvailPhysical + sum.Ordered - sum.OnOrder - sum.ReservOrdered;
+        }
+        Db.RemoveRange(transactions);
+        Db.RemoveRange(await Db.Set<InventTransOriginTransferShip>().Where(x => originIds.Contains(x.InventTransOrigin)).ToListAsync(ct));
+        Db.RemoveRange(await Db.Set<InventTransOriginTransferReceive>().Where(x => originIds.Contains(x.InventTransOrigin)).ToListAsync(ct));
+        Db.RemoveRange(origins);
+        Db.RemoveRange(lines);
+        Db.Remove(header);
+        return header;
+    }
+
     public async Task<(InventTransferOrderDto? Order, string? Error)> GetAsync(string transferId, CancellationToken ct)
     {
         var area = company.GetDataAreaId();
@@ -624,7 +679,8 @@ public sealed class InventTransferOrderService(
             header.InventLocationIdTransit, header.InventLocationIdTo, header.ShipDate, header.ReceiveDate,
             lines.Select(x => new InventTransferLineDto(x.LineNum, x.ItemId, x.UnitId, x.QtyTransfer,
                 x.QtyShipped, x.QtyRemainShip, x.QtyReceived, x.QtyRemainReceive, x.RemainStatus,
-                x.InventTransId, x.InventTransIdTransitTo, x.InventTransIdTransitFrom, x.InventTransIdReceive)).ToList());
+                x.InventTransId, x.InventTransIdTransitTo, x.InventTransIdTransitFrom, x.InventTransIdReceive)).ToList(),
+            header.RecId);
     }
 
     private async Task LockAsync(string area, string transferId, CancellationToken ct)
@@ -634,7 +690,7 @@ public sealed class InventTransferOrderService(
     }
 
     private Task<(InventTransferOrderDto? Order, string? Error)> ExecuteAsync(
-        Func<string, Task<InventTransferTable>> action, CancellationToken ct) =>
+        Func<string, Task<InventTransferTable>> action, CancellationToken ct, bool map = true) =>
         Db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             var area = company.GetDataAreaId();
@@ -644,7 +700,7 @@ public sealed class InventTransferOrderService(
             {
                 var header = await action(area);
                 await unitOfWork.CompleteAsync(ct);
-                var result = await MapAsync(area, header, ct);
+                var result = map ? await MapAsync(area, header, ct) : null;
                 await unitOfWork.CommitTransactionAsync(ct);
                 return ((InventTransferOrderDto?)result, (string?)null);
             }

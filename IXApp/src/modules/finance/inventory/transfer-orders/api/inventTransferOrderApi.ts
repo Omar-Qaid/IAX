@@ -47,6 +47,14 @@ export const inventTransferOrderApi = {
     receiveDate: string;
     lines: Array<{ itemId: string; unitId: string; qtyTransfer: number }>;
   }) => call(() => apiClient.post<InventTransferOrder>(endpoint, input)),
+  /** Replaces a Created (nothing shipped) order's header and lines, keeping its number. */
+  update: (transferId: string, input: Parameters<typeof inventTransferOrderApi.create>[0]) =>
+    call(() =>
+      apiClient.put<InventTransferOrder>(`${endpoint}/${encodeURIComponent(transferId)}`, input)
+    ),
+  /** Deletes a Created (nothing shipped) order. */
+  delete: (transferId: string) =>
+    call(() => apiClient.delete<unknown>(`${endpoint}/${encodeURIComponent(transferId)}`)),
   /** Ships or receives every remaining quantity of the order (D365 quantity "All"). */
   post: (order: InventTransferOrder, action: 'ship' | 'receive') =>
     call(() =>
@@ -70,8 +78,8 @@ export const inventTransferOrderApi = {
 
 /**
  * Transfer order document source. A transfer order is created with its lines in one call (the
- * number comes from the transfer order number sequence); after that the order changes only by
- * shipping and receiving.
+ * number comes from the transfer order number sequence). While it is Created and nothing has
+ * shipped it can still be changed (saved as a replacement) or deleted, as in D365.
  */
 export const inventTransferOrderSource: MasterDetailDocumentSource<InventTransferOrderDocument> = {
   queryKey: ['inventory', 'transfer-orders'],
@@ -97,23 +105,24 @@ export const inventTransferOrderSource: MasterDetailDocumentSource<InventTransfe
       : toTransferDocument(await inventTransferOrderApi.get(id, signal));
   },
   async save(_company, document) {
-    if (!document.isNew)
-      throw new Error('A created transfer order changes by shipping and receiving.');
+    const input = {
+      transferId: document.isNew ? '' : document.transferId,
+      inventSiteId: '',
+      inventLocationIdFrom: document.inventLocationIdFrom,
+      inventLocationIdTransit: document.inventLocationIdTransit,
+      inventLocationIdTo: document.inventLocationIdTo,
+      shipDate: document.shipDate,
+      receiveDate: document.receiveDate,
+      lines: document.lines.map((line) => ({
+        itemId: line.itemId,
+        unitId: line.unitId,
+        qtyTransfer: Number(line.qtyTransfer),
+      })),
+    };
     return toTransferDocument(
-      await inventTransferOrderApi.create({
-        transferId: '',
-        inventSiteId: '',
-        inventLocationIdFrom: document.inventLocationIdFrom,
-        inventLocationIdTransit: document.inventLocationIdTransit,
-        inventLocationIdTo: document.inventLocationIdTo,
-        shipDate: document.shipDate,
-        receiveDate: document.receiveDate,
-        lines: document.lines.map((line) => ({
-          itemId: line.itemId,
-          unitId: line.unitId,
-          qtyTransfer: Number(line.qtyTransfer),
-        })),
-      })
+      document.isNew
+        ? await inventTransferOrderApi.create(input)
+        : await inventTransferOrderApi.update(document.transferId, input)
     );
   },
   validate(document) {

@@ -5728,7 +5728,8 @@
     },
     "messages": {
       "shipped": "تم شحن أمر التحويل {{id}}.",
-      "received": "تم استلام أمر التحويل {{id}}."
+      "received": "تم استلام أمر التحويل {{id}}.",
+      "deleted": "تم حذف أمر التحويل {{transfer}}."
     },
     "commands": {
       "ship": "شحن",
@@ -5770,6 +5771,18 @@
       "transferOrderLines": "بنود أمر التحويل",
       "lineDetails": "تفاصيل البند",
       "quantities": "الشحن الآن / الاستلام الآن"
+    },
+    "confirmDelete": "هل تريد حذف أمر التحويل {{transfer}}؟ ستتم إزالة حركات المخزون المخطط لها.",
+    "ribbon": {
+      "transferOrder": "أمر التحويل",
+      "print": "طباعة",
+      "view": "عرض",
+      "cleanUp": "تنظيف",
+      "transferOverview": "نظرة عامة على التحويل",
+      "history": "سجل أمر التحويل",
+      "qualityOrders": "أوامر الجودة",
+      "nonConformances": "حالات عدم المطابقة",
+      "manualCorrection": "التصحيح اليدوي لأمر التحويل"
     }
   },
   "partyTransOpen": {

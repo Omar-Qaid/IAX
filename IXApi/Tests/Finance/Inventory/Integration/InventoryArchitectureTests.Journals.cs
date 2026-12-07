@@ -640,6 +640,17 @@ public sealed partial class InventoryArchitectureTests
         Assert.NotNull((await transfers.CreateAsync(transferInput, default)).Error);
         // Source, transit and destination must differ.
         Assert.NotNull((await transfers.CreateAsync(transferInput with { TransferId = "TR-BAD", InventLocationIdTo = "MAIN" }, default)).Error);
+        // A Created order can be changed and deleted: its planned legs and ordered quantities follow.
+        Assert.Null((await transfers.CreateAsync(transferInput with { TransferId = "TR-EDIT" }, default)).Error);
+        var edited = await transfers.UpdateAsync("TR-EDIT", transferInput with { Lines = [new("ITEM-001", "pcs", 3m)] }, default);
+        Assert.Null(edited.Error);
+        Assert.Equal(3m, edited.Order!.Lines.Single().QtyTransfer);
+        Assert.Single(await db.Set<InventTrans>().Where(x => x.Voucher == "TR-EDIT:ORDER" && x.Qty == -3m).ToListAsync());
+        Assert.Null(await transfers.DeleteAsync("TR-EDIT", default));
+        Assert.Empty(await db.Set<InventTrans>().Where(x => x.Voucher == "TR-EDIT:ORDER").ToListAsync());
+        Assert.Null((await transfers.GetAsync("TR-EDIT", default)).Order);
+        Assert.Equal(destinationOrderedBefore + 2m, (await db.Set<InventSum>().SingleAsync(x => x.ItemId == "ITEM-001"
+            && x.InventLocationId == "SHOW")).Ordered);
         // Nothing is in transit yet, so there is nothing to receive.
         Assert.NotNull((await transfers.ReceiveAsync("TR-DEMO", Post("EARLY", 1m), default)).Error);
 
@@ -665,6 +676,8 @@ public sealed partial class InventoryArchitectureTests
         Assert.Equal(1m, await db.Set<InventSum>().Where(x => x.InventLocationId == "TRANSIT").SumAsync(x => x.PhysicalInvent));
         var partlyShipped = (await transfers.GetAsync("TR-DEMO", default)).Order!;
         Assert.Equal(InventTransferStatus.Shipped, partlyShipped.TransferStatus);
+        // Once shipped, the order can no longer be changed or deleted.
+        Assert.Contains("shipped", await transfers.DeleteAsync("TR-DEMO", default));
         Assert.Equal(1m, partlyShipped.Lines[0].QtyShipped);
         Assert.Equal(1m, partlyShipped.Lines[0].QtyRemainShip);
         // Both shipment legs own an inventory transaction.

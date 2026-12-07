@@ -33,6 +33,7 @@ import {
 } from '../lines/InventJournalTransMovementLineColumns';
 import { COUNTING_JOURNAL_KIND, type InventJournalKind } from '../components/inventJournalKinds';
 import { CountingCreateLinesDialog } from '../components/CountingCreateLinesDialog';
+import { recordTableId } from '@shared/components/documents/recordTableIds';
 import {
   newMovementLine,
   type InventJournalTransMovementLine,
@@ -536,6 +537,36 @@ export function InventJournalTransMovementDetails(
         sections={sections}
         recordTableName="InventJournalTable"
         getAuditRecordId={() => document?.recId ?? 0}
+        attachments={
+          document?.recId && !editing
+            ? { refTableId: recordTableId('InventJournalTable'), refRecId: document.recId }
+            : undefined
+        }
+        advancedFilter={{
+          title: t('filters.title', 'Filter'),
+          fields: [
+            {
+              id: 'journalId',
+              label: t('inventJournalMovement.fields.journal', 'Journal'),
+              getValue: (record) => record.journalId,
+            },
+            {
+              id: 'journalNameId',
+              label: t('inventJournalMovement.fields.name', 'Name'),
+              getValue: (record) => record.journalNameId,
+            },
+            {
+              id: 'description',
+              label: t('inventJournalMovement.fields.description', 'Description'),
+              getValue: (record) => record.description,
+            },
+            {
+              id: 'posted',
+              label: t('inventJournalMovement.fields.posted', 'Posted'),
+              getValue: (record) => (record.posted ? t('common.yes', 'Yes') : t('common.no', 'No')),
+            },
+          ],
+        }}
         relatedInformation={{
           title: t('relatedInformation.title', 'Related information'),
           sections: [

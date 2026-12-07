@@ -22,6 +22,8 @@ import type { DetailSectionConfig, DetailValue } from '@patterns/list-details/ty
 import { CommitAwareCrudActions } from '@shared/components/action-pane/CommitAwareCrudActions';
 import { ActionPaneBackButton } from '@shared/components/action-pane/ActionPaneBackButton';
 import { useNotifications } from '@shared/hooks/useNotifications';
+import { ConfirmationDialog } from '@shared/components/dialogs/ConfirmationDialog';
+import { recordTableId } from '@shared/components/documents/recordTableIds';
 import { inventJournalApi } from '../../journal/api/inventJournalApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
 import {
@@ -93,6 +95,11 @@ export function InventTransferOrderDetails(
   const remainLabel = (value: number) => (value ? statusLabel(value) : '');
   const isNew = document?.isNew ?? false;
   const status = document?.transferStatus ?? TRANSFER_STATUS.Created;
+  // D365: a transfer order can be changed or deleted while it is Created and nothing has shipped.
+  const editable =
+    isNew ||
+    (status === TRANSFER_STATUS.Created && (document?.lines ?? []).every((x) => !x.qtyShipped));
+  const [deleting, setDeleting] = useState(false);
   const lines = document?.lines ?? [];
   const selectedLine = lines.find((line) => line.id === selectedLineId);
 
@@ -157,6 +164,34 @@ export function InventTransferOrderDetails(
     setSelectedLineId(undefined);
   };
 
+  const unavailable = (id: string, fallback: string) => ({
+    id,
+    label: t(`inventTransferOrder.ribbon.${id}`, fallback),
+    disabled: true,
+    tooltip: t('common.notAvailableYet', 'Not available yet'),
+  });
+  const removeOrder = async () => {
+    if (!document || actionPending.current) return;
+    actionPending.current = true;
+    setWorking(true);
+    try {
+      await inventTransferOrderApi.delete(document.transferId);
+      notifySuccess(
+        t('inventTransferOrder.messages.deleted', {
+          defaultValue: 'Transfer order {{transfer}} deleted.',
+          transfer: document.transferId,
+        })
+      );
+      setDeleting(false);
+      props.onBack();
+    } catch (error) {
+      notifyError(error instanceof Error ? error.message : String(error));
+    } finally {
+      actionPending.current = false;
+      setWorking(false);
+    }
+  };
+
   const { values, headerSummary, headerSections } = buildInventTransferOrderHeaderSections(
     document,
     lookups.data,
@@ -183,14 +218,14 @@ export function InventTransferOrderDetails(
           id: 'add',
           label: t('actions.add', 'Add'),
           icon: <AddIcon />,
-          disabled: !isNew || !editing || busy,
+          disabled: !editable || !editing || busy,
           onClick: () => void addLine(),
         },
         {
           id: 'remove',
           label: t('actions.remove', 'Remove'),
           icon: <DeleteOutlineIcon />,
-          disabled: !isNew || !editing || busy || !selectedLine,
+          disabled: !editable || !editing || busy || !selectedLine,
           onClick: removeLine,
         },
       ]}
@@ -202,7 +237,7 @@ export function InventTransferOrderDetails(
           storageKey="inventory.transfer-order.lines"
           editing={editing}
           busy={busy}
-          canEdit={props.canEdit && isNew}
+          canEdit={props.canEdit && editable}
           onEdit={beginEdit}
           hideFilterRow={!filterVisible}
           selectionMode="single"
@@ -367,14 +402,14 @@ export function InventTransferOrderDetails(
           newPermission={PERMISSIONS.INVENTORY_TRANSACTION_CREATE}
           deletePermission={PERMISSIONS.INVENTORY_TRANSACTION_DELETE}
           savePermission={PERMISSIONS.INVENTORY_TRANSACTION_EDIT}
-          canEdit={isNew && !busy}
+          canEdit={editable && !busy}
           canNew={!busy && !isNew}
-          canDelete={false}
+          canDelete={!isNew && editable && !busy}
           editing={editing}
           saving={busy}
           onEdit={beginEdit}
           onNew={props.onNew}
-          onDelete={() => undefined}
+          onDelete={() => setDeleting(true)}
           onSave={() => save()}
           onCancel={() => {
             cancel();
@@ -407,7 +442,7 @@ export function InventTransferOrderDetails(
       viewTabs={{ value: tab, onChange: (value) => void switchTab(value) }}
       onSearch={() => void onSearch()}
       values={values}
-      canEditField={(name) => isNew && editing && HEADER_FIELDS.includes(name)}
+      canEditField={(name) => editable && editing && HEADER_FIELDS.includes(name)}
       onFieldChange={(name: string, value: DetailValue) => {
         const text = String(value ?? '');
         update((current) => ({
@@ -417,6 +452,95 @@ export function InventTransferOrderDetails(
       }}
       sections={sections}
       recordTableName="InventTransferTable"
-    />
+      getAuditRecordId={() => document?.recId ?? 0}
+      attachments={
+        document?.recId && !editing
+          ? { refTableId: recordTableId('InventTransferTable'), refRecId: document.recId }
+          : undefined
+      }
+      ribbons={[
+        {
+          id: 'transfer-order',
+          label: t('inventTransferOrder.ribbon.transferOrder', 'Transfer order'),
+          groups: [
+            {
+              id: 'print',
+              label: t('inventTransferOrder.ribbon.print', 'Print'),
+              actions: [unavailable('transferOverview', 'Transfer overview')],
+            },
+            {
+              id: 'view',
+              label: t('inventTransferOrder.ribbon.view', 'View'),
+              actions: [
+                unavailable('history', 'Transfer order history'),
+                unavailable('qualityOrders', 'Quality orders'),
+                unavailable('nonConformances', 'Non conformances'),
+              ],
+            },
+            {
+              id: 'clean-up',
+              label: t('inventTransferOrder.ribbon.cleanUp', 'Clean up'),
+              actions: [unavailable('manualCorrection', 'Transfer order manual correction')],
+            },
+          ],
+        },
+      ]}
+      advancedFilter={{
+        title: t('filters.title', 'Filter'),
+        fields: [
+          {
+            id: 'transferId',
+            label: label('transferNumber', 'Transfer number'),
+            getValue: (record) => record.transferId,
+          },
+          {
+            id: 'from',
+            label: label('fromWarehouse', 'From warehouse'),
+            getValue: (record) => record.inventLocationIdFrom,
+          },
+          {
+            id: 'to',
+            label: label('toWarehouse', 'To warehouse'),
+            getValue: (record) => record.inventLocationIdTo,
+          },
+          {
+            id: 'status',
+            label: label('transferStatus', 'Transfer status'),
+            getValue: (record) => statusLabel(record.transferStatus),
+          },
+        ],
+      }}
+      relatedInformation={{
+        sections: [
+          {
+            id: 'transfer',
+            label: t('inventTransferOrder.title', 'Transfer order'),
+            defaultExpanded: true,
+            content: document ? (
+              <Box sx={{ fontSize: 12, display: 'grid', gap: 0.5 }}>
+                <span>{`${label('fromWarehouse', 'From warehouse')}: ${document.inventLocationIdFrom}`}</span>
+                <span>{`${label('toWarehouse', 'To warehouse')}: ${document.inventLocationIdTo}`}</span>
+                <span>{`${label('shipDate', 'Ship date')}: ${document.shipDate}`}</span>
+                <span>{`${label('receiptDate', 'Receipt date')}: ${document.receiveDate}`}</span>
+                <span>{`${heading('transferOrderLines', 'Transfer order lines')}: ${document.lines.length}`}</span>
+              </Box>
+            ) : null,
+          },
+        ],
+      }}
+    >
+      <ConfirmationDialog
+        open={deleting}
+        loading={working}
+        onClose={() => setDeleting(false)}
+        onConfirm={() => void removeOrder()}
+        message={t('inventTransferOrder.confirmDelete', {
+          defaultValue:
+            'Delete transfer order {{transfer}}? Its planned inventory transactions are removed.',
+          transfer: document?.transferId ?? '',
+        })}
+        confirmLabel={t('actions.delete', 'Delete')}
+      />
+    </MasterDetailPage>
   );
 }
