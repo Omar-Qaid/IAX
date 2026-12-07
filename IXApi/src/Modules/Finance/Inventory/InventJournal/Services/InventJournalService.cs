@@ -424,10 +424,10 @@ public sealed partial class InventJournalService : BaseService<InventJournalTabl
 
         if (batchSetup?.IsPhysicalInventoryEnabled == true && batchId.Length == 0 &&
             !batchSetup.IsAllowBlankReceiptEnabled && !batchSetup.IsAllowBlankIssueEnabled)
-            return "A batch number is required by the item's tracking dimension group.";
+            return $"Item '{itemId}': a batch number is required by the item's tracking dimension group.";
         if (serialSetup?.IsPhysicalInventoryEnabled == true && serialId.Length == 0 &&
             !serialSetup.IsAllowBlankReceiptEnabled && !serialSetup.IsAllowBlankIssueEnabled)
-            return "A serial number is required by the item's tracking dimension group.";
+            return $"Item '{itemId}': a serial number is required by the item's tracking dimension group. Enter it in the Serial number column.";
         if (batchId.Length > 0 && !await Db.Set<InventBatch>().AnyAsync(x => x.ItemId == itemId && x.InventBatchId == batchId, ct))
             return $"Batch '{batchId}' is not defined for item '{itemId}'.";
         if (serialId.Length > 0 && !await Db.Set<InventSerial>().AnyAsync(x => x.ItemId == itemId && x.InventSerialId == serialId, ct))

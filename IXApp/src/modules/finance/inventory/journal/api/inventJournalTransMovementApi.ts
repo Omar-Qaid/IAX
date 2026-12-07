@@ -43,14 +43,23 @@ export const createInventJournalDocumentSource = (
     );
     for (const line of original.lines)
       if (!kept.has(line.recId)) await inventJournalApi.deleteLine(document.journalId, line.recId);
-    for (const line of document.lines) {
+    for (const [index, line] of document.lines.entries()) {
+      // Name the line a refusal belongs to: the journal saves several lines at once.
+      const atLine = (error: unknown) =>
+        new Error(`Line ${index + 1}: ${error instanceof Error ? error.message : String(error)}`);
       if (isNewLine(line)) {
-        await inventJournalApi.addLine(document.journalId, toLineInput(line));
+        await inventJournalApi.addLine(document.journalId, toLineInput(line)).catch((error) => {
+          throw atLine(error);
+        });
         continue;
       }
       const before = original.lines.find((x) => x.recId === line.recId);
       if (before && !same(toLineInput(before), toLineInput(line)))
-        await inventJournalApi.updateLine(document.journalId, line.recId, toLineInput(line));
+        await inventJournalApi
+          .updateLine(document.journalId, line.recId, toLineInput(line))
+          .catch((error) => {
+            throw atLine(error);
+          });
     }
     return toMovementDocument(await inventJournalApi.get(document.journalId));
   },
