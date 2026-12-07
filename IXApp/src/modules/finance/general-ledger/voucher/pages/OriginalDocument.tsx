@@ -124,7 +124,7 @@ export function OriginalDocument(): React.ReactElement {
           />
         </>
       }
-      enterpriseConfig={{ readOnly: true, contextLabel: t('originalDocument.title') }}
+      enterpriseConfig={{ titleIsView: true, readOnly: true, contextLabel: t('originalDocument.title') }}
       columns={columns}
       dataSource={{ type: 'controlled', rows, refresh: () => void query.refetch() }}
       loading={query.isFetching}
@@ -133,6 +133,8 @@ export function OriginalDocument(): React.ReactElement {
       }
       onRetry={() => void query.refetch()}
       dataGridProps={{
+        showCellBorders: false,
+        showColumnBorders: false,
         storageKey: 'general-ledger.original-document',
         selectionMode: 'single',
         selectedIds: selected ? [selected.id] : [],

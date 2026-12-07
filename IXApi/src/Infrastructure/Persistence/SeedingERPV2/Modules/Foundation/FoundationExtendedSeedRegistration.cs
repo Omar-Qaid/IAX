@@ -10,6 +10,8 @@ public static class FoundationExtendedSeedRegistration
   services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, DlvModeSeeder>());
   services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, DlvTermSeeder>());
   services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, PaymSchedSeeder>());
+  services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, PaymDaySeeder>());
+  services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, MarkupGroupSeeder>());
   services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, PaymSchedLineSeeder>());
   services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, LogisticsLocationRoleSeeder>());
   services.TryAddEnumerable(ServiceDescriptor.Scoped<IDataSeeder, DirPartyLocationRoleSeeder>());

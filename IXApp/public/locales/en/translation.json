@@ -639,7 +639,8 @@
     "customerChargesGroups": "Customer charges groups",
     "vendorChargesGroups": "Vendor charges groups",
     "outboundOrders": "Outbound orders",
-    "periodicTasks": "Periodic tasks"
+    "periodicTasks": "Periodic tasks",
+    "paymentDays": "Payment days"
   },
   "pages": {
     "login": {
@@ -5812,5 +5813,39 @@
     "noLimit": "No limit",
     "saved": "Credit limit settings saved.",
     "customers": "Customer credit"
+  },
+  "trialBalance": {
+    "commands": {
+      "fiscalYearTransactions": "Fiscal year transactions",
+      "byCurrency": "By currency",
+      "period": "Period",
+      "cashFlowForecasts": "Cash flow forecasts",
+      "snapshots": "Trial balance snapshots"
+    }
+  },
+  "paymentDays": {
+    "title": "Payment days",
+    "paymentDay": "Payment day",
+    "lines": "Payment day lines",
+    "weekMonth": "Week/Month",
+    "week": "Week",
+    "month": "Month",
+    "dayOfWeek": "Day of week",
+    "dayOfMonth": "Day of month",
+    "saveFirst": "Save the payment day before adding lines.",
+    "confirmDeleteLine": "Remove the selected payment day line?",
+    "validation": {
+      "dayOfWeek": "Select the day of the week.",
+      "dayOfMonth": "The day of the month must be between 1 and 31."
+    },
+    "days": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    }
   }
 }

@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Box, Checkbox, FormControlLabel, Stack, TextField, Typography } from '@mui/material';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
@@ -8,8 +9,12 @@ import { DataGrid } from '@shared/components/data-grid/DataGrid';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useCompanyStore } from '@core/company/useCompanyStore';
+import { useNotifications } from '@shared/hooks/useNotifications';
+import { useAuth } from '@core/auth/useAuth';
 import { accountStructureApi, type AccountStructureRecord } from '../api/accountStructureApi';
 import { financialDimensionApi, MAIN_ACCOUNT_DIMENSION } from '../api/financialDimensionApi';
+import { AccountStructureList } from '../components/AccountStructureList';
+import { GENERAL_LEDGER_ROUTE_PATHS } from '../../routes/generalLedgerRoutePaths';
 
 /**
  * D365 General ledger > Chart of accounts > Structures > Configure account structures.
@@ -19,6 +24,29 @@ import { financialDimensionApi, MAIN_ACCOUNT_DIMENSION } from '../api/financialD
  * assigned to the ledger from the Ledger page.
  */
 export function AccountStructuresPage(): React.ReactElement {
+  const [params] = useSearchParams();
+  const recordId = params.get('record') ?? undefined;
+  const create = params.get('mode') === 'new';
+  return recordId || create ? (
+    <AccountStructureDetails recordId={recordId} create={create} />
+  ) : (
+    <AccountStructureList />
+  );
+}
+
+export function AccountStructureDetails({
+  recordId,
+  create = false,
+}: {
+  recordId?: string;
+  create?: boolean;
+}): React.ReactElement {
+  const navigate = useNavigate();
+  const { notifyError } = useNotifications();
+  const { hasPermission } = useAuth();
+  const canActivate = hasPermission(PERMISSIONS.DIMENSION_EDIT);
+  const [activating, setActivating] = React.useState(false);
+  const activationPending = React.useRef(false);
   const { t } = useAppTranslation();
   const company = useCompanyStore((state) => state.currentCompany);
   const queryClient = useQueryClient();
@@ -38,13 +66,29 @@ export function AccountStructuresPage(): React.ReactElement {
   const segmentsText = (x: AccountStructureRecord) => x.segments.map((s) => s.dimension).join('-');
 
   const runAndRefresh = async (action: () => Promise<unknown>) => {
-    await action();
-    await queryClient.invalidateQueries({ queryKey: ['list-details', key] });
+    if (activationPending.current) return;
+    activationPending.current = true;
+    setActivating(true);
+    try {
+      await action();
+      await queryClient.invalidateQueries({ queryKey: ['list-details', key] });
+    } catch (error) {
+      notifyError(error instanceof Error ? error.message : String(error));
+    } finally {
+      activationPending.current = false;
+      setActivating(false);
+    }
   };
 
   const config = useMemo<EnterpriseListDetailsConfig<AccountStructureRecord>>(
     () => ({
       recordTableName: 'DimensionHierarchy',
+      initialSelectedId: recordId,
+      initialMode: create ? 'new' : 'view',
+      backCommand: { onClick: () => navigate(GENERAL_LEDGER_ROUTE_PATHS.ACCOUNT_STRUCTURES) },
+      onCancel: create ? () => navigate(GENERAL_LEDGER_ROUTE_PATHS.ACCOUNT_STRUCTURES) : undefined,
+      interactionLocked: activating,
+      canEditRecord: () => false,
       getAuditRecordId: (x) => x.recId,
       filterStorageKey: 'account-structures',
       dataSource: {
@@ -242,7 +286,7 @@ export function AccountStructuresPage(): React.ReactElement {
           id: 'activate',
           label: t('accountStructures.commands.activate', 'Activate'),
           requiresSelection: true,
-          disabled: !record?.recId || !record.isDraft,
+          disabled: !canActivate || activating || !record?.recId || !record.isDraft,
           onClick: (selected) =>
             selected && void runAndRefresh(() => accountStructureApi.activate(selected.name)),
         },
@@ -265,14 +309,14 @@ export function AccountStructuresPage(): React.ReactElement {
       },
       presentation: {
         mode: 'list',
-        listInitiallyVisible: true,
+        listInitiallyVisible: false,
         listWidth: 280,
         listResizable: true,
       },
     }),
     // runAndRefresh and the text helpers only read t, key and queryClient.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [items, key, t]
+    [items, key, t, activating, canActivate, recordId, create, navigate]
   );
 
   return (

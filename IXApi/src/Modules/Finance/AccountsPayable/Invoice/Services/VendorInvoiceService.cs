@@ -91,7 +91,7 @@ public sealed partial class VendorInvoiceService : BaseService<VendInvoiceJour>,
                 var term = await Db.Set<PaymTerm>().AsNoTracking()
                     .SingleOrDefaultAsync(x => x.DataAreaId == area && x.PaymTermId == order.Payment, ct);
                 if (term == null) return await Fail(422, "The purchase order payment terms were not found in this company.", ct);
-                try { dueDate = IAX.IXApi.Modules.Finance.Foundation.PaymentTerms.PaymentDueDateCalculator.Calculate(date, term); }
+                try { dueDate = await IAX.IXApi.Modules.Finance.Foundation.PaymentTerms.PaymentDueDateCalculator.CalculateAsync(Db, area, date, term, ct); }
                 catch (InvalidOperationException ex) { return await Fail(422, ex.Message, ct); }
             }
             var context = await support.LoadLedgerContextAsync(area, date,

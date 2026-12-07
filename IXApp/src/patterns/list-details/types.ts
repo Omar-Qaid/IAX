@@ -161,6 +161,7 @@ export interface EnterpriseListDetailsConfig<T extends ListDetailRecord> {
   /** Uses a page-specific editor when a field pencil is clicked. */
   onFieldEdit?: (fieldName: string) => void;
   canEditField?: (fieldName: string) => boolean;
+  canEditRecord?: (record: T) => boolean;
   initialSelectedId?: string;
   initialMode?: 'view' | 'edit' | 'new';
   onCancel?: () => void;

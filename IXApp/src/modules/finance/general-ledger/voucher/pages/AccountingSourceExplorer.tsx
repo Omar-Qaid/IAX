@@ -122,6 +122,7 @@ export function AccountingSourceExplorer(): React.ReactElement {
         </>
       }
       enterpriseConfig={{
+        titleIsView: true,
         readOnly: true,
         contextLabel: subject ? `${title} | ${subject}` : title,
         getAuditRecordId: (row) => row.recId,
@@ -138,6 +139,8 @@ export function AccountingSourceExplorer(): React.ReactElement {
       }
       onRetry={() => void query.refetch()}
       dataGridProps={{
+        showCellBorders: false,
+        showColumnBorders: false,
         storageKey: 'general-ledger.accounting-source-explorer',
         selectionMode: 'single',
         selectedIds: selected ? [selected.id] : [],

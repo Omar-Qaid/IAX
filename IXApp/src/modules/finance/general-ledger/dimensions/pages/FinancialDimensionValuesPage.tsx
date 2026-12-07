@@ -29,7 +29,7 @@ export function FinancialDimensionValuesPage(): React.ReactElement {
     queryFn: ({ signal }) => financialDimensionApi.list(signal),
   });
   const owner = dimensions.data?.find((x) => x.recId === dimension);
-  const readOnly = Boolean(owner && !owner.isCustom);
+  const readOnly = !owner?.isCustom;
 
   const config = useMemo<EnterpriseListDetailsConfig<FinancialDimensionValueRecord>>(
     () => ({

@@ -8,6 +8,19 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../routes/generalLedgerRoutePaths';
 import { POSTING_LAYERS, trialBalanceApi, type TrialBalanceLine } from '../api/trialBalanceApi';
+import { FastTab } from '@shared/components/fast-tabs/FastTab';
+
+const sectionSx = {
+  bgcolor: 'transparent',
+  border: 0,
+  boxShadow: 'none',
+  '&:before': { display: 'none' },
+  '&& .MuiAccordionSummary-root': { minHeight: 24, px: 0, bgcolor: 'transparent', border: 0, flexDirection: 'row-reverse' },
+  '&& .MuiAccordionSummary-content': { my: 0 },
+  '&& .MuiAccordionSummary-expandIconWrapper': { border: 0, width: 16, height: 16, mr: 0.5 },
+  '&& .page-section-title': { fontSize: 10, fontWeight: 400 },
+  '& .MuiAccordionDetails-root': { pt: 0, pb: 0, paddingInlineStart: 2, paddingInlineEnd: 0 },
+};
 
 type Row = TrialBalanceLine & { id: string; opening: number; closing: number };
 type DateInterval = '' | 'month' | 'quarter' | 'year' | 'previousYear';
@@ -60,7 +73,7 @@ export function TrialBalancePage(): React.ReactElement {
         { fromDate: params!.fromDate, toDate: params!.toDate, postingLayer: params!.postingLayer },
         signal
       ),
-    enabled: Boolean(params),
+    enabled: Boolean(params && company),
   });
 
   const rows = useMemo<Row[]>(
@@ -86,7 +99,7 @@ export function TrialBalancePage(): React.ReactElement {
         width: 140,
         type: 'number',
         align: 'right',
-        valueGetter: ({ row }) => amount(row.opening),
+        renderCell: ({ row }) => amount(row.opening),
       },
       {
         field: 'debit',
@@ -94,7 +107,7 @@ export function TrialBalancePage(): React.ReactElement {
         width: 130,
         type: 'number',
         align: 'right',
-        valueGetter: ({ row }) => amount(row.debit),
+        renderCell: ({ row }) => amount(row.debit),
       },
       {
         field: 'credit',
@@ -102,7 +115,7 @@ export function TrialBalancePage(): React.ReactElement {
         width: 130,
         type: 'number',
         align: 'right',
-        valueGetter: ({ row }) => amount(row.credit),
+        renderCell: ({ row }) => amount(row.credit),
       },
       {
         field: 'closing',
@@ -110,16 +123,28 @@ export function TrialBalancePage(): React.ReactElement {
         width: 140,
         type: 'number',
         align: 'right',
-        valueGetter: ({ row }) => amount(row.closing),
+        renderCell: ({ row }) => amount(row.closing),
       },
     ],
     [t]
   );
 
-  const toAccount = (path: string, row: Row | null) =>
-    row && navigate(`${path}?mainAccount=${encodeURIComponent(row.mainAccountId)}`);
+  const toAccount = (path: string, row: Row | null, range?: { fromDate: string; toDate: string }) =>
+    row &&
+    navigate(
+      `${path}?mainAccount=${encodeURIComponent(row.mainAccountId)}${
+        range ? `&fromDate=${range.fromDate}&toDate=${range.toDate}` : ''
+      }`
+    );
+  // D365 commands outside the basic ledger (budget, cash flow, snapshots): shown, not available.
+  const unavailable = (id: string, label: string) => ({
+    id,
+    label: t(`trialBalance.commands.${id}`, label),
+    disabled: true,
+  });
 
   const config: EnterpriseListConfig<Row> = {
+    titleIsView: true,
     readOnly: true,
     contextLabel: t('trialBalance.title', 'Trial balance'),
     searchMode: 'quick',
@@ -138,6 +163,19 @@ export function TrialBalancePage(): React.ReactElement {
         disabled: !row,
         onClick: () => toAccount(GENERAL_LEDGER_ROUTE_PATHS.LEDGER_TRANS_ACCOUNT, row),
       },
+      unavailable('fiscalYearTransactions', 'Fiscal year transactions'),
+      unavailable('byCurrency', 'By currency'),
+      {
+        id: 'period',
+        label: t('trialBalance.commands.period', 'Period'),
+        requiresSelection: true,
+        disabled: !row || !params,
+        // The account's transactions in the calculated date range.
+        onClick: () =>
+          params && toAccount(GENERAL_LEDGER_ROUTE_PATHS.LEDGER_TRANS_ACCOUNT, row, params),
+      },
+      unavailable('cashFlowForecasts', 'Cash flow forecasts'),
+      unavailable('snapshots', 'Trial balance snapshots'),
     ],
   };
 
@@ -154,118 +192,142 @@ export function TrialBalancePage(): React.ReactElement {
         rows,
         loading: query.isFetching,
         error: query.error instanceof Error ? query.error.message : null,
-        refresh: () => void query.refetch(),
+        refresh: () => {
+          if (params && company) void query.refetch();
+        },
       }}
       columns={columns}
-      dataGridProps={{ storageKey: 'general-ledger.trial-balance' }}
+      dataGridProps={{
+        storageKey: 'general-ledger.trial-balance',
+        showCellBorders: false,
+        showColumnBorders: false,
+        hideFooter: true,
+        hideSidebar: true,
+      }}
       filterBar={
-        <Box sx={{ mx: { xs: 1, sm: 2.5 }, mb: 1.5 }}>
-          <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase' }}>
-            {t('trialBalance.dateRange', 'Date range')}
-          </Typography>
-          <Stack direction="row" spacing={1} sx={{ mt: 0.5, mb: 1.5, flexWrap: 'wrap' }}>
-            <TextField
-              size="small"
-              type="date"
-              label={t('trialBalance.fromDate', 'From date')}
-              value={draft.fromDate}
-              onChange={(e) => setDraft({ ...draft, fromDate: e.target.value, interval: '' })}
-              slotProps={{ inputLabel: { shrink: true } }}
-            />
-            <TextField
-              size="small"
-              type="date"
-              label={t('trialBalance.toDate', 'To date')}
-              value={draft.toDate}
-              onChange={(e) => setDraft({ ...draft, toDate: e.target.value, interval: '' })}
-              slotProps={{ inputLabel: { shrink: true } }}
-            />
-            <TextField
-              select
-              size="small"
-              sx={{ minWidth: 160 }}
-              label={t('trialBalance.interval', 'Date interval')}
-              value={draft.interval}
-              onChange={(e) => pick(e.target.value as DateInterval)}
-            >
-              <MenuItem value="">&nbsp;</MenuItem>
-              <MenuItem value="month">
-                {t('trialBalance.intervals.month', 'Current month')}
-              </MenuItem>
-              <MenuItem value="quarter">
-                {t('trialBalance.intervals.quarter', 'Current quarter')}
-              </MenuItem>
-              <MenuItem value="year">{t('trialBalance.intervals.year', 'Current year')}</MenuItem>
-              <MenuItem value="previousYear">
-                {t('trialBalance.intervals.previousYear', 'Previous year')}
-              </MenuItem>
-            </TextField>
-          </Stack>
-          <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase' }}>
-            {t('trialBalance.dataToInclude', 'Data to include')}
-          </Typography>
-          <Stack direction="row" spacing={1} sx={{ mt: 0.5, mb: 1.5, flexWrap: 'wrap' }}>
-            <TextField
-              select
-              size="small"
-              sx={{ minWidth: 180 }}
-              label={t('trialBalance.dimensionSet', 'Financial dimension set')}
-              value="main"
-              disabled
-            >
-              <MenuItem value="main">
-                {t('trialBalance.mainAccountSet', 'Main account set')}
-              </MenuItem>
-            </TextField>
-            <TextField
-              select
-              size="small"
-              sx={{ minWidth: 160 }}
-              label={t('trialBalance.postingLayer', 'Posting layer')}
-              value={draft.postingLayer}
-              onChange={(e) => setDraft({ ...draft, postingLayer: Number(e.target.value) })}
-            >
-              {POSTING_LAYERS.map((x) => (
-                <MenuItem key={x.value} value={x.value}>
-                  {t(`trialBalance.layers.${x.value}`, x.label)}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Stack>
-          <Button
-            variant="outlined"
-            size="small"
-            disabled={!draft.fromDate || !draft.toDate || draft.toDate < draft.fromDate}
-            onClick={() =>
-              params && JSON.stringify(params) === JSON.stringify(draft)
-                ? void query.refetch()
-                : setParams({ ...draft })
-            }
+        <Box sx={{ mx: { xs: 1, sm: 2.5 }, mb: 1.5, '& .MuiInputBase-root': { height: 25, minHeight: 25 } }}>
+          <FastTab
+            title={t('common.parameters', 'Parameters')}
+            appearance="enterprise"
+            sx={sectionSx}
           >
-            {t('trialBalance.calculate', 'Calculate balances')}
-          </Button>
+            <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase' }}>
+              {t('trialBalance.dateRange', 'Date range')}
+            </Typography>
+            <Stack direction="row" spacing={1} sx={{ mt: 0.5, mb: 1.5, flexWrap: 'wrap' }}>
+              <TextField
+                size="small"
+                type="date"
+                sx={{ width: 136 }}
+                label={t('trialBalance.fromDate', 'From date')}
+                value={draft.fromDate}
+                onChange={(e) => setDraft({ ...draft, fromDate: e.target.value, interval: '' })}
+                slotProps={{ inputLabel: { shrink: true } }}
+              />
+              <TextField
+                size="small"
+                type="date"
+                sx={{ width: 136 }}
+                label={t('trialBalance.toDate', 'To date')}
+                value={draft.toDate}
+                onChange={(e) => setDraft({ ...draft, toDate: e.target.value, interval: '' })}
+                slotProps={{ inputLabel: { shrink: true } }}
+              />
+              <TextField
+                select
+                size="small"
+                sx={{ width: 136 }}
+                label={t('trialBalance.interval', 'Date interval')}
+                value={draft.interval}
+                onChange={(e) => pick(e.target.value as DateInterval)}
+              >
+                <MenuItem value="">&nbsp;</MenuItem>
+                <MenuItem value="month">
+                  {t('trialBalance.intervals.month', 'Current month')}
+                </MenuItem>
+                <MenuItem value="quarter">
+                  {t('trialBalance.intervals.quarter', 'Current quarter')}
+                </MenuItem>
+                <MenuItem value="year">{t('trialBalance.intervals.year', 'Current year')}</MenuItem>
+                <MenuItem value="previousYear">
+                  {t('trialBalance.intervals.previousYear', 'Previous year')}
+                </MenuItem>
+              </TextField>
+            </Stack>
+            <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase' }}>
+              {t('trialBalance.dataToInclude', 'Data to include')}
+            </Typography>
+            <Stack direction="row" spacing={1} sx={{ mt: 0.5, mb: 1.5, flexWrap: 'wrap' }}>
+              <TextField
+                select
+                size="small"
+                sx={{ width: 184 }}
+                label={t('trialBalance.dimensionSet', 'Financial dimension set')}
+                value="main"
+                disabled
+              >
+                <MenuItem value="main">
+                  {t('trialBalance.mainAccountSet', 'Main account set')}
+                </MenuItem>
+              </TextField>
+              <TextField
+                select
+                size="small"
+                sx={{ width: 184 }}
+                label={t('trialBalance.postingLayer', 'Posting layer')}
+                value={draft.postingLayer}
+                onChange={(e) => setDraft({ ...draft, postingLayer: Number(e.target.value) })}
+              >
+                {POSTING_LAYERS.map((x) => (
+                  <MenuItem key={x.value} value={x.value}>
+                    {t(`trialBalance.layers.${x.value}`, x.label)}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Stack>
+            <Button
+              variant="outlined"
+              size="small"
+              disabled={
+                query.isFetching ||
+                !company ||
+                !draft.fromDate ||
+                !draft.toDate ||
+                draft.toDate < draft.fromDate
+              }
+              onClick={() =>
+                params && JSON.stringify(params) === JSON.stringify(draft)
+                  ? void query.refetch()
+                  : setParams({ ...draft })
+              }
+            >
+              {t('trialBalance.calculate', 'Calculate balances')}
+            </Button>
+          </FastTab>
         </Box>
       }
       belowGridContent={
-        <Stack direction="row" spacing={5} sx={{ py: 1.5 }}>
-          {[
-            [t('trialBalance.debitTotal', 'Debit total'), totals?.totalDebit ?? 0],
-            [t('trialBalance.creditTotal', 'Credit total'), totals?.totalCredit ?? 0],
-            [
-              t('trialBalance.balance', 'Balance'),
-              (totals?.totalDebit ?? 0) - (totals?.totalCredit ?? 0),
-            ],
-          ].map(([label, value]) => (
-            <Box key={String(label)}>
-              <Typography variant="caption" color="text.secondary">
-                {label}
-              </Typography>
-              <Typography variant="body2" sx={{ textAlign: 'right' }}>
-                {amount(Number(value))}
-              </Typography>
-            </Box>
-          ))}
-        </Stack>
+        <FastTab title={t('common.totals', 'Totals')} appearance="enterprise" sx={sectionSx}>
+          <Stack direction="row" spacing={5} sx={{ py: 1.5 }}>
+            {[
+              [t('trialBalance.debitTotal', 'Debit total'), totals?.totalDebit ?? 0],
+              [t('trialBalance.creditTotal', 'Credit total'), totals?.totalCredit ?? 0],
+              [
+                t('trialBalance.balance', 'Balance'),
+                (totals?.totalDebit ?? 0) - (totals?.totalCredit ?? 0),
+              ],
+            ].map(([label, value]) => (
+              <Box key={String(label)}>
+                <Typography variant="caption" color="text.secondary">
+                  {label}
+                </Typography>
+                <Typography variant="body2" sx={{ textAlign: 'right' }}>
+                  {amount(Number(value))}
+                </Typography>
+              </Box>
+            ))}
+          </Stack>
+        </FastTab>
       }
     />
   );

@@ -377,6 +377,8 @@ namespace IAX.IXApi.Modules.Finance
             services.AddScoped<Foundation.LogisticsAddresses.IPostalAddressService, Foundation.LogisticsAddresses.PostalAddressService>();
             services.AddScoped<Foundation.PaymentSchedules.IPaymSchedLineService, Foundation.PaymentSchedules.PaymSchedLineService>();
             services.AddScoped<Foundation.PaymentSchedules.IPaymSchedService, Foundation.PaymentSchedules.PaymSchedService>();
+            services.AddScoped<Foundation.PaymentDays.IPaymDayService, Foundation.PaymentDays.PaymDayService>();
+            services.AddScoped<Foundation.PaymentDays.IPaymDayLineService, Foundation.PaymentDays.PaymDayLineService>();
             services.AddScoped<Foundation.PaymentTerms.IPaymTermService, Foundation.PaymentTerms.PaymTermService>();
             services.AddScoped<Foundation.CashDiscount.ICashDiscService, Foundation.CashDiscount.CashDiscService>();
             services.AddScoped<Foundation.Genders.IGenderService, Foundation.Genders.GenderService>();
@@ -406,6 +408,8 @@ namespace IAX.IXApi.Modules.Finance
             services.AddScoped<FluentValidation.IValidator<Foundation.OrganizationUnits.OrganizationUnitDto>, Foundation.OrganizationUnits.OrganizationUnitDtoValidator>();
             services.AddScoped<FluentValidation.IValidator<Foundation.PaymentSchedules.PaymSchedDto>, Foundation.PaymentSchedules.PaymSchedDtoValidator>();
             services.AddScoped<FluentValidation.IValidator<Foundation.PaymentSchedules.PaymSchedLineDto>, Foundation.PaymentSchedules.PaymSchedLineDtoValidator>();
+            services.AddScoped<FluentValidation.IValidator<Foundation.PaymentDays.PaymDayDto>, Foundation.PaymentDays.PaymDayDtoValidator>();
+            services.AddScoped<FluentValidation.IValidator<Foundation.PaymentDays.PaymDayLineDto>, Foundation.PaymentDays.PaymDayLineDtoValidator>();
             services.AddScoped<FluentValidation.IValidator<Foundation.PaymentTerms.PaymTermDto>, Foundation.PaymentTerms.PaymTermDtoValidator>();
             services.AddScoped<FluentValidation.IValidator<Foundation.CashDiscount.CashDiscDto>, Foundation.CashDiscount.CashDiscDtoValidator>();
             services.AddScoped<FluentValidation.IValidator<Foundation.Genders.GenderDto>, Foundation.Genders.GenderDtoValidator>();

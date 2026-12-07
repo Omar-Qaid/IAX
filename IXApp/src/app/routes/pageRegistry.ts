@@ -41,6 +41,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'PaymentDayPage',
+    path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.PAYMENT_DAYS,
+    permission: PERMISSIONS.PAYMENT_TERM_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/accounts-receivable/setup/pages/PaymentDayPage'),
+      (module) => module.PaymentDayPage
+    ),
+  },
+  {
     id: 'PaymentSchedulePage',
     path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.PAYMENT_SCHEDULES,
     permission: PERMISSIONS.PAYMENT_SCHEDULE_VIEW,

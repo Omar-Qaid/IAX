@@ -8,12 +8,15 @@ export interface EnterpriseListHeaderProps {
   pageTitle?: string;
   viewLabel: string;
   onViewClick?: () => void;
+  /** Inquiry layout: context caption above the current view name. */
+  titleIsView?: boolean;
 }
 
 export const EnterpriseListHeader: React.FC<EnterpriseListHeaderProps> = ({
   contextLabel,
   pageTitle,
   viewLabel,
+  titleIsView = false,
 }) => (
   <Box
     sx={{
@@ -22,12 +25,13 @@ export const EnterpriseListHeader: React.FC<EnterpriseListHeaderProps> = ({
       color: 'text.primary',
       textAlign: 'start',
       ...documentTypographySx,
+      ...(titleIsView ? { '& h1': { fontSize: 22, fontWeight: 600 } } : {}),
     }}
   >
     <DocumentHeader
-      title={contextLabel}
-      subtitle={pageTitle ?? contextLabel}
-      viewLabel={viewLabel}
+      title={titleIsView ? viewLabel : contextLabel}
+      subtitle={titleIsView ? contextLabel : (pageTitle ?? contextLabel)}
+      viewLabel={titleIsView ? undefined : viewLabel}
     />
   </Box>
 );

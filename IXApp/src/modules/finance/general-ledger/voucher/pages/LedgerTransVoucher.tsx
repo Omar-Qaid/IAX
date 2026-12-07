@@ -17,6 +17,7 @@ import { GENERAL_LEDGER_ROUTE_PATHS } from '../../routes/generalLedgerRoutePaths
 import { TAX_ROUTE_PATHS } from '../../../tax/routes/taxRoutePaths';
 import { ledgerTransVoucherApi, type LedgerTransVoucherRecord } from '../api/ledgerTransVoucherApi';
 import { ReverseVoucherFlyout } from '../components/ReverseVoucherFlyout';
+import { useScopedRecordSelection } from '@shared/hooks/useScopedRecordSelection';
 
 type Row = LedgerTransVoucherRecord & { id: string };
 type VoucherTab = 'overview' | 'general';
@@ -49,13 +50,17 @@ export function LedgerTransVoucher(): React.ReactElement {
   const permitted = hasPermission(PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW);
   const { t, isRtl } = useAppTranslation();
   const [tab, setTab] = React.useState<VoucherTab>('overview');
-  const [selected, setSelected] = React.useState<Row | null>(null);
   const [notice, setNotice] = React.useState('');
   const query = useQuery({
     queryKey: ['ledger-trans-voucher', company, voucher],
     queryFn: ({ signal }) => ledgerTransVoucherApi.load({ voucher }, signal),
     enabled: permitted && Boolean(company),
   });
+  const [selected, setSelected] = useScopedRecordSelection(
+    JSON.stringify([company, voucher]),
+    query.data ?? [],
+    (row) => String(row.recId)
+  );
   if (!permitted) return <Alert severity="warning">{t('partyBalance.accessDenied')}</Alert>;
 
   const number = new Intl.NumberFormat(isRtl ? 'ar-SA' : 'en-US', {
@@ -185,6 +190,7 @@ export function LedgerTransVoucher(): React.ReactElement {
         }
       />
       <ReverseVoucherFlyout
+        key={`${company}:${selected?.voucher}:${selected?.transDate}`}
         voucher={selected}
         canReverse={hasPermission(PERMISSIONS.LEDGER_JOURNAL_EDIT)}
         onReversed={(journalNum) => setNotice(journalNum)}
@@ -223,6 +229,7 @@ export function LedgerTransVoucher(): React.ReactElement {
       recordTableName="GeneralJournalAccountEntry"
       actionPane={actionPane}
       enterpriseConfig={{
+        titleIsView: true,
         readOnly: true,
         contextLabel,
         getAuditRecordId: (row) => row.recId,
@@ -264,9 +271,12 @@ export function LedgerTransVoucher(): React.ReactElement {
       error={query.isError ? query.error.message : null}
       onRetry={() => void query.refetch()}
       dataGridProps={{
+        hideToolbar: true,
+        showCellBorders: false,
+        showColumnBorders: false,
         storageKey: 'general-ledger.ledger-trans-voucher',
         selectionMode: 'single',
-        selectedIds: selected ? [selected.id] : [],
+        selectedIds: selected ? [String(selected.recId)] : [],
         onSelectionChange: (ids) =>
           setSelected(rows.find((row) => row.id === String(ids[0])) ?? null),
       }}

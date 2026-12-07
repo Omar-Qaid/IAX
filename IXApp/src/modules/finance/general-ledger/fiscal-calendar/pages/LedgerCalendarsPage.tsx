@@ -63,10 +63,14 @@ interface LegalEntityRow {
  * reopens; module access only narrows posting in an open period.
  */
 export function LedgerCalendarsPage(): React.ReactElement {
+  const company = useCompanyStore((state) => state.currentCompany);
+  return <CompanyLedgerCalendars key={company} company={company} />;
+}
+
+function CompanyLedgerCalendars({ company }: { company: string }): React.ReactElement {
   const { t } = useAppTranslation();
   const { hasPermission } = useAuth();
   const { notifyError } = useNotifications();
-  const company = useCompanyStore((state) => state.currentCompany);
   const { calendars, years, periods } = useFiscalCalendarData();
   const ledger = useQuery({
     queryKey: ['general-ledger', 'ledger', company],

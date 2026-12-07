@@ -639,7 +639,8 @@
     "customerChargesGroups": "مجموعات رسوم العملاء",
     "vendorChargesGroups": "مجموعات رسوم الموردين",
     "outboundOrders": "الطلبات الصادرة",
-    "periodicTasks": "المهام الدورية"
+    "periodicTasks": "المهام الدورية",
+    "paymentDays": "أيام الدفع"
   },
   "pages": {
     "login": {
@@ -5812,5 +5813,39 @@
     "noLimit": "بدون حد",
     "saved": "تم حفظ إعدادات حد الائتمان.",
     "customers": "ائتمان العملاء"
+  },
+  "trialBalance": {
+    "commands": {
+      "fiscalYearTransactions": "حركات السنة المالية",
+      "byCurrency": "حسب العملة",
+      "period": "الفترة",
+      "cashFlowForecasts": "توقعات التدفق النقدي",
+      "snapshots": "لقطات ميزان المراجعة"
+    }
+  },
+  "paymentDays": {
+    "title": "أيام الدفع",
+    "paymentDay": "يوم الدفع",
+    "lines": "بنود يوم الدفع",
+    "weekMonth": "أسبوع/شهر",
+    "week": "أسبوع",
+    "month": "شهر",
+    "dayOfWeek": "يوم الأسبوع",
+    "dayOfMonth": "يوم الشهر",
+    "saveFirst": "احفظ يوم الدفع قبل إضافة البنود.",
+    "confirmDeleteLine": "هل تريد إزالة بند يوم الدفع المحدد؟",
+    "validation": {
+      "dayOfWeek": "اختر يوم الأسبوع.",
+      "dayOfMonth": "يجب أن يكون يوم الشهر بين 1 و 31."
+    },
+    "days": {
+      "monday": "الاثنين",
+      "tuesday": "الثلاثاء",
+      "wednesday": "الأربعاء",
+      "thursday": "الخميس",
+      "friday": "الجمعة",
+      "saturday": "السبت",
+      "sunday": "الأحد"
+    }
   }
 }

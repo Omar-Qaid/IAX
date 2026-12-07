@@ -217,6 +217,7 @@ export function useListDetailsPage<T extends ListDetailRecord>(
   const startEdit = () => {
     if (config.interactionLocked) return;
     if (!selected) return;
+    if (config.canEditRecord && !config.canEditRecord(selected)) return;
     setDraft(selected);
     setIsNew(false);
     setEditing(true);

@@ -27,3 +27,30 @@ public class PurchasePaymentDueDateTests
         Assert.Equal(date,PaymentDueDateCalculator.Calculate(date,new PaymTerm {PaymMethod=PaymMethod.COD}));
     }
 }
+public class PaymentDayDueDateTests
+{
+    private static PaymTerm Net30 => new() { PaymMethod = PaymMethod.Net, NumOfDays = 30, PaymDayId = "PD" };
+
+    [Fact]
+    public void Week_line_moves_due_date_to_the_next_named_weekday()
+    {
+        // 2026-03-01 + 30 days = 2026-03-31 (Tuesday); next Thursday is 2026-04-02.
+        var lines = new[] { new PaymDayLine { WeekMonth = WeekMonth.Week, DayOfWeek = WeekDays.Thursday } };
+        Assert.Equal(new DateTime(2026, 4, 2), PaymentDueDateCalculator.Calculate(new DateTime(2026, 3, 1), Net30, lines));
+    }
+
+    [Fact]
+    public void Month_line_past_month_end_falls_on_the_last_day()
+    {
+        // 2026-01-20 + 30 days = 2026-02-19; day 31 in February falls on 2026-02-28.
+        var lines = new[] { new PaymDayLine { WeekMonth = WeekMonth.Month, DayOfMonth = 31 } };
+        Assert.Equal(new DateTime(2026, 2, 28), PaymentDueDateCalculator.Calculate(new DateTime(2026, 1, 20), Net30, lines));
+    }
+
+    [Fact]
+    public void Due_date_already_on_a_payment_day_is_kept()
+    {
+        var lines = new[] { new PaymDayLine { WeekMonth = WeekMonth.Month, DayOfMonth = 15 } };
+        Assert.Equal(new DateTime(2026, 5, 15), PaymentDueDateCalculator.Calculate(new DateTime(2026, 4, 15), Net30, lines));
+    }
+}

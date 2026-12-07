@@ -85,6 +85,7 @@ export function AuditTrail(): React.ReactElement {
         />
       }
       enterpriseConfig={{
+        titleIsView: true,
         readOnly: true,
         contextLabel: subject ? `${title} | ${subject}` : title,
       }}

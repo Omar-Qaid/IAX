@@ -102,6 +102,8 @@ export interface EnterpriseListAdvancedFilter<T> {
  * default can still be overridden per page without touching the pattern.
  */
 export interface EnterpriseListConfig<T> {
+  /** Inquiry forms place the selected view name below the context caption. */
+  titleIsView?: boolean;
   readOnly?: boolean;
   /** Breadcrumb above the grid (default: the page title). */
   contextLabel?: string;
@@ -729,6 +731,7 @@ export function SimpleListPage<T extends { id: string } = { id: string }>(
         >
           <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
             <EnterpriseListHeader
+              titleIsView={config?.titleIsView}
               pageTitle={title}
               contextLabel={
                 selectedRow && config?.getRecordTitle

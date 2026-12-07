@@ -271,6 +271,11 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             permission: PERMISSIONS.PAYMENT_SCHEDULE_VIEW,
           },
           {
+            label: 'nav.paymentDays',
+            path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.PAYMENT_DAYS,
+            permission: PERMISSIONS.PAYMENT_TERM_VIEW,
+          },
+          {
             label: 'nav.tradeAgreementJournals',
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.TRADE_AGREEMENT_JOURNALS,
             permission: PERMISSIONS.TRADE_AGREEMENT_JOURNAL_VIEW,

@@ -53,8 +53,12 @@ const dateOnly = (value: string) => (value ? value.slice(0, 10) : '');
  * A year with posted entries cannot be deleted.
  */
 export function FiscalCalendarsPage(): React.ReactElement {
-  const { t } = useAppTranslation();
   const company = useCompanyStore((state) => state.currentCompany);
+  return <CompanyFiscalCalendars key={company} company={company} />;
+}
+
+function CompanyFiscalCalendars({ company }: { company: string }): React.ReactElement {
+  const { t } = useAppTranslation();
   const queryClient = useQueryClient();
   const { notifyError, notifySuccess } = useNotifications();
   const { calendars, years, periods, refresh } = useFiscalCalendarData();

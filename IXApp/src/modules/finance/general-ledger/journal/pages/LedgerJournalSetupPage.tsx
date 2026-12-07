@@ -8,6 +8,7 @@ import type {
 } from '@patterns/list-details/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { PERMISSIONS } from '@core/permissions/permissions';
+import { useCompanyStore } from '@core/company/useCompanyStore';
 import { sysNumberSequenceApi } from '@modules/administration/api/sysNumberSequenceApi';
 import { ADMINISTRATION_ROUTE_PATHS } from '@modules/administration/routes/administrationRoutePaths';
 import { currencyApi } from '@modules/finance/foundation/currency/api/currencyApi';
@@ -68,23 +69,28 @@ const emptyRecord = (): LedgerJournalNameRecord => ({
 
 /** D365 General ledger > Journal setup > Journal names, in the customer details form style. */
 export function LedgerJournalSetupPage(): React.ReactElement {
+  const company = useCompanyStore((state) => state.currentCompany);
+  return <CompanyJournalSetup key={company} company={company} />;
+}
+
+function CompanyJournalSetup({ company }: { company: string }): React.ReactElement {
   const { t } = useAppTranslation();
   const numberSequences = useQuery({
-    queryKey: ['ledger-journal-setup', 'number-sequences'],
+    queryKey: ['ledger-journal-setup', company, 'number-sequences'],
     queryFn: ({ signal }) => sysNumberSequenceApi.list(signal),
   });
   const currencies = useQuery({
-    queryKey: ['ledger-journal-setup', 'currencies'],
+    queryKey: ['ledger-journal-setup', company, 'currencies'],
     queryFn: ({ signal }) => currencyApi.list(signal),
   });
   // D365 TaxParameters.JournalInclTax: the default for a new journal name.
   const taxParameters = useQuery({
-    queryKey: ['tax', 'parameters', 'journal-default'],
+    queryKey: ['tax', 'parameters', company, 'journal-default'],
     queryFn: ({ signal }) => taxParametersApi.get(signal),
   });
   const journalInclTax = taxParameters.data?.journalInclTax === 1 ? 1 : 0;
   const offsets = useQuery({
-    queryKey: ['ledger-journal-setup', 'offset-accounts'],
+    queryKey: ['ledger-journal-setup', company, 'offset-accounts'],
     queryFn: ({ signal }) => ledgerJournalApiFor(0).offsets(signal),
   });
 
@@ -311,7 +317,7 @@ export function LedgerJournalSetupPage(): React.ReactElement {
       recordTableName: 'LedgerJournalName',
       dataSource: {
         type: 'remote',
-        key: 'ledger-journal-names',
+        key: `ledger-journal-names-${company}`,
         load: ledgerJournalNameApi.list,
         create: ledgerJournalNameApi.create,
         update: ledgerJournalNameApi.update,
@@ -434,7 +440,7 @@ export function LedgerJournalSetupPage(): React.ReactElement {
         recordHeaderMinHeight: 42,
       },
     };
-  }, [currencies.data, numberSequences.data, offsets.data, t, journalInclTax]);
+  }, [company, currencies.data, numberSequences.data, offsets.data, t, journalInclTax]);
 
   return (
     <ListDetailsPage

@@ -18,7 +18,7 @@ namespace IAX.IXApi.Infrastructure.Persistence
             "CustTable", "CustLedger", "CustQuotationJour", "SalesTable", "SalesPool",
             "VendTable", "VendGroup",
             "InventTable", "InventDim",
-            "PaymTerm", "PaymSched", "DlvMode", "DlvTerm", "MarkupTable", "PriceDiscAdmTable",
+            "PaymTerm", "PaymSched", "PaymDay", "DlvMode", "DlvTerm", "MarkupTable", "PriceDiscAdmTable",
             "TaxTable", "TaxGroupHeading", "TaxItemGroupHeading", "TaxExemptCodeTable", "TaxPeriodHead", "TaxAuthorityAddress",
             "DocuType", "SysNumberSequence",
         };

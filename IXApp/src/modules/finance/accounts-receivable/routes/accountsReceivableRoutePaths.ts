@@ -67,6 +67,7 @@ export const ACCOUNTS_RECEIVABLE_ROUTE_PATHS = {
   CUSTOMER_PAYMENT_TERMS: '/accounts-receivable/customer-payment-terms',
   CASH_DISCOUNTS: '/accounts-receivable/cash-discounts',
   PAYMENT_SCHEDULES: '/accounts-receivable/payment-schedules',
+  PAYMENT_DAYS: '/accounts-receivable/payment-days',
   CUSTOMER_BANK_ACCOUNTS: '/accounts-receivable/customer-bank-accounts/:accountNum',
   customerBankAccounts: (accountNum: string) =>
     `/accounts-receivable/customer-bank-accounts/${encodeURIComponent(accountNum)}`,

@@ -14,6 +14,7 @@ import type { ColumnDef } from '@shared/components/data-grid/types';
 import { TAX_ROUTE_PATHS } from '../../../tax/routes/taxRoutePaths';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../routes/generalLedgerRoutePaths';
 import { ledgerTransVoucherApi, type LedgerTransVoucherRecord } from '../api/ledgerTransVoucherApi';
+import { useScopedRecordSelection } from '@shared/hooks/useScopedRecordSelection';
 
 type Row = LedgerTransVoucherRecord & { id: string };
 type AccountTab = 'overview' | 'general';
@@ -27,16 +28,22 @@ export function LedgerTransAccount(): React.ReactElement {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const mainAccount = searchParams.get('mainAccount');
+  const fromDate = searchParams.get('fromDate');
+  const toDate = searchParams.get('toDate');
   const { hasPermission } = useAuth();
   const permitted = hasPermission(PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW);
   const { t, isRtl } = useAppTranslation();
   const [tab, setTab] = React.useState<AccountTab>('overview');
-  const [selected, setSelected] = React.useState<Row | null>(null);
   const query = useQuery({
-    queryKey: ['ledger-trans-account', company, mainAccount],
-    queryFn: ({ signal }) => ledgerTransVoucherApi.load({ mainAccount }, signal),
+    queryKey: ['ledger-trans-account', company, mainAccount, fromDate, toDate],
+    queryFn: ({ signal }) => ledgerTransVoucherApi.load({ mainAccount, fromDate, toDate }, signal),
     enabled: permitted && Boolean(company) && Boolean(mainAccount),
   });
+  const [selected, setSelected] = useScopedRecordSelection(
+    JSON.stringify([company, mainAccount, fromDate, toDate]),
+    query.data ?? [],
+    (row) => String(row.recId)
+  );
   if (!permitted) return <Alert severity="warning">{t('partyBalance.accessDenied')}</Alert>;
 
   const number = new Intl.NumberFormat(isRtl ? 'ar-SA' : 'en-US', {
@@ -158,6 +165,7 @@ export function LedgerTransAccount(): React.ReactElement {
       recordTableName="GeneralJournalAccountEntry"
       actionPane={actionPane}
       enterpriseConfig={{
+        titleIsView: true,
         readOnly: true,
         contextLabel: title,
         getAuditRecordId: (row) => row.recId,
@@ -174,9 +182,12 @@ export function LedgerTransAccount(): React.ReactElement {
       }
       onRetry={() => void query.refetch()}
       dataGridProps={{
+        hideToolbar: true,
+        showCellBorders: false,
+        showColumnBorders: false,
         storageKey: 'general-ledger.ledger-trans-account',
         selectionMode: 'single',
-        selectedIds: selected ? [selected.id] : [],
+        selectedIds: selected ? [String(selected.recId)] : [],
         onSelectionChange: (ids) =>
           setSelected(rows.find((row) => row.id === String(ids[0])) ?? null),
       }}

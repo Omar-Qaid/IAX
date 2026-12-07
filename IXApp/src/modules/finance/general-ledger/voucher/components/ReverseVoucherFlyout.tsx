@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
+import { useCompanyStore } from '@core/company/useCompanyStore';
 import { actionPaneControlSx } from '@shared/components/action-pane/actionPaneControlStyles';
 import { voucherReversalApi } from '../api/ledgerTransVoucherApi';
 
@@ -39,6 +40,7 @@ export function ReverseVoucherFlyout({
   const { t } = useAppTranslation();
   const label = (key: string, fallback: string) => t(`ledgerTransVoucher.reverse.${key}`, fallback);
   const queryClient = useQueryClient();
+  const company = useCompanyStore((state) => state.currentCompany);
   const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
   const [useExistingDate, setUseExistingDate] = React.useState(false);
   const [reversalDate, setReversalDate] = React.useState(today);
@@ -47,14 +49,18 @@ export function ReverseVoucherFlyout({
   const [error, setError] = React.useState('');
 
   const preview = useQuery({
-    queryKey: ['voucher-reversal-preview', voucher?.voucher, voucher?.transDate],
+    queryKey: ['voucher-reversal-preview', company, voucher?.voucher, voucher?.transDate],
     queryFn: ({ signal }) =>
       voucherReversalApi.preview(voucher!.voucher, voucher!.transDate, signal),
-    enabled: Boolean(anchor && voucher),
+    enabled: Boolean(anchor && voucher && company && canReverse),
     staleTime: 0,
   });
   const blocked = preview.data?.error ?? '';
   const dateMissing = !useExistingDate && !reversalDate;
+  const canSubmit = Boolean(
+    canReverse && company && voucher && preview.data && !preview.isFetching &&
+    !preview.isError && !blocked && preview.data.vouchers > 0 && !dateMissing && !busy
+  );
 
   const close = () => {
     if (busy) return;
@@ -63,7 +69,7 @@ export function ReverseVoucherFlyout({
   };
 
   const reverse = async () => {
-    if (!voucher) return;
+    if (!voucher || !canSubmit) return;
     setBusy(true);
     setError('');
     try {
@@ -74,10 +80,21 @@ export function ReverseVoucherFlyout({
         reversalDate: useExistingDate ? null : reversalDate,
         reasonComment: reasonComment.trim(),
       });
-      await queryClient.invalidateQueries({ queryKey: ['ledger-trans-voucher'] });
+      await Promise.all([
+        ['ledger-trans-voucher', company],
+        ['ledger-trans-account', company],
+        ['accounting-source-explorer', company],
+        ['transaction-origin', company],
+        ['audit-trail', company],
+        ['voucher-reversal-preview', company],
+        ['general-ledger', 'trial-balance', company],
+      ].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+      await queryClient.invalidateQueries({
+        predicate: (query) => query.queryKey[0] === 'ledger-journals' && query.queryKey[2] === company,
+      });
       setAnchor(null);
       setReasonComment('');
-      onReversed(result.journalNum);
+      if (useCompanyStore.getState().currentCompany === company) onReversed(result.journalNum);
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -139,6 +156,7 @@ export function ReverseVoucherFlyout({
                 <Switch
                   size="small"
                   checked={useExistingDate}
+                  disabled={busy}
                   onChange={(event) => setUseExistingDate(event.target.checked)}
                   slotProps={{
                     input: {
@@ -155,7 +173,7 @@ export function ReverseVoucherFlyout({
             type="date"
             label={label('reversalDate', 'Reversal date')}
             value={useExistingDate ? (voucher?.transDate.slice(0, 10) ?? '') : reversalDate}
-            disabled={useExistingDate}
+            disabled={useExistingDate || busy}
             onChange={(event) => setReversalDate(event.target.value)}
             slotProps={{ inputLabel: { shrink: true } }}
             sx={{ width: 160 }}
@@ -164,6 +182,7 @@ export function ReverseVoucherFlyout({
             size="small"
             label={label('reasonComment', 'Reason comment')}
             value={reasonComment}
+            disabled={busy}
             onChange={(event) => setReasonComment(event.target.value)}
             slotProps={{ htmlInput: { maxLength: 40 } }}
           />
@@ -172,7 +191,7 @@ export function ReverseVoucherFlyout({
             <Button
               variant="outlined"
               size="small"
-              disabled={busy || !preview.data || Boolean(blocked) || dateMissing}
+              disabled={!canSubmit}
               onClick={() => void reverse()}
             >
               {label('reverse', 'Reverse')}
