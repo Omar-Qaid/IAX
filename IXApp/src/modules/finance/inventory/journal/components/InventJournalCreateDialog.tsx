@@ -12,6 +12,7 @@ import { inventJournalApi, type InventJournal } from '../api/inventJournalApi';
 import { inventJournalNameApi } from '../api/inventJournalNameApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
 import type { InventJournalKind } from './inventJournalKinds';
+import { useSiteWarehouseOptions } from '@shared/components/site-warehouse-lookup';
 
 export type InventJournalCreateValues = Record<string, FastTabValue>;
 type Values = InventJournalCreateValues;
@@ -58,6 +59,12 @@ export function InventJournalCreateDialog({
     queryKey: ['inventory', 'journal', 'create-lookups', company],
     queryFn: ({ signal }) => inventJournalApi.lookups(signal),
     enabled: open,
+  });
+  // Sites and warehouses from the shared source the sales order uses.
+  const siteWarehouse = useSiteWarehouseOptions(open);
+  const codeName = (x: { code: string; name: string }) => ({
+    value: x.code,
+    label: x.name ? `${x.code} - ${x.name}` : x.code,
   });
   const names = useQuery({
     queryKey: ['inventory', 'journal-names', company],
@@ -128,7 +135,8 @@ export function InventJournalCreateDialog({
             column: 3,
             width: W.standard,
             group: create('storeInventory', 'Store inventory'),
-            options: option(lookups.data?.sites ?? []),
+            masterRoute: INVENTORY_ROUTE_PATHS.SITES,
+            options: (siteWarehouse.data?.sites ?? []).map(codeName),
           },
           {
             name: 'inventLocationId',
@@ -136,7 +144,12 @@ export function InventJournalCreateDialog({
             type: 'select',
             column: 3,
             width: W.standard,
-            options: option(lookups.data?.warehouses ?? []),
+            masterRoute: INVENTORY_ROUTE_PATHS.WAREHOUSES,
+            // As on the sales order: only the chosen site's warehouses.
+            optionsGetter: (values) =>
+              (siteWarehouse.data?.warehouses ?? [])
+                .filter((x) => Boolean(values.inventSiteId) && x.siteId === values.inventSiteId)
+                .map(codeName),
           },
         ],
       },
@@ -209,6 +222,7 @@ export function InventJournalCreateDialog({
       journalNames,
       lookups.data,
       names.data,
+      siteWarehouse.data,
       overviewExpanded,
       sectionsAfterOverview,
       setupFields,
