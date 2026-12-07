@@ -32,7 +32,7 @@ export function FastTabsDrawer<TValues extends Record<string, FastTabValue>>(
         paper: {
           'aria-label': props.title,
           sx: {
-            width: { xs: '100vw', sm: 600, md: 826 },
+            width: { xs: '100vw', sm: 600, md: 755 },
             maxWidth: '100vw',
             bgcolor: 'transparent',
             boxShadow: 'none',

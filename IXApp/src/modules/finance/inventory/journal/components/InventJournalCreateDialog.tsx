@@ -1,7 +1,11 @@
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { FastTabsDrawer } from '@patterns/drawer-fast-tabs';
-import type { FastTabSection, FastTabValue } from '@patterns/dialog-fast-tabs/FastTabsDialog';
+import type {
+  FastTabField,
+  FastTabSection,
+  FastTabValue,
+} from '@patterns/dialog-fast-tabs/FastTabsDialog';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { inventJournalApi, type InventJournal } from '../api/inventJournalApi';
@@ -9,7 +13,12 @@ import { inventJournalNameApi } from '../api/inventJournalNameApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
 import type { InventJournalKind } from './inventJournalKinds';
 
-type Values = Record<string, FastTabValue>;
+export type InventJournalCreateValues = Record<string, FastTabValue>;
+type Values = InventJournalCreateValues;
+
+/** Field widths of the D365 form (px). */
+export const JOURNAL_CREATE_WIDTH = { short: 86, standard: 135, wide: 183 } as const;
+const W = JOURNAL_CREATE_WIDTH;
 
 /**
  * D365 "Create inventory journal" drawer, composed like the sales order quick create
@@ -24,11 +33,21 @@ export function InventJournalCreateDialog({
   open,
   onClose,
   onCreated,
+  sectionsAfterOverview = [],
+  setupFields = [],
+  overviewExpanded = true,
+  loading: extraLoading = false,
 }: {
   kind: InventJournalKind;
   open: boolean;
   onClose: () => void;
   onCreated: (journal: InventJournal) => void;
+  /** Journal-type FastTabs between Overview and General (counting: Counting by). */
+  sectionsAfterOverview?: FastTabSection[];
+  /** Journal-type fields after Reservation in Setup (counting: policy and worker). */
+  setupFields?: FastTabField[];
+  overviewExpanded?: boolean;
+  loading?: boolean;
 }): React.ReactElement {
   const { t } = useAppTranslation();
   const company = useCompanyStore((state) => state.currentCompany);
@@ -52,115 +71,149 @@ export function InventJournalCreateDialog({
   );
   const nameFor = (values: Values) =>
     names.data?.find((x) => x.journalNameId === String(values.journalNameId ?? ''));
-  const yesNo = (value: boolean | undefined) =>
-    value == null ? '' : value ? t('common.yes', 'Yes') : t('common.no', 'No');
   const option = (rows: Array<{ code: string; description: string }>) =>
     rows.map((row) => ({
       value: row.code,
       label: row.description ? `${row.code} - ${row.description}` : row.code,
     }));
 
+  const display = (
+    name: string,
+    text: string,
+    column: number,
+    valueGetter: (values: Values) => FastTabValue,
+    group?: string,
+    width: number = W.standard
+  ) => ({
+    name,
+    label: text,
+    type: 'display' as const,
+    disabled: true,
+    column,
+    group,
+    width,
+    valueGetter,
+  });
+
   const sections = useMemo<FastTabSection[]>(
     () => [
       {
         id: 'overview',
         title: create('overview', 'Overview'),
+        columns: 3,
+        defaultExpanded: overviewExpanded,
         fields: [
           {
             name: 'journalNameId',
             label: label('name', 'Name'),
             type: 'select',
             required: true,
+            column: 1,
+            width: W.standard,
+            group: create('identification', 'Identification'),
             masterRoute: INVENTORY_ROUTE_PATHS.JOURNAL_NAMES,
             options: option(journalNames),
           },
+          display('journalId', label('journal', 'Journal'), 2, () => '', undefined, W.short),
           {
-            name: 'journalId',
-            label: label('journal', 'Journal'),
-            disabled: true,
-            valueGetter: () => '',
+            name: 'description',
+            label: label('description', 'Description'),
+            column: 2,
+            width: W.wide,
           },
-          { name: 'description', label: label('description', 'Description') },
           {
             name: 'inventSiteId',
             label: label('site', 'Site'),
             type: 'select',
+            column: 3,
+            width: W.standard,
+            group: create('storeInventory', 'Store inventory'),
             options: option(lookups.data?.sites ?? []),
           },
           {
             name: 'inventLocationId',
             label: label('warehouse', 'Warehouse'),
             type: 'select',
+            column: 3,
+            width: W.standard,
             options: option(lookups.data?.warehouses ?? []),
           },
         ],
       },
+      ...sectionsAfterOverview,
       {
         id: 'general',
         title: t('common.general', 'General'),
+        columns: 3,
         fields: [
-          {
-            name: 'voucherSeries',
-            label: create('voucherSeries', 'Voucher series'),
-            type: 'display',
-            disabled: true,
-            valueGetter: (values) => nameFor(values)?.voucherNumberSequenceCode ?? '',
-          },
-          {
-            name: 'selectionBy',
-            label: create('selectionBy', 'Selection by'),
-            type: 'display',
-            disabled: true,
-            valueGetter: () => '',
-          },
-          {
-            name: 'newVoucherBy',
-            label: create('newVoucherBy', 'New voucher by'),
-            type: 'display',
-            disabled: true,
-            valueGetter: () => '',
-          },
-          {
-            name: 'detailLevel',
-            label: create('detailLevel', 'Detail level'),
-            type: 'display',
-            disabled: true,
-            valueGetter: (values) =>
-              nameFor(values) ? t('inventJournalName.detail.detail', 'Detail') : '',
-          },
+          display(
+            'voucherSeries',
+            create('voucherSeries', 'Voucher series'),
+            1,
+            (values) => nameFor(values)?.voucherNumberSequenceCode ?? '',
+            create('voucher', 'Voucher')
+          ),
+          display('selectionBy', create('selectionBy', 'Selection by'), 2, () => ''),
+          display(
+            'newVoucherBy',
+            create('newVoucherBy', 'New voucher by'),
+            2,
+            () => '',
+            undefined,
+            W.wide
+          ),
+          display(
+            'detailLevel',
+            create('detailLevel', 'Detail level'),
+            3,
+            (values) => (nameFor(values) ? t('inventJournalName.detail.detail', 'Detail') : ''),
+            create('posting', 'Posting')
+          ),
           {
             name: 'deleteLinesAfterPosting',
             label: create('deleteLinesAfterPosting', 'Delete lines after posting'),
-            type: 'display',
+            type: 'boolean',
             disabled: true,
-            valueGetter: (values) => yesNo(nameFor(values)?.deletePostedLines),
+            column: 3,
+            valueGetter: (values) => Boolean(nameFor(values)?.deletePostedLines),
           },
-          {
-            name: 'offsetAccount',
-            label: create('offsetAccount', 'Offset account'),
-            type: 'display',
-            disabled: true,
-            valueGetter: () => '',
-          },
+          display(
+            'offsetAccount',
+            create('offsetAccount', 'Offset account'),
+            3,
+            () => '',
+            undefined,
+            W.wide
+          ),
         ],
       },
       {
         id: 'setup',
         title: create('setup', 'Setup'),
+        columns: 3,
         fields: [
-          {
-            name: 'reservation',
-            label: create('reservation', 'Reservation'),
-            type: 'display',
-            disabled: true,
-            valueGetter: (values) => (nameFor(values) ? t('common.none', 'None') : ''),
-          },
+          display(
+            'reservation',
+            create('reservation', 'Reservation'),
+            1,
+            (values) => (nameFor(values) ? t('common.none', 'None') : ''),
+            create('inventory', 'Inventory')
+          ),
+          ...setupFields,
         ],
       },
     ],
     // label/create/nameFor only read t and the loaded data.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [journalNames, lookups.data, names.data, t]
+    [
+      journalNames,
+      lookups.data,
+      names.data,
+      overviewExpanded,
+      sectionsAfterOverview,
+      setupFields,
+      t,
+    ]
   );
 
   return (
@@ -170,7 +223,7 @@ export function InventJournalCreateDialog({
       title={create('title', 'Create inventory journal')}
       viewLabel={t('common.standardView', 'Standard view')}
       sections={sections}
-      loading={lookups.isLoading || names.isLoading}
+      loading={lookups.isLoading || names.isLoading || extraLoading}
       loadError={
         lookups.error instanceof Error
           ? lookups.error.message
@@ -183,6 +236,7 @@ export function InventJournalCreateDialog({
         description: '',
         inventSiteId: '',
         inventLocationId: '',
+        worker: '',
       })}
       onFieldChange={(name) => (name === 'inventSiteId' ? { inventLocationId: '' } : undefined)}
       validate={(values) =>
@@ -196,6 +250,7 @@ export function InventJournalCreateDialog({
           description: String(values.description ?? ''),
           inventSiteId: String(values.inventSiteId ?? ''),
           inventLocationId: String(values.inventLocationId ?? ''),
+          worker: Number(values.worker) || 0,
         });
         onCreated(journal);
       }}
@@ -204,6 +259,8 @@ export function InventJournalCreateDialog({
       closeLabel={t('actions.close', 'Close')}
       helpLabel={t('common.help', 'Help')}
       onCancel={onClose}
+      yesLabel={t('common.yes', 'Yes')}
+      noLabel={t('common.no', 'No')}
     />
   );
 }

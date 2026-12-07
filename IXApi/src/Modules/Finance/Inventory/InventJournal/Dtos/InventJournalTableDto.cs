@@ -30,6 +30,8 @@ public sealed class InventJournalCreateDto
     public string Description { get; set; } = string.Empty;
     public string InventSiteId { get; set; } = string.Empty;
     public string InventLocationId { get; set; } = string.Empty;
+    /// <summary>D365 InventJournalTable.Worker (HcmWorker RecId): the employee responsible, e.g. for a count; 0 for none.</summary>
+    public long Worker { get; set; }
 }
 
 public sealed class InventJournalTransDto

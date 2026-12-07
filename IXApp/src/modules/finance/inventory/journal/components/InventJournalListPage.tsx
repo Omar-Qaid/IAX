@@ -11,7 +11,7 @@ import { useNotifications } from '@shared/hooks/useNotifications';
 import { inventJournalApi, type InventJournal } from '../api/inventJournalApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
 import { canPostJournal } from './inventJournalDraft';
-import { InventJournalCreateDialog } from './InventJournalCreateDialog';
+import { InventJournalCreateForKind } from './InventJournalCreateForKind';
 import { COUNTING_JOURNAL_KIND } from './inventJournalKinds';
 import { CountingCreateLinesDialog } from './CountingCreateLinesDialog';
 import type { InventJournalKind } from './inventJournalKinds';
@@ -292,7 +292,7 @@ export function InventJournalListPage({ kind }: { kind: InventJournalKind }): Re
               }}
             />
           )}
-          <InventJournalCreateDialog
+          <InventJournalCreateForKind
             kind={kind}
             open={creating}
             onClose={() => setCreating(false)}

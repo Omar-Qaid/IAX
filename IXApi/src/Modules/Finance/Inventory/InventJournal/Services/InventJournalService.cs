@@ -147,10 +147,14 @@ public sealed partial class InventJournalService : BaseService<InventJournalTabl
         var journalId = (await _numbers.NextAsync(nameof(InventJournalTable), companyId, ct)).Code;
         if (await Db.Set<InventJournalTable>().IgnoreQueryFilters().AnyAsync(x => x.DataAreaId == companyId && x.JournalId == journalId, ct))
             return (null, "The allocated inventory journal number already exists. Correct the number sequence before creating a journal.");
+        if (input.Worker != 0 && !await Db.Set<IAX.IXApi.Modules.Finance.Foundation.HcmWorkers.HcmWorker>().AsNoTracking()
+                .AnyAsync(x => x.RecId == input.Worker, ct))
+            return (null, "The selected worker does not exist.");
         var header = new InventJournalTable
         {
             DataAreaId = companyId,
             JournalId = journalId,
+            Worker = input.Worker,
             JournalNameId = journalNameId,
             Description = input.Description.Trim(),
             JournalType = name.JournalType,

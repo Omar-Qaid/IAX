@@ -6049,6 +6049,30 @@
     "detailLevel": "مستوى التفاصيل",
     "deleteLinesAfterPosting": "حذف البنود بعد الترحيل",
     "offsetAccount": "الحساب المقابل",
-    "reservation": "الحجز"
+    "reservation": "الحجز",
+    "identification": "التعريف",
+    "storeInventory": "تخزين المخزون",
+    "countingBy": "الجرد حسب",
+    "fixedView": "عرض ثابت",
+    "voucher": "القسيمة",
+    "posting": "الترحيل",
+    "inventory": "المخزون",
+    "counting": "الجرد",
+    "employee": "الموظف",
+    "countingStatusPolicy": "سياسة تسجيل حالة الجرد",
+    "worker": "العامل",
+    "dims": {
+      "configuration": "التكوين",
+      "size": "الحجم",
+      "color": "اللون",
+      "style": "النمط",
+      "version": "الإصدار",
+      "inventoryStatus": "حالة المخزون",
+      "location": "الموقع",
+      "licensePlate": "لوحة الترخيص",
+      "batchNumber": "رقم الدفعة",
+      "serialNumber": "الرقم التسلسلي",
+      "owner": "المالك"
+    }
   }
 }

@@ -6049,6 +6049,30 @@
     "detailLevel": "Detail level",
     "deleteLinesAfterPosting": "Delete lines after posting",
     "offsetAccount": "Offset account",
-    "reservation": "Reservation"
+    "reservation": "Reservation",
+    "identification": "Identification",
+    "storeInventory": "Store inventory",
+    "countingBy": "Counting by",
+    "fixedView": "Fixed view",
+    "voucher": "Voucher",
+    "posting": "Posting",
+    "inventory": "Inventory",
+    "counting": "Counting",
+    "employee": "Employee",
+    "countingStatusPolicy": "Counting status registration policy",
+    "worker": "Worker",
+    "dims": {
+      "configuration": "Configuration",
+      "size": "Size",
+      "color": "Color",
+      "style": "Style",
+      "version": "Version",
+      "inventoryStatus": "Inventory status",
+      "location": "Location",
+      "licensePlate": "License plate",
+      "batchNumber": "Batch number",
+      "serialNumber": "Serial number",
+      "owner": "Owner"
+    }
   }
 }
