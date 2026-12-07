@@ -6038,5 +6038,17 @@
       "purchase": "المشتريات",
       "sales": "المبيعات"
     }
+  },
+  "inventJournalCreate": {
+    "title": "إنشاء دفتر يومية المخزون",
+    "overview": "نظرة عامة",
+    "setup": "الإعداد",
+    "voucherSeries": "سلسلة القسائم",
+    "selectionBy": "الاختيار حسب",
+    "newVoucherBy": "قسيمة جديدة حسب",
+    "detailLevel": "مستوى التفاصيل",
+    "deleteLinesAfterPosting": "حذف البنود بعد الترحيل",
+    "offsetAccount": "الحساب المقابل",
+    "reservation": "الحجز"
   }
 }

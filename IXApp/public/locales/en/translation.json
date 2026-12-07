@@ -6038,5 +6038,17 @@
       "purchase": "Purchase",
       "sales": "Sales"
     }
+  },
+  "inventJournalCreate": {
+    "title": "Create inventory journal",
+    "overview": "Overview",
+    "setup": "Setup",
+    "voucherSeries": "Voucher series",
+    "selectionBy": "Selection by",
+    "newVoucherBy": "New voucher by",
+    "detailLevel": "Detail level",
+    "deleteLinesAfterPosting": "Delete lines after posting",
+    "offsetAccount": "Offset account",
+    "reservation": "Reservation"
   }
 }
