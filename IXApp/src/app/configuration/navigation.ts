@@ -27,145 +27,6 @@ export interface ModuleNavConfig {
 }
 
 export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
-  'mod-Inventory': {
-    moduleId: 'mod-Inventory',
-    label: 'nav.inventory',
-    icon: 'inventory',
-    defaultPath: ROUTE_PATHS.INVENTORY.TRANSACTIONS,
-    matchPath: ROUTE_PATHS.INVENTORY.ROOT,
-    sections: [
-      {
-        id: 'setup',
-        title: 'nav.setup',
-        links: [
-          {
-            label: 'inventParameters.title',
-            path: ROUTE_PATHS.INVENTORY.PARAMETERS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'inventJournalName.title',
-            path: ROUTE_PATHS.INVENTORY.JOURNAL_NAMES,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'product.title',
-            path: ROUTE_PATHS.INVENTORY.PRODUCTS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'releasedProduct.title',
-            path: ROUTE_PATHS.INVENTORY.RELEASED_PRODUCTS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'inventSite.title',
-            path: ROUTE_PATHS.INVENTORY.SITES,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'unitOfMeasure.title',
-            path: ROUTE_PATHS.INVENTORY.UNITS_OF_MEASURE,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'storageDimensionGroup.title',
-            path: ROUTE_PATHS.INVENTORY.STORAGE_DIMENSION_GROUPS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'trackingDimensionGroup.title',
-            path: ROUTE_PATHS.INVENTORY.TRACKING_DIMENSION_GROUPS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'inventModelGroup.title',
-            path: ROUTE_PATHS.INVENTORY.MODEL_GROUPS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'inventItemGroup.title',
-            path: ROUTE_PATHS.INVENTORY.ITEM_GROUPS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'inventPosting.title',
-            path: ROUTE_PATHS.INVENTORY.POSTING,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'inventLocation.title',
-            path: ROUTE_PATHS.INVENTORY.WAREHOUSES,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'wmsLocation.title',
-            path: ROUTE_PATHS.INVENTORY.INVENTORY_LOCATIONS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'nav.itemChargesGroups',
-            path: ROUTE_PATHS.INVENTORY.CHARGE_GROUPS,
-            permission: PERMISSIONS.MARKUP_TABLE_VIEW,
-          },
-        ],
-      },
-      {
-        id: 'inventory-journals',
-        title: 'Journal entries',
-        links: [
-          {
-            label: 'inventJournalMovement.title',
-            path: ROUTE_PATHS.INVENTORY.MOVEMENT_JOURNALS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'inventJournalCount.title',
-            path: ROUTE_PATHS.INVENTORY.COUNTING_JOURNALS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-        ],
-      },
-      {
-        id: 'outbound-orders',
-        title: 'nav.outboundOrders',
-        links: [
-          {
-            label: 'inventTransferOrder.listTitle',
-            path: ROUTE_PATHS.INVENTORY.TRANSFER_ORDERS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-        ],
-      },
-      {
-        id: 'periodic',
-        title: 'nav.periodicTasks',
-        links: [
-          {
-            label: 'inventClosing.title',
-            path: ROUTE_PATHS.INVENTORY.CLOSING,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-        ],
-      },
-      {
-        id: 'inquiries',
-        title: 'nav.inquiries',
-        links: [
-          {
-            label: 'inventOnHand.title',
-            path: ROUTE_PATHS.INVENTORY.ON_HAND,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'nav.inventoryTransactions',
-            path: ROUTE_PATHS.INVENTORY.TRANSACTIONS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-        ],
-      },
-    ],
-  },
   'mod-AccountsReceivable': {
     moduleId: 'mod-AccountsReceivable',
     label: 'nav.accountsReceivable',
@@ -294,56 +155,6 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             label: 'nav.tradeAgreementJournalNames',
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.TRADE_AGREEMENT_JOURNAL_NAMES,
             permission: PERMISSIONS.TRADE_AGREEMENT_JOURNAL_NAME_VIEW,
-          },
-        ],
-      },
-    ],
-  },
-  'mod-Tax': {
-    moduleId: 'mod-Tax',
-    label: 'nav.tax',
-    icon: 'receipt',
-    defaultPath: ROUTE_PATHS.TAX.TAX_CODES,
-    matchPath: ROUTE_PATHS.TAX.ROOT,
-    sections: [
-      {
-        id: 'setup',
-        title: 'nav.setup',
-        links: [
-          {
-            label: 'nav.taxParameters',
-            path: ROUTE_PATHS.TAX.TAX_PARAMETERS,
-            permission: PERMISSIONS.TAX_GROUP_VIEW,
-          },
-          {
-            label: 'nav.salesTaxAuthorities',
-            path: ROUTE_PATHS.TAX.TAX_AUTHORITIES,
-            permission: PERMISSIONS.TAX_AUTHORITY_VIEW,
-          },
-          {
-            label: 'nav.taxLedgerPostingGroups',
-            path: ROUTE_PATHS.TAX.TAX_ACCOUNT_GROUPS,
-            permission: PERMISSIONS.TAX_ACCOUNT_GROUP_VIEW,
-          },
-          {
-            label: 'nav.salesTaxSettlementPeriods',
-            path: ROUTE_PATHS.TAX.TAX_PERIODS,
-            permission: PERMISSIONS.TAX_PERIOD_VIEW,
-          },
-          {
-            label: 'nav.salesTaxCodes',
-            path: ROUTE_PATHS.TAX.TAX_CODES,
-            permission: PERMISSIONS.TAX_CODE_VIEW,
-          },
-          {
-            label: 'nav.salesTaxGroups',
-            path: ROUTE_PATHS.TAX.TAX_GROUPS,
-            permission: PERMISSIONS.TAX_GROUP_VIEW,
-          },
-          {
-            label: 'nav.itemSalesTaxGroups',
-            path: ROUTE_PATHS.TAX.TAX_ITEM_GROUPS,
-            permission: PERMISSIONS.TAX_ITEM_GROUP_VIEW,
           },
         ],
       },
@@ -559,6 +370,260 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
       },
     ],
   },
+  'mod-Tax': {
+    moduleId: 'mod-Tax',
+    label: 'nav.tax',
+    icon: 'receipt',
+    defaultPath: ROUTE_PATHS.TAX.TAX_CODES,
+    matchPath: ROUTE_PATHS.TAX.ROOT,
+    sections: [
+      {
+        id: 'setup',
+        title: 'nav.setup',
+        links: [
+          {
+            label: 'nav.taxParameters',
+            path: ROUTE_PATHS.TAX.TAX_PARAMETERS,
+            permission: PERMISSIONS.TAX_GROUP_VIEW,
+          },
+          {
+            label: 'nav.salesTaxAuthorities',
+            path: ROUTE_PATHS.TAX.TAX_AUTHORITIES,
+            permission: PERMISSIONS.TAX_AUTHORITY_VIEW,
+          },
+          {
+            label: 'nav.taxLedgerPostingGroups',
+            path: ROUTE_PATHS.TAX.TAX_ACCOUNT_GROUPS,
+            permission: PERMISSIONS.TAX_ACCOUNT_GROUP_VIEW,
+          },
+          {
+            label: 'nav.salesTaxSettlementPeriods',
+            path: ROUTE_PATHS.TAX.TAX_PERIODS,
+            permission: PERMISSIONS.TAX_PERIOD_VIEW,
+          },
+          {
+            label: 'nav.salesTaxCodes',
+            path: ROUTE_PATHS.TAX.TAX_CODES,
+            permission: PERMISSIONS.TAX_CODE_VIEW,
+          },
+          {
+            label: 'nav.salesTaxGroups',
+            path: ROUTE_PATHS.TAX.TAX_GROUPS,
+            permission: PERMISSIONS.TAX_GROUP_VIEW,
+          },
+          {
+            label: 'nav.itemSalesTaxGroups',
+            path: ROUTE_PATHS.TAX.TAX_ITEM_GROUPS,
+            permission: PERMISSIONS.TAX_ITEM_GROUP_VIEW,
+          },
+        ],
+      },
+    ],
+  },
+  'mod-Inventory': {
+    moduleId: 'mod-Inventory',
+    label: 'nav.inventory',
+    icon: 'inventory',
+    defaultPath: ROUTE_PATHS.INVENTORY.TRANSACTIONS,
+    matchPath: ROUTE_PATHS.INVENTORY.ROOT,
+    sections: [
+      {
+        id: 'setup',
+        title: 'nav.setup',
+        links: [
+          {
+            label: 'inventParameters.title',
+            path: ROUTE_PATHS.INVENTORY.PARAMETERS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'inventJournalName.title',
+            path: ROUTE_PATHS.INVENTORY.JOURNAL_NAMES,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'product.title',
+            path: ROUTE_PATHS.INVENTORY.PRODUCTS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'releasedProduct.title',
+            path: ROUTE_PATHS.INVENTORY.RELEASED_PRODUCTS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'inventSite.title',
+            path: ROUTE_PATHS.INVENTORY.SITES,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'unitOfMeasure.title',
+            path: ROUTE_PATHS.INVENTORY.UNITS_OF_MEASURE,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'storageDimensionGroup.title',
+            path: ROUTE_PATHS.INVENTORY.STORAGE_DIMENSION_GROUPS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'trackingDimensionGroup.title',
+            path: ROUTE_PATHS.INVENTORY.TRACKING_DIMENSION_GROUPS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'inventModelGroup.title',
+            path: ROUTE_PATHS.INVENTORY.MODEL_GROUPS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'inventItemGroup.title',
+            path: ROUTE_PATHS.INVENTORY.ITEM_GROUPS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'inventPosting.title',
+            path: ROUTE_PATHS.INVENTORY.POSTING,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'inventLocation.title',
+            path: ROUTE_PATHS.INVENTORY.WAREHOUSES,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'wmsLocation.title',
+            path: ROUTE_PATHS.INVENTORY.INVENTORY_LOCATIONS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'nav.itemChargesGroups',
+            path: ROUTE_PATHS.INVENTORY.CHARGE_GROUPS,
+            permission: PERMISSIONS.MARKUP_TABLE_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'inventory-journals',
+        title: 'Journal entries',
+        links: [
+          {
+            label: 'inventJournalMovement.title',
+            path: ROUTE_PATHS.INVENTORY.MOVEMENT_JOURNALS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'inventJournalCount.title',
+            path: ROUTE_PATHS.INVENTORY.COUNTING_JOURNALS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'outbound-orders',
+        title: 'nav.outboundOrders',
+        links: [
+          {
+            label: 'inventTransferOrder.listTitle',
+            path: ROUTE_PATHS.INVENTORY.TRANSFER_ORDERS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'periodic',
+        title: 'nav.periodicTasks',
+        links: [
+          {
+            label: 'inventClosing.title',
+            path: ROUTE_PATHS.INVENTORY.CLOSING,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'inquiries',
+        title: 'nav.inquiries',
+        links: [
+          {
+            label: 'inventOnHand.title',
+            path: ROUTE_PATHS.INVENTORY.ON_HAND,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'nav.inventoryTransactions',
+            path: ROUTE_PATHS.INVENTORY.TRANSACTIONS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+        ],
+      },
+    ],
+  },
+  'mod-OrganizationAdministration': {
+    moduleId: 'mod-OrganizationAdministration',
+    label: 'nav.organizationAdministration',
+    icon: 'corporate',
+    defaultPath: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.LEGAL_ENTITIES,
+    matchPath: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.ROOT,
+    sections: [
+      {
+        id: 'setup',
+        title: 'nav.setup',
+        links: [
+          {
+            label: 'nav.legalEntities',
+            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.LEGAL_ENTITIES,
+            permission: PERMISSIONS.LEGAL_ENTITY_VIEW,
+          },
+          {
+            label: 'organizationUnits.title',
+            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.ORGANIZATION_UNITS,
+            permission: PERMISSIONS.ORGANIZATION_STRUCTURE_VIEW,
+          },
+          {
+            label: 'organizationStructure.rolesTitle',
+            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.ORGANIZATION_ROLES,
+            permission: PERMISSIONS.ORGANIZATION_STRUCTURE_VIEW,
+          },
+          {
+            label: 'organizationStructure.hierarchiesTitle',
+            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.ORGANIZATION_HIERARCHIES,
+            permission: PERMISSIONS.ORGANIZATION_STRUCTURE_VIEW,
+          },
+          {
+            label: 'hcmPositions.title',
+            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_POSITIONS,
+            permission: PERMISSIONS.ORGANIZATION_STRUCTURE_VIEW,
+          },
+          {
+            label: 'hcmWorkers.title',
+            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_WORKERS,
+            permission: PERMISSIONS.HCM_WORKER_VIEW,
+          },
+          {
+            label: 'hcmShowrooms.title',
+            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_SHOWROOMS,
+            permission: PERMISSIONS.HCM_SHOWROOM_VIEW,
+          },
+          {
+            label: 'hcmNationalities.title',
+            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_NATIONALITIES,
+            permission: PERMISSIONS.ORGANIZATION_STRUCTURE_VIEW,
+          },
+          {
+            label: 'hcmOccupations.title',
+            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_OCCUPATIONS,
+            permission: PERMISSIONS.ORGANIZATION_STRUCTURE_VIEW,
+          },
+          {
+            label: 'hcmDepartments.title',
+            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_DEPARTMENTS,
+            permission: PERMISSIONS.ORGANIZATION_STRUCTURE_VIEW,
+          },
+        ],
+      },
+    ],
+  },
   'mod-Workflow': {
     moduleId: 'mod-Workflow',
     label: 'nav.workflow',
@@ -684,71 +749,6 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             label: 'nav.batchJobActivePeriods',
             path: ROUTE_PATHS.SYSTEM_ADMINISTRATION.BATCH_JOB_ACTIVE_PERIODS,
             permission: PERMISSIONS.BACKGROUND_JOB_VIEW,
-          },
-        ],
-      },
-    ],
-  },
-  'mod-OrganizationAdministration': {
-    moduleId: 'mod-OrganizationAdministration',
-    label: 'nav.organizationAdministration',
-    icon: 'corporate',
-    defaultPath: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.LEGAL_ENTITIES,
-    matchPath: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.ROOT,
-    sections: [
-      {
-        id: 'setup',
-        title: 'nav.setup',
-        links: [
-          {
-            label: 'nav.legalEntities',
-            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.LEGAL_ENTITIES,
-            permission: PERMISSIONS.LEGAL_ENTITY_VIEW,
-          },
-          {
-            label: 'organizationUnits.title',
-            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.ORGANIZATION_UNITS,
-            permission: PERMISSIONS.ORGANIZATION_STRUCTURE_VIEW,
-          },
-          {
-            label: 'organizationStructure.rolesTitle',
-            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.ORGANIZATION_ROLES,
-            permission: PERMISSIONS.ORGANIZATION_STRUCTURE_VIEW,
-          },
-          {
-            label: 'organizationStructure.hierarchiesTitle',
-            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.ORGANIZATION_HIERARCHIES,
-            permission: PERMISSIONS.ORGANIZATION_STRUCTURE_VIEW,
-          },
-          {
-            label: 'hcmPositions.title',
-            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_POSITIONS,
-            permission: PERMISSIONS.ORGANIZATION_STRUCTURE_VIEW,
-          },
-          {
-            label: 'hcmWorkers.title',
-            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_WORKERS,
-            permission: PERMISSIONS.HCM_WORKER_VIEW,
-          },
-          {
-            label: 'hcmShowrooms.title',
-            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_SHOWROOMS,
-            permission: PERMISSIONS.HCM_SHOWROOM_VIEW,
-          },
-          {
-            label: 'hcmNationalities.title',
-            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_NATIONALITIES,
-            permission: PERMISSIONS.ORGANIZATION_STRUCTURE_VIEW,
-          },
-          {
-            label: 'hcmOccupations.title',
-            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_OCCUPATIONS,
-            permission: PERMISSIONS.ORGANIZATION_STRUCTURE_VIEW,
-          },
-          {
-            label: 'hcmDepartments.title',
-            path: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_DEPARTMENTS,
-            permission: PERMISSIONS.ORGANIZATION_STRUCTURE_VIEW,
           },
         ],
       },
