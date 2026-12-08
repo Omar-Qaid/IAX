@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { PartyAgingStatisticsPage } from '@patterns/party-aging/PartyAgingStatisticsPage';
-import { partyAgingApi, type PartyAgingCriteria } from '@shared/components/party-aging';
+import { partyAgingApi, type PartyAgingCriteria } from '@modules/Shared/party-aging';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../../general-ledger/routes/generalLedgerRoutePaths';
 
 /** Vendor aging statistics (D365 CustVendAgingStatistics): a vendor's open balance by aging period. Read only. */

@@ -8,7 +8,7 @@ import type {
   PartyAging,
   PartyAgingCriteria,
   PartyAgingPeriod,
-} from '@shared/components/party-aging';
+} from '@modules/Shared/party-aging';
 
 type Row = PartyAgingPeriod & { id: string };
 

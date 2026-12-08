@@ -133,6 +133,8 @@ export interface LookupGridFieldProps<
   previewEntity?: string;
   permissionModule?: string;
   permissionResource?: string;
+  /** Popup width (px or CSS); defaults to the columns' total width. */
+  popupWidth?: number | string;
 }
 
 export interface LookupGridFieldBaseProps<T extends object> extends Omit<

@@ -44,7 +44,7 @@ async function mockOrders() {
 }
 
 // Line items come from the shared released-product lookup.
-vi.mock('@shared/components/released-product-lookup/releasedProductLookupApi', () => ({
+vi.mock('@modules/Shared/released-product-lookup/releasedProductLookupApi', () => ({
   fetchReleasedProductLookupPage: vi.fn().mockResolvedValue({
     data: [{ itemNumber: 'ITEM-1', name: 'Test item' }],
     pageNumber: 1,

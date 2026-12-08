@@ -12,9 +12,9 @@ transaction (or of a whole account) on three tabs:
 - **Cash discount**: the cash discount used by each settlement.
 
 The page is built on `SimpleListPage`. Feature pages own the query (through
-`@shared/components/party-settlement`), permissions and navigation, and pass `onSettlementVoucher`
+`@modules/Shared/party-settlement`), permissions and navigation, and pass `onSettlementVoucher`
 to open the voucher.
 
 Reversals are their own rows with negated amounts, as D365 keeps them: nothing is hidden or netted
 here. The companion drawers **View settlements** and **Undo settlement** live in
-`shared/components/party-settlement`.
+`@modules/Shared/party-settlement`.

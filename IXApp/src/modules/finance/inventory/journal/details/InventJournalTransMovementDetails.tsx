@@ -34,7 +34,7 @@ import {
 import { COUNTING_JOURNAL_KIND, type InventJournalKind } from '../components/inventJournalKinds';
 import { CountingCreateLinesDialog } from '../components/CountingCreateLinesDialog';
 import { recordTableId } from '@shared/components/documents/recordTableIds';
-import { useSiteWarehouseOptions, warehouseInSite } from '@shared/components/site-warehouse-lookup';
+import { useSiteWarehouseOptions, warehouseInSite } from '@modules/Shared/site-warehouse-lookup';
 import {
   newMovementLine,
   type InventJournalTransMovementLine,
@@ -127,7 +127,7 @@ export function InventJournalTransMovementDetails(
   const columns = useMemo(
     () =>
       counting
-        ? buildInventJournalTransCountLineColumns({ lookups: lookups.data })
+        ? buildInventJournalTransCountLineColumns({ lookups: lookups.data, t })
         : buildInventJournalTransMovementLineColumns({
             t,
             lookups: lookups.data,

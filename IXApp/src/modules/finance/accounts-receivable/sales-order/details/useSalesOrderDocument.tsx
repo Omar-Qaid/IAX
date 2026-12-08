@@ -27,7 +27,7 @@ import {
   type DetailLine,
 } from './salesOrderDetailsConfig';
 import { useSalesOrderOptions } from './useSalesOrderOptions';
-import { SiteLookupField, WarehouseLookupField } from '@shared/components/site-warehouse-lookup';
+import { SiteLookupField, WarehouseLookupField } from '@modules/Shared/site-warehouse-lookup';
 import { useSalesOrderDocumentData } from './useSalesOrderDocumentData';
 
 /** Header fields sent as booleans / numbers (everything else is text). */
@@ -629,7 +629,7 @@ export function useSalesOrderDocument() {
   };
   const selectedLine: DetailLine | undefined =
     lines.find((line) => line.id === selectedLineId) ?? lines[0];
-  // Shared D365 site/warehouse lookups (shared/components/site-warehouse-lookup), form placement.
+  // Shared D365 site/warehouse lookups (@modules/Shared/site-warehouse-lookup), form placement.
   const headerDimensionInput = (name: 'inventSiteId' | 'inventLocationId', label: string) =>
     name === 'inventSiteId' ? (
       <SiteLookupField

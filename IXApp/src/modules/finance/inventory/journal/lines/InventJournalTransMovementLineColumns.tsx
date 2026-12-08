@@ -1,11 +1,11 @@
 import React from 'react';
 import type { ColumnDef } from '@shared/components/data-grid/types';
-import { ReleasedProductLookupField } from '@shared/components/released-product-lookup';
-import { SiteLookupField, WarehouseLookupField } from '@shared/components/site-warehouse-lookup';
+import { ReleasedProductLookupField } from '@modules/Shared/released-product-lookup';
+import { SiteLookupField, WarehouseLookupField } from '@modules/Shared/site-warehouse-lookup';
 import type { InventJournalLookups } from '../api/inventJournalApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
-import { UnitLookupField } from '@shared/components/unit-lookup';
-import { LedgerAccountLookupField } from '@shared/components/ledger-account-lookup';
+import { UnitLookupField } from '@modules/Shared/unit-lookup';
+import { LedgerAccountLookupField } from '@modules/Shared/ledger-account-lookup';
 import type { InventJournalTransMovementLine } from '../details/inventJournalTransMovementModel';
 
 type Option = { code: string; description: string };
@@ -179,8 +179,10 @@ export function buildInventJournalTransMovementLineColumns({
  */
 export function buildInventJournalTransCountLineColumns({
   lookups,
+  t,
 }: {
   lookups: InventJournalLookups | undefined;
+  t: (key: string, fallback: string) => string;
 }): ColumnDef<InventJournalTransMovementLine>[] {
   const productName = (itemId: string) =>
     lookups?.items.find((x) => x.code === itemId)?.description ?? '';

@@ -11,7 +11,7 @@ import {
   EditOpenTransactionsDrawer,
   UndoSettlementDrawer,
   ViewSettlementsDrawer,
-} from '@shared/components/party-settlement';
+} from '@modules/Shared/party-settlement';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../../general-ledger/routes/generalLedgerRoutePaths';
 import { vendTransApi, type VendTransRow } from '../api/vendTransApi';
 

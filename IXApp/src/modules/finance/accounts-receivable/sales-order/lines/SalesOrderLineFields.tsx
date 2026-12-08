@@ -13,8 +13,8 @@ import { salesOrderQueryKeys } from '../../queries/accountsReceivableQueryKeys';
 import { lineMasters, toAddressPreview, type DetailLine } from '../details/salesOrderDetailsConfig';
 import type { SalesOrderDocumentView } from '../details/useSalesOrderDocument';
 import type { buildSalesOrderTotals } from '../details/salesOrderTotals';
-import { UnitLookupField } from '@shared/components/unit-lookup';
-import { LedgerAccountLookupField } from '@shared/components/ledger-account-lookup';
+import { UnitLookupField } from '@modules/Shared/unit-lookup';
+import { LedgerAccountLookupField } from '@modules/Shared/ledger-account-lookup';
 import type { buildSalesOrderHeaderFields } from '../details/SalesOrderHeaderFields';
 
 type Scope = SalesOrderDocumentView &

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { SettlementHistoryPage } from '@patterns/party-settlement/SettlementHistoryPage';
-import { partySettlementApi } from '@shared/components/party-settlement';
+import { partySettlementApi } from '@modules/Shared/party-settlement';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../../general-ledger/routes/generalLedgerRoutePaths';
 
 /**

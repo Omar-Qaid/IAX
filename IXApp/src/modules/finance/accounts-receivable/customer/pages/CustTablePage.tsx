@@ -12,7 +12,7 @@ import type {
 } from '@patterns/list-details/types';
 import { CustOpenTrans } from '../../settlement/components/CustOpenTrans';
 import { CustReturnOrderDialog } from '../../return-order/components/CustReturnOrderDialog';
-import { ChangePartyAssociationDrawer } from '@shared/components/change-party-association/ChangePartyAssociationDrawer';
+import { ChangePartyAssociationDrawer } from '@modules/Shared/change-party-association/ChangePartyAssociationDrawer';
 import { SalesOrderQuickCreate } from '../../sales-order/components/SalesOrderQuickCreate';
 import { buildCustomerCommands } from '../components/customerCommands';
 import { useAuth } from '@core/auth/useAuth';

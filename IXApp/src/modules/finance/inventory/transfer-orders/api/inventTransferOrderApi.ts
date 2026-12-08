@@ -28,6 +28,17 @@ async function call<T>(request: () => Promise<{ data: T }>): Promise<T> {
   }
 }
 
+export interface InventTransferOrderInput {
+  transferId: string;
+  inventSiteId: string;
+  inventLocationIdFrom: string;
+  inventLocationIdTransit: string;
+  inventLocationIdTo: string;
+  shipDate: string;
+  receiveDate: string;
+  lines: Array<{ itemId: string; unitId: string; qtyTransfer: number }>;
+}
+
 export const inventTransferOrderApi = {
   list: (signal?: AbortSignal) =>
     call(() => apiClient.get<InventTransferOrderListRow[]>(endpoint, { signal })),
@@ -37,18 +48,9 @@ export const inventTransferOrderApi = {
         signal,
       })
     ),
-  create: (input: {
-    transferId: string;
-    inventSiteId: string;
-    inventLocationIdFrom: string;
-    inventLocationIdTransit: string;
-    inventLocationIdTo: string;
-    shipDate: string;
-    receiveDate: string;
-    lines: Array<{ itemId: string; unitId: string; qtyTransfer: number }>;
-  }) => call(() => apiClient.post<InventTransferOrder>(endpoint, input)),
+  create: (input: InventTransferOrderInput) => call(() => apiClient.post<InventTransferOrder>(endpoint, input)),
   /** Replaces a Created (nothing shipped) order's header and lines, keeping its number. */
-  update: (transferId: string, input: Parameters<typeof inventTransferOrderApi.create>[0]) =>
+  update: (transferId: string, input: InventTransferOrderInput) =>
     call(() =>
       apiClient.put<InventTransferOrder>(`${endpoint}/${encodeURIComponent(transferId)}`, input)
     ),

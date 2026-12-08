@@ -6,7 +6,7 @@ import { DataGridLookupField } from '@shared/components/lookups/DataGridLookupFi
 import { freeTextInvoiceQueryKeys } from '../../queries/accountsReceivableQueryKeys';
 import { FOUNDATION_RECORD_PREVIEWS as FOUNDATION_PREVIEWS } from '../../../foundation/previews/foundationRecordPreviews';
 import { freeTextInvoiceApi } from '../api/freeTextInvoiceApi';
-import { LedgerAccountLookupField } from '@shared/components/ledger-account-lookup';
+import { LedgerAccountLookupField } from '@modules/Shared/ledger-account-lookup';
 import type { Line } from './freeTextInvoiceLine';
 
 /** Invoice-specific columns composed from the generic document grid and lookup editors. */

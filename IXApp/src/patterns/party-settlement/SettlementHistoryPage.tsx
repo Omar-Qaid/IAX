@@ -9,7 +9,7 @@ import {
   settlementMoney,
   type PartySettlementRole,
   type PartySettlementRow,
-} from '@shared/components/party-settlement';
+} from '@modules/Shared/party-settlement';
 
 type Row = PartySettlementRow & { id: string };
 type HistoryTab = 'settlement' | 'transactions' | 'cashDiscount';
