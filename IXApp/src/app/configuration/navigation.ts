@@ -35,22 +35,6 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
     matchPath: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.ROOT,
     sections: [
       {
-        id: 'payments',
-        title: 'Payments',
-        links: [
-          {
-            label: 'Customer payment journal',
-            path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.LEDGER_JOURNAL_LIST_CUST_PAYM,
-            permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
-          },
-          {
-            label: 'nav.reimbursement',
-            path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_REIMBURSEMENT,
-            permission: PERMISSIONS.CUSTOMER_PAYMENT_VIEW,
-          },
-        ],
-      },
-      {
         id: 'customers',
         title: 'nav.customers',
         links: [
@@ -89,6 +73,22 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             label: 'nav.freeTextInvoices',
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.FREE_TEXT_INVOICES,
             permission: PERMISSIONS.FREE_TEXT_INVOICE_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'payments',
+        title: 'Payments',
+        links: [
+          {
+            label: 'Customer payment journal',
+            path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.LEDGER_JOURNAL_LIST_CUST_PAYM,
+            permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+          },
+          {
+            label: 'nav.reimbursement',
+            path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_REIMBURSEMENT,
+            permission: PERMISSIONS.CUSTOMER_PAYMENT_VIEW,
           },
         ],
       },
@@ -214,6 +214,38 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
     matchPath: ROUTE_PATHS.FOUNDATION.ROOT,
     sections: [
       {
+        id: 'journals',
+        title: 'Journal entries',
+        links: [
+          {
+            label: 'General journals',
+            path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_JOURNAL_LIST_DAILY,
+            permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+          },
+          {
+            label: 'Vendor payment journal',
+            path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_JOURNAL_LIST_VEND_PAYM,
+            permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'inquiries',
+        title: 'nav.inquiriesAndReports',
+        links: [
+          {
+            label: 'nav.trialBalance',
+            path: ROUTE_PATHS.GENERAL_LEDGER.TRIAL_BALANCE,
+            permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
+          },
+          {
+            label: 'ledgerTransVoucher.title',
+            path: ROUTE_PATHS.GENERAL_LEDGER.VOUCHER_TRANSACTIONS,
+            permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
+          },
+        ],
+      },
+      {
         id: 'chart-of-accounts',
         title: 'nav.chartOfAccounts',
         links: [
@@ -257,22 +289,6 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             label: 'nav.ledgerCalendars',
             path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_CALENDARS,
             permission: PERMISSIONS.FISCAL_CALENDAR_VIEW,
-          },
-        ],
-      },
-      {
-        id: 'journals',
-        title: 'Journal entries',
-        links: [
-          {
-            label: 'General journals',
-            path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_JOURNAL_LIST_DAILY,
-            permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
-          },
-          {
-            label: 'Vendor payment journal',
-            path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_JOURNAL_LIST_VEND_PAYM,
-            permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
           },
         ],
       },
@@ -352,22 +368,6 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
           },
         ],
       },
-      {
-        id: 'inquiries',
-        title: 'nav.inquiriesAndReports',
-        links: [
-          {
-            label: 'nav.trialBalance',
-            path: ROUTE_PATHS.GENERAL_LEDGER.TRIAL_BALANCE,
-            permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
-          },
-          {
-            label: 'ledgerTransVoucher.title',
-            path: ROUTE_PATHS.GENERAL_LEDGER.VOUCHER_TRANSACTIONS,
-            permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
-          },
-        ],
-      },
     ],
   },
   'mod-Tax': {
@@ -427,6 +427,60 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
     defaultPath: ROUTE_PATHS.INVENTORY.TRANSACTIONS,
     matchPath: ROUTE_PATHS.INVENTORY.ROOT,
     sections: [
+      {
+        id: 'outbound-orders',
+        title: 'nav.outboundOrders',
+        links: [
+          {
+            label: 'inventTransferOrder.listTitle',
+            path: ROUTE_PATHS.INVENTORY.TRANSFER_ORDERS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'inventory-journals',
+        title: 'Journal entries',
+        links: [
+          {
+            label: 'inventJournalMovement.title',
+            path: ROUTE_PATHS.INVENTORY.MOVEMENT_JOURNALS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'inventJournalCount.title',
+            path: ROUTE_PATHS.INVENTORY.COUNTING_JOURNALS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'inquiries',
+        title: 'nav.inquiries',
+        links: [
+          {
+            label: 'inventOnHand.title',
+            path: ROUTE_PATHS.INVENTORY.ON_HAND,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'nav.inventoryTransactions',
+            path: ROUTE_PATHS.INVENTORY.TRANSACTIONS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'periodic',
+        title: 'nav.periodicTasks',
+        links: [
+          {
+            label: 'inventClosing.title',
+            path: ROUTE_PATHS.INVENTORY.CLOSING,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+        ],
+      },
       {
         id: 'setup',
         title: 'nav.setup',
@@ -500,60 +554,6 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             label: 'nav.itemChargesGroups',
             path: ROUTE_PATHS.INVENTORY.CHARGE_GROUPS,
             permission: PERMISSIONS.MARKUP_TABLE_VIEW,
-          },
-        ],
-      },
-      {
-        id: 'inventory-journals',
-        title: 'Journal entries',
-        links: [
-          {
-            label: 'inventJournalMovement.title',
-            path: ROUTE_PATHS.INVENTORY.MOVEMENT_JOURNALS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'inventJournalCount.title',
-            path: ROUTE_PATHS.INVENTORY.COUNTING_JOURNALS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-        ],
-      },
-      {
-        id: 'outbound-orders',
-        title: 'nav.outboundOrders',
-        links: [
-          {
-            label: 'inventTransferOrder.listTitle',
-            path: ROUTE_PATHS.INVENTORY.TRANSFER_ORDERS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-        ],
-      },
-      {
-        id: 'periodic',
-        title: 'nav.periodicTasks',
-        links: [
-          {
-            label: 'inventClosing.title',
-            path: ROUTE_PATHS.INVENTORY.CLOSING,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-        ],
-      },
-      {
-        id: 'inquiries',
-        title: 'nav.inquiries',
-        links: [
-          {
-            label: 'inventOnHand.title',
-            path: ROUTE_PATHS.INVENTORY.ON_HAND,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'nav.inventoryTransactions',
-            path: ROUTE_PATHS.INVENTORY.TRANSACTIONS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
           },
         ],
       },
