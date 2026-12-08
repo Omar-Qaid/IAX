@@ -97,6 +97,7 @@ export function InventTransPage(): React.ReactElement {
     return [
       {
         field: 'itemNumber',
+        preview: { entity: 'releasedProduct' },
         headerName: t('inventTrans.fields.itemNumber', 'Item number'),
         width: 100,
         pinned: 'left',

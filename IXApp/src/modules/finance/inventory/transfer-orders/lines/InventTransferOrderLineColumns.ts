@@ -21,6 +21,7 @@ export function buildInventTransferOrderLineColumns(
   return [
     {
       field: 'itemId',
+      preview: { entity: 'releasedProduct' },
       headerName: 'inventTransferOrder.fields.itemNumber',
       width: 130,
       editable: true,

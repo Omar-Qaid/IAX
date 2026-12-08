@@ -35,7 +35,7 @@ export function UnitLookupField({
       placement={placement}
       name="unit"
       label={label ?? t('unitLookup.unit', 'Unit')}
-      masterRoute={placement === 'form' ? '/inventory/units-of-measure' : undefined}
+      masterRoute={'/inventory/units-of-measure'}
       value={value || null}
       options={value ? [{ id: value, code: value, name: value }] : []}
       queryKey={['unit-lookup', company]}

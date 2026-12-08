@@ -1,3 +1,4 @@
+import { ROUTE_PATHS } from '@app/routes/routePaths';
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { FastTabField, FastTabSection } from '@patterns/dialog-fast-tabs/FastTabsDialog';
@@ -99,6 +100,7 @@ export function InventJournalCountingCreateDialog({
         name: 'worker',
         label: create('worker', 'Worker'),
         type: 'select',
+        masterRoute: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_WORKERS,
         column: 3,
         width: W.standard,
         group: create('employee', 'Employee'),

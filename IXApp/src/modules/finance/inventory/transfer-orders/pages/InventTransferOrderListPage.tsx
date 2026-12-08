@@ -58,10 +58,16 @@ export function InventTransferOrderListPage(): React.ReactElement {
       { field: 'statusLabel', headerName: label('transferStatus', 'Transfer status'), width: 135 },
       {
         field: 'inventLocationIdFrom',
+        preview: { entity: 'inventLocation' },
         headerName: label('fromWarehouse', 'From warehouse'),
         width: 135,
       },
-      { field: 'inventLocationIdTo', headerName: label('toWarehouse', 'To warehouse'), width: 135 },
+      {
+        field: 'inventLocationIdTo',
+        preview: { entity: 'inventLocation' },
+        headerName: label('toWarehouse', 'To warehouse'),
+        width: 135,
+      },
       { field: 'shipDate', headerName: label('shipDate', 'Ship date'), width: 135, type: 'date' },
       {
         field: 'receiveDate',

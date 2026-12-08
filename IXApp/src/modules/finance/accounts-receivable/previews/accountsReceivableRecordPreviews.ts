@@ -1,3 +1,4 @@
+import { ROUTE_PATHS } from '@app/routes/routePaths';
 import { queryClient } from '@core/api/queryClient';
 import { customerPostingAccountApi } from '../setup/api/customerPostingProfileApi';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../general-ledger/routes/generalLedgerRoutePaths';
@@ -14,6 +15,9 @@ import {
 } from '../customer/api/customerQuickCreateApi';
 import { customerQueryKeys } from '../queries/accountsReceivableQueryKeys';
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../routes/accountsReceivableRoutePaths';
+import { cashDiscountApi } from '../setup/api/cashDiscountApi';
+import { paymentScheduleApi } from '../setup/api/paymentScheduleApi';
+import { paymentDayApi } from '../setup/api/paymentDayApi';
 
 /** Record preview entities (D365 hover cards) owned by Accounts receivable. */
 export const ACCOUNTS_RECEIVABLE_RECORD_PREVIEWS = {
@@ -152,5 +156,47 @@ registerRecordPreview<PaymModePreview>(ACCOUNTS_RECEIVABLE_RECORD_PREVIEWS.PAYME
       lookup: true,
     },
     { labelKey: 'fields.description', defaultLabel: 'Description', value: 'name' },
+  ],
+});
+
+registerRecordPreview('cashDiscount', {
+  masterRoute: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CASH_DISCOUNTS,
+  load: listRecordLoader(cashDiscountApi.list, (record) => record.cashDiscCode),
+  fields: [
+    {
+      labelKey: 'fields.cashDiscount',
+      defaultLabel: 'Cash discount',
+      value: 'cashDiscCode',
+      lookup: true,
+    },
+    { labelKey: 'fields.description', defaultLabel: 'Description', value: 'description' },
+  ],
+});
+
+registerRecordPreview('paymentSchedule', {
+  masterRoute: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.PAYMENT_SCHEDULES,
+  load: listRecordLoader(paymentScheduleApi.list, (record) => record.name),
+  fields: [
+    {
+      labelKey: 'fields.paymentSchedule',
+      defaultLabel: 'Payment schedule',
+      value: 'name',
+      lookup: true,
+    },
+    { labelKey: 'fields.description', defaultLabel: 'Description', value: 'description' },
+  ],
+});
+
+registerRecordPreview('paymentDay', {
+  masterRoute: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.PAYMENT_DAYS,
+  load: listRecordLoader(paymentDayApi.list, (record) => record.paymDayId),
+  fields: [
+    {
+      labelKey: 'fields.paymentDay',
+      defaultLabel: 'Payment day',
+      value: 'paymDayId',
+      lookup: true,
+    },
+    { labelKey: 'fields.description', defaultLabel: 'Description', value: 'description' },
   ],
 });

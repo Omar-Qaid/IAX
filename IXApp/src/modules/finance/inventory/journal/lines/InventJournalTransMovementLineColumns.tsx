@@ -39,6 +39,7 @@ export function buildInventJournalTransMovementLineColumns({
     },
     {
       field: 'itemId',
+      preview: { entity: 'releasedProduct' },
       headerName: 'inventJournalTransMovement.fields.itemNumber',
       width: 140,
       editable: true,
@@ -63,6 +64,7 @@ export function buildInventJournalTransMovementLineColumns({
     },
     {
       field: 'inventSiteId',
+      preview: { entity: 'inventSite' },
       headerName: 'inventJournalTransMovement.fields.site',
       width: 95,
       editable: true,
@@ -78,6 +80,7 @@ export function buildInventJournalTransMovementLineColumns({
     },
     {
       field: 'inventLocationId',
+      preview: { entity: 'inventLocation' },
       headerName: 'inventJournalTransMovement.fields.warehouse',
       width: 110,
       editable: true,
@@ -197,6 +200,7 @@ export function buildInventJournalTransCountLineColumns({
     },
     {
       field: 'itemId',
+      preview: { entity: 'releasedProduct' },
       headerName: 'inventJournalTransMovement.fields.itemNumber',
       width: 140,
       editable: true,
@@ -221,6 +225,7 @@ export function buildInventJournalTransCountLineColumns({
     },
     {
       field: 'inventSiteId',
+      preview: { entity: 'inventSite' },
       headerName: 'inventJournalTransMovement.fields.site',
       width: 95,
       editable: true,
@@ -236,6 +241,7 @@ export function buildInventJournalTransCountLineColumns({
     },
     {
       field: 'inventLocationId',
+      preview: { entity: 'inventLocation' },
       headerName: 'inventJournalTransMovement.fields.warehouse',
       width: 110,
       editable: true,

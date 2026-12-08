@@ -85,10 +85,25 @@ export function SalesLineBackOrderPage(): React.ReactElement {
           row.salesId
         ),
     },
-    { field: 'itemId', headerName: label('itemNumber'), width: 140 },
+    {
+      field: 'itemId',
+      preview: { entity: 'releasedProduct' },
+      headerName: label('itemNumber'),
+      width: 140,
+    },
     { field: 'salesCategory', headerName: label('salesCategory'), width: 160 },
-    { field: 'inventSiteId', headerName: label('site'), width: 110 },
-    { field: 'inventLocationId', headerName: label('warehouse'), width: 110 },
+    {
+      field: 'inventSiteId',
+      preview: { entity: 'inventSite' },
+      headerName: label('site'),
+      width: 110,
+    },
+    {
+      field: 'inventLocationId',
+      preview: { entity: 'inventLocation' },
+      headerName: label('warehouse'),
+      width: 110,
+    },
     { field: 'inventBatchId', headerName: label('batchNumber'), width: 130 },
     {
       field: 'quantity',

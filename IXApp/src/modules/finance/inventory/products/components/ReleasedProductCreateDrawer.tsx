@@ -1,3 +1,4 @@
+import { ROUTE_PATHS } from '@app/routes/routePaths';
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { FastTabsDrawer } from '@patterns/drawer-fast-tabs';
@@ -9,6 +10,7 @@ import {
   type ReleasedProductRecord,
 } from '../api/releasedProductApi';
 import { useCompanyStore } from '@core/company/useCompanyStore';
+import { useSiteWarehouseOptions } from '@modules/Shared/site-warehouse-lookup';
 
 interface Props {
   open: boolean;
@@ -125,6 +127,12 @@ export function ReleasedProductCreateDrawer({
 }: Props): React.ReactElement {
   const currentCompany = useCompanyStore((state) => state.currentCompany);
   const { t } = useAppTranslation();
+  // Sites and warehouses from the shared source the sales order uses.
+  const siteWarehouse = useSiteWarehouseOptions(open);
+  const choice = (x: { code: string; name: string }) => ({
+    value: x.code,
+    label: x.name ? `${x.code} - ${x.name}` : x.code,
+  });
   const lookups = useQuery({
     queryKey: ['inventory', 'released-product-lookups', currentCompany],
     queryFn: ({ signal }) => releasedProductApi.lookups(signal),
@@ -165,24 +173,28 @@ export function ReleasedProductCreateDrawer({
             name: 'modelGroupId',
             label: t('releasedProduct.fields.modelGroup', 'Item model group'),
             type: 'select',
+            masterRoute: ROUTE_PATHS.INVENTORY.MODEL_GROUPS,
             options: options?.modelGroups ?? [],
           },
           {
             name: 'itemGroupId',
             label: t('releasedProduct.fields.itemGroup', 'Item group'),
             type: 'select',
+            masterRoute: ROUTE_PATHS.INVENTORY.ITEM_GROUPS,
             options: options?.itemGroups ?? [],
           },
           {
             name: 'storageDimensionGroupId',
             label: t('releasedProduct.fields.storageGroup', 'Storage dimension group'),
             type: 'select',
+            masterRoute: ROUTE_PATHS.INVENTORY.STORAGE_DIMENSION_GROUPS,
             options: options?.storageDimensionGroups ?? [],
           },
           {
             name: 'trackingDimensionGroupId',
             label: t('releasedProduct.fields.trackingGroup', 'Tracking dimension group'),
             type: 'select',
+            masterRoute: ROUTE_PATHS.INVENTORY.TRACKING_DIMENSION_GROUPS,
             options: options?.trackingDimensionGroups ?? [],
           },
         ],
@@ -195,12 +207,14 @@ export function ReleasedProductCreateDrawer({
             name: 'inventoryUnit',
             label: t('releasedProduct.fields.inventoryUnit', 'Inventory unit'),
             type: 'select',
+            masterRoute: ROUTE_PATHS.INVENTORY.UNITS_OF_MEASURE,
             options: options?.units ?? [],
           },
           {
             name: 'purchaseUnit',
             label: t('releasedProduct.fields.purchaseUnit', 'Purchase unit'),
             type: 'select',
+            masterRoute: ROUTE_PATHS.INVENTORY.UNITS_OF_MEASURE,
             options: options?.units ?? [],
           },
           {
@@ -215,6 +229,7 @@ export function ReleasedProductCreateDrawer({
             name: 'salesUnit',
             label: t('releasedProduct.fields.salesUnit', 'Sales unit'),
             type: 'select',
+            masterRoute: ROUTE_PATHS.INVENTORY.UNITS_OF_MEASURE,
             options: options?.units ?? [],
           },
           {
@@ -232,12 +247,14 @@ export function ReleasedProductCreateDrawer({
             name: 'salesTaxItemGroupId',
             label: t('releasedProduct.fields.salesTaxItemGroup', 'Sales item tax group'),
             type: 'select',
+            masterRoute: ROUTE_PATHS.TAX.TAX_ITEM_GROUPS,
             options: options?.taxItemGroups ?? [],
           },
           {
             name: 'purchaseTaxItemGroupId',
             label: t('releasedProduct.fields.purchaseTaxItemGroup', 'Purchase item tax group'),
             type: 'select',
+            masterRoute: ROUTE_PATHS.TAX.TAX_ITEM_GROUPS,
             options: options?.taxItemGroups ?? [],
           },
           {
@@ -268,13 +285,19 @@ export function ReleasedProductCreateDrawer({
             name: 'purchaseSiteId',
             label: t('releasedProduct.fields.purchaseSite', 'Purchase site'),
             type: 'select',
-            options: options?.sites ?? [],
+            masterRoute: ROUTE_PATHS.INVENTORY.SITES,
+            options: (siteWarehouse.data?.sites ?? []).map(choice),
           },
           {
             name: 'purchaseWarehouseId',
             label: t('releasedProduct.fields.purchaseWarehouse', 'Purchase warehouse'),
             type: 'select',
-            options: options?.warehouses ?? [],
+            masterRoute: ROUTE_PATHS.INVENTORY.WAREHOUSES,
+            // As on the sales order: only the chosen site's warehouses.
+            optionsGetter: (values) =>
+              (siteWarehouse.data?.warehouses ?? [])
+                .filter((x) => !values.purchaseSiteId || x.siteId === values.purchaseSiteId)
+                .map(choice),
           },
           {
             name: 'purchaseMinimumQuantity',
@@ -295,13 +318,19 @@ export function ReleasedProductCreateDrawer({
             name: 'salesSiteId',
             label: t('releasedProduct.fields.salesSite', 'Sales site'),
             type: 'select',
-            options: options?.sites ?? [],
+            masterRoute: ROUTE_PATHS.INVENTORY.SITES,
+            options: (siteWarehouse.data?.sites ?? []).map(choice),
           },
           {
             name: 'salesWarehouseId',
             label: t('releasedProduct.fields.salesWarehouse', 'Sales warehouse'),
             type: 'select',
-            options: options?.warehouses ?? [],
+            masterRoute: ROUTE_PATHS.INVENTORY.WAREHOUSES,
+            // As on the sales order: only the chosen site's warehouses.
+            optionsGetter: (values) =>
+              (siteWarehouse.data?.warehouses ?? [])
+                .filter((x) => !values.salesSiteId || x.siteId === values.salesSiteId)
+                .map(choice),
           },
           {
             name: 'salesMinimumQuantity',
@@ -322,13 +351,19 @@ export function ReleasedProductCreateDrawer({
             name: 'inventorySiteId',
             label: t('releasedProduct.fields.inventorySite', 'Inventory site'),
             type: 'select',
-            options: options?.sites ?? [],
+            masterRoute: ROUTE_PATHS.INVENTORY.SITES,
+            options: (siteWarehouse.data?.sites ?? []).map(choice),
           },
           {
             name: 'inventoryWarehouseId',
             label: t('releasedProduct.fields.inventoryWarehouse', 'Inventory warehouse'),
             type: 'select',
-            options: options?.warehouses ?? [],
+            masterRoute: ROUTE_PATHS.INVENTORY.WAREHOUSES,
+            // As on the sales order: only the chosen site's warehouses.
+            optionsGetter: (values) =>
+              (siteWarehouse.data?.warehouses ?? [])
+                .filter((x) => !values.inventorySiteId || x.siteId === values.inventorySiteId)
+                .map(choice),
           },
           {
             name: 'inventoryMinimumQuantity',
@@ -354,7 +389,9 @@ export function ReleasedProductCreateDrawer({
         ],
       },
     ],
-    [options, t]
+    // choice only formats.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [options, siteWarehouse.data, t]
   );
   const required = ['productNumber', 'name', 'itemNumber'];
   return (
@@ -367,6 +404,16 @@ export function ReleasedProductCreateDrawer({
       loading={lookups.isLoading}
       loadError={lookups.error instanceof Error ? lookups.error.message : null}
       initialValues={initialValues}
+      // A site change clears a warehouse of another site.
+      onFieldChange={(name, value, values) => {
+        const kind = ['purchase', 'sales', 'inventory'].find((k) => name === `${k}SiteId`);
+        if (!kind) return undefined;
+        const warehouse = String(values[`${kind}WarehouseId`] ?? '');
+        const inSite = (siteWarehouse.data?.warehouses ?? []).some(
+          (x) => x.id === warehouse && x.siteId === value
+        );
+        return warehouse && !inSite ? { [`${kind}WarehouseId`]: '' } : undefined;
+      }}
       validate={(values) => {
         const errors = required.reduce<Record<string, string>>((result, field) => {
           if (!String(values[field] ?? '').trim())

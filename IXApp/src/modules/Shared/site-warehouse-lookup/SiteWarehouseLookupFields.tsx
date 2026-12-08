@@ -40,7 +40,7 @@ export function SiteLookupField({
       placement={placement}
       name="site"
       label={label ?? t('siteWarehouseLookup.site', 'Site')}
-      masterRoute={placement === 'form' ? SITES_ROUTE : undefined}
+      masterRoute={SITES_ROUTE}
       value={String(value ?? '')}
       options={options.data?.sites ?? []}
       searchable
@@ -84,7 +84,7 @@ export function WarehouseLookupField({
       placement={placement}
       name="warehouse"
       label={label ?? t('siteWarehouseLookup.warehouse', 'Warehouse')}
-      masterRoute={placement === 'form' ? WAREHOUSES_ROUTE : undefined}
+      masterRoute={WAREHOUSES_ROUTE}
       value={String(value ?? '')}
       options={warehouses}
       searchable

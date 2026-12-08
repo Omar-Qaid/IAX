@@ -1,3 +1,4 @@
+import { ROUTE_PATHS } from '@app/routes/routePaths';
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -284,6 +285,7 @@ export function LedgerPage(): React.ReactElement {
                   name: 'accountingCurrency',
                   label: t('ledger.accountingCurrency', 'Accounting currency'),
                   type: 'select',
+                  masterRoute: ROUTE_PATHS.FOUNDATION.CURRENCIES,
                   options: options.currencies,
                 },
               ],
@@ -295,6 +297,7 @@ export function LedgerPage(): React.ReactElement {
                   name: 'reportingCurrency',
                   label: t('ledger.reportingCurrency', 'Reporting currency'),
                   type: 'select',
+                  masterRoute: ROUTE_PATHS.FOUNDATION.CURRENCIES,
                   options: options.currencies,
                 },
               ],
@@ -306,6 +309,7 @@ export function LedgerPage(): React.ReactElement {
                   name: 'defaultExchangeRateType',
                   label: t('ledger.accountingRateType', 'Accounting currency exchange rate type'),
                   type: 'select',
+                  masterRoute: ROUTE_PATHS.FOUNDATION.EXCHANGE_RATE_TYPES,
                   options: options.rateTypes,
                 },
               ],
@@ -317,6 +321,7 @@ export function LedgerPage(): React.ReactElement {
                   name: 'reportingCurrencyExchangeRateType',
                   label: t('ledger.reportingRateType', 'Reporting currency exchange rate type'),
                   type: 'select',
+                  masterRoute: ROUTE_PATHS.FOUNDATION.EXCHANGE_RATE_TYPES,
                   options: options.rateTypes,
                   disabled: !record.reportingCurrency,
                 },

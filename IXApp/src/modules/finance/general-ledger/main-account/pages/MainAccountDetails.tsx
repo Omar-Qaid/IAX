@@ -1,3 +1,4 @@
+import { ROUTE_PATHS } from '@app/routes/routePaths';
 import React from 'react';
 import FunctionsIcon from '@mui/icons-material/Functions';
 import { useQuery } from '@tanstack/react-query';
@@ -285,19 +286,28 @@ function MainAccountDetailsContent({
             label: label('commands.additionalConsolidationAccounts'),
             disabled: true,
           },
-          { id: 'currency-code-validation', label: label('commands.currencyCodeValidation'), disabled: true },
+          {
+            id: 'currency-code-validation',
+            label: label('commands.currencyCodeValidation'),
+            disabled: true,
+          },
         ],
         groups: [
           {
             id: 'identification',
             title: label('groups.identification'),
             fields: [
-              { name: 'mainAccountId', label: label('fields.mainAccount'), disabled: record.recId > 0 },
+              {
+                name: 'mainAccountId',
+                label: label('fields.mainAccount'),
+                disabled: record.recId > 0,
+              },
               { name: 'name', label: label('fields.name') },
               {
                 name: 'ledgerChartOfAccounts',
                 label: label('fields.chartOfAccounts'),
                 type: 'select',
+                masterRoute: ROUTE_PATHS.GENERAL_LEDGER.CHARTS_OF_ACCOUNTS,
                 disabled: record.recId > 0,
                 options: (charts.data ?? []).map((item) => ({
                   value: String(item.recId),
@@ -322,6 +332,7 @@ function MainAccountDetailsContent({
                 name: 'accountCategoryRef',
                 label: label('fields.mainAccountCategory'),
                 type: 'select',
+                masterRoute: ROUTE_PATHS.GENERAL_LEDGER.MAIN_ACCOUNT_CATEGORIES,
                 options: categoryOptions,
                 disabled: categoryOptions.length === 0,
                 formatValue: (value) =>
@@ -426,6 +437,7 @@ function MainAccountDetailsContent({
                 name: 'currencyCode',
                 label: label('fields.defaultCurrency'),
                 type: 'select',
+                masterRoute: ROUTE_PATHS.FOUNDATION.CURRENCIES,
                 options: currencyOptions,
                 sectionTitle: label('groups.currency'),
               },
@@ -537,8 +549,11 @@ function MainAccountDetailsContent({
                   { value: '14', label: label('postingTypes.14') },
                 ],
                 formatValue: (value) =>
-                  Number(value ?? 0) === 0 ? '' :
-                  Number(value) === 14 ? label('postingTypes.14') : String(value),
+                  Number(value ?? 0) === 0
+                    ? ''
+                    : Number(value) === 14
+                      ? label('postingTypes.14')
+                      : String(value),
               },
               {
                 name: 'validatePosting',

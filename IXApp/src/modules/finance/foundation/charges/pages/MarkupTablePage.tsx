@@ -1,3 +1,4 @@
+import { ROUTE_PATHS } from '@app/routes/routePaths';
 import { TAX_ROUTE_PATHS } from '@modules/finance/tax/routes/taxRoutePaths';
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -231,6 +232,7 @@ export function MarkupTablePage(): React.ReactElement {
                   name: 'customerLedgerDimension',
                   label: L('account', 'Account'),
                   type: 'select',
+                  masterRoute: ROUTE_PATHS.GENERAL_LEDGER.MAIN_ACCOUNTS,
                   options: accountOptions,
                 },
               ],
@@ -259,6 +261,7 @@ export function MarkupTablePage(): React.ReactElement {
                   name: 'vendorLedgerDimension',
                   label: L('account', 'Account'),
                   type: 'select',
+                  masterRoute: ROUTE_PATHS.GENERAL_LEDGER.MAIN_ACCOUNTS,
                   options: accountOptions,
                 },
               ],

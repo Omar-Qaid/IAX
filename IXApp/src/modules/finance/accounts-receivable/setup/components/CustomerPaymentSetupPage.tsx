@@ -1,3 +1,4 @@
+import { ROUTE_PATHS } from '@app/routes/routePaths';
 import React from 'react';
 import { useMediaQuery, useTheme } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -226,6 +227,7 @@ export function CustomerPaymentSetupPage({
                             name: 'paymentLedgerDimension',
                             label: t('paymentMethods.fields.paymentAccount', 'Payment account'),
                             type: 'select' as const,
+                            masterRoute: ROUTE_PATHS.GENERAL_LEDGER.MAIN_ACCOUNTS,
                             options: (paymentAccounts.data ?? [])
                               .filter((account) => account.accountType === record.accountType)
                               .map((account) => ({

@@ -1,3 +1,4 @@
+import { ROUTE_PATHS } from '@app/routes/routePaths';
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
@@ -207,6 +208,7 @@ function CompanyJournalSetup({ company }: { company: string }): React.ReactEleme
                 name: 'offsetLedgerDimension',
                 label: label('offsetAccount', 'Offset account'),
                 type: 'select',
+                masterRoute: ROUTE_PATHS.GENERAL_LEDGER.MAIN_ACCOUNTS,
                 options: [
                   { value: '0', label: '' },
                   ...(offsets.data ?? []).map((x) => ({
