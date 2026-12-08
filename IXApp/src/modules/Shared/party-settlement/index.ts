@@ -5,3 +5,4 @@ export * from './ViewSettlementsDrawer';
 export * from './UndoSettlementDrawer';
 export * from './partyTransOpenApi';
 export * from './EditOpenTransactionsDrawer';
+export * from './SettlementHistoryPage';

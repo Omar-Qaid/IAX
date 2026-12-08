@@ -4,7 +4,7 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { SimpleListPage } from '@patterns/simple-list/SimpleListPage';
 import { ListInfoValue } from '@patterns/simple-list/ListInfoValue';
 import type { ColumnDef } from '@shared/components/data-grid/types';
-import type { PartyStatistics, PartyStatisticsPeriod } from '@modules/Shared/party-statistics';
+import type { PartyStatistics, PartyStatisticsPeriod } from './partyStatisticsApi';
 
 type Row = PartyStatisticsPeriod & { id: string };
 

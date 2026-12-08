@@ -12,7 +12,7 @@ import { DataGrid } from '@shared/components/data-grid/DataGrid';
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import { EditableViewField } from '@shared/components/fields/EditableViewField';
 import { localizedName } from '@shared/utilities/localizedName';
-import type { PartyOpenBalanceCurrency } from '@patterns/open-balance-currency/types';
+import type { PartyOpenBalanceCurrency } from '@modules/Shared/open-balance-currency/types';
 
 interface BalanceRow {
   id: string;

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCompanyStore } from '@core/company/useCompanyStore';
-import { PartyAgingStatisticsPage } from '@patterns/party-aging/PartyAgingStatisticsPage';
+import { PartyAgingStatisticsPage } from '@modules/Shared/party-aging/PartyAgingStatisticsPage';
 import { partyAgingApi, type PartyAgingCriteria } from '@modules/Shared/party-aging';
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../routes/accountsReceivableRoutePaths';
 

@@ -2,7 +2,7 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { useCompanyStore } from '@core/company/useCompanyStore';
-import { PartyStatisticsPage } from '@patterns/party-statistics/PartyStatisticsPage';
+import { PartyStatisticsPage } from '@modules/Shared/party-statistics/PartyStatisticsPage';
 import { partyStatisticsApi } from '@modules/Shared/party-statistics';
 
 /** Vendor statistics: invoice, payment and period statistics of one account. Read only. */

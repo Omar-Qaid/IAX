@@ -4,12 +4,8 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { SimpleListPage } from '@patterns/simple-list/SimpleListPage';
 import { ActionPaneButton } from '@shared/components/action-pane/ActionPaneButton';
 import type { ColumnDef } from '@shared/components/data-grid/types';
-import {
-  settlementDate,
-  settlementMoney,
-  type PartySettlementRole,
-  type PartySettlementRow,
-} from '@modules/Shared/party-settlement';
+import { settlementDate, settlementMoney } from './settlementFormat';
+import type { PartySettlementRole, PartySettlementRow } from './types';
 
 type Row = PartySettlementRow & { id: string };
 type HistoryTab = 'settlement' | 'transactions' | 'cashDiscount';
