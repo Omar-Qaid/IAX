@@ -90,7 +90,8 @@ export function CustomerBalancePage({
       amountMst: balance.creditMax - balance.balanceMst,
     }
   );
-  const activeRow = selectedId && rows.some((row) => row.id === selectedId) ? selectedId : rows[0].id;
+  const activeRow =
+    selectedId && rows.some((row) => row.id === selectedId) ? selectedId : rows[0].id;
   const amountColumn = (
     field: 'amountCur' | 'amountMst' | 'amountReporting',
     headerName: string,
@@ -121,7 +122,7 @@ export function CustomerBalancePage({
       ),
     },
     { field: 'description', headerName: tr('description'), width: 235 },
-    { field: 'currency', headerName: tr('currency'), width: 95 },
+    { preview: { entity: 'currency' }, field: 'currency', headerName: tr('currency'), width: 95 },
     amountColumn('amountCur', tr('balanceCurrency'), 125),
     amountColumn('amountMst', tr('balance'), 95),
     amountColumn('amountReporting', tr('balanceReporting'), 120),

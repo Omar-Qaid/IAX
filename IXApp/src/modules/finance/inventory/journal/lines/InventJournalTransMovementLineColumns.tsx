@@ -109,6 +109,7 @@ export function buildInventJournalTransMovementLineColumns({
       editable: true,
     },
     {
+      preview: { entity: 'wmsLocation' },
       field: 'wmsLocationId',
       headerName: 'inventJournalTransMovement.fields.location',
       width: 110,

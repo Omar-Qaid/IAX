@@ -69,7 +69,12 @@ const buildColumns = (
   },
   ...(global
     ? ([
-        { field: 'accountNum', headerName: 'customerInquiry.customerAccount', width: 130 },
+        {
+          preview: { entity: 'customer' },
+          field: 'accountNum',
+          headerName: 'customerInquiry.customerAccount',
+          width: 130,
+        },
         {
           field: 'dataAreaId',
           headerName: 'customerInquiry.legalEntity',

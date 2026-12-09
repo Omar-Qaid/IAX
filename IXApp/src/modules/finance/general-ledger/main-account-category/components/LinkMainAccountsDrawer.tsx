@@ -124,7 +124,12 @@ function LinkMainAccountsContent({
         />
       ),
     },
-    { field: 'mainAccountId', headerName: 'mainAccountCategory.link.mainAccount', width: 140 },
+    {
+      preview: { entity: 'mainAccount' },
+      field: 'mainAccountId',
+      headerName: 'mainAccountCategory.link.mainAccount',
+      width: 140,
+    },
     { field: 'name', headerName: 'mainAccountCategory.link.name', width: 220 },
     {
       field: 'type',

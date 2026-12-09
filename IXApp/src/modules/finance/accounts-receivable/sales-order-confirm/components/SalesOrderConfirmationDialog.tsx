@@ -167,7 +167,12 @@ export function SalesOrderConfirmationDialog({
         headerName: 'salesOrder.ui.warehouse',
         width: 140,
       },
-      { field: 'wmsLocationId', headerName: 'salesOrder.ui.location', width: 130 },
+      {
+        preview: { entity: 'wmsLocation' },
+        field: 'wmsLocationId',
+        headerName: 'salesOrder.ui.location',
+        width: 130,
+      },
       {
         field: 'qty',
         headerName: 'salesOrder.ui.update',

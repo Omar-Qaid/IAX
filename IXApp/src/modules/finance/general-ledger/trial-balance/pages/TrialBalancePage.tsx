@@ -94,6 +94,7 @@ export function TrialBalancePage(): React.ReactElement {
   const columns = useMemo<ColumnDef<Row>[]>(
     () => [
       {
+        preview: { entity: 'mainAccount' },
         field: 'mainAccountId',
         headerName: t('trialBalance.mainAccount', 'MainAccount'),
         width: 150,

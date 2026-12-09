@@ -90,6 +90,7 @@ export function InventJournalListPage({ kind }: { kind: InventJournalKind }): Re
         getDetailHref: (row) => kind.detailPath(row.journalId),
       },
       {
+        preview: { entity: 'inventJournalName' },
         field: 'journalNameId',
         headerName: 'inventJournalMovement.fields.name',
         width: 150,

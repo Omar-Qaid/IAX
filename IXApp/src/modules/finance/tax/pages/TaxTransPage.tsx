@@ -82,7 +82,12 @@ export function TaxTransPage(): React.ReactElement {
       width: 190,
       valueGetter: ({ row }) => source(row.source),
     },
-    { field: 'taxCode', headerName: t('postedSalesTax.fields.taxCode'), width: 140 },
+    {
+      preview: { entity: 'taxCode' },
+      field: 'taxCode',
+      headerName: t('postedSalesTax.fields.taxCode'),
+      width: 140,
+    },
     {
       field: 'taxDirection',
       headerName: t('postedSalesTax.fields.taxDirection'),

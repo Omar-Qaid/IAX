@@ -24,6 +24,7 @@ export function TaxItemGroupLinesPanel({
   const columns = React.useMemo<ColumnDef<TaxItemGroupLine>[]>(
     () => [
       {
+        preview: { entity: 'taxCode' },
         field: 'taxCode',
         headerName: 'taxSetup.fields.salesTaxCode',
         type: 'singleSelect',

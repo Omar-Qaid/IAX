@@ -260,6 +260,7 @@ function CompanyCreditLimits({ company }: { company: string }): React.ReactEleme
   }));
   const columns: ColumnDef<CustomerCredit>[] = [
     {
+      preview: { entity: 'customer' },
       field: 'accountNum',
       headerName: t('creditLimitManagement.columns.account', 'Customer'),
       width: 120,

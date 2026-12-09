@@ -48,6 +48,7 @@ export function AccountingSourceExplorer(): React.ReactElement {
   const day = (value?: string | null) => (value ? value.slice(0, 10) : '');
   const columns: ColumnDef<Row>[] = [
     {
+      preview: { entity: 'mainAccount' },
       field: 'mainAccountId',
       headerName: t('accountingSourceExplorer.fields.mainAccount'),
       width: 140,
