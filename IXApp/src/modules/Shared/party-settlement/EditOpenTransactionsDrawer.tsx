@@ -85,6 +85,7 @@ export function EditOpenTransactionsDrawer({
   });
   const columns: ColumnDef<Row>[] = [
     {
+      preview: { entity: role === 'customer' ? 'customer' : 'vendor' },
       field: 'accountNum',
       headerName: label(
         role === 'customer' ? 'customerAccount' : 'vendorAccount',

@@ -174,7 +174,12 @@ function UndoSettlementContent({
       ),
     },
     { field: 'voucher', headerName: 'partySettlement.fields.voucher', width: 170 },
-    { field: 'accountNum', headerName: 'partySettlement.fields.account', width: 130 },
+    {
+      preview: { entity: role === 'customer' ? 'customer' : 'vendor' },
+      field: 'accountNum',
+      headerName: 'partySettlement.fields.account',
+      width: 130,
+    },
     {
       field: 'company',
       headerName: 'partySettlement.fields.companyAccounts',
