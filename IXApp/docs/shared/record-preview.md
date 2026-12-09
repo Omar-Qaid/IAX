@@ -67,7 +67,9 @@ Like D365, a card shows only the fields that identify the record, not the whole 
 | Journal name (GL) / Reason code                | Code, Description                                        | `general-ledger/previews`                                                                             |
 | Financial dimension                            | Dimension, Report column name                            | `general-ledger/previews` (use `previewEntity`)                                                       |
 | Worker                                         | Personnel number, Name (key: record ID)                  | `organization/previews`                                                                               |
+| Position                                       | Position, Description (key: record ID)                   | `organization/previews`                                                                               |
 | Number sequence                                | Code, Name (key: record ID)                              | `administration/previews`                                                                             |
+| Batch service (no master page)                 | Service, Name (key: service key)                         | `administration/previews`                                                                             |
 | Postal address                                 | Location, Effective, Address (record passed by the page) | `shared/components/logistics`                                                                         |
 
 An entity without `load` (postal address) is previewed only where the page passes the `record` it already holds; elsewhere its value renders unchanged.

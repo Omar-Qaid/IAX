@@ -1,9 +1,16 @@
 import { listRecordLoader, registerRecordPreview } from '@shared/components/record-preview';
 import { ROUTE_PATHS } from '@app/routes/routePaths';
+import {
+  organizationStructureApi,
+  type OrganizationPosition,
+} from '../api/organizationStructureApi';
 import { hcmWorkerApi, type HcmWorkerRecord } from '../api/hcmWorkerApi';
 
 /** Record preview entities (D365 hover cards) owned by Organization administration. */
-export const ORGANIZATION_RECORD_PREVIEWS = { WORKER: 'hcmWorker' } as const;
+export const ORGANIZATION_RECORD_PREVIEWS = {
+  WORKER: 'hcmWorker',
+  POSITION: 'hcmPosition',
+} as const;
 
 registerRecordPreview<HcmWorkerRecord>('hcmWorker', {
   masterRoute: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_WORKERS,
@@ -20,5 +27,18 @@ registerRecordPreview<HcmWorkerRecord>('hcmWorker', {
       defaultLabel: 'Name',
       value: (record) => record.name ?? '',
     },
+  ],
+});
+
+// Keyed by position record ID, as the reporting lines store it; positions valid today.
+registerRecordPreview<OrganizationPosition>('hcmPosition', {
+  masterRoute: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_POSITIONS,
+  load: listRecordLoader(
+    (signal) => organizationStructureApi.positions(new Date().toISOString().slice(0, 10), signal),
+    (record) => String(record.id)
+  ),
+  fields: [
+    { labelKey: 'fields.position', defaultLabel: 'Position', value: 'code', lookup: true },
+    { labelKey: 'fields.description', defaultLabel: 'Description', value: 'name' },
   ],
 });

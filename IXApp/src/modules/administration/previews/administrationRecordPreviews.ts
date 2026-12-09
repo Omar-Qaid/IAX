@@ -1,9 +1,13 @@
 import { listRecordLoader, registerRecordPreview } from '@shared/components/record-preview';
 import { ROUTE_PATHS } from '@app/routes/routePaths';
+import { sysBackgroundJobApi } from '../api/sysBackgroundJobApi';
 import { sysNumberSequenceApi } from '../api/sysNumberSequenceApi';
 
 /** Record preview entities (D365 hover cards) owned by System administration. */
-export const ADMINISTRATION_RECORD_PREVIEWS = { NUMBER_SEQUENCE: 'numberSequence' } as const;
+export const ADMINISTRATION_RECORD_PREVIEWS = {
+  NUMBER_SEQUENCE: 'numberSequence',
+  BATCH_SERVICE: 'batchService',
+} as const;
 
 registerRecordPreview('numberSequence', {
   masterRoute: ROUTE_PATHS.SYSTEM_ADMINISTRATION.NUMBER_SEQUENCES,
@@ -16,5 +20,19 @@ registerRecordPreview('numberSequence', {
       lookup: true,
     },
     { labelKey: 'fields.name', defaultLabel: 'Name', value: 'txt' },
+  ],
+});
+
+// No master page lists batch services; the card names the service behind the key.
+registerRecordPreview('batchService', {
+  load: listRecordLoader(sysBackgroundJobApi.services, (record) => record.serviceKey),
+  fields: [
+    {
+      labelKey: 'batchJob.fields.serviceKey',
+      defaultLabel: 'Service',
+      value: 'serviceKey',
+      lookup: true,
+    },
+    { labelKey: 'fields.name', defaultLabel: 'Name', value: 'name' },
   ],
 });

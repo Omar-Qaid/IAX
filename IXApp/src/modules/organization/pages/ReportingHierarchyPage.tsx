@@ -174,6 +174,7 @@ function ReportingLinesPanel({
   }));
   const columns: ColumnDef<Line>[] = [
     {
+      preview: { entity: 'hcmPosition' },
       field: 'subordinatePositionId',
       headerName: t('organizationStructure.subordinatePosition'),
       minWidth: 280,
@@ -183,6 +184,7 @@ function ReportingLinesPanel({
       valueOptions: options,
     },
     {
+      preview: { entity: 'hcmPosition' },
       field: 'managerPositionId',
       headerName: t('organizationStructure.managerPosition'),
       minWidth: 280,
