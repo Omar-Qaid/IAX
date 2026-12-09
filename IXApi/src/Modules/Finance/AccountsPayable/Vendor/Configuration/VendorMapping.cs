@@ -8,8 +8,11 @@ public sealed class VendorMapping : IRegister
 {
     public void Register(TypeAdapterConfig config)
     {
+        // D365: the vendor name lives on the party (DirPartyTable), not on VendTable.
         config.NewConfig<VendTable, VendorDto>()
-            .Map(destination => destination.Blocked, source => source.Blocked != CustVendBlocked.No);
+            .Map(destination => destination.Blocked, source => source.Blocked != CustVendBlocked.No)
+            .Map(destination => destination.Name,
+                source => source.DirPartyTable != null ? source.DirPartyTable.Name : string.Empty);
 
         config.NewConfig<VendorDto, VendTable>()
             .Map(destination => destination.Blocked,

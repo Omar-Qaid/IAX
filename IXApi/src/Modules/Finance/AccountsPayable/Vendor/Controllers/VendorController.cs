@@ -24,6 +24,9 @@ namespace IAX.IXApi.Modules.Finance.AccountsPayable
             _validator = validator;
         }
 
+        // The name is read from the vendor's party record.
+        protected override string[]? GetDefaultIncludes() => new[] { nameof(VendTable.DirPartyTable) };
+
         public override async Task<ActionResult<APIResponse<VendorDto>>> Create(
             [FromBody] VendorDto dto, CancellationToken cancellationToken = default)
         {
