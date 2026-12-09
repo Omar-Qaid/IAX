@@ -1,3 +1,4 @@
+using Mapster;
 using IAX.IXApi.Api.Controllers;
 using FluentValidation;
 using IAX.IXApi.Modules.Finance.Entities;
@@ -26,6 +27,18 @@ namespace IAX.IXApi.Modules.Finance.AccountsPayable
 
         // The name is read from the vendor's party record.
         protected override string[]? GetDefaultIncludes() => new[] { nameof(VendTable.DirPartyTable) };
+
+        public override async Task<ActionResult<APIResponse<VendorDto>>> GetById(
+            string id, CancellationToken cancellationToken = default)
+        {
+            // Load the party too, so a single vendor carries its name like the list does.
+            var entity = await ReloadWithDefaultsAsync(id, cancellationToken);
+            if (entity == null)
+                return NotFound(APIResponse<VendorDto>.Fail("Vendor not found"));
+            var dto = entity.Adapt<VendorDto>();
+            await OnAfterGetAsync(dto);
+            return Ok(APIResponse<VendorDto>.Ok(dto));
+        }
 
         public override async Task<ActionResult<APIResponse<VendorDto>>> Create(
             [FromBody] VendorDto dto, CancellationToken cancellationToken = default)
