@@ -131,11 +131,10 @@ export function InventJournalTransMovementDetails(
         : buildInventJournalTransMovementLineColumns({
             t,
             lookups: lookups.data,
-            company: props.company,
             offsetText: (id) => (!id ? '' : (offsetLabels[id] ?? String(id))),
             onOffsetLabel: (id, text) => setOffsetLabels((current) => ({ ...current, [id]: text })),
           }),
-    [counting, lookups.data, offsetLabels, props.company, t]
+    [counting, lookups.data, offsetLabels, t]
   );
 
   const run = async (action: () => Promise<unknown>, done: string) => {

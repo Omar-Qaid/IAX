@@ -39,6 +39,16 @@ vi.mock('@tanstack/react-query', () => ({
         },
   }),
 }));
+// Sites and warehouses come from the sales order's shared source.
+vi.mock('@modules/Shared/site-warehouse-lookup', () => ({
+  useSiteWarehouseOptions: () => ({
+    data: {
+      sites: [{ id: 'JED', code: 'JED', name: 'Jeddah' }],
+      warehouses: [{ id: 'MAIN', code: 'MAIN', name: 'Main', siteId: 'JED' }],
+    },
+    isLoading: false,
+  }),
+}));
 vi.mock('@modules/finance/inventory/setup/api/inventParametersApi', () => ({
   inventParametersApi: { save: vi.fn() },
 }));

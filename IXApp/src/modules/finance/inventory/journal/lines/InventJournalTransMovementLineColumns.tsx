@@ -8,21 +8,15 @@ import { UnitLookupField } from '@modules/Shared/unit-lookup';
 import { LedgerAccountLookupField } from '@modules/Shared/ledger-account-lookup';
 import type { InventJournalTransMovementLine } from '../details/inventJournalTransMovementModel';
 
-type Option = { code: string; description: string };
-const options = (rows: Option[] | undefined) =>
-  (rows ?? []).map((x) => ({ value: x.code, label: x.code }));
-
 /** D365 movement journal lines: date, item, inventory dimensions, quantity, cost and offset account. */
 export function buildInventJournalTransMovementLineColumns({
   t,
   lookups,
-  company,
   offsetText,
   onOffsetLabel,
 }: {
   t: (key: string, fallback: string) => string;
   lookups: InventJournalLookups | undefined;
-  company: string;
   offsetText: (ledgerDimension: number) => string;
   onOffsetLabel: (ledgerDimension: number, label: string) => void;
 }): ColumnDef<InventJournalTransMovementLine>[] {

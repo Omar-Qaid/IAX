@@ -1,6 +1,7 @@
 import type { DetailSectionConfig } from '@patterns/list-details/types';
 import type { InventJournalLookups } from '../../journal/api/inventJournalApi';
 import type { InventTransferOrderDocument } from './inventTransferOrderModel';
+import type { SiteWarehouseOption } from '@modules/Shared/site-warehouse-lookup';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
 export const HEADER_FIELDS = [
   'inventLocationIdFrom',
@@ -14,13 +15,20 @@ export function buildInventTransferOrderHeaderSections(
   status: number,
   statusLabel: (value: number) => string,
   label: (key: string, fallback: string) => string,
-  heading: (key: string, fallback: string) => string
+  heading: (key: string, fallback: string) => string,
+  /** The sales order's site/warehouse source; the same warehouses every document offers. */
+  sharedWarehouses?: SiteWarehouseOption[]
 ) {
   const lookups = { data };
-  const warehouseOptions = (lookups.data?.warehouses ?? []).map((x) => ({
-    value: x.code,
-    label: x.description ? `${x.code} - ${x.description}` : x.code,
-  }));
+  const warehouseOptions = sharedWarehouses
+    ? sharedWarehouses.map((x) => ({
+        value: x.id,
+        label: x.name ? `${x.code} - ${x.name}` : x.code,
+      }))
+    : (lookups.data?.warehouses ?? []).map((x) => ({
+        value: x.code,
+        label: x.description ? `${x.code} - ${x.description}` : x.code,
+      }));
   const values = {
     transferId: document?.transferId ?? '',
     transferStatus: statusLabel(status),

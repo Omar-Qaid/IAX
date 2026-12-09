@@ -32,6 +32,7 @@ import {
   TRANSFER_STATUS,
   type InventTransferOrderLine,
 } from '../api/inventTransferOrderApi';
+import { useSiteWarehouseOptions } from '@modules/Shared/site-warehouse-lookup';
 import { useTransferStatusLabel } from '../components/useTransferStatusLabel';
 
 export interface InventTransferOrderDetailsProps {
@@ -87,6 +88,7 @@ export function InventTransferOrderDetails(
   const [working, setWorking] = useState(false);
   const actionPending = useRef(false);
   const busy = saving || working;
+  const siteWarehouses = useSiteWarehouseOptions();
   const lookups = useQuery({
     queryKey: ['inventory', 'journal', props.company, 'lookups'],
     queryFn: ({ signal }) => inventJournalApi.lookups(signal),
@@ -198,7 +200,8 @@ export function InventTransferOrderDetails(
     status,
     statusLabel,
     label,
-    heading
+    heading,
+    siteWarehouses.data?.warehouses
   );
 
   const fastTab = (id: string, title: string, content: React.ReactNode): DetailSectionConfig => ({

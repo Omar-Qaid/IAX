@@ -1,4 +1,5 @@
 import { ROUTE_PATHS } from '@app/routes/routePaths';
+import { useSiteWarehouseOptions } from '@modules/Shared/site-warehouse-lookup';
 import { INVENTORY_ROUTE_PATHS as MASTER_INVENTORY_ROUTES } from '@modules/finance/inventory/routes/inventoryRoutePaths';
 import React, { useMemo } from 'react';
 import { Alert, Box, CircularProgress } from '@mui/material';
@@ -20,6 +21,8 @@ export function InventParametersPage(): React.ReactElement {
     queryKey,
     queryFn: ({ signal }) => inventParametersApi.get(signal),
   });
+  // Sites and warehouses come from the sales order's shared source.
+  const siteWarehouses = useSiteWarehouseOptions();
   const lookups = useQuery({
     queryKey: ['inventory', 'parameters', 'lookups', company],
     queryFn: ({ signal }) => inventParametersApi.lookups(signal),
@@ -68,7 +71,7 @@ export function InventParametersPage(): React.ReactElement {
             disabled: true,
             options: [
               { value: '', label: '' },
-              ...(lookups.data?.sites.map((x) => option(x.id, x.name)) ?? []),
+              ...(siteWarehouses.data?.sites.map((x) => option(x.id, x.name)) ?? []),
             ],
           },
           {
@@ -79,8 +82,9 @@ export function InventParametersPage(): React.ReactElement {
             disabled: true,
             options: [
               { value: '', label: '' },
-              ...(lookups.data?.warehouses.map((x) => option(x.id, x.name, ` (${x.siteId})`)) ??
-                []),
+              ...(siteWarehouses.data?.warehouses.map((x) =>
+                option(x.id, x.name, ` (${x.siteId})`)
+              ) ?? []),
             ],
           },
           {
@@ -139,7 +143,7 @@ export function InventParametersPage(): React.ReactElement {
         ],
       },
     ];
-  }, [lookups.data, t]);
+  }, [lookups.data, siteWarehouses.data, t]);
 
   if (parameters.isLoading || lookups.isLoading)
     return (
@@ -180,7 +184,9 @@ export function InventParametersPage(): React.ReactElement {
           throw new Error('Reservation against ordered supply is disabled in basic inventory.');
         if (
           warehouseId &&
-          !lookups.data.warehouses.some((x) => x.id === warehouseId && x.siteId === siteId)
+          !(siteWarehouses.data?.warehouses ?? []).some(
+            (x) => x.id === warehouseId && x.siteId === siteId
+          )
         )
           throw new Error('The default warehouse must belong to the selected default site.');
         const saved = await inventParametersApi.save(values as unknown as InventParametersRecord);
