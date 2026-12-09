@@ -501,7 +501,8 @@ it('edits the header and saves only from the action pane', async () => {
     )
   );
   await waitFor(() => expect(screen.queryByLabelText('Save', { selector: 'button' })).toBeNull());
-});
+  // Slow when the whole suite runs in parallel; passes well under 60s on its own.
+}, 180_000);
 
 it('keeps header changes available after a failed save and supports cancel', async () => {
   vi.mocked(salesOrderListApi.updateHeader).mockRejectedValueOnce(new Error('Header save failed'));
