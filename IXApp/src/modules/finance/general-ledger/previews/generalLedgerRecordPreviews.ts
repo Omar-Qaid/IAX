@@ -5,6 +5,7 @@ import { mainAccountCategoryApi } from '../main-account-category/api/mainAccount
 import { ledgerChartOfAccountsApi } from '../chart-of-accounts/api/ledgerChartOfAccountsApi';
 import { ledgerJournalNameApi } from '../journal/api/ledgerJournalNameApi';
 import { reasonTableApi } from '../reasons/api/reasonTableApi';
+import { fiscalCalendarApi } from '../fiscal-calendar/api/fiscalCalendarApi';
 import { financialDimensionApi } from '../dimensions/api/financialDimensionApi';
 
 /** Record preview entities (D365 hover cards) owned by General ledger. */
@@ -15,6 +16,7 @@ export const GENERAL_LEDGER_RECORD_PREVIEWS = {
   JOURNAL_NAME: 'ledgerJournalName',
   REASON: 'reasonTable',
   FINANCIAL_DIMENSION: 'financialDimension',
+  FISCAL_CALENDAR: 'fiscalCalendar',
 } as const;
 
 // No master route: fields that link to Main accounts hold ledger dimension IDs, not account
@@ -87,5 +89,19 @@ registerRecordPreview('financialDimension', {
       defaultLabel: 'Report column name',
       value: 'reportColumnName',
     },
+  ],
+});
+
+registerRecordPreview('fiscalCalendar', {
+  masterRoute: ROUTE_PATHS.GENERAL_LEDGER.FISCAL_CALENDARS,
+  load: listRecordLoader(fiscalCalendarApi.calendars, (record) => String(record.recId)),
+  fields: [
+    {
+      labelKey: 'ledger.fiscalCalendar',
+      defaultLabel: 'Fiscal calendar',
+      value: 'calendarId',
+      lookup: true,
+    },
+    { labelKey: 'fields.description', defaultLabel: 'Description', value: 'description' },
   ],
 });

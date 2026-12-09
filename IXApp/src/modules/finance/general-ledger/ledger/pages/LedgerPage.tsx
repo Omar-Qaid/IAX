@@ -191,6 +191,7 @@ export function LedgerPage(): React.ReactElement {
           label: t('ledger.chartOfAccounts', 'Chart of accounts'),
           type: 'select',
           options: options.charts,
+          masterRoute: ROUTE_PATHS.GENERAL_LEDGER.CHARTS_OF_ACCOUNTS,
           // D365 changes the chart only through Change chart of accounts.
           disabledWhen: (x) => x.chartOfAccounts > 0,
           getValue: (x) => (x.chartOfAccounts ? String(x.chartOfAccounts) : ''),
@@ -202,6 +203,7 @@ export function LedgerPage(): React.ReactElement {
           label: t('ledger.fiscalCalendar', 'Fiscal calendar'),
           type: 'select',
           options: options.calendars,
+          masterRoute: ROUTE_PATHS.GENERAL_LEDGER.FISCAL_CALENDARS,
           getValue: (x) => (x.fiscalCalendar ? String(x.fiscalCalendar) : ''),
           setValue: (x, v) => ({ ...x, fiscalCalendar: Number(v) || 0 }),
         },
