@@ -15,6 +15,7 @@ import { accountStructureApi, type AccountStructureRecord } from '../api/account
 import { financialDimensionApi, MAIN_ACCOUNT_DIMENSION } from '../api/financialDimensionApi';
 import { AccountStructureList } from '../components/AccountStructureList';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../routes/generalLedgerRoutePaths';
+import { errorMessage } from '@core/errors/errorMessage';
 
 /**
  * D365 General ledger > Chart of accounts > Structures > Configure account structures.
@@ -73,7 +74,7 @@ export function AccountStructureDetails({
       await action();
       await queryClient.invalidateQueries({ queryKey: ['list-details', key] });
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     } finally {
       activationPending.current = false;
       setActivating(false);

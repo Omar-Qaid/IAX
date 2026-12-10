@@ -15,6 +15,7 @@ import { InventJournalCreateForKind } from './InventJournalCreateForKind';
 import { COUNTING_JOURNAL_KIND } from './inventJournalKinds';
 import { CountingCreateLinesDialog } from './CountingCreateLinesDialog';
 import type { InventJournalKind } from './inventJournalKinds';
+import { errorMessage } from '@core/errors/errorMessage';
 
 interface InventJournalRow {
   id: string;
@@ -123,7 +124,7 @@ export function InventJournalListPage({ kind }: { kind: InventJournalKind }): Re
       await action();
       notifySuccess(done);
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     } finally {
       try {
         await refresh();

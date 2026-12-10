@@ -1,4 +1,5 @@
 import type { MasterDetailDocumentRecord } from '@patterns/master-detail';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 /** D365 InventTransferStatus. */
 export const TRANSFER_STATUS = { Created: 0, Shipped: 1, Received: 2, Cancelled: 3 } as const;
@@ -65,7 +66,6 @@ export interface InventTransferOrderDocument extends MasterDetailDocumentRecord<
 /** The route id of a transfer order being created. */
 export const NEW_TRANSFER_ID = 'new';
 
-const today = () => new Date().toISOString().slice(0, 10);
 
 export function toTransferDocument(order: InventTransferOrder): InventTransferOrderDocument {
   return {
@@ -94,8 +94,8 @@ export function newTransferDocument(): InventTransferOrderDocument {
     inventLocationIdFrom: '',
     inventLocationIdTransit: '',
     inventLocationIdTo: '',
-    shipDate: today(),
-    receiveDate: today(),
+    shipDate: todayIsoDate(),
+    receiveDate: todayIsoDate(),
     isNew: true,
     recId: 0,
     lines: [],

@@ -5,6 +5,7 @@ import {
   type OrganizationPosition,
 } from '../api/organizationStructureApi';
 import { hcmWorkerApi, type HcmWorkerRecord } from '../api/hcmWorkerApi';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 /** Record preview entities (D365 hover cards) owned by Organization administration. */
 export const ORGANIZATION_RECORD_PREVIEWS = {
@@ -34,7 +35,7 @@ registerRecordPreview<HcmWorkerRecord>('hcmWorker', {
 registerRecordPreview<OrganizationPosition>('hcmPosition', {
   masterRoute: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_POSITIONS,
   load: listRecordLoader(
-    (signal) => organizationStructureApi.positions(new Date().toISOString().slice(0, 10), signal),
+    (signal) => organizationStructureApi.positions(todayIsoDate(), signal),
     (record) => String(record.id)
   ),
   fields: [

@@ -15,6 +15,7 @@ import {
   getRequestControlCodeMetadata,
   loadProcessBuilder,
 } from '../api/processBuilderApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export function useProcessBuilderLoader(builderId: string) {
   const { t } = useAppTranslation();
@@ -22,7 +23,7 @@ export function useProcessBuilderLoader(builderId: string) {
   const initialize = useProcessBuilderStore((state) => state.initialize);
   const restoreNavigation = useProcessBuilderStore((state) => state.restoreNavigation);
   const reportLoadError = useEffectEvent((error: unknown) => {
-    notifyError(error instanceof Error ? error.message : t('wfProcessBuilder.messages.loadFailed'));
+    notifyError(errorMessage(error, t('wfProcessBuilder.messages.loadFailed')));
   });
   const [loading, setLoading] = useState(true);
   const [manualVariableCode, setManualVariableCode] = useState(false);

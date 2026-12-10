@@ -26,6 +26,7 @@ import {
   type UnitConversionRecord,
   type UnitOfMeasureRecord,
 } from '../api/unitOfMeasureApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 const empty = (fromUnitOfMeasure: number): UnitConversionInput => ({
   fromUnitOfMeasure,
@@ -112,7 +113,7 @@ export function UnitConversionEditor({ unit }: { unit: UnitOfMeasureRecord }): R
       setEditing(undefined);
       await refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('errors.generic', 'Unable to save.'));
+      setError(errorMessage(e, t('errors.generic', 'Unable to save.')));
     } finally {
       setSaving(false);
     }
@@ -129,7 +130,7 @@ export function UnitConversionEditor({ unit }: { unit: UnitOfMeasureRecord }): R
       await unitOfMeasureApi.deleteConversion(row.recId);
       await refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('errors.generic', 'Unable to delete.'));
+      setError(errorMessage(e, t('errors.generic', 'Unable to delete.')));
     }
   };
   return (

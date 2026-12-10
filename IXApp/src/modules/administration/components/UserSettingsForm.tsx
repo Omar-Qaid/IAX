@@ -12,6 +12,7 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useUpdateUserSettings } from '../queries/settingsQueries';
 import type { UserSettings } from '../types/settingsTypes';
 import { userSettingsSchema } from '../validation/settingsSchemas';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export function UserSettingsForm({ settings }: { settings: UserSettings }): React.ReactElement {
   const { t } = useAppTranslation();
@@ -30,7 +31,7 @@ export function UserSettingsForm({ settings }: { settings: UserSettings }): Reac
       reset(updated);
       notifySuccess(t('settings.userSaved'));
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : t('errors.generic'));
+      notifyError(errorMessage(error, t('errors.generic')));
     }
   });
 

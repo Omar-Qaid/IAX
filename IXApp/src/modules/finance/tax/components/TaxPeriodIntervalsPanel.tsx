@@ -2,6 +2,7 @@ import React from 'react';
 import { TabularDetailPanel } from '@patterns/list-details/TabularDetailPanel';
 import type { ColumnDef, DataGridHandle } from '@shared/components/data-grid/types';
 import type { TaxPeriodInterval, TaxPeriodRecord } from '../api/taxPeriodApi';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 const dateOnly = (value: unknown): string => String(value ?? '').slice(0, 10);
 
@@ -50,8 +51,8 @@ export function TaxPeriodIntervalsPanel({
     id: `new-${crypto.randomUUID()}`,
     recId: 0,
     taxPeriod: record.taxPeriod,
-    fromDate: new Date().toISOString().slice(0, 10),
-    toDate: new Date().toISOString().slice(0, 10),
+    fromDate: todayIsoDate(),
+    toDate: todayIsoDate(),
     closed: 0,
   });
   const saveRow = (partial: Partial<TaxPeriodInterval>, isNew: boolean) => {

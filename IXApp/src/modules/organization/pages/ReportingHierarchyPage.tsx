@@ -11,6 +11,7 @@ import {
   organizationStructureApi as api,
   type PositionReportingLine,
 } from '../api/organizationStructureApi';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 type Record = {
   id: string;
@@ -21,7 +22,6 @@ type Record = {
   purpose: string;
 };
 type Line = Omit<PositionReportingLine, 'id'> & { id: string };
-const today = () => new Date().toISOString().slice(0, 10);
 
 export function ReportingHierarchyPage(): React.ReactElement {
   const { t, isRtl } = useAppTranslation();
@@ -29,11 +29,11 @@ export function ReportingHierarchyPage(): React.ReactElement {
   const [selected, setSelected] = useState<Record | null>(null);
   const positions = useQuery({
     queryKey: ['organization-structure', company, 'positions', 'reporting'],
-    queryFn: ({ signal }) => api.positions(today(), signal),
+    queryFn: ({ signal }) => api.positions(todayIsoDate(), signal),
   });
   const lines = useQuery({
     queryKey: ['organization-structure', company, 'reporting-lines', selected?.recordId],
-    queryFn: ({ signal }) => api.reportingLines(selected!.recordId, today(), signal),
+    queryFn: ({ signal }) => api.reportingLines(selected!.recordId, todayIsoDate(), signal),
     enabled: Boolean(selected?.recordId),
   });
   const config: EnterpriseListDetailsConfig<Record> = {
@@ -234,7 +234,7 @@ function ReportingLinesPanel({
   const close = async () => {
     const id = Number(selectedIds.at(-1));
     if (!id) return;
-    await api.closeReportingLine(id, today());
+    await api.closeReportingLine(id, todayIsoDate());
     setSelectedIds([]);
     await refresh();
   };
@@ -254,7 +254,7 @@ function ReportingLinesPanel({
         reportingHierarchyId: hierarchyId,
         subordinatePositionId: 0,
         managerPositionId: 0,
-        validFrom: today(),
+        validFrom: todayIsoDate(),
         validTo: null,
         isPrimary: true,
       })}

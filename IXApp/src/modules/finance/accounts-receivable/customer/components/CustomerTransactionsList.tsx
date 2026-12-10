@@ -19,13 +19,13 @@ import {
 } from '@modules/Shared/components/party-settlement';
 import { CustOpenTrans } from '../../settlement/components/CustOpenTrans';
 import type { CustomerTransaction } from '../api/customerTransactionsApi';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 export type CustomerTransactionRow = CustomerTransaction & { id: string };
 type ShowFilter = 'all' | 'open';
 type SettlementDialog = 'edit' | 'view' | 'undo' | 'settle' | null;
 type Translate = (key: string, fallback?: string) => string;
 
-const today = () => new Date().toISOString().slice(0, 10);
 const money = new Intl.NumberFormat(undefined, {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
@@ -145,7 +145,7 @@ export function CustomerTransactionsList({
   const tr = t as Translate;
   const company = useCompanyStore((state) => state.currentCompany);
   const [show, setShow] = React.useState<ShowFilter>('all');
-  const [asOfDate, setAsOfDate] = React.useState(today);
+  const [asOfDate, setAsOfDate] = React.useState(todayIsoDate);
   const [hideRevaluations, setHideRevaluations] = React.useState(false);
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [dialog, setDialog] = React.useState<SettlementDialog>(null);

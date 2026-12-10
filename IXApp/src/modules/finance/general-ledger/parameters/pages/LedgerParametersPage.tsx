@@ -1,5 +1,4 @@
 import React from 'react';
-import { Alert, Box, CircularProgress } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SetupPage } from '@patterns/setup/SetupPage';
 import type { SetupSectionConfig } from '@patterns/setup/types';
@@ -8,6 +7,9 @@ import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAuth } from '@core/auth/useAuth';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { ledgerParametersApi, type LedgerParameters } from '../ledgerParametersApi';
+import { errorMessage } from '@core/errors/errorMessage';
+import { LoadingState } from '@shared/components/feedback/LoadingState';
+import { ErrorState } from '@shared/components/feedback/ErrorState';
 
 /**
  * Fields no operation applies (or that belong to year-end close / advanced features): shown
@@ -203,18 +205,13 @@ function CompanyLedgerParameters({ company }: { company: string }): React.ReactE
     description: description ? t(`ledgerParameters.tabDescriptions.${id}`, description) : undefined,
   }));
   if (query.isLoading)
-    return (
-      <Box sx={{ p: 2 }}>
-        <CircularProgress aria-label={t('common.loading', 'Loading')} />
-      </Box>
-    );
+    return <LoadingState />;
   if (query.error || !query.data)
     return (
-      <Box sx={{ p: 2 }}>
-        <Alert severity="error">
-          {query.error instanceof Error ? query.error.message : t('errors.generic')}
-        </Alert>
-      </Box>
+      <ErrorState
+        message={errorMessage(query.error, t('errors.generic'))}
+        onRetry={() => void query.refetch()}
+      />
     );
   const data = query.data;
   const flags = sections

@@ -12,6 +12,7 @@ import type { ColumnDef } from '@shared/components/data-grid/types';
 import type { LogisticsElectronicAddress, LogisticsPostalAddress } from '@modules/Shared/types/logistics';
 import { LogisticsPostalAddressDrawer } from './LogisticsPostalAddressDrawer';
 import { LogisticsElectronicAddressDrawer } from './LogisticsElectronicAddressDrawer';
+import { errorMessage } from '@core/errors/errorMessage';
 
 interface StoredPostalAddress extends LogisticsPostalAddress {
   id: string;
@@ -204,7 +205,7 @@ export function PartyPostalAddressPanel({
       await client.invalidateQueries({ queryKey: key });
       setDrawerOpen(false);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorMessage(reason));
       throw reason;
     }
   };
@@ -212,7 +213,7 @@ export function PartyPostalAddressPanel({
     <>
       {(error || query.error) && (
         <Alert severity="error" sx={{ m: 1 }}>
-          {error ?? (query.error instanceof Error ? query.error.message : String(query.error))}
+          {error ?? (errorMessage(query.error))}
         </Alert>
       )}
       <TabularDetailPanel
@@ -329,14 +330,14 @@ export function PartyElectronicAddressPanel({
       await client.invalidateQueries({ queryKey: key });
       setDrawerOpen(false);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorMessage(reason));
     }
   };
   return (
     <>
       {(error || query.error) && (
         <Alert severity="error" sx={{ m: 1 }}>
-          {error ?? (query.error instanceof Error ? query.error.message : String(query.error))}
+          {error ?? (errorMessage(query.error))}
         </Alert>
       )}
       <TabularDetailPanel

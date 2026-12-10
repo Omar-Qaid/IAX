@@ -20,6 +20,7 @@ import { localizedName } from '@shared/utilities/localizedName';
 import { ecoResProductApi, type EcoResProductRecord } from '../api/ecoResProductApi';
 import { releasedProductApi, type ReleaseCompanyRecord } from '../api/releasedProductApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
+import { errorMessage } from '@core/errors/errorMessage';
 
 const productColumns: ColumnDef<EcoResProductRecord>[] = [
   { field: 'name', headerName: 'product.fields.productName', width: 240 },
@@ -82,7 +83,7 @@ export function EcoResProductReleasePage(): React.ReactElement {
           );
       setCompleted(true);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : t('errors.generic'));
+      setError(errorMessage(reason, t('errors.generic')));
     } finally {
       setSubmitting(false);
     }

@@ -16,6 +16,7 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { actionPaneControlSx } from '@shared/components/action-pane/actionPaneControlStyles';
 import { voucherReversalApi } from '../api/ledgerTransVoucherApi';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 export interface ReverseVoucherFlyoutProps {
   /** The selected voucher line; the flyout is disabled without one. */
@@ -24,7 +25,6 @@ export interface ReverseVoucherFlyoutProps {
   onReversed: (journalNum: string) => void;
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
 
 /**
  * D365 Voucher transactions > Reverse transactions: a flyout that reports how many vouchers and
@@ -43,7 +43,7 @@ export function ReverseVoucherFlyout({
   const company = useCompanyStore((state) => state.currentCompany);
   const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
   const [useExistingDate, setUseExistingDate] = React.useState(false);
-  const [reversalDate, setReversalDate] = React.useState(today);
+  const [reversalDate, setReversalDate] = React.useState(todayIsoDate);
   const [reasonComment, setReasonComment] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');

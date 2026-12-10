@@ -17,6 +17,7 @@ import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../routes/accountsReceivable
 import { FOUNDATION_ROUTE_PATHS } from '@modules/finance/foundation/routes/foundationRoutePaths';
 import { INVENTORY_ROUTE_PATHS } from '@modules/finance/inventory/routes/inventoryRoutePaths';
 import { salesOrderQueryKeys } from '../../queries/accountsReceivableQueryKeys';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 interface SalesOrderQuickCreateProps {
   open: boolean;
@@ -55,8 +56,8 @@ const initialValues = (): Record<string, FastTabValue> => ({
   customerRequisitionNumber: '',
   intercompany: 'false',
   intercompanyCompanyId: '',
-  requestedReceiptDate: new Date().toISOString().slice(0, 10),
-  requestedShipDate: new Date().toISOString().slice(0, 10),
+  requestedReceiptDate: todayIsoDate(),
+  requestedShipDate: todayIsoDate(),
   deliveryDateControlType: '0',
   confirmDates: 'false',
   deliveryMode: '',

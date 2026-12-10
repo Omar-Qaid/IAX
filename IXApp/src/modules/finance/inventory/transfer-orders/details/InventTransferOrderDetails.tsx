@@ -34,6 +34,7 @@ import {
 } from '../api/inventTransferOrderApi';
 import { useSiteWarehouseOptions } from '@modules/Shared/components/site-warehouse-lookup';
 import { useTransferStatusLabel } from '../components/useTransferStatusLabel';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export interface InventTransferOrderDetailsProps {
   company: string;
@@ -123,7 +124,7 @@ export function InventTransferOrderDetails(
       await refresh();
       notifySuccess(done);
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     } finally {
       setWorking(false);
       actionPending.current = false;
@@ -187,7 +188,7 @@ export function InventTransferOrderDetails(
       setDeleting(false);
       props.onBack();
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     } finally {
       actionPending.current = false;
       setWorking(false);

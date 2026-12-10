@@ -12,6 +12,7 @@ import {
   type InventPostingRule,
   type PostingLookup,
 } from '../api/inventPostingApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 const choice = (id: number, label: string) => ({ id: String(id), label });
 const tabs: ChoiceGridTab[] = [
@@ -294,7 +295,7 @@ export function InventPostingPage(): React.ReactElement {
       setDraft(null);
       setSelectedIds([saved.id]);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorMessage(reason));
     } finally {
       setSaving(false);
     }
@@ -308,7 +309,7 @@ export function InventPostingPage(): React.ReactElement {
       await client.invalidateQueries({ queryKey });
       setSelectedIds([]);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorMessage(reason));
     } finally {
       setSaving(false);
     }

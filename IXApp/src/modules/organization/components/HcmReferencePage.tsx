@@ -7,6 +7,7 @@ import { queryClient } from '@core/api/queryClient';
 import { useNotifications } from '@shared/hooks/useNotifications';
 import type { createHcmReferenceApi, HcmReferenceRecord } from '../api/hcmReferenceApi';
 import { useNavigate } from 'react-router-dom';
+import { errorMessage } from '@core/errors/errorMessage';
 
 interface HcmReferencePageProps {
   titleKey: string;
@@ -78,7 +79,7 @@ export function HcmReferencePage({
           await refresh();
           notifySuccess(t('messages.deletedSuccessfully'));
         } catch (error) {
-          notifyError(error instanceof Error ? error.message : t('errors.deleteFailed'));
+          notifyError(errorMessage(error, t('errors.deleteFailed')));
         }
       },
     },

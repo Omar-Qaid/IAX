@@ -9,6 +9,7 @@ import {
   batchJobActivePeriodApi,
   type BatchJobActivePeriodRecord,
 } from '../api/batchJobActivePeriodApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 const queryKey = ['simple-list', 'batch-job-active-periods'] as const;
 const minimumTime = 0;
@@ -93,7 +94,7 @@ export function BatchJobActivePeriodPage(): React.ReactElement {
           await refresh();
           notifySuccess(t('messages.deletedSuccessfully'));
         } catch (error) {
-          notifyError(error instanceof Error ? error.message : t('errors.deleteFailed'));
+          notifyError(errorMessage(error, t('errors.deleteFailed')));
         }
       },
     },

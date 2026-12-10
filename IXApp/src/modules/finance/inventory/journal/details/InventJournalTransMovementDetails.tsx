@@ -39,6 +39,7 @@ import {
   newMovementLine,
   type InventJournalTransMovementLine,
 } from './inventJournalTransMovementModel';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export interface InventJournalTransMovementDetailsProps extends InventJournalTransMovementDocumentOptions {
   kind: InventJournalKind;
@@ -143,7 +144,7 @@ export function InventJournalTransMovementDetails(
       await action();
       notifySuccess(done);
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     } finally {
       setWorking(false);
       refresh();

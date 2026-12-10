@@ -12,6 +12,7 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useUpdateGlobalSettings } from '../queries/settingsQueries';
 import type { GlobalSettings } from '../types/settingsTypes';
 import { globalSettingsSchema } from '../validation/settingsSchemas';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export interface GlobalSettingsFormProps {
   settings: GlobalSettings;
@@ -38,7 +39,7 @@ export function GlobalSettingsForm({
       reset(updated);
       notifySuccess(t('settings.saved'));
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : t('errors.generic'));
+      notifyError(errorMessage(error, t('errors.generic')));
     }
   });
 

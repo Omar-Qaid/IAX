@@ -6,6 +6,7 @@ import { PERMISSIONS } from '@core/permissions/permissions';
 import { queryClient } from '@core/api/queryClient';
 import { useNotifications } from '@shared/hooks/useNotifications';
 import { exchangeRateTypeApi, type ExchangeRateTypeRecord } from '../api/exchangeRateTypeApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 const queryKey = ['simple-list', 'foundation-exchange-rate-types'] as const;
 
@@ -45,7 +46,7 @@ export function ExchangeRateTypePage(): React.ReactElement {
           await refresh();
           notifySuccess(t('messages.deletedSuccessfully'));
         } catch (error) {
-          notifyError(error instanceof Error ? error.message : t('errors.deleteFailed'));
+          notifyError(errorMessage(error, t('errors.deleteFailed')));
         }
       },
     },

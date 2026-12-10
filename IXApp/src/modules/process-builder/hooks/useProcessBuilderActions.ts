@@ -15,6 +15,7 @@ import {
 import type { ProcessBuilderDocument } from '../types/processBuilderTypes';
 import { navigationStorageKey } from './processBuilderNavigation';
 import { processScheduleDraftKey } from '../processScheduleDraft';
+import { errorMessage } from '@core/errors/errorMessage';
 
 type SectionSaveOptions<TResult> = {
   persist: (document: ProcessBuilderDocument) => Promise<TResult>;
@@ -38,7 +39,7 @@ function useProcessBuilderSectionSave<TResult>({
     },
     (error) =>
       notifyError(
-        error instanceof Error ? error.message : t(`wfProcessBuilder.messages.${message}SaveFailed`)
+        errorMessage(error, t(`wfProcessBuilder.messages.${message}SaveFailed`))
       )
   );
 }
@@ -70,7 +71,7 @@ export function useProcessBuilderActions() {
     },
     (error) =>
       notifyError(
-        error instanceof Error ? error.message : t('wfProcessBuilder.messages.processSaveFailed')
+        errorMessage(error, t('wfProcessBuilder.messages.processSaveFailed'))
       )
   );
   const { run: saveVariables, running: savingVariables } = useProcessBuilderSectionSave({

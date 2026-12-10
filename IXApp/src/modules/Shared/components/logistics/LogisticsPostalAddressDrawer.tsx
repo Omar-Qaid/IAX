@@ -23,6 +23,8 @@ import {
 } from '@modules/Shared/hooks/useLogisticsAddress';
 import type { LogisticsPostalAddress } from '@modules/Shared/types/logistics';
 import { useLogicalDrawerAnchor } from '@modules/Shared/hooks/useLogicalDrawerAnchor';
+import { todayIsoDate } from '@core/utilities/dateUtils';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export interface LogisticsPostalAddressDrawerProps {
   open: boolean;
@@ -42,7 +44,7 @@ export function LogisticsPostalAddressDrawer({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  const defaultValidFrom = new Date().toISOString().split('T')[0];
+  const defaultValidFrom = todayIsoDate();
   const defaultValidTo = '2154-12-31';
 
   const [formData, setFormData] = useState<LogisticsPostalAddress>(() => ({
@@ -119,7 +121,7 @@ export function LogisticsPostalAddressDrawer({
       await onSave(formData);
       onClose();
     } catch (reason) {
-      setSaveError(reason instanceof Error ? reason.message : String(reason));
+      setSaveError(errorMessage(reason));
     } finally {
       setSaving(false);
     }

@@ -22,6 +22,7 @@ import {
   type ItemBarcodeRecord,
   type ReleasedProductLookupOption,
 } from '../api/releasedProductApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 const emptyBarcode = (): ItemBarcodeInput => ({
   itemBarcode: '',
@@ -87,7 +88,7 @@ export function ReleasedProductBarcodesDialog({
       setForm(emptyBarcode());
       await rows.refetch();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorMessage(reason));
     } finally {
       setBusy(false);
     }
@@ -101,7 +102,7 @@ export function ReleasedProductBarcodesDialog({
       await releasedProductApi.deleteBarcode(product.id, row.recId);
       await rows.refetch();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorMessage(reason));
     } finally {
       setBusy(false);
     }
@@ -114,7 +115,7 @@ export function ReleasedProductBarcodesDialog({
       <DialogContent>
         {rows.isError && (
           <Alert severity="error">
-            {rows.error instanceof Error ? rows.error.message : t('errors.generic')}
+            {errorMessage(rows.error, t('errors.generic'))}
           </Alert>
         )}
         {error && (

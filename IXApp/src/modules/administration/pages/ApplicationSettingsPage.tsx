@@ -4,7 +4,7 @@ import { SetupPage } from '@patterns/setup/SetupPage';
 import type { SetupNavigationItem, SetupSectionConfig, SetupValues } from '@patterns/setup/types';
 import { ErrorState } from '@shared/components/feedback/ErrorState';
 import { LoadingState } from '@shared/components/feedback/LoadingState';
-import { deepEqual } from '@shared/utils/deepEqual';
+import { deepEqual } from '@core/utilities/deepEqual';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useAuth } from '@core/auth/useAuth';
 import { PERMISSIONS } from '@core/permissions/permissions';

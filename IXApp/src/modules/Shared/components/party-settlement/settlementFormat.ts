@@ -2,13 +2,6 @@
 export const settlementDate = (value: string | null | undefined): string =>
   value && !value.startsWith('0001-') && !value.startsWith('1900-') ? value.slice(0, 10) : '';
 
-export const todayIso = (): string => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
-    now.getDate()
-  ).padStart(2, '0')}`;
-};
-
 /** The date two months before `iso`, the default start of Undo settlement's date range. */
 export const monthsBefore = (iso: string, months: number): string => {
   const [year, month, day] = iso.split('-').map(Number);

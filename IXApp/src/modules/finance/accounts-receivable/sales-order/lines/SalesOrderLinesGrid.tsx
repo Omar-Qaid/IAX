@@ -49,6 +49,7 @@ import {
 } from '@modules/Shared/components/site-warehouse-lookup';
 import { enterpriseSurfaces } from '@shared/constants/enterpriseSurfaces';
 import { UnitLookupField } from '@modules/Shared/components/unit-lookup';
+import { errorMessage } from '@core/errors/errorMessage';
 
 type DetailLine = SalesOrderLineRecord;
 const { Cell: LineCell, Provider: LineCellProvider } = createCellRenderer<DetailLine>();
@@ -775,7 +776,7 @@ export function SalesOrderLinesGrid({
       scheduleTotalsRefresh();
       return true;
     } catch (error) {
-      setLineError(error instanceof Error ? error.message : t('errors.generic'));
+      setLineError(errorMessage(error, t('errors.generic')));
       return false;
     } finally {
       savingLineRef.current = false;
@@ -806,7 +807,7 @@ export function SalesOrderLinesGrid({
       );
       scheduleTotalsRefresh();
     } catch (error) {
-      setLineError(error instanceof Error ? error.message : t('errors.generic'));
+      setLineError(errorMessage(error, t('errors.generic')));
     } finally {
       savingLineRef.current = false;
       setSavingLine(false);

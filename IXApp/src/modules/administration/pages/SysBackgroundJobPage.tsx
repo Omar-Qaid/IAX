@@ -17,6 +17,7 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { sysBackgroundJobApi, type SysBackgroundJobRecord } from '../api/sysBackgroundJobApi';
 import { sysBackgroundJobGroupApi } from '../api/sysBackgroundJobGroupApi';
 import { batchJobActivePeriodApi } from '../api/batchJobActivePeriodApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 const scheduleLabels = ['One time', 'Delayed', 'Recurring', 'Cron'];
 const jobStatusLabels = ['Waiting', 'Withhold', 'Canceled', 'Ended'];
@@ -139,7 +140,7 @@ export function SysBackgroundJobPage(): React.ReactElement {
       await refresh();
       await queryClient.invalidateQueries({ queryKey: ['background-job-executions'] });
     } catch (reason) {
-      setCommandError(reason instanceof Error ? reason.message : String(reason));
+      setCommandError(errorMessage(reason));
     } finally {
       setBusy(false);
     }

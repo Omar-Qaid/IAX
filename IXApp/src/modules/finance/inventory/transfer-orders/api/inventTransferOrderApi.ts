@@ -7,25 +7,15 @@ import {
   type InventTransferOrderDocument,
 } from '../details/inventTransferOrderModel';
 export * from '../details/inventTransferOrderModel';
-import { isAxiosError } from 'axios';
 import { apiClient } from '@core/api/apiClient';
-import { ApiError } from '@core/api/apiError';
 import type { MasterDetailDocumentSource } from '@patterns/master-detail';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 const endpoint = '/v1/InventTransferOrder';
-const today = () => new Date().toISOString().slice(0, 10);
 
-/** The transfer order endpoints answer the object itself, or `{ error }` when refused. */
+/** Unwraps the response. A refusal ({ error }, HTTP 422) is already an ApiError from the shared client. */
 async function call<T>(request: () => Promise<{ data: T }>): Promise<T> {
-  try {
-    return (await request()).data;
-  } catch (cause) {
-    if (isAxiosError(cause)) {
-      const body = cause.response?.data as { error?: string } | undefined;
-      throw new ApiError(body?.error || cause.message, cause.response?.status ?? 500);
-    }
-    throw cause;
-  }
+  return (await request()).data;
 }
 
 export interface InventTransferOrderInput {
@@ -64,7 +54,7 @@ export const inventTransferOrderApi = {
         `${endpoint}/${encodeURIComponent(order.transferId)}/${action}`,
         {
           requestId: crypto.randomUUID(),
-          transDate: today(),
+          transDate: todayIsoDate(),
           quantities: Object.fromEntries(
             order.lines
               .map((line) => [

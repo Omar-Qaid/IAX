@@ -20,8 +20,10 @@ import { AppActionDrawer } from '@shared/components/dialogs/AppActionDrawer';
 import { ErrorState } from '@shared/components/feedback/ErrorState';
 import { LoadingState } from '@shared/components/feedback/LoadingState';
 import { partySettlementApi } from './partySettlementApi';
-import { monthsBefore, settlementDate, settlementMoney, todayIso } from './settlementFormat';
+import { monthsBefore, settlementDate, settlementMoney } from './settlementFormat';
 import type { PartySettlementRole, PartySettlementRow } from './types';
+import { todayIsoDate } from '@core/utilities/dateUtils';
+import { errorMessage } from '@core/errors/errorMessage';
 
 type Row = PartySettlementRow & { id: string };
 type DateMode = 'latest' | 'today' | 'selected';
@@ -66,10 +68,10 @@ function UndoSettlementContent({
 }: UndoSettlementDrawerProps): React.ReactElement {
   const { t, isRtl } = useAppTranslation();
   const company = useCompanyStore((state) => state.currentCompany);
-  const [toDate, setToDate] = React.useState(todayIso);
-  const [fromDate, setFromDate] = React.useState(() => monthsBefore(todayIso(), 2));
+  const [toDate, setToDate] = React.useState(todayIsoDate);
+  const [fromDate, setFromDate] = React.useState(() => monthsBefore(todayIsoDate(), 2));
   const [dateMode, setDateMode] = React.useState<DateMode>('latest');
-  const [userDate, setUserDate] = React.useState(todayIso);
+  const [userDate, setUserDate] = React.useState(todayIsoDate);
   const [show, setShow] = React.useState<ShowMode>('all');
   const [tab, setTab] = React.useState<TabId>('overview');
   const [marked, setMarked] = React.useState<string[]>([]);
@@ -108,7 +110,7 @@ function UndoSettlementContent({
     .sort()
     .at(-1);
   const reversalDate =
-    dateMode === 'latest' ? (latest ?? '') : dateMode === 'today' ? todayIso() : userDate;
+    dateMode === 'latest' ? (latest ?? '') : dateMode === 'today' ? todayIsoDate() : userDate;
   const validDate = isoDate.test(reversalDate) && (!latest || reversalDate >= latest);
   const disabled = busy || query.isFetching;
   const canPost = canReverse && !disabled && markedVouchers.length > 0 && validDate;
@@ -139,7 +141,7 @@ function UndoSettlementContent({
       }
       setSuccess(t('partySettlement.reversed', { vouchers: done.join(', ') }));
     } catch (reason) {
-      const message = reason instanceof Error ? reason.message : t('partySettlement.reverseFailed');
+      const message = errorMessage(reason, t('partySettlement.reverseFailed'));
       setError(
         done.length
           ? `${t('partySettlement.reversed', { vouchers: done.join(', ') })} ${message}`

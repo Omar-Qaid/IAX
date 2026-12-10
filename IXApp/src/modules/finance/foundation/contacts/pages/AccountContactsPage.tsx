@@ -10,6 +10,7 @@ import { SimpleListPage } from '@patterns/simple-list/SimpleListPage';
 import { ContactPersonPage } from './ContactPersonPage';
 import type { Contact } from '../contactTypes';
 import { accountContacts } from '../routes/contactRoutes';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export function AccountContactsPage() {
   const { kind = '', accountNum = '', contactId } = useParams();
@@ -85,7 +86,7 @@ export function AccountContactsPage() {
             try {
               for (const row of selected) await apiClient.delete(`/v1/ContactPerson/${row.recId}`);
             } catch (error) {
-              setListError(error instanceof Error ? error.message : 'Unable to delete contact');
+              setListError(errorMessage(error, 'Unable to delete contact'));
             } finally {
               await query.refetch();
             }

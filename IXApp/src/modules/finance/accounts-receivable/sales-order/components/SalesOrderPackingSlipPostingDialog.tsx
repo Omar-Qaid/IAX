@@ -32,6 +32,7 @@ import {
 import { salesOrderQueryKeys } from '../../queries/accountsReceivableQueryKeys';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
+import { errorMessage } from '@core/errors/errorMessage';
 
 interface Props {
   open: boolean;
@@ -307,7 +308,7 @@ export function SalesOrderPackingSlipPostingDialog({
       setRequestId(undefined);
       onClose();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'The packing slip could not be posted.');
+      setError(errorMessage(cause, 'The packing slip could not be posted.'));
     } finally {
       setPosting(false);
     }

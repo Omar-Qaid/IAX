@@ -16,6 +16,7 @@ import {
   type OrganizationHierarchyNode,
   type OrganizationUnit,
 } from '../api/organizationStructureApi';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 interface HierarchyNodeRecord {
   id: string;
@@ -30,7 +31,6 @@ interface HierarchyNodeRecord {
   nameAlias?: string | null;
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
 const numberValue = (value: DetailValue | undefined): number => Number(value) || 0;
 const textValue = (value: DetailValue | undefined): string => String(value ?? '');
 
@@ -71,7 +71,7 @@ function OrganizationHierarchyNodesContent({
   const { t, isRtl } = useAppTranslation();
   const navigate = useNavigate();
   const { hierarchyId: routeHierarchyId } = useParams<{ hierarchyId: string }>();
-  const asOf = today();
+  const asOf = todayIsoDate();
   const hierarchies = useQuery({
     queryKey: ['organization-structure', company, 'hierarchies'],
     queryFn: ({ signal }) => api.hierarchies(signal),

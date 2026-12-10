@@ -47,6 +47,7 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { enterpriseSurfaces } from '@shared/constants/enterpriseSurfaces';
 import { inferNumericColumns } from './columnAlign';
 import { PageEditSessionContext } from './PageEditSession';
+import { errorMessage } from '@core/errors/errorMessage';
 const getDefaultRowId = <T,>(row: T) => (row as { id: string | number }).id;
 function DataGridInternal<T>(
   {
@@ -302,7 +303,7 @@ function DataGridInternal<T>(
           handleCancelEdit(refocus);
           return true;
         } catch (err: unknown) {
-          const msg = err instanceof Error ? err.message : String(err);
+          const msg = errorMessage(err);
           notifyError(msg);
           return false;
         } finally {

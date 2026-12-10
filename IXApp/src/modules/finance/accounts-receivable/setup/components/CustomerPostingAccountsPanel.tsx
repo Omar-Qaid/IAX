@@ -31,6 +31,7 @@ import {
   type CustomerPostingAccount,
   type CustomerPostingProfile,
 } from '../api/customerPostingProfileApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export function CustomerPostingAccountsPanel({
   profile,
@@ -192,7 +193,7 @@ export function CustomerPostingAccountsPanel({
       setDraft(null);
       return true;
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorMessage(reason));
       return false;
     } finally {
       operationLock.current = false;
@@ -220,7 +221,7 @@ export function CustomerPostingAccountsPanel({
       );
       setSelectedId(null);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorMessage(reason));
     } finally {
       operationLock.current = false;
       setBusy(false);

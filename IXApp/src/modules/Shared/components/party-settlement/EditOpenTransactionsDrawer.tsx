@@ -11,6 +11,7 @@ import { LoadingState } from '@shared/components/feedback/LoadingState';
 import { partyTransOpenApi, type PartyTransOpenRow } from './partyTransOpenApi';
 import { settlementDate, settlementMoney } from './settlementFormat';
 import type { PartySettlementRole } from './types';
+import { errorMessage } from '@core/errors/errorMessage';
 
 type Row = PartyTransOpenRow & { id: string };
 
@@ -67,7 +68,7 @@ export function EditOpenTransactionsDrawer({
       await query.refetch();
       onChanged();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
+      setError(errorMessage(cause));
     } finally {
       setSaving(null);
     }

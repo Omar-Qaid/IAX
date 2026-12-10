@@ -29,6 +29,7 @@ import {
   type ReportDesignerSummary,
   type SavePrintTemplateInput,
 } from '@shared/components/report-designer';
+import { errorMessage } from '@core/errors/errorMessage';
 
 type ConfirmAction = 'publish' | 'archive' | 'delete' | null;
 type PrintTemplateRow = ReportDesignerSummary & { id: string };
@@ -122,7 +123,7 @@ export function WorkflowReportDesignerListPage(): React.ReactElement {
       });
       setEditorOpen(true);
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : t('printTemplates.messages.loadFailed'));
+      notifyError(errorMessage(error, t('printTemplates.messages.loadFailed')));
     }
   };
 
@@ -146,7 +147,7 @@ export function WorkflowReportDesignerListPage(): React.ReactElement {
       await refresh();
       notifySuccess(t('printTemplates.messages.saved'));
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : t('printTemplates.messages.saveFailed'));
+      notifyError(errorMessage(error, t('printTemplates.messages.saveFailed')));
     } finally {
       setSaving(false);
     }
@@ -165,7 +166,7 @@ export function WorkflowReportDesignerListPage(): React.ReactElement {
       notifySuccess(t(`printTemplates.messages.${confirmAction}Success`));
     } catch (error) {
       notifyError(
-        error instanceof Error ? error.message : t('printTemplates.messages.actionFailed')
+        errorMessage(error, t('printTemplates.messages.actionFailed'))
       );
     } finally {
       setSaving(false);

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, Box, Button, CircularProgress } from '@mui/material';
+import { Alert, Box, Button } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SetupPage } from '@patterns/setup/SetupPage';
 import type { SetupFieldConfig, SetupSectionConfig } from '@patterns/setup/types';
@@ -15,6 +15,8 @@ import {
   type CustomerParametersRecord,
 } from '../api/customerParametersApi';
 import { salesParametersApi, type SalesParametersRecord } from '../api/salesParametersApi';
+import { errorMessage } from '@core/errors/errorMessage';
+import { LoadingState } from '@shared/components/feedback/LoadingState';
 
 /** D365 Accounts receivable parameters: each navigation item is a tab holding FastTabs. */
 const tabs = [
@@ -56,17 +58,13 @@ function CompanyParameters({ company }: { company: string }): React.ReactElement
     queryFn: ({ signal }) => salesParametersApi.get(company, signal),
   });
   if (parameters.isLoading || sales.isLoading)
-    return (
-      <Box sx={{ p: 2 }}>
-        <CircularProgress aria-label={t('common.loading', 'Loading')} />
-      </Box>
-    );
+    return <LoadingState />;
   const error = parameters.error ?? sales.error;
   if (error || !parameters.data)
     return (
       <Box sx={{ p: 2 }}>
         <Alert severity={error ? 'error' : 'info'}>
-          {error instanceof Error ? error.message : t('customerParameterSettings.notConfigured')}
+          {errorMessage(error, t('customerParameterSettings.notConfigured'))}
           <Button
             onClick={() => {
               void parameters.refetch();

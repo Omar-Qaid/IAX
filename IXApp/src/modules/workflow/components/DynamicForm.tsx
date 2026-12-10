@@ -24,6 +24,7 @@ import {
 } from '@shared/components/report-viewer';
 import type { PrintTemplateDocument, PrintFieldBinding } from '@shared/components/report-designer';
 import type { reportCompany } from '@shared/components/report-viewer/ReportViewerDocument';
+import { errorMessage } from '@core/errors/errorMessage';
 
 type Values = Record<number, string>;
 type Errors = Record<number, string>;
@@ -526,7 +527,7 @@ export const DynamicForm = React.forwardRef<DynamicFormHandle, DynamicFormProps>
           })
         );
       } catch (reason) {
-        const message = reason instanceof Error ? reason.message : String(reason);
+        const message = errorMessage(reason);
         setFormError(message);
         notifyError(message);
       } finally {

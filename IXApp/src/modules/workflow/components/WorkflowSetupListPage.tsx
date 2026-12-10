@@ -11,6 +11,7 @@ import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 import type { NumberSequenceMetadata } from '@patterns/list-details/useListDetailsPage';
 import { localizedName } from '@shared/utilities/localizedName';
+import { errorMessage } from '@core/errors/errorMessage';
 
 interface WorkflowSetupApi<TDto extends WorkflowMasterDto> {
   list(signal?: AbortSignal): Promise<WorkflowMasterRecord<TDto>[]>;
@@ -70,7 +71,7 @@ function useWorkflowSetupPaging<TDto extends WorkflowMasterDto>(
         });
       } catch (loadError) {
         if (params.signal.aborted || requestId !== requestIdRef.current) return;
-        setError(loadError instanceof Error ? loadError.message : String(loadError));
+        setError(errorMessage(loadError));
       } finally {
         if (requestId === requestIdRef.current) setLoading(false);
       }
@@ -233,7 +234,7 @@ export function WorkflowSetupListPage<TDto extends WorkflowMasterDto>({
           await refresh();
           notifySuccess(t('messages.deletedSuccessfully'));
         } catch (error) {
-          notifyError(error instanceof Error ? error.message : t('errors.deleteFailed'));
+          notifyError(errorMessage(error, t('errors.deleteFailed')));
         }
       },
     },

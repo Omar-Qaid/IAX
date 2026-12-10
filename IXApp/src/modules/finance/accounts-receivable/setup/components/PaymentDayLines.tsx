@@ -13,6 +13,7 @@ import {
   type PaymentDay,
   type PaymentDayLine,
 } from '../api/paymentDayApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
@@ -111,7 +112,7 @@ export function PaymentDayLines({ paymentDay }: { paymentDay: PaymentDay }): Rea
       setSelectedIds([]);
       setDeleting(false);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorMessage(reason));
     } finally {
       setBusy(false);
     }

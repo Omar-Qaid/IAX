@@ -7,6 +7,7 @@ import type { ColumnDef, DataGridHandle } from '@shared/components/data-grid/typ
 import { localizedName } from '@shared/utilities/localizedName';
 import { hcmWorkerApi } from '../api/hcmWorkerApi';
 import { hcmShowroomApi, type HcmShowroomWorkerAssignment } from '../api/hcmShowroomApi';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 type AssignmentRow = HcmShowroomWorkerAssignment & { id: string };
 
@@ -131,7 +132,7 @@ export function HcmShowroomAssignmentsPanel({
         personnelNumber: '',
         workerName: '',
         workerNameAlias: '',
-        validFrom: new Date().toISOString().slice(0, 10),
+        validFrom: todayIsoDate(),
         validTo: null,
         isPrimary: true,
         isActive: true,

@@ -9,6 +9,7 @@ import { SalesOrderPackingSlipPostingDialog } from '../components/SalesOrderPack
 import { SalesOrderInvoicePostingDialog } from '../components/SalesOrderInvoicePostingDialog';
 import type { SalesOrderDocumentView } from './useSalesOrderDocument';
 import type { buildSalesOrderTotals } from './salesOrderTotals';
+import { errorMessage } from '@core/errors/errorMessage';
 
 type DialogScope = SalesOrderDocumentView & ReturnType<typeof buildSalesOrderTotals>;
 
@@ -124,8 +125,8 @@ export function SalesOrderDetailsDialogs({ scope }: { scope: DialogScope }): Rea
         busy={copyBusy}
         error={
           copyError ||
-          (copySourcesQuery.error instanceof Error ? copySourcesQuery.error.message : '') ||
-          (copyLinesQuery.error instanceof Error ? copyLinesQuery.error.message : '')
+          (errorMessage(copySourcesQuery.error, '')) ||
+          (errorMessage(copyLinesQuery.error, ''))
         }
         onSourceChange={(source) => setCopySourceId(source?.id)}
         onClose={() => {
@@ -144,7 +145,7 @@ export function SalesOrderDetailsDialogs({ scope }: { scope: DialogScope }): Rea
             setCopyMode(undefined);
             setCopySourceId(undefined);
           } catch (error) {
-            setCopyError(error instanceof Error ? error.message : t('errors.generic'));
+            setCopyError(errorMessage(error, t('errors.generic')));
           } finally {
             setCopyBusy(false);
           }

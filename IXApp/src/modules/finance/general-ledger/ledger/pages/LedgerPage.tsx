@@ -27,6 +27,7 @@ import {
   type LedgerGainLossAccountRecord,
   type LedgerRecord,
 } from '../api/ledgerApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 interface LedgerRow extends LedgerRecord {
   id: string;
@@ -107,7 +108,7 @@ export function LedgerPage(): React.ReactElement {
       await action();
       if (success) notifySuccess(success);
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     }
   };
 

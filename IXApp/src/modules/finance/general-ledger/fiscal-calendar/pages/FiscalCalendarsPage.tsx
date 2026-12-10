@@ -23,6 +23,7 @@ import {
   comparePeriods,
   useFiscalCalendarData,
 } from '../components/fiscalCalendarShared';
+import { errorMessage } from '@core/errors/errorMessage';
 
 interface YearRow extends FiscalCalendarYearRecord {
   id: string;
@@ -367,7 +368,7 @@ function CompanyFiscalCalendars({ company }: { company: string }): React.ReactEl
       setCalendarId(created.recId);
       notifySuccess(t('fiscalCalendars.calendarCreated', 'The calendar was created.'));
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     }
   };
 
@@ -380,7 +381,7 @@ function CompanyFiscalCalendars({ company }: { company: string }): React.ReactEl
       await reload();
     } catch (error) {
       setDeleting(false);
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     }
   };
 

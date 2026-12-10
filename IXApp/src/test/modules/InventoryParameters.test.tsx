@@ -1,11 +1,13 @@
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { SetupPageProps } from '@patterns/setup/types';
 import { InventParametersPage } from '@modules/finance/inventory/setup/pages/InventParametersPage';
 import { inventParametersApi } from '@modules/finance/inventory/setup/api/inventParametersApi';
 
 let renderedProps: SetupPageProps;
+// Set by a test to make the parameters query fail.
+let parametersFailure: { error: Error; refetch: () => void } | null = null;
 vi.mock('@patterns/setup/SetupPage', () => ({
   SetupPage: (props: SetupPageProps) => {
     renderedProps = props;
@@ -22,6 +24,7 @@ vi.mock('@core/company/useCompanyStore', () => ({
 vi.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ setQueryData: vi.fn() }),
   useQuery: ({ queryKey }: { queryKey: string[] }) => ({
+    refetch: vi.fn(),
     isLoading: false,
     error: null,
     data: queryKey.includes('lookups')
@@ -37,6 +40,9 @@ vi.mock('@tanstack/react-query', () => ({
           multiSiteDefaultInventSiteId: 'JED',
           multiSiteDefaultInventLocationId: 'MAIN',
         },
+    ...(parametersFailure && !queryKey.includes('lookups')
+      ? { ...parametersFailure, data: undefined }
+      : {}),
   }),
 }));
 // Sites and warehouses come from the sales order's shared source.
@@ -78,4 +84,17 @@ it('blocks ordered reservation and a warehouse outside the selected site before 
     })
   ).rejects.toThrow('must belong');
   expect(inventParametersApi.save).not.toHaveBeenCalled();
+});
+
+it('shows the load error with a retry that reloads the parameters', () => {
+  const refetch = vi.fn();
+  parametersFailure = { error: new Error('Parameters are not available.'), refetch };
+  try {
+    render(<InventParametersPage />);
+    expect(screen.getByRole('alert').textContent).toContain('Parameters are not available.');
+    fireEvent.click(screen.getByRole('button', { name: 'actions.retry' }));
+    expect(refetch).toHaveBeenCalledTimes(1);
+  } finally {
+    parametersFailure = null;
+  }
 });

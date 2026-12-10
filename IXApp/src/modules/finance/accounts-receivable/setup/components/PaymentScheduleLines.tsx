@@ -13,6 +13,7 @@ import {
   type PaymentSchedule,
   type PaymentScheduleLine,
 } from '../api/paymentScheduleApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export function PaymentScheduleLines({
   schedule,
@@ -125,7 +126,7 @@ export function PaymentScheduleLines({
       setSelectedIds([]);
       setDeleting(false);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorMessage(reason));
     } finally {
       setBusy(false);
     }

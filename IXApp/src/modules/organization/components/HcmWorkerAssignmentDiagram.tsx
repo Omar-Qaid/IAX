@@ -10,6 +10,7 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { enterpriseSurfaces } from '@shared/constants/enterpriseSurfaces';
 import { localizedName } from '@shared/utilities/localizedName';
 import { hcmWorkerApi } from '../api/hcmWorkerApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 interface Props {
   workerId: number;
@@ -34,7 +35,7 @@ export function HcmWorkerAssignmentDiagram({ workerId, company }: Props): React.
   }
 
   if (query.isError) {
-    const message = query.error instanceof Error ? query.error.message : String(query.error);
+    const message = errorMessage(query.error);
     return (
       <Alert severity="error" sx={{ m: 1 }}>
         {message}

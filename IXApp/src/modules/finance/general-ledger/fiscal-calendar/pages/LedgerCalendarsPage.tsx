@@ -11,7 +11,7 @@ import { useAuth } from '@core/auth/useAuth';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useCompanyStore } from '@core/company/useCompanyStore';
-import { formatDate } from '@core/utilities/dateUtils';
+import { formatDate, todayIsoDate } from '@core/utilities/dateUtils';
 import { ledgerApi } from '../../ledger/api/ledgerApi';
 import {
   fiscalCalendarApi,
@@ -30,6 +30,7 @@ import {
   comparePeriods,
   useFiscalCalendarData,
 } from '../components/fiscalCalendarShared';
+import { errorMessage } from '@core/errors/errorMessage';
 
 type PeriodRow = FiscalCalendarPeriodRecord & { id: string };
 
@@ -109,7 +110,7 @@ function CompanyLedgerCalendars({ company }: { company: string }): React.ReactEl
   );
   useEffect(() => {
     if (calendarYears.some((y) => y.recId === yearId) || !calendarYears.length) return;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayIsoDate();
     setYearId(
       (
         calendarYears.find(
@@ -148,7 +149,7 @@ function CompanyLedgerCalendars({ company }: { company: string }): React.ReactEl
     try {
       await fiscalCalendarApi.setPeriodStatus(current.recId, status);
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     } finally {
       try {
         await ledgerPeriods.refetch();
@@ -188,7 +189,7 @@ function CompanyLedgerCalendars({ company }: { company: string }): React.ReactEl
       await fiscalCalendarApi.saveModuleAccess(next);
       setAccessDialog(null);
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     } finally {
       try {
         await moduleAccess.refetch();

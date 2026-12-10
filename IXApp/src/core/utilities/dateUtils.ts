@@ -22,3 +22,13 @@ export function formatDateTime(dateString?: string | null): string {
     return dateString;
   }
 }
+
+/**
+ * The user's local calendar date as `yyyy-MM-dd`, the value every date-only field and `asOf`
+ * query defaults to. Not `toISOString()`, which gives the UTC date and is a day off near midnight
+ * for users east or west of UTC.
+ */
+export function todayIsoDate(now: Date = new Date()): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}

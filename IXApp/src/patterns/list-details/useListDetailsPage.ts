@@ -19,6 +19,7 @@ import { useUnsavedChanges } from '@shared/hooks/useUnsavedChanges';
 import { useLocalStorage } from '@shared/hooks/useLocalStorage';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export interface NumberSequenceMetadata {
   sequenceKey: string;
@@ -292,7 +293,7 @@ export function useListDetailsPage<T extends ListDetailRecord>(
       setIsNew(false);
       if (isNew && config.numberSequence) await numberSequenceQuery.refetch();
     } catch (reason: unknown) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorMessage(reason));
     } finally {
       saveLock.current = false;
       setSaving(false);
@@ -323,7 +324,7 @@ export function useListDetailsPage<T extends ListDetailRecord>(
       setSelectedId(remaining[0]?.id ?? null);
       setDraft(remaining[0] ?? null);
     } catch (reason: unknown) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorMessage(reason));
     } finally {
       setSaving(false);
     }

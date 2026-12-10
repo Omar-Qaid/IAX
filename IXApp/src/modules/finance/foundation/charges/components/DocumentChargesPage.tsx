@@ -15,6 +15,7 @@ import {
   type ChargeLevel,
   type MarkupTransRecord,
 } from '../api/markupTransApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export interface DocumentChargesPageProps {
   documentType: ChargeDocumentType;
@@ -218,7 +219,7 @@ export function DocumentChargesPage({
           await onChanged?.();
           notifySuccess(t('messages.deletedSuccessfully'));
         } catch (error) {
-          notifyError(error instanceof Error ? error.message : t('errors.deleteFailed'));
+          notifyError(errorMessage(error, t('errors.deleteFailed')));
         }
       },
     },

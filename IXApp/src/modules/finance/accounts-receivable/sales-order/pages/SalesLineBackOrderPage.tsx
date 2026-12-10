@@ -10,13 +10,10 @@ import { FastTabs } from '@shared/components/fast-tabs/FastTabs';
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../routes/accountsReceivableRoutePaths';
 import { salesLineBackOrderApi, type SalesLineBackOrderRecord } from '../api/salesLineBackOrderApi';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 type Row = Omit<SalesLineBackOrderRecord, 'id'> & { id: string };
 
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
 
 /**
  * D365 Accounts receivable > Orders > Backorder lines (SalesLineBackOrder): open sales lines whose
@@ -28,7 +25,7 @@ export function SalesLineBackOrderPage(): React.ReactElement {
   const company = useCompanyStore((state) => state.currentCompany);
   const [searchParams] = useSearchParams();
   const custAccount = searchParams.get('custAccount');
-  const [backorderDate, setBackorderDate] = React.useState(today);
+  const [backorderDate, setBackorderDate] = React.useState(todayIsoDate);
   const label = (key: string) => t(`salesLineBackOrder.${key}`);
   const query = useQuery({
     queryKey: ['sales-line-backorder', company, backorderDate, custAccount],

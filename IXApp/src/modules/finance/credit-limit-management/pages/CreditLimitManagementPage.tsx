@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, Box, CircularProgress, Typography } from '@mui/material';
+import { Alert, Box, Typography } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SetupPage } from '@patterns/setup/SetupPage';
 import type { SetupSectionConfig } from '@patterns/setup/types';
@@ -15,6 +15,9 @@ import {
   type CreditManagementSettings,
   type CustomerCredit,
 } from '../api/creditLimitApi';
+import { errorMessage } from '@core/errors/errorMessage';
+import { LoadingState } from '@shared/components/feedback/LoadingState';
+import { ErrorState } from '@shared/components/feedback/ErrorState';
 
 /** Credit limit management: D365 basic customer credit limit (see the module readmeLogic.md). */
 export function CreditLimitManagementPage(): React.ReactElement {
@@ -309,18 +312,13 @@ function CompanyCreditLimits({ company }: { company: string }): React.ReactEleme
   ];
 
   if (parameters.isLoading || management.isLoading)
-    return (
-      <Box sx={{ p: 2 }}>
-        <CircularProgress aria-label={t('common.loading', 'Loading')} />
-      </Box>
-    );
+    return <LoadingState />;
   if (parameters.error || !parameters.data)
     return (
-      <Box sx={{ p: 2 }}>
-        <Alert severity="error">
-          {parameters.error instanceof Error ? parameters.error.message : t('errors.generic')}
-        </Alert>
-      </Box>
+      <ErrorState
+        message={errorMessage(parameters.error, t('errors.generic'))}
+        onRetry={() => void parameters.refetch()}
+      />
     );
   const p = parameters.data;
   return (
@@ -367,7 +365,7 @@ function CompanyCreditLimits({ company }: { company: string }): React.ReactEleme
         </Typography>
         {customers.error && (
           <Alert severity="error">
-            {customers.error instanceof Error ? customers.error.message : t('errors.generic')}
+            {errorMessage(customers.error, t('errors.generic'))}
           </Alert>
         )}
         <DataGrid

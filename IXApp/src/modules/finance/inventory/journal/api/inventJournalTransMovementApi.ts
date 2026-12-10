@@ -12,6 +12,7 @@ import {
   toMovementDocument,
   type InventJournalTransMovementDocument,
 } from '../details/inventJournalTransMovementModel';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export type InventJournalTransMovementApi =
   MasterDetailDocumentSource<InventJournalTransMovementDocument>;
@@ -55,7 +56,7 @@ export const createInventJournalDocumentSource = (
           await inventJournalApi.updateLine(document.journalId, line.recId, toLineInput(line));
       } catch (error) {
         throw new Error(
-          `Line ${index + 1}: ${error instanceof Error ? error.message : String(error)}`,
+          `Line ${index + 1}: ${errorMessage(error)}`,
           { cause: error }
         );
       }

@@ -15,6 +15,7 @@ import {
   type InventTransferOrderListRow,
 } from '../api/inventTransferOrderApi';
 import { useTransferStatusLabel } from '../components/useTransferStatusLabel';
+import { errorMessage } from '@core/errors/errorMessage';
 
 interface TransferOrderRow extends InventTransferOrderListRow {
   id: string;
@@ -105,7 +106,7 @@ export function InventTransferOrderListPage(): React.ReactElement {
             })
       );
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     } finally {
       try {
         await queryClient.invalidateQueries({ queryKey: ['inventory', 'transfer-orders'] });

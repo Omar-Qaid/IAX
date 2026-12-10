@@ -25,6 +25,7 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { salesOrderInvoiceApi } from '../api/salesOrderInvoiceApi';
 import { salesOrderLinesApi, type SalesOrderLineRecord } from '../api/salesOrderLinesApi';
 import { salesOrderQueryKeys } from '../../queries/accountsReceivableQueryKeys';
+import { errorMessage } from '@core/errors/errorMessage';
 
 interface Props {
   open: boolean;
@@ -269,7 +270,7 @@ export function SalesOrderInvoicePostingDialog({
       setRequestId(undefined);
       onClose();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('salesOrder.ui.invoicePostFailed'));
+      setError(errorMessage(cause, t('salesOrder.ui.invoicePostFailed')));
     } finally {
       setPosting(false);
     }

@@ -12,6 +12,7 @@ import {
 } from '@mui/material';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { inventJournalApi, type InventJournalLookups } from '../api/inventJournalApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 /**
  * D365 counting journal > Create lines > On-hand: one line per item with on-hand in the chosen
@@ -69,7 +70,7 @@ export function CountingCreateLinesDialog({
         ].join(' ')
       );
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
+      setError(errorMessage(cause));
     } finally {
       pending.current = false;
       setSaving(false);

@@ -22,6 +22,8 @@ import {
   type CustReimbursementLine,
   type CustReimbursementResult,
 } from '../api/custReimbursementApi';
+import { todayIsoDate } from '@core/utilities/dateUtils';
+import { errorMessage } from '@core/errors/errorMessage';
 
 const DAILY_JOURNAL = 0;
 
@@ -49,7 +51,7 @@ export function CustReimbursementPage(): React.ReactElement {
   const [custAccount, setCustAccount] = useState('');
   const [custGroup, setCustGroup] = useState('');
   const [journalName, setJournalName] = useState('');
-  const [transDate, setTransDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [transDate, setTransDate] = useState(() => todayIsoDate());
   const [running, setRunning] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState<CustReimbursementResult | null>(null);
@@ -76,7 +78,7 @@ export function CustReimbursementPage(): React.ReactElement {
       );
     } catch (caught) {
       const message = (caught as { response?: { data?: { error?: string } } })?.response?.data?.error;
-      setError(message ?? (caught instanceof Error ? caught.message : t('errors.generic')));
+      setError(message ?? (errorMessage(caught, t('errors.generic'))));
     } finally {
       setRunning(false);
     }

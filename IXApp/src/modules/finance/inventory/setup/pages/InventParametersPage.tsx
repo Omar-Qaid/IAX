@@ -2,7 +2,9 @@ import { ROUTE_PATHS } from '@app/routes/routePaths';
 import { useSiteWarehouseOptions } from '@modules/Shared/components/site-warehouse-lookup';
 import { INVENTORY_ROUTE_PATHS as MASTER_INVENTORY_ROUTES } from '@modules/finance/inventory/routes/inventoryRoutePaths';
 import React, { useMemo } from 'react';
-import { Alert, Box, CircularProgress } from '@mui/material';
+import { errorMessage } from '@core/errors/errorMessage';
+import { ErrorState } from '@shared/components/feedback/ErrorState';
+import { LoadingState } from '@shared/components/feedback/LoadingState';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SetupPage } from '@patterns/setup/SetupPage';
 import type { SetupNavigationItem, SetupSectionConfig, SetupValues } from '@patterns/setup/types';
@@ -145,22 +147,17 @@ export function InventParametersPage(): React.ReactElement {
     ];
   }, [lookups.data, siteWarehouses.data, t]);
 
-  if (parameters.isLoading || lookups.isLoading)
-    return (
-      <Box sx={{ height: '100%', display: 'grid', placeItems: 'center' }}>
-        <CircularProgress size={28} />
-      </Box>
-    );
+  if (parameters.isLoading || lookups.isLoading) return <LoadingState />;
   const error = parameters.error ?? lookups.error;
   if (error || !parameters.data || !lookups.data)
     return (
-      <Box sx={{ p: 2 }}>
-        <Alert severity="error">
-          {error instanceof Error
-            ? error.message
-            : t('errors.generic', 'Unable to load inventory parameters.')}
-        </Alert>
-      </Box>
+      <ErrorState
+        message={errorMessage(error, t('errors.generic', 'Unable to load inventory parameters.'))}
+        onRetry={() => {
+          void parameters.refetch();
+          void lookups.refetch();
+        }}
+      />
     );
 
   const initialValues: SetupValues = { ...parameters.data };

@@ -29,6 +29,7 @@ import {
 import { useSalesOrderOptions } from './useSalesOrderOptions';
 import { SiteLookupField, WarehouseLookupField } from '@modules/Shared/components/site-warehouse-lookup';
 import { useSalesOrderDocumentData } from './useSalesOrderDocumentData';
+import { errorMessage } from '@core/errors/errorMessage';
 
 /** Header fields sent as booleans / numbers (everything else is text). */
 const BOOLEAN_HEADER_FIELDS = new Set<string>([
@@ -152,7 +153,7 @@ export function useSalesOrderDocument() {
       await salesOrderLinesApi.recalculateDiscounts(order.id);
       await Promise.all([invalidateOrder(order.id), refetchOrder()]);
     } catch (error) {
-      setHeaderError(error instanceof Error ? error.message : t('errors.generic'));
+      setHeaderError(errorMessage(error, t('errors.generic')));
     } finally {
       recalculateLock.current = false;
       setRecalculating(false);
@@ -195,7 +196,7 @@ export function useSalesOrderDocument() {
               await salesOrderListApi.cancel(order.id);
               await Promise.all([invalidateOrder(order.id)]);
             } catch (error) {
-              setHeaderError(error instanceof Error ? error.message : t('errors.generic'));
+              setHeaderError(errorMessage(error, t('errors.generic')));
             } finally {
               cancelOrderLock.current = false;
               setCancelingOrder(false);
@@ -412,7 +413,7 @@ export function useSalesOrderDocument() {
               await Promise.all([invalidateOrder(order.id)]);
             } catch (cause) {
               setConfirmNowError(
-                cause instanceof Error ? cause.message : 'The sales order could not be confirmed.'
+                errorMessage(cause, 'The sales order could not be confirmed.')
               );
             } finally {
               confirmNowLock.current = false;
@@ -558,7 +559,7 @@ export function useSalesOrderDocument() {
       await refetchOrder({ throwOnError: true });
       setHeaderDraft(null);
     } catch (error) {
-      setHeaderError(error instanceof Error ? error.message : t('errors.generic'));
+      setHeaderError(errorMessage(error, t('errors.generic')));
     } finally {
       headerSaveLock.current = false;
       setSavingHeader(false);
@@ -687,7 +688,7 @@ export function useSalesOrderDocument() {
       });
       await refetchOrder();
     } catch (error) {
-      setHeaderError(error instanceof Error ? error.message : t('errors.generic'));
+      setHeaderError(errorMessage(error, t('errors.generic')));
     } finally {
       lineDetailSaveLock.current = false;
       setSavingLineDetail(false);
@@ -740,7 +741,7 @@ export function useSalesOrderDocument() {
         );
       }
     } catch (error) {
-      setHeaderError(error instanceof Error ? error.message : t('errors.generic'));
+      setHeaderError(errorMessage(error, t('errors.generic')));
     }
   };
   return {

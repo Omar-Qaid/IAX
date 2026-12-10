@@ -18,9 +18,10 @@ import HelpOutlineIcon from '@mui/icons-material/Help';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useUnsavedChanges } from '@shared/hooks/useUnsavedChanges';
 import { FastTab } from '@shared/components/fast-tabs/FastTab';
-import { deepEqual } from '@shared/utils/deepEqual';
+import { deepEqual } from '@core/utilities/deepEqual';
 import { LookupNavigationLabel } from '@shared/components/lookups/LookupNavigationLabel';
 import { lookupValueSx } from '@shared/components/lookups/lookupValueStyle';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export type FastTabValue = string | number | boolean;
 
@@ -158,7 +159,7 @@ export function FastTabsDialog<TValues extends Record<string, FastTabValue>>({
     try {
       await onSubmit(values, mode);
     } catch (reason: unknown) {
-      setSubmitError(reason instanceof Error ? reason.message : String(reason));
+      setSubmitError(errorMessage(reason));
     } finally {
       setSaving(false);
     }

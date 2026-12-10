@@ -11,6 +11,8 @@ import { useCompanyStore } from '@core/company/useCompanyStore';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { useNotifications } from '@shared/hooks/useNotifications';
 import { inventClosingApi, type InventClosingRecord } from '../api/inventClosingApi';
+import { todayIsoDate } from '@core/utilities/dateUtils';
+import { errorMessage } from '@core/errors/errorMessage';
 
 type RunKind = 'close' | 'recalculate';
 type ActiveFilter = 'active' | 'all';
@@ -97,7 +99,7 @@ export function InventClosingPage(): React.ReactElement {
       await action();
       notifySuccess(done);
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     } finally {
       try {
         await refresh();
@@ -108,7 +110,7 @@ export function InventClosingPage(): React.ReactElement {
     }
   };
   const startRun = (kind: RunKind) =>
-    setRun({ kind, cutoff: new Date().toISOString().slice(0, 10) });
+    setRun({ kind, cutoff: todayIsoDate() });
   const submitRun = () => {
     if (!run) return;
     const { kind, cutoff } = run;
