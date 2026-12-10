@@ -1,6 +1,6 @@
 import React from 'react';
 import { Alert, Snackbar } from '@mui/material';
-import { LogisticsPostalAddressDrawer } from '@shared/components/logistics/LogisticsPostalAddressDrawer';
+import { LogisticsPostalAddressDrawer } from '@modules/Shared/logistics/LogisticsPostalAddressDrawer';
 import { DocumentTotalsDrawer } from '@patterns/document/DocumentTotalsDrawer';
 import { DocumentCopyDrawer } from '@patterns/document/DocumentCopyDrawer';
 import { salesOrderCopyApi } from '../api/salesOrderCopyApi';

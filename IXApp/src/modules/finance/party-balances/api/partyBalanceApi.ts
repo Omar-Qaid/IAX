@@ -4,7 +4,7 @@ import type { ApiResponse } from '@core/api/apiResponse';
 import type {
   BalancePartyKind,
   PartyOpenBalanceCurrency,
-} from '@modules/Shared/open-balance-currency/types';
+} from '@shared/types/party-balance/types';
 
 export const partyBalanceApi = {
   async load(

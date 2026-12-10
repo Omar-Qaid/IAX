@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@test/testUtils';
-import { PartyPostalAddressPanel } from '@shared/components/logistics/PartyLogisticsPanels';
+import { PartyPostalAddressPanel } from '@modules/Shared/logistics/PartyLogisticsPanels';
 vi.mock('@core/api/apiClient', () => ({
   apiClient: {
     get: vi.fn().mockResolvedValue({

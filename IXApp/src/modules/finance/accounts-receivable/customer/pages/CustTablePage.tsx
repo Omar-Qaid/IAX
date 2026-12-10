@@ -23,7 +23,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
   PartyPostalAddressPanel,
   PartyElectronicAddressPanel,
-} from '@shared/components/logistics/PartyLogisticsPanels';
+} from '@modules/Shared/logistics/PartyLogisticsPanels';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CustomerLookupOption } from '../api/customerQuickCreateApi';
 import { salesOrderLinesApi } from '../../sales-order/api/salesOrderLinesApi';

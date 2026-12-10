@@ -10,17 +10,9 @@ import type { ColumnDef, DataGridHandle } from '@shared/components/data-grid/typ
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { localizedName } from '@shared/utilities/localizedName';
 import type { BalancePartyKind, PartyOpenBalanceCurrency } from './types';
+import { buildBalanceRows, type BalanceRow } from '@shared/types/party-balance/balanceRows';
 
 type BalanceRecord = PartyOpenBalanceCurrency & { id: string };
-
-interface BalanceRow {
-  id: string;
-  description: string;
-  currency: string;
-  amountCur?: number | null;
-  amountMst?: number | null;
-  amountReporting?: number | null;
-}
 
 export interface OpenBalanceCurrencyPageProps {
   kind: BalancePartyKind;
@@ -69,38 +61,7 @@ export function OpenBalanceCurrencyPage({
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const partyLabel = tr(kind);
   const otherKind = kind === 'customer' ? 'vendor' : 'customer';
-  const rows: BalanceRow[] = balance.currencies.map((currency) => ({
-    id: `currency-${currency.currencyCode}`,
-    description: tr('balanceInCurrency'),
-    currency: currency.currencyCode,
-    amountCur: currency.amountCur,
-    amountMst: currency.amountMst,
-    amountReporting: balance.reportingCurrency ? currency.amountReporting : undefined,
-  }));
-  rows.push(
-    {
-      id: 'accounting',
-      description: tr('accountingBalance'),
-      currency: '',
-      amountMst: balance.balanceMst,
-    },
-    {
-      id: 'reporting',
-      description: tr('reportingBalance'),
-      currency: '',
-      amountReporting: balance.reportingCurrency ? balance.balanceReporting : undefined,
-    }
-  );
-  if (kind === 'customer')
-    rows.push(
-      { id: 'credit', description: tr('creditLimit'), currency: '', amountMst: balance.creditMax },
-      {
-        id: 'remaining',
-        description: tr('creditRemaining'),
-        currency: '',
-        amountMst: balance.creditMax - balance.balanceMst,
-      }
-    );
+  const rows = buildBalanceRows(balance, kind, tr);
   const activeRow = rows.some((row) => row.id === selectedId) ? selectedId : rows[0]?.id;
   const columns: ColumnDef<BalanceRow>[] = [
     {

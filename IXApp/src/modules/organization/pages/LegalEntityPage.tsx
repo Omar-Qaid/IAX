@@ -11,8 +11,8 @@ import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
 import { TabularDetailPanel } from '@patterns/list-details/TabularDetailPanel';
 import type { DetailValues, EnterpriseListDetailsConfig } from '@patterns/list-details/types';
 import type { ColumnDef } from '@shared/components/data-grid/types';
-import { LogisticsPostalAddressDrawer } from '@shared/components/logistics/LogisticsPostalAddressDrawer';
-import { LogisticsElectronicAddressDrawer } from '@shared/components/logistics/LogisticsElectronicAddressDrawer';
+import { LogisticsPostalAddressDrawer } from '@modules/Shared/logistics/LogisticsPostalAddressDrawer';
+import { LogisticsElectronicAddressDrawer } from '@modules/Shared/logistics/LogisticsElectronicAddressDrawer';
 import type {
   ElectronicAddressType,
   LogisticsElectronicAddress,

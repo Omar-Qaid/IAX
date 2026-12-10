@@ -4,4 +4,4 @@ Exports postal-address and electronic-address drawers, and registers the postal-
 
 The components provide editing presentation, not a live logistics backend integration.
 
-[Logistics guide](../../../../docs/shared/logistics.md) · [Shared services](../../services/README.md)
+[Logistics guide](../../../../docs/shared/logistics.md) · [Shared services](../../../shared/services/README.md)

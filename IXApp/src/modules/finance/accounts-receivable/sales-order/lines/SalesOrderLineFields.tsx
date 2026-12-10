@@ -3,7 +3,7 @@ import { Box, IconButton, Stack, Switch, TextField, Typography } from '@mui/mate
 import AddIcon from '@mui/icons-material/Add';
 import { salesOrderLinesApi } from '../api/salesOrderLinesApi';
 import { fetchSalesOrderUnitOptions } from '../api/salesOrderLookupPages';
-import { POSTAL_ADDRESS_RECORD_PREVIEW } from '@shared/components/logistics/postalAddressRecordPreview';
+import { POSTAL_ADDRESS_RECORD_PREVIEW } from '@modules/Shared/logistics/postalAddressRecordPreview';
 import { RecordPreview } from '@shared/components/record-preview';
 import { LookupField } from '@shared/components/lookups/LookupField';
 import { LookupDisplayField } from '@shared/components/lookups/LookupDisplayField';

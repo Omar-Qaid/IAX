@@ -15,7 +15,7 @@ import {
 import {
   POSTAL_ADDRESS_RECORD_PREVIEW,
   type PostalAddressPreview,
-} from '@shared/components/logistics/postalAddressRecordPreview';
+} from '@modules/Shared/logistics/postalAddressRecordPreview';
 import '@app/configuration/recordPreviews';
 
 type Group = { custGroupId: string; name: string; paymTermId: string };

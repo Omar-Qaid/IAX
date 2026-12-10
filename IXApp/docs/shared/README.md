@@ -12,7 +12,7 @@ The source-level [shared README](../../src/shared/README.md) maps every meaningf
 | Fields          | [Guide](fields.md)      | [Source](../../src/shared/components/fields/README.md)      |
 | Forms           | [Guide](forms.md)       | [Source](../../src/shared/components/forms/README.md)       |
 | Hooks           | [Guide](hooks.md)       | [Source](../../src/shared/hooks/README.md)                  |
-| Logistics       | [Guide](logistics.md)   | [Source](../../src/shared/components/logistics/README.md)   |
+| Logistics       | [Guide](logistics.md)   | [Source](../../src/modules/Shared/logistics/README.md)   |
 | Lookups         | [Guide](lookups.md)     | [Source](../../src/shared/components/lookups/README.md)     |
 | Page primitives | [Guide](page.md)        | [Source](../../src/shared/components/page/README.md)        |
 | Utilities       | [Guide](utilities.md)   | [Source](../../src/shared/utilities/README.md)              |

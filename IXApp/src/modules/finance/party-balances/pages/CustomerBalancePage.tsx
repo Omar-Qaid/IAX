@@ -12,16 +12,11 @@ import { DataGrid } from '@shared/components/data-grid/DataGrid';
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import { EditableViewField } from '@shared/components/fields/EditableViewField';
 import { localizedName } from '@shared/utilities/localizedName';
-import type { PartyOpenBalanceCurrency } from '@modules/Shared/open-balance-currency/types';
-
-interface BalanceRow {
-  id: string;
-  description: string;
-  currency: string;
-  amountCur?: number | null;
-  amountMst?: number | null;
-  amountReporting?: number | null;
-}
+import type { PartyOpenBalanceCurrency } from '@shared/types/party-balance/types';
+import {
+  buildBalanceRows,
+  type BalanceRow,
+} from '@shared/types/party-balance/balanceRows';
 
 export interface CustomerBalancePageProps {
   balance: PartyOpenBalanceCurrency;
@@ -59,37 +54,10 @@ export function CustomerBalancePage({
           maximumFractionDigits: 2,
         }).format(value);
   const name = localizedName(balance, isRtl);
-  const rows: BalanceRow[] = balance.currencies
-    .filter((row) => row.amountCur !== 0 || row.amountMst !== 0 || (row.amountReporting ?? 0) !== 0)
-    .map((row) => ({
-      id: `currency-${row.currencyCode}`,
-      description: tr('balanceInCurrency'),
-      currency: row.currencyCode,
-      amountCur: row.amountCur,
-      amountMst: row.amountMst,
-      amountReporting: balance.reportingCurrency ? row.amountReporting : undefined,
-    }));
-  rows.push(
-    {
-      id: 'accounting',
-      description: tr('accountingBalance'),
-      currency: '',
-      amountMst: balance.balanceMst,
-    },
-    {
-      id: 'reporting',
-      description: tr('reportingBalance'),
-      currency: '',
-      amountReporting: balance.reportingCurrency ? balance.balanceReporting : undefined,
-    },
-    { id: 'credit', description: tr('creditLimit'), currency: '', amountMst: balance.creditMax },
-    {
-      id: 'remaining',
-      description: tr('creditRemaining'),
-      currency: '',
-      amountMst: balance.creditMax - balance.balanceMst,
-    }
+  const visibleCurrencies = balance.currencies.filter(
+    (row) => row.amountCur !== 0 || row.amountMst !== 0 || (row.amountReporting ?? 0) !== 0
   );
+  const rows = buildBalanceRows(balance, 'customer', tr, visibleCurrencies);
   const activeRow =
     selectedId && rows.some((row) => row.id === selectedId) ? selectedId : rows[0].id;
   const amountColumn = (

@@ -25,7 +25,7 @@ describe('Tax module routing', () => {
     const taxPaths = tax.sections.flatMap((section) => section.links.map((link) => link.path));
     // Posted sales tax is a drill-down from a voucher (D365 opens it from the voucher), not a menu item.
     const setupPaths = Object.values(TAX_ROUTE_PATHS).filter(
-      (path): path is string =>
+      (path): path is Extract<typeof path, string> =>
         typeof path === 'string' &&
         path !== TAX_ROUTE_PATHS.ROOT &&
         path !== TAX_ROUTE_PATHS.POSTED_SALES_TAX
