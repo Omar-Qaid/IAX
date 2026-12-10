@@ -5,7 +5,7 @@ import { useUnsavedChanges } from '@shared/hooks/useUnsavedChanges';
 import type { ActionPaneRibbonGroup } from '@shared/components/action-pane/ActionPaneRibbon';
 import { useNavigate, useParams } from 'react-router-dom';
 import { salesOrderLinesApi } from '../api/salesOrderLinesApi';
-import type { LogisticsPostalAddress } from '@shared/types/logistics';
+import type { LogisticsPostalAddress } from '@modules/Shared/types/logistics';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { usePermission } from '@core/permissions/usePermission';
 import { useQueryClient } from '@tanstack/react-query';
@@ -27,7 +27,7 @@ import {
   type DetailLine,
 } from './salesOrderDetailsConfig';
 import { useSalesOrderOptions } from './useSalesOrderOptions';
-import { SiteLookupField, WarehouseLookupField } from '@modules/Shared/site-warehouse-lookup';
+import { SiteLookupField, WarehouseLookupField } from '@modules/Shared/components/site-warehouse-lookup';
 import { useSalesOrderDocumentData } from './useSalesOrderDocumentData';
 
 /** Header fields sent as booleans / numbers (everything else is text). */
@@ -629,7 +629,7 @@ export function useSalesOrderDocument() {
   };
   const selectedLine: DetailLine | undefined =
     lines.find((line) => line.id === selectedLineId) ?? lines[0];
-  // Shared D365 site/warehouse lookups (@modules/Shared/site-warehouse-lookup), form placement.
+  // Shared D365 site/warehouse lookups (@modules/Shared/components/site-warehouse-lookup), form placement.
   const headerDimensionInput = (name: 'inventSiteId' | 'inventLocationId', label: string) =>
     name === 'inventSiteId' ? (
       <SiteLookupField

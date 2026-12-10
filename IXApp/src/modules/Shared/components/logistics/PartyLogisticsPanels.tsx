@@ -9,7 +9,7 @@ import { ApiError } from '@core/api/apiError';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { TabularDetailPanel } from '@shared/components/data-grid/TabularDetailPanel';
 import type { ColumnDef } from '@shared/components/data-grid/types';
-import type { LogisticsElectronicAddress, LogisticsPostalAddress } from '@shared/types/logistics';
+import type { LogisticsElectronicAddress, LogisticsPostalAddress } from '@modules/Shared/types/logistics';
 import { LogisticsPostalAddressDrawer } from './LogisticsPostalAddressDrawer';
 import { LogisticsElectronicAddressDrawer } from './LogisticsElectronicAddressDrawer';
 

@@ -34,7 +34,7 @@ import {
 import { COUNTING_JOURNAL_KIND, type InventJournalKind } from '../components/inventJournalKinds';
 import { CountingCreateLinesDialog } from '../components/CountingCreateLinesDialog';
 import { recordTableId } from '@shared/components/documents/recordTableIds';
-import { useSiteWarehouseOptions, warehouseInSite } from '@modules/Shared/site-warehouse-lookup';
+import { useSiteWarehouseOptions, warehouseInSite } from '@modules/Shared/components/site-warehouse-lookup';
 import {
   newMovementLine,
   type InventJournalTransMovementLine,

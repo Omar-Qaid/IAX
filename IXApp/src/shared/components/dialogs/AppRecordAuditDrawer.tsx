@@ -19,7 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 import { isWorkflowXmlValue, RecordValueDisplay } from './RecordValueDisplay';
-import { useLogicalDrawerAnchor } from '@shared/hooks/useLogicalDrawerAnchor';
+import { useLogicalDrawerAnchor } from '@modules/Shared/hooks/useLogicalDrawerAnchor';
 
 interface RecordAuditDto {
   recId: number;

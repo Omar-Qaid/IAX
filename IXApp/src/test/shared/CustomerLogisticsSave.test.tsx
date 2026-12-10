@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@test/testUtils';
-import { LogisticsElectronicAddressDrawer } from '@modules/Shared/logistics/LogisticsElectronicAddressDrawer';
-import { LogisticsPostalAddressDrawer } from '@modules/Shared/logistics/LogisticsPostalAddressDrawer';
-vi.mock('@shared/hooks/useLogisticsAddress', () => ({
+import { LogisticsElectronicAddressDrawer } from '@modules/Shared/components/logistics/LogisticsElectronicAddressDrawer';
+import { LogisticsPostalAddressDrawer } from '@modules/Shared/components/logistics/LogisticsPostalAddressDrawer';
+vi.mock('@modules/Shared/hooks/useLogisticsAddress', () => ({
   useCountryRegions: () => ({ data: [{ countryRegionId: 'SAU', name: 'Saudi Arabia' }] }),
   useStates: () => ({ data: [] }),
   useCities: () => ({ data: [] }),

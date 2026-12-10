@@ -8,9 +8,9 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { LoadingState } from '@shared/components/feedback/LoadingState';
 import { ErrorState } from '@shared/components/feedback/ErrorState';
-import { OpenBalanceCurrencyPage } from '@modules/Shared/open-balance-currency/OpenBalanceCurrencyPage';
+import { OpenBalanceCurrencyPage } from '@modules/Shared/components/open-balance-currency/OpenBalanceCurrencyPage';
 import { CustomerBalancePage } from './CustomerBalancePage';
-import type { BalancePartyKind } from '@shared/types/party-balance/types';
+import type { BalancePartyKind } from '@modules/Shared/types/party-balance/types';
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '@modules/finance/accounts-receivable/routes/accountsReceivableRoutePaths';
 import { partyBalanceApi } from '../api/partyBalanceApi';
 

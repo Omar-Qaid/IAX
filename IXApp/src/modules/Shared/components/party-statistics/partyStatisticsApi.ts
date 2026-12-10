@@ -1,7 +1,7 @@
 import { apiClient } from '@core/api/apiClient';
 import { ApiError } from '@core/api/apiError';
 import type { ApiResponse } from '@core/api/apiResponse';
-import type { PartySettlementRole } from '@modules/Shared/party-settlement';
+import type { PartySettlementRole } from '@modules/Shared/components/party-settlement';
 
 export type PartyStatisticsPeriodId =
   'CurrentMonth' | 'LastMonth' | 'YearToDate' | 'LastYear' | 'Total';

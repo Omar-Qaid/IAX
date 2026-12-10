@@ -24,7 +24,7 @@ import DeleteIcon from '@mui/icons-material/DeleteOutlined';
 import { useTranslation } from 'react-i18next';
 import { useNavigationStore } from '@app/store/useNavigationStore';
 import { LAYOUT } from '@app/configuration/constants';
-import { useLogicalDrawerAnchor } from '@shared/hooks/useLogicalDrawerAnchor';
+import { useLogicalDrawerAnchor } from '@modules/Shared/hooks/useLogicalDrawerAnchor';
 
 const DRAWER_WIDTH = 380;
 

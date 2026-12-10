@@ -1,11 +1,11 @@
 import React from 'react';
 import type { ColumnDef } from '@shared/components/data-grid/types';
-import { ReleasedProductLookupField } from '@modules/Shared/released-product-lookup';
-import { SiteLookupField, WarehouseLookupField } from '@modules/Shared/site-warehouse-lookup';
+import { ReleasedProductLookupField } from '@modules/Shared/components/released-product-lookup';
+import { SiteLookupField, WarehouseLookupField } from '@modules/Shared/components/site-warehouse-lookup';
 import type { InventJournalLookups } from '../api/inventJournalApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
-import { UnitLookupField } from '@modules/Shared/unit-lookup';
-import { LedgerAccountLookupField } from '@modules/Shared/ledger-account-lookup';
+import { UnitLookupField } from '@modules/Shared/components/unit-lookup';
+import { LedgerAccountLookupField } from '@modules/Shared/components/ledger-account-lookup';
 import type { InventJournalTransMovementLine } from '../details/inventJournalTransMovementModel';
 
 /** D365 movement journal lines: date, item, inventory dimensions, quantity, cost and offset account. */

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '@core/api/apiClient';
-import type { CountryRegion, State, City, County } from '@shared/types/logistics';
+import type { CountryRegion, State, City, County } from '@modules/Shared/types/logistics';
 import type { ApiResponse } from '@core/api/apiResponse';
 import { ApiError } from '@core/api/apiError';
 

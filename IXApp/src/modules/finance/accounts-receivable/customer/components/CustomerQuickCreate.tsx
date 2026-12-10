@@ -9,7 +9,7 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { customerQuickCreateApi, type CustomerRecord } from '../api/customerQuickCreateApi';
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../routes/accountsReceivableRoutePaths';
 import { FOUNDATION_ROUTE_PATHS } from '@modules/finance/foundation/routes/foundationRoutePaths';
-import { useStates, useCities, useCounties } from '@shared/hooks/useLogisticsAddress';
+import { useStates, useCities, useCounties } from '@modules/Shared/hooks/useLogisticsAddress';
 
 interface CustomerQuickCreateProps {
   open: boolean;

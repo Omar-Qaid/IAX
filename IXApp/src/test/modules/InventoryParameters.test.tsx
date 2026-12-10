@@ -40,7 +40,7 @@ vi.mock('@tanstack/react-query', () => ({
   }),
 }));
 // Sites and warehouses come from the sales order's shared source.
-vi.mock('@modules/Shared/site-warehouse-lookup', () => ({
+vi.mock('@modules/Shared/components/site-warehouse-lookup', () => ({
   useSiteWarehouseOptions: () => ({
     data: {
       sites: [{ id: 'JED', code: 'JED', name: 'Jeddah' }],

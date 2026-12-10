@@ -1,8 +1,8 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@test/testUtils';
-import { OpenBalanceCurrencyPage } from '@modules/Shared/open-balance-currency/OpenBalanceCurrencyPage';
-import type { PartyOpenBalanceCurrency } from '@shared/types/party-balance/types';
+import { OpenBalanceCurrencyPage } from '@modules/Shared/components/open-balance-currency/OpenBalanceCurrencyPage';
+import type { PartyOpenBalanceCurrency } from '@modules/Shared/types/party-balance/types';
 import { buildCustomerRibbonGroups } from '@modules/finance/accounts-receivable/customer/components/customerRibbon';
 import { partyBalanceApi } from '@modules/finance/party-balances/api/partyBalanceApi';
 import { CustOpenBalanceCurrency } from '@modules/finance/party-balances/pages/PartyBalancePage';

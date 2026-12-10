@@ -44,7 +44,7 @@ async function mockOrders() {
 }
 
 // Line items come from the shared released-product lookup.
-vi.mock('@modules/Shared/released-product-lookup/releasedProductLookupApi', () => ({
+vi.mock('@modules/Shared/components/released-product-lookup/releasedProductLookupApi', () => ({
   fetchReleasedProductLookupPage: vi.fn().mockResolvedValue({
     data: [{ itemNumber: 'ITEM-1', name: 'Test item' }],
     pageNumber: 1,
@@ -53,7 +53,7 @@ vi.mock('@modules/Shared/released-product-lookup/releasedProductLookupApi', () =
   }),
 }));
 // Line units come from the shared unit lookup.
-vi.mock('@modules/Shared/unit-lookup/unitLookupApi', () => ({
+vi.mock('@modules/Shared/components/unit-lookup/unitLookupApi', () => ({
   fetchUnitLookupPage: vi.fn().mockResolvedValue({
     data: [
       { id: 'Pcs', code: 'Pcs', name: 'Pcs' },

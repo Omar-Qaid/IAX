@@ -12,11 +12,11 @@ import { DataGrid } from '@shared/components/data-grid/DataGrid';
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import { EditableViewField } from '@shared/components/fields/EditableViewField';
 import { localizedName } from '@shared/utilities/localizedName';
-import type { PartyOpenBalanceCurrency } from '@shared/types/party-balance/types';
+import type { PartyOpenBalanceCurrency } from '@modules/Shared/types/party-balance/types';
 import {
   buildBalanceRows,
   type BalanceRow,
-} from '@shared/types/party-balance/balanceRows';
+} from '@modules/Shared/types/party-balance/balanceRows';
 
 export interface CustomerBalancePageProps {
   balance: PartyOpenBalanceCurrency;

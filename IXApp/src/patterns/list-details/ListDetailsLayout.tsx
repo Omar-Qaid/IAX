@@ -27,7 +27,7 @@ import type {
 } from './types';
 import { d365 } from '@shared/constants/enterpriseUiTokens';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { getLogicalDrawerAnchor } from '@shared/hooks/useLogicalDrawerAnchor';
+import { getLogicalDrawerAnchor } from '@modules/Shared/hooks/useLogicalDrawerAnchor';
 import { LookupNavigationLabel } from '@shared/components/lookups/LookupNavigationLabel';
 import { RecordPreview } from '@shared/components/record-preview';
 import { LookupField } from '@shared/components/lookups/LookupField';

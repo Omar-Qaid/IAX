@@ -41,14 +41,14 @@ import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../routes/accountsReceivable
 import { salesLineNetAmount, synchronizeSalesLineDiscount } from './salesLineDiscount';
 import { salesOrderQueryKeys } from '../../queries/accountsReceivableQueryKeys';
 import { useCompanyStore } from '@core/company/useCompanyStore';
-import { ReleasedProductLookupField } from '@modules/Shared/released-product-lookup';
+import { ReleasedProductLookupField } from '@modules/Shared/components/released-product-lookup';
 import {
   SiteLookupField,
   WarehouseLookupField,
   warehouseInSite,
-} from '@modules/Shared/site-warehouse-lookup';
+} from '@modules/Shared/components/site-warehouse-lookup';
 import { enterpriseSurfaces } from '@shared/constants/enterpriseSurfaces';
-import { UnitLookupField } from '@modules/Shared/unit-lookup';
+import { UnitLookupField } from '@modules/Shared/components/unit-lookup';
 
 type DetailLine = SalesOrderLineRecord;
 const { Cell: LineCell, Provider: LineCellProvider } = createCellRenderer<DetailLine>();
@@ -545,7 +545,7 @@ export function SalesOrderLinesGrid({
           onChange={(unit) => handleUnitChange(null, unit || null)}
         />
       );
-    // Shared D365 site/warehouse editors (@modules/Shared/site-warehouse-lookup).
+    // Shared D365 site/warehouse editors (@modules/Shared/components/site-warehouse-lookup).
     if (column.field === 'site')
       return (
         <SiteLookupField

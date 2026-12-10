@@ -16,7 +16,7 @@ import { hcmWorkerApi, type HcmLookupOption, type HcmWorkerRecord } from '../api
 import {
   PartyPostalAddressPanel,
   PartyElectronicAddressPanel,
-} from '@modules/Shared/logistics/PartyLogisticsPanels';
+} from '@modules/Shared/components/logistics/PartyLogisticsPanels';
 import { HcmWorkerAssignmentsPanel } from '../components/HcmWorkerAssignmentsPanel';
 import { HcmWorkerAssignmentDiagram } from '../components/HcmWorkerAssignmentDiagram';
 

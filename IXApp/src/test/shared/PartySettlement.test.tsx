@@ -10,7 +10,7 @@ import {
   UndoSettlementDrawer,
   ViewSettlementsDrawer,
   type PartySettlementRow,
-} from '@modules/Shared/party-settlement';
+} from '@modules/Shared/components/party-settlement';
 import '@core/localization/i18n';
 
 vi.mock('@core/auth/useAuth', () => ({

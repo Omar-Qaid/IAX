@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FastTabsDrawer } from '@patterns/drawer-fast-tabs';
 import type { FastTabSection, FastTabValue } from '@patterns/dialog-fast-tabs/FastTabsDialog';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { useCities, useCountryRegions, useStates } from '@shared/hooks/useLogisticsAddress';
+import { useCities, useCountryRegions, useStates } from '@modules/Shared/hooks/useLogisticsAddress';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import {
   customerQuickCreateApi,

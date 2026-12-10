@@ -3,7 +3,7 @@ import { Box, IconButton, Stack, Switch, TextField, Typography } from '@mui/mate
 import AddIcon from '@mui/icons-material/Add';
 import { salesOrderLinesApi } from '../api/salesOrderLinesApi';
 import { fetchSalesOrderUnitOptions } from '../api/salesOrderLookupPages';
-import { POSTAL_ADDRESS_RECORD_PREVIEW } from '@modules/Shared/logistics/postalAddressRecordPreview';
+import { POSTAL_ADDRESS_RECORD_PREVIEW } from '@modules/Shared/components/logistics/postalAddressRecordPreview';
 import { RecordPreview } from '@shared/components/record-preview';
 import { LookupField } from '@shared/components/lookups/LookupField';
 import { LookupDisplayField } from '@shared/components/lookups/LookupDisplayField';
@@ -13,8 +13,8 @@ import { salesOrderQueryKeys } from '../../queries/accountsReceivableQueryKeys';
 import { lineMasters, toAddressPreview, type DetailLine } from '../details/salesOrderDetailsConfig';
 import type { SalesOrderDocumentView } from '../details/useSalesOrderDocument';
 import type { buildSalesOrderTotals } from '../details/salesOrderTotals';
-import { UnitLookupField } from '@modules/Shared/unit-lookup';
-import { LedgerAccountLookupField } from '@modules/Shared/ledger-account-lookup';
+import { UnitLookupField } from '@modules/Shared/components/unit-lookup';
+import { LedgerAccountLookupField } from '@modules/Shared/components/ledger-account-lookup';
 import type { buildSalesOrderHeaderFields } from '../details/SalesOrderHeaderFields';
 
 type Scope = SalesOrderDocumentView &

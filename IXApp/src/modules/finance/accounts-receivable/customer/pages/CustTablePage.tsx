@@ -12,7 +12,7 @@ import type {
 } from '@patterns/list-details/types';
 import { CustOpenTrans } from '../../settlement/components/CustOpenTrans';
 import { CustReturnOrderDialog } from '../../return-order/components/CustReturnOrderDialog';
-import { ChangePartyAssociationDrawer } from '@modules/Shared/change-party-association/ChangePartyAssociationDrawer';
+import { ChangePartyAssociationDrawer } from '@modules/Shared/components/change-party-association/ChangePartyAssociationDrawer';
 import { SalesOrderQuickCreate } from '../../sales-order/components/SalesOrderQuickCreate';
 import { buildCustomerCommands } from '../components/customerCommands';
 import { useAuth } from '@core/auth/useAuth';
@@ -23,7 +23,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
   PartyPostalAddressPanel,
   PartyElectronicAddressPanel,
-} from '@modules/Shared/logistics/PartyLogisticsPanels';
+} from '@modules/Shared/components/logistics/PartyLogisticsPanels';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CustomerLookupOption } from '../api/customerQuickCreateApi';
 import { salesOrderLinesApi } from '../../sales-order/api/salesOrderLinesApi';

@@ -1,5 +1,5 @@
 import { ROUTE_PATHS } from '@app/routes/routePaths';
-import { useSiteWarehouseOptions } from '@modules/Shared/site-warehouse-lookup';
+import { useSiteWarehouseOptions } from '@modules/Shared/components/site-warehouse-lookup';
 import { INVENTORY_ROUTE_PATHS as MASTER_INVENTORY_ROUTES } from '@modules/finance/inventory/routes/inventoryRoutePaths';
 import React, { useMemo } from 'react';
 import { Alert, Box, CircularProgress } from '@mui/material';

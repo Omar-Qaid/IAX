@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import { Box, Drawer, IconButton, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { useLogicalDrawerAnchor } from '@shared/hooks/useLogicalDrawerAnchor';
+import { useLogicalDrawerAnchor } from '@modules/Shared/hooks/useLogicalDrawerAnchor';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 
 export interface AppActionDrawerProps {

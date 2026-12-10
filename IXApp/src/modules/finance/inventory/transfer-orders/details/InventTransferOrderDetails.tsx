@@ -32,7 +32,7 @@ import {
   TRANSFER_STATUS,
   type InventTransferOrderLine,
 } from '../api/inventTransferOrderApi';
-import { useSiteWarehouseOptions } from '@modules/Shared/site-warehouse-lookup';
+import { useSiteWarehouseOptions } from '@modules/Shared/components/site-warehouse-lookup';
 import { useTransferStatusLabel } from '../components/useTransferStatusLabel';
 
 export interface InventTransferOrderDetailsProps {

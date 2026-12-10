@@ -10,7 +10,7 @@ import type { ColumnDef, DataGridHandle } from '@shared/components/data-grid/typ
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { localizedName } from '@shared/utilities/localizedName';
 import type { BalancePartyKind, PartyOpenBalanceCurrency } from './types';
-import { buildBalanceRows, type BalanceRow } from '@shared/types/party-balance/balanceRows';
+import { buildBalanceRows, type BalanceRow } from '@modules/Shared/types/party-balance/balanceRows';
 
 type BalanceRecord = PartyOpenBalanceCurrency & { id: string };
 

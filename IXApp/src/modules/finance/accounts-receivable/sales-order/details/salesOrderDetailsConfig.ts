@@ -1,5 +1,5 @@
 import { TAX_ROUTE_PATHS } from '@modules/finance/tax/routes/taxRoutePaths';
-import type { PostalAddressPreview } from '@modules/Shared/logistics';
+import type { PostalAddressPreview } from '@modules/Shared/components/logistics';
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../routes/accountsReceivableRoutePaths';
 import { FOUNDATION_ROUTE_PATHS } from '../../../foundation/routes/foundationRoutePaths';
 import { FOUNDATION_RECORD_PREVIEWS } from '../../../foundation/previews/foundationRecordPreviews';

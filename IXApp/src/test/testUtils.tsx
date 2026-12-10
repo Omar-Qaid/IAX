@@ -4,10 +4,16 @@ import { AppProviders } from '@app/providers/AppProviders';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient } from '@tanstack/react-query';
 
-const customRender = (ui: React.ReactElement, options?: Omit<RenderOptions, 'wrapper'>) => {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+// Each render gets its own QueryClient unless a test passes the one it seeded.
+const customRender = (
+  ui: React.ReactElement,
+  { queryClient: seeded, ...options }: Omit<RenderOptions, 'wrapper'> & { queryClient?: QueryClient } = {}
+) => {
+  const queryClient =
+    seeded ??
+    new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
   const AllTheProviders: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <MemoryRouter>
       <AppProviders queryClient={queryClient}>{children}</AppProviders>

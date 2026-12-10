@@ -1,6 +1,6 @@
 import { INVENTORY_ROUTE_PATHS as MASTER_INVENTORY_ROUTES } from '@modules/finance/inventory/routes/inventoryRoutePaths';
 import React, { useMemo } from 'react';
-import { useSiteWarehouseOptions } from '@modules/Shared/site-warehouse-lookup';
+import { useSiteWarehouseOptions } from '@modules/Shared/components/site-warehouse-lookup';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
 import type { DetailValues, EnterpriseListDetailsConfig } from '@patterns/list-details/types';
 import { PERMISSIONS } from '@core/permissions/permissions';

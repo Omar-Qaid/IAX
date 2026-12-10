@@ -19,7 +19,7 @@ import {
   type ReleasedProductValidation,
 } from '../api/releasedProductApi';
 import { useCompanyStore } from '@core/company/useCompanyStore';
-import { useSiteWarehouseOptions } from '@modules/Shared/site-warehouse-lookup';
+import { useSiteWarehouseOptions } from '@modules/Shared/components/site-warehouse-lookup';
 import { ReleasedProductBarcodesDialog } from '../components/ReleasedProductBarcodesDialog';
 
 const createEmptyProduct = (): ReleasedProductRecord => ({

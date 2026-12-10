@@ -31,7 +31,7 @@ import MenuOpen from '@mui/icons-material/MenuOpen';
 import Tune from '@mui/icons-material/Tune';
 import Save from '@mui/icons-material/Save';
 import { APP_FONT_FAMILY } from '@shared/constants/fontFamilies';
-import { getLogicalDrawerAnchor } from '@shared/hooks/useLogicalDrawerAnchor';
+import { getLogicalDrawerAnchor } from '@modules/Shared/hooks/useLogicalDrawerAnchor';
 import { useParams } from 'react-router-dom';
 import { ProcessBuilderNavigationPanel } from '../components/ProcessBuilderNavigationPanel';
 import { ProcessBuilderSettingsPanel } from '../components/ProcessBuilderSettingsPanel';

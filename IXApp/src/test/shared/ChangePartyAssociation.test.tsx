@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@test/testUtils';
-import { ChangePartyAssociationDrawer } from '@modules/Shared/change-party-association/ChangePartyAssociationDrawer';
-import { changePartyAssociationApi } from '@modules/Shared/change-party-association/changePartyAssociationApi';
+import { ChangePartyAssociationDrawer } from '@modules/Shared/components/change-party-association/ChangePartyAssociationDrawer';
+import { changePartyAssociationApi } from '@modules/Shared/components/change-party-association/changePartyAssociationApi';
 import { buildCustomerRibbonGroups } from '@modules/finance/accounts-receivable/customer/components/customerRibbon';
 
-vi.mock('@modules/Shared/change-party-association/changePartyAssociationApi', () => ({
+vi.mock('@modules/Shared/components/change-party-association/changePartyAssociationApi', () => ({
   changePartyAssociationApi: { get: vi.fn(), parties: vi.fn(), change: vi.fn() },
 }));
 

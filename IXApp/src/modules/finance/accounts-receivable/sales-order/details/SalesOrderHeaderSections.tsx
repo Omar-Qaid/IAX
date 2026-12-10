@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, IconButton, Stack, TextField } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import type { DetailFieldConfig, DetailSectionConfig } from '@patterns/list-details/types';
-import { POSTAL_ADDRESS_RECORD_PREVIEW } from '@modules/Shared/logistics/postalAddressRecordPreview';
+import { POSTAL_ADDRESS_RECORD_PREVIEW } from '@modules/Shared/components/logistics/postalAddressRecordPreview';
 import { RecordPreview } from '@shared/components/record-preview';
 import { type SalesOrderHeaderInput, type SalesOrderListRecord } from '../api/salesOrderListApi';
 import { LookupField } from '@shared/components/lookups/LookupField';

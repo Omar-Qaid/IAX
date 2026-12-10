@@ -1,4 +1,4 @@
-import type { CountryRegion, State, City, County } from '@shared/types/logistics';
+import type { CountryRegion, State, City, County } from '@modules/Shared/types/logistics';
 
 export const MOCK_COUNTRY_REGIONS: CountryRegion[] = [
   { countryRegionId: 'USA', isoCode: 'US', name: 'United States' },

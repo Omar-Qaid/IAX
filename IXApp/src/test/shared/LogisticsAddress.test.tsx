@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { LogisticsPostalAddressDrawer } from '@modules/Shared/logistics/LogisticsPostalAddressDrawer';
-import { LogisticsElectronicAddressDrawer } from '@modules/Shared/logistics/LogisticsElectronicAddressDrawer';
+import { LogisticsPostalAddressDrawer } from '@modules/Shared/components/logistics/LogisticsPostalAddressDrawer';
+import { LogisticsElectronicAddressDrawer } from '@modules/Shared/components/logistics/LogisticsElectronicAddressDrawer';
 
 const createTestQueryClient = () =>
   new QueryClient({

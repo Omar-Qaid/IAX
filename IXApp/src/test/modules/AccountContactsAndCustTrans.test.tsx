@@ -19,7 +19,7 @@ vi.mock('@core/auth/useAuth', () => ({
 vi.mock('@core/api/apiClient', () => ({
   apiClient: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
-vi.mock('@modules/Shared/logistics/PartyLogisticsPanels', () => ({
+vi.mock('@modules/Shared/components/logistics/PartyLogisticsPanels', () => ({
   PartyPostalAddressPanel: () => null,
   PartyElectronicAddressPanel: () => null,
 }));

@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@test/testUtils';
-import { PartyPostalAddressPanel } from '@modules/Shared/logistics/PartyLogisticsPanels';
+import { PartyPostalAddressPanel } from '@modules/Shared/components/logistics/PartyLogisticsPanels';
 vi.mock('@core/api/apiClient', () => ({
   apiClient: {
     get: vi.fn().mockResolvedValue({
@@ -24,7 +24,7 @@ vi.mock('@shared/components/data-grid/DataGrid', () => ({
     </button>
   ),
 }));
-vi.mock('@shared/hooks/useLogisticsAddress', () => ({
+vi.mock('@modules/Shared/hooks/useLogisticsAddress', () => ({
   useCountryRegions: () => ({ data: [] }),
   useStates: () => ({ data: [] }),
   useCities: () => ({ data: [] }),

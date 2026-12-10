@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getLogicalDrawerAnchor } from '@shared/hooks/useLogicalDrawerAnchor';
+import { getLogicalDrawerAnchor } from '@modules/Shared/hooks/useLogicalDrawerAnchor';
 
 describe('getLogicalDrawerAnchor', () => {
   it.each([

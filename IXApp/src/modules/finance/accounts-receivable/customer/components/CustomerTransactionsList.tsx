@@ -16,7 +16,7 @@ import {
   EditOpenTransactionsDrawer,
   UndoSettlementDrawer,
   ViewSettlementsDrawer,
-} from '@modules/Shared/party-settlement';
+} from '@modules/Shared/components/party-settlement';
 import { CustOpenTrans } from '../../settlement/components/CustOpenTrans';
 import type { CustomerTransaction } from '../api/customerTransactionsApi';
 

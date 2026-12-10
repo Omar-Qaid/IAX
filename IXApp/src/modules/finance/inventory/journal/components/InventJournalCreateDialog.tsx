@@ -12,7 +12,7 @@ import { inventJournalApi, type InventJournal } from '../api/inventJournalApi';
 import { inventJournalNameApi } from '../api/inventJournalNameApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
 import type { InventJournalKind } from './inventJournalKinds';
-import { useSiteWarehouseOptions } from '@modules/Shared/site-warehouse-lookup';
+import { useSiteWarehouseOptions } from '@modules/Shared/components/site-warehouse-lookup';
 
 export type InventJournalCreateValues = Record<string, FastTabValue>;
 type Values = InventJournalCreateValues;

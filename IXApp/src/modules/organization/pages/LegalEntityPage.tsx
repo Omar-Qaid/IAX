@@ -11,13 +11,13 @@ import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
 import { TabularDetailPanel } from '@patterns/list-details/TabularDetailPanel';
 import type { DetailValues, EnterpriseListDetailsConfig } from '@patterns/list-details/types';
 import type { ColumnDef } from '@shared/components/data-grid/types';
-import { LogisticsPostalAddressDrawer } from '@modules/Shared/logistics/LogisticsPostalAddressDrawer';
-import { LogisticsElectronicAddressDrawer } from '@modules/Shared/logistics/LogisticsElectronicAddressDrawer';
+import { LogisticsPostalAddressDrawer } from '@modules/Shared/components/logistics/LogisticsPostalAddressDrawer';
+import { LogisticsElectronicAddressDrawer } from '@modules/Shared/components/logistics/LogisticsElectronicAddressDrawer';
 import type {
   ElectronicAddressType,
   LogisticsElectronicAddress,
   LogisticsPostalAddress,
-} from '@shared/types/logistics';
+} from '@modules/Shared/types/logistics';
 import { legalEntityService } from '../services/legalEntityService';
 import type {
   LegalEntityAddress,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildBalanceRows } from '@shared/types/party-balance/balanceRows';
-import type { PartyOpenBalanceCurrency } from '@shared/types/party-balance/types';
+import { buildBalanceRows } from '@modules/Shared/types/party-balance/balanceRows';
+import type { PartyOpenBalanceCurrency } from '@modules/Shared/types/party-balance/types';
 
 const balance: PartyOpenBalanceCurrency = {
   recId: 1,

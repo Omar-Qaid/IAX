@@ -20,9 +20,9 @@ import {
   useStates,
   useCities,
   useCounties,
-} from '@shared/hooks/useLogisticsAddress';
-import type { LogisticsPostalAddress } from '@shared/types/logistics';
-import { useLogicalDrawerAnchor } from '@shared/hooks/useLogicalDrawerAnchor';
+} from '@modules/Shared/hooks/useLogisticsAddress';
+import type { LogisticsPostalAddress } from '@modules/Shared/types/logistics';
+import { useLogicalDrawerAnchor } from '@modules/Shared/hooks/useLogicalDrawerAnchor';
 
 export interface LogisticsPostalAddressDrawerProps {
   open: boolean;

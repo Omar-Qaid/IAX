@@ -1,9 +1,9 @@
 import React from 'react';
-import { ReleasedProductLookupField } from '@modules/Shared/released-product-lookup';
+import { ReleasedProductLookupField } from '@modules/Shared/components/released-product-lookup';
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import type { InventJournalLookups } from '../../journal/api/inventJournalApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
-import { UnitLookupField } from '@modules/Shared/unit-lookup';
+import { UnitLookupField } from '@modules/Shared/components/unit-lookup';
 import type {
   InventTransferOrderDocument,
   InventTransferOrderLine,

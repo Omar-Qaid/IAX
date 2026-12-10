@@ -4,7 +4,7 @@ import type { DetailSectionConfig } from '@patterns/list-details/types';
 import {
   PartyPostalAddressPanel,
   PartyElectronicAddressPanel,
-} from '@modules/Shared/logistics/PartyLogisticsPanels';
+} from '@modules/Shared/components/logistics/PartyLogisticsPanels';
 import { genders, statuses, type ContactRecord } from './contactPersonModel';
 
 export function buildContactPersonHeaderSections({

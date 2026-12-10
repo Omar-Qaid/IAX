@@ -2,8 +2,8 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { useCompanyStore } from '@core/company/useCompanyStore';
-import { PartyStatisticsPage } from '@modules/Shared/party-statistics/PartyStatisticsPage';
-import { partyStatisticsApi } from '@modules/Shared/party-statistics';
+import { PartyStatisticsPage } from '@modules/Shared/components/party-statistics/PartyStatisticsPage';
+import { partyStatisticsApi } from '@modules/Shared/components/party-statistics';
 
 /** Customer > Balance > Statistics (D365 CustStatistics): invoice, payment and period statistics of one account. Read only. */
 export function CustStatistics(): React.ReactElement {

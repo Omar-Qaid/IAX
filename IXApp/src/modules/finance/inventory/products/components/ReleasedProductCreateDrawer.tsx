@@ -10,7 +10,7 @@ import {
   type ReleasedProductRecord,
 } from '../api/releasedProductApi';
 import { useCompanyStore } from '@core/company/useCompanyStore';
-import { useSiteWarehouseOptions } from '@modules/Shared/site-warehouse-lookup';
+import { useSiteWarehouseOptions } from '@modules/Shared/components/site-warehouse-lookup';
 
 interface Props {
   open: boolean;

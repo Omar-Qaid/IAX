@@ -1,7 +1,7 @@
 import type { DetailSectionConfig } from '@patterns/list-details/types';
 import type { InventJournalLookups } from '../../journal/api/inventJournalApi';
 import type { InventTransferOrderDocument } from './inventTransferOrderModel';
-import type { SiteWarehouseOption } from '@modules/Shared/site-warehouse-lookup';
+import type { SiteWarehouseOption } from '@modules/Shared/components/site-warehouse-lookup';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
 export const HEADER_FIELDS = [
   'inventLocationIdFrom',

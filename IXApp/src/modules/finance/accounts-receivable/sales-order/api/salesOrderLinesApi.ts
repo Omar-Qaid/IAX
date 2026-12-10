@@ -1,6 +1,6 @@
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
-import type { LogisticsPostalAddress } from '@shared/types/logistics';
+import type { LogisticsPostalAddress } from '@modules/Shared/types/logistics';
 
 export interface SalesOrderLineRecord {
   /** D365 order quantity modifiers (minimum / maximum / multiple) warn without refusing the line. */
