@@ -340,6 +340,7 @@ export function SalesOrderDetails({
         }}
       />
       <SalesOrderDetailsDialogs scope={scope} />
+      {doc.confirmationDialog}
       <CustOpenTrans
         open={settlementOpen}
         accountNum={order.invoiceAccount}

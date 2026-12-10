@@ -210,7 +210,6 @@ it('opens CustConfirmJour from Sell > Sales order confirmations', async () => {
 });
 
 it('guards order cancellation while header edits are unsaved or cancellation is in flight', async () => {
-  const confirmation = vi.spyOn(window, 'confirm').mockReturnValue(true);
   let rejectCancellation!: (reason: Error) => void;
   vi.mocked(salesOrderListApi.cancel).mockImplementationOnce(
     () =>
@@ -218,32 +217,36 @@ it('guards order cancellation while header edits are unsaved or cancellation is 
         rejectCancellation = reject;
       })
   );
-  try {
-    openOrder('1');
-    await screen.findByText('SO-LIVE-001 : Live customer');
+  openOrder('1');
+  await screen.findByText('SO-LIVE-001 : Live customer');
 
-    // Order cancellation lives in the Maintain group of the Sales order ribbon. Unsaved header
-    // edits disable that ribbon, so the action cannot be reached at all while editing.
-    fireEvent.click(screen.getByLabelText('Edit', { selector: 'button' }));
-    expect(screen.getByRole('button', { name: 'Sales order' })).toBeDisabled();
-    expect(salesOrderListApi.cancel).not.toHaveBeenCalled();
-    // Discard the header edits; this Cancel is the edit-mode one beside Save.
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  // Order cancellation lives in the Maintain group of the Sales order ribbon. Unsaved header
+  // edits disable that ribbon, so the action cannot be reached at all while editing.
+  fireEvent.click(screen.getByLabelText('Edit', { selector: 'button' }));
+  expect(screen.getByRole('button', { name: 'Sales order' })).toBeDisabled();
+  expect(salesOrderListApi.cancel).not.toHaveBeenCalled();
+  // Discard the header edits; this Cancel is the edit-mode one beside Save.
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
+  fireEvent.click(screen.getByRole('button', { name: 'Sales order' }));
+  const cancelOrder = () => screen.getByRole('button', { name: 'Cancel' });
+  fireEvent.click(cancelOrder());
+  // The shared confirmation dialog asks first; its last button confirms.
+  const dialog = await screen.findByRole('dialog');
+  const dialogButtons = Array.from(dialog.querySelectorAll('button'));
+  await act(async () => dialogButtons[dialogButtons.length - 1]!.click());
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  // The dialog took focus and closed the ribbon group; reopen it to retry while in flight.
+  if (!screen.queryByRole('button', { name: 'Cancel' }))
     fireEvent.click(screen.getByRole('button', { name: 'Sales order' }));
-    const cancelOrder = () => screen.getByRole('button', { name: 'Cancel' });
-    fireEvent.click(cancelOrder());
-    fireEvent.click(cancelOrder());
-    fireEvent.click(cancelOrder());
-    expect(salesOrderListApi.cancel).toHaveBeenCalledExactlyOnceWith('1');
-    expect(cancelOrder()).toBeDisabled();
+  fireEvent.click(cancelOrder());
+  fireEvent.click(cancelOrder());
+  expect(salesOrderListApi.cancel).toHaveBeenCalledExactlyOnceWith('1');
+  expect(cancelOrder()).toBeDisabled();
 
-    rejectCancellation(new Error('Order cancellation failed'));
-    expect(await screen.findByText('Order cancellation failed')).toBeInTheDocument();
-    expect(cancelOrder()).toBeEnabled();
-  } finally {
-    confirmation.mockRestore();
-  }
+  rejectCancellation(new Error('Order cancellation failed'));
+  expect(await screen.findByText('Order cancellation failed')).toBeInTheDocument();
+  await waitFor(() => expect(cancelOrder()).toBeEnabled());
 });
 
 it('previews pro forma without posting', async () => {

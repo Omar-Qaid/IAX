@@ -34,6 +34,7 @@ import { useNotifications } from '@shared/hooks/useNotifications';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { documentApi, type CreateDocumentInput, type DocumentDto } from './documentApi';
 import { errorMessage } from '@core/errors/errorMessage';
+import { useConfirmation } from '@shared/components/dialogs/useConfirmation';
 
 export interface FileManagerProps {
   open: boolean;
@@ -63,6 +64,7 @@ export function FileManager({
   refRecId,
   onClose,
 }: FileManagerProps): React.ReactElement {
+  const { confirm, confirmationDialog } = useConfirmation();
   const { t, currentLanguage } = useAppTranslation();
   const queryClient = useQueryClient();
   const { notifySuccess, notifyError } = useNotifications();
@@ -271,8 +273,13 @@ export function FileManager({
                           size="small"
                           color="error"
                           aria-label={t('documents.deleteNamed', { name: item.name })}
-                          onClick={() => {
-                            if (window.confirm(t('documents.confirmDelete', { name: item.name })))
+                          onClick={async () => {
+                            if (
+                              await confirm({
+                                message: t('documents.confirmDelete', { name: item.name }),
+                                severity: 'error',
+                              })
+                            )
                               remove.mutate(item);
                           }}
                         >
@@ -442,6 +449,7 @@ export function FileManager({
           <Button onClick={() => setNote(null)}>{t('actions.close')}</Button>
         </DialogActions>
       </Dialog>
+      {confirmationDialog}
     </>
   );
 }

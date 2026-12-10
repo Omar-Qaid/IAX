@@ -43,6 +43,7 @@ import type { WorkflowMasterRecord } from '@modules/workflow/api/workflowMasterA
 import type { BuilderControlType } from '../types/processBuilderTypes';
 import { normalizeTransitionValue, TransitionValueField } from './TransitionValueField';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
+import { useConfirmation } from '@shared/components/dialogs/useConfirmation';
 
 const requestOptionControlTypes = new Set<BuilderControlType>([
   'dropdown-manual',
@@ -190,6 +191,7 @@ const workspaceCardSx = (selected = false) => ({
 
 export function DesignerWorkspace() {
   const { t, isRtl } = useAppTranslation();
+  const { confirm, confirmationDialog } = useConfirmation();
   const s = useProcessBuilderStore();
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
   const dragStep = ({ active, over }: DragEndEvent) => {
@@ -333,16 +335,17 @@ export function DesignerWorkspace() {
                           color="error"
                           size="small"
                           aria-label={t('wfProcessBuilder.actions.deleteItem', { name: step.name })}
-                          onClick={(event) => {
+                          onClick={async (event) => {
                             event.stopPropagation();
                             if (
                               step.activities.length > 0 &&
-                              !window.confirm(
-                                t('wfProcessBuilder.actions.deleteStepConfirm', {
+                              !(await confirm({
+                                message: t('wfProcessBuilder.actions.deleteStepConfirm', {
                                   name: step.name,
                                   count: step.activities.length,
-                                })
-                              )
+                                }),
+                                severity: 'error',
+                              }))
                             )
                               return;
                             s.removeStep(step.id);
@@ -404,6 +407,7 @@ export function DesignerWorkspace() {
           </Stack>
         </SortableContext>
       </DndContext>
+      {confirmationDialog}
     </Stack>
   );
 }

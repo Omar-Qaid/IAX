@@ -1,4 +1,4 @@
-﻿# Frontend conventions
+# Frontend conventions
 
 Stack: React 19, MUI 9, TanStack Query 5, React Hook Form + zod, zustand, i18next, Vite 8.
 
@@ -55,6 +55,8 @@ if (error || !parameters.data || !lookups.data)
 
 A state that means something in the business, such as customer parameters that are *not configured*, keeps its own message.
 
+Quick-create drawers use `FastTabsDrawer` with `loadError` and `onLoadRetry` when their lookups can fail. Include every required lookup in the loading and error states, and retry only failed requests. For example, `InventJournalCreateDialog` combines journal-name and site/warehouse lookups, while the counting variant adds its worker lookup. Retrying does not discard the draft.
+
 ## Errors
 
 To show a caught value, use `errorMessage(error, fallback)` from `@core/errors/errorMessage`. Don't write out `error instanceof Error ? error.message : …` yourself. Leave out the fallback to show the value as text. Use `mapErrorToMessage` when the first validation detail of an `ApiError` should be shown. Use `cause instanceof Error ? cause.message : null` only where the absence of an error has to stay `null`.
@@ -77,6 +79,18 @@ transDate: todayIsoDate(),
 
 - Use `DataGrid` and the shared lookups. Master data that several features pick, such as sites and warehouses, units, released products and ledger accounts, comes from one shared source in `modules/Shared/components`. Example: `useSiteWarehouseOptions()` backs the sales order, inventory journals, transfer orders, inventory parameters and warehouse locations.
 - A grid column or header field that holds a master key gets a hover card (`preview: { entity }`) and, where a master form exists, a `masterRoute` link. Previews are registered per module in `previews/*RecordPreviews.ts`. See `docs/shared/record-preview.md`.
+
+## Confirmations
+
+Ask with `useConfirmation()` from `@shared/components/dialogs/useConfirmation`, never with `window.confirm`. It shows the themed, translated and RTL-aware `ConfirmationDialog`. Render `confirmationDialog` once in the component, then await `confirm`:
+
+```tsx
+// finance/inventory/products/components/ReleasedProductBarcodesDialog.tsx
+const { confirm, confirmationDialog } = useConfirmation();
+if (!(await confirm({ message: t('inventory.barcode.confirmDelete'), severity: 'error' }))) return;
+```
+
+A hook that owns commands returns the element for its page to render, as `useSalesOrderDocument` does. Re-check in-flight guards after the await, because the user may act while the dialog is open.
 
 ## Localization, RTL, permissions, company
 

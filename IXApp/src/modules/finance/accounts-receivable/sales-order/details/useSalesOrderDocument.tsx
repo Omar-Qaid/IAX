@@ -30,6 +30,7 @@ import { useSalesOrderOptions } from './useSalesOrderOptions';
 import { SiteLookupField, WarehouseLookupField } from '@modules/Shared/components/site-warehouse-lookup';
 import { useSalesOrderDocumentData } from './useSalesOrderDocumentData';
 import { errorMessage } from '@core/errors/errorMessage';
+import { useConfirmation } from '@shared/components/dialogs/useConfirmation';
 
 /** Header fields sent as booleans / numbers (everything else is text). */
 const BOOLEAN_HEADER_FIELDS = new Set<string>([
@@ -62,6 +63,7 @@ const NUMERIC_HEADER_FIELDS = new Set<string>([
 export function useSalesOrderDocument() {
   const company = useCompanyStore((state) => state.currentCompany);
   const { t, currentLanguage } = useAppTranslation();
+  const { confirm, confirmationDialog } = useConfirmation();
   const {
     salesDeliveryTypeOptions,
     sourcingOriginOptions,
@@ -187,8 +189,14 @@ export function useSalesOrderDocument() {
           disabled: !canEditHeader || Boolean(activeHeader) || cancelingOrder,
           onClick: async () => {
             if (!order || !canEditHeader || activeHeader || cancelOrderLock.current) return;
-            if (!window.confirm(t('salesOrder.confirmCancelRemaining', { salesId: order.salesId })))
+            if (
+              !(await confirm({
+                message: t('salesOrder.confirmCancelRemaining', { salesId: order.salesId }),
+              }))
+            )
               return;
+            // Re-check: the order may have changed while the dialog was open.
+            if (cancelOrderLock.current) return;
             cancelOrderLock.current = true;
             setCancelingOrder(true);
             setHeaderError('');
@@ -745,6 +753,7 @@ export function useSalesOrderDocument() {
     }
   };
   return {
+    confirmationDialog,
     invalidateOrder,
     company,
     queryClient,
