@@ -1,3 +1,4 @@
+using IAX.IXApi.Shared.Application.Contracts;
 using IAX.IXApi.Modules.Identity.Permissions;
 using Microsoft.AspNetCore.Mvc;
 using IAX.IXApi.Api.Controllers;
@@ -43,13 +44,13 @@ namespace IAX.IXApi.Modules.Finance.Foundation.Dimensions.DefaultDimension.Contr
 
         private IActionResult Result<T>((T? Result, string? Error) outcome) where T : class
         {
-            if (outcome.Result != null) return Ok(outcome.Result);
+            if (outcome.Result != null) return Ok(APIResponse<T>.Ok(outcome.Result));
             return outcome.Error == null ? NotFound() : this.Refuse(outcome.Error);
         }
 
         private IActionResult Deleted((bool Deleted, string? Error) outcome)
         {
-            if (outcome.Deleted) return Ok(new { deleted = true });
+            if (outcome.Deleted) return Ok(APIResponse<bool>.Ok(true, "Deleted successfully"));
             return outcome.Error == null ? NotFound() : this.Refuse(outcome.Error);
         }
     }

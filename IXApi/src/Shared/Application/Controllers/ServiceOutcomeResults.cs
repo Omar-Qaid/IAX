@@ -33,9 +33,14 @@ namespace IAX.IXApi.Api.Controllers
         }
 
         /// <summary>
-        /// Translates the <c>(result, error)</c> outcome these services return: the payload as it
-        /// is when there is one, otherwise a refusal. The success body is unchanged, so this does
-        /// not alter what a caller reads on the happy path.
+        /// Translates the <c>(result, error)</c> outcome these services return, leaving the success
+        /// body bare. This is the shape those endpoints already answered with, so adopting it
+        /// changed nothing a caller reads on the happy path.
+        ///
+        /// Prefer <see cref="EnvelopeOrRefuse{T}"/> for a new endpoint. This overload exists
+        /// because a bare success body is what the remaining un-enveloped endpoints send today,
+        /// and each one can only move to the envelope together with its callers. It goes away when
+        /// the last of them has moved.
         /// </summary>
         public static ActionResult OkOrRefuse<T>(
             this ControllerBase controller,
@@ -46,6 +51,21 @@ namespace IAX.IXApi.Api.Controllers
             return result is null
                 ? controller.Refuse(error, fallback)
                 : controller.Ok(result);
+        }
+
+        /// <summary>
+        /// The same translation, with the payload inside <see cref="APIResponse{T}"/> — the shape
+        /// the rest of the API answers with, and the one a client can unwrap in one place.
+        /// </summary>
+        public static ActionResult EnvelopeOrRefuse<T>(
+            this ControllerBase controller,
+            T? result,
+            string? error,
+            string fallback = UnspecifiedRefusal)
+        {
+            return result is null
+                ? controller.Refuse(error, fallback)
+                : controller.Ok(APIResponse<T>.Ok(result));
         }
 
         /// <summary>

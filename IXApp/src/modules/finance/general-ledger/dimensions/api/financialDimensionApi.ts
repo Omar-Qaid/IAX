@@ -1,4 +1,6 @@
 import { apiClient } from '@core/api/apiClient';
+import { apiDataRequirer } from '@core/api/apiResponseData';
+import type { ApiResponse } from '@core/api/apiResponse';
 
 /** A financial dimension (DimensionAttribute). */
 export interface FinancialDimensionRecord {
@@ -68,34 +70,52 @@ const setInput = (x: FinancialDimensionSetRecord) => ({
   dimensions: x.dimensions,
 });
 
+type NewDimension = Omit<FinancialDimensionRecord, 'id'>;
+type NewDimensionValue = Omit<FinancialDimensionValueRecord, 'id'>;
+type NewDimensionSet = Omit<FinancialDimensionSetRecord, 'id'>;
+
+const requireDimension = apiDataRequirer({ resourceName: 'financial dimension' });
+const requireSet = apiDataRequirer({ resourceName: 'financial dimension set' });
+
 export const financialDimensionApi = {
   async list(signal?: AbortSignal): Promise<FinancialDimensionRecord[]> {
-    const { data } = await apiClient.get<Omit<FinancialDimensionRecord, 'id'>[]>(dimensions, { signal });
-    return data.map(withId);
+    const { data } = await apiClient.get<ApiResponse<NewDimension[]>>(dimensions, { signal });
+    return requireDimension.array(data).map(withId);
   },
   async create(x: FinancialDimensionRecord): Promise<FinancialDimensionRecord> {
-    return withId((await apiClient.post(dimensions, dimensionInput(x))).data);
+    const { data } = await apiClient.post<ApiResponse<NewDimension>>(dimensions, dimensionInput(x));
+    return withId(requireDimension(data));
   },
   async update(x: FinancialDimensionRecord): Promise<FinancialDimensionRecord> {
-    return withId((await apiClient.put(`${dimensions}/${x.recId}`, dimensionInput(x))).data);
+    const { data } = await apiClient.put<ApiResponse<NewDimension>>(
+      `${dimensions}/${x.recId}`,
+      dimensionInput(x)
+    );
+    return withId(requireDimension(data));
   },
   async delete(x: FinancialDimensionRecord): Promise<void> {
     await apiClient.delete(`${dimensions}/${x.recId}`);
   },
   async values(dimension: number, signal?: AbortSignal): Promise<FinancialDimensionValueRecord[]> {
-    const { data } = await apiClient.get<Omit<FinancialDimensionValueRecord, 'id'>[]>(
+    const { data } = await apiClient.get<ApiResponse<NewDimensionValue[]>>(
       `${dimensions}/${dimension}/values`,
       { signal }
     );
-    return data.map(withId);
+    return requireDimension.array(data).map(withId);
   },
   async createValue(x: FinancialDimensionValueRecord): Promise<FinancialDimensionValueRecord> {
-    return withId(
-      (await apiClient.post(`${dimensions}/${x.dimensionAttribute}/values`, valueInput(x))).data
+    const { data } = await apiClient.post<ApiResponse<NewDimensionValue>>(
+      `${dimensions}/${x.dimensionAttribute}/values`,
+      valueInput(x)
     );
+    return withId(requireDimension(data));
   },
   async updateValue(x: FinancialDimensionValueRecord): Promise<FinancialDimensionValueRecord> {
-    return withId((await apiClient.put(`${dimensions}/values/${x.recId}`, valueInput(x))).data);
+    const { data } = await apiClient.put<ApiResponse<NewDimensionValue>>(
+      `${dimensions}/values/${x.recId}`,
+      valueInput(x)
+    );
+    return withId(requireDimension(data));
   },
   async deleteValue(x: FinancialDimensionValueRecord): Promise<void> {
     await apiClient.delete(`${dimensions}/values/${x.recId}`);
@@ -104,14 +124,19 @@ export const financialDimensionApi = {
 
 export const financialDimensionSetApi = {
   async list(signal?: AbortSignal): Promise<FinancialDimensionSetRecord[]> {
-    const { data } = await apiClient.get<Omit<FinancialDimensionSetRecord, 'id'>[]>(sets, { signal });
-    return data.map(withId);
+    const { data } = await apiClient.get<ApiResponse<NewDimensionSet[]>>(sets, { signal });
+    return requireSet.array(data).map(withId);
   },
   async create(x: FinancialDimensionSetRecord): Promise<FinancialDimensionSetRecord> {
-    return withId((await apiClient.post(sets, setInput(x))).data);
+    const { data } = await apiClient.post<ApiResponse<NewDimensionSet>>(sets, setInput(x));
+    return withId(requireSet(data));
   },
   async update(x: FinancialDimensionSetRecord): Promise<FinancialDimensionSetRecord> {
-    return withId((await apiClient.put(`${sets}/${x.recId}`, setInput(x))).data);
+    const { data } = await apiClient.put<ApiResponse<NewDimensionSet>>(
+      `${sets}/${x.recId}`,
+      setInput(x)
+    );
+    return withId(requireSet(data));
   },
   async delete(x: FinancialDimensionSetRecord): Promise<void> {
     await apiClient.delete(`${sets}/${x.recId}`);

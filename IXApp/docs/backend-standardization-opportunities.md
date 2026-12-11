@@ -73,6 +73,23 @@ Not slipped into a backend-only stage, because each one changes what a client re
    per-module unwrapping is already gone on the client, so each site becomes a
    `requireApiData` call rather than bespoke handling.
 
+   **Pilot done, the rest not started.** `FinancialDimensionController` (8 actions) and
+   `FinancialDimensionSetController` (4) are migrated, together with the 12 call sites in
+   `financialDimensionApi.ts`, which all live in that one file. That pair was picked because it
+   makes the pattern complete end to end without leaving a partly-migrated wire: backend returns
+   `APIResponse<T>.Ok(...)` — through `EnvelopeOrRefuse` where the action already refused —, the
+   client types the response `ApiResponse<T>` and unwraps with a file-level
+   `apiDataRequirer({ resourceName: 'financial dimension' })`. Deletes answer
+   `APIResponse<bool>.Ok(true, "Deleted successfully")` rather than a bare `{ deleted }`.
+
+   The remaining work is per-controller and should stay that way, because each controller is its
+   own wire change: envelope its actions, retype its frontend call sites (`tsc` catches every one
+   that is missed), then fix the `IsType<OkObjectResult>` + `.Value` assertions that read the old
+   shape. Next in size: `LedgerJournalTableController` (10 bare `Ok(`, and internally
+   inconsistent already — `by-type` envelopes while simulate/post/reverse do not),
+   `CreditLimitController` (6), then a tail of one to three each. `OkOrRefuse` exists only for the
+   endpoints that have not moved; it collapses into `EnvelopeOrRefuse` when the last one has.
+
 7. **Company scoping in the request.** Some endpoints take the company as a parameter
    (`salesParametersApi.get(company)`) and others read it from the request context. Pick one, the
    header or the context, for every company-scoped endpoint. (Was item 5.)
