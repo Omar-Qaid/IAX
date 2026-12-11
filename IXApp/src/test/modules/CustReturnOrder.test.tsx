@@ -7,6 +7,7 @@ import { custReturnApi } from '@modules/finance/accounts-receivable/return-order
 import { custSalesLinesApi } from '@modules/finance/accounts-receivable/invoice/api/custSalesLinesApi';
 import { salesOrderLinesApi } from '@modules/finance/accounts-receivable/sales-order/api/salesOrderLinesApi';
 import { buildCustomerSellRibbonGroups } from '@modules/finance/accounts-receivable/customer/components/customerSellRibbon';
+vi.mock('@modules/finance/accounts-receivable/sales-order/api/salesOrderListApi', () => ({ salesOrderListApi: { list: vi.fn().mockResolvedValue([]) } }));
 
 vi.mock('@core/auth/useAuth', () => ({ useAuth: () => ({ hasPermission: () => true }) }));
 vi.mock('@modules/finance/accounts-receivable/return-order/api/custReturnApi', () => ({
@@ -53,13 +54,13 @@ const invoicedLines = {
 const primeApis = () => {
   vi.mocked(custSalesLinesApi.load).mockResolvedValue(invoicedLines);
   vi.mocked(custReturnApi.dispositionCodes).mockResolvedValue([
-    { dispositionCodeId: 'SCRAP', description: 'Scrap', dispositionAction: 0 },
+    { dispositionCodeId: 'CREDIT', description: 'Credit', dispositionAction: 1 },
   ]);
   vi.mocked(custReturnApi.reasonCodes).mockResolvedValue([
     { reasonCodeId: 'DAMAGED', description: 'Damaged', reasonCodeGroupId: 'G1' },
   ]);
   vi.mocked(salesOrderLinesApi.list).mockResolvedValue([
-    { id: '900', quantity: -3 },
+    { id: '900', quantity: -3, remainSalesPhysical: -3, remainSalesFinancial: -3, returnDispositionCodeId: 'CREDIT' },
   ] as unknown as Awaited<ReturnType<typeof salesOrderLinesApi.list>>);
 };
 
@@ -93,7 +94,10 @@ it('walks the return order, receipt and credit note in order', async () => {
     salesId: 'RET-1',
     returnItemNum: 'RMA-1',
   });
-  vi.mocked(custReturnApi.receive).mockResolvedValue({ packingSlipId: 'PS-RET-1', qty: 3 });
+  vi.mocked(custReturnApi.receive).mockImplementation(async () => {
+    vi.mocked(salesOrderLinesApi.list).mockResolvedValue([{ id: '900', quantity: -3, remainSalesPhysical: 0, remainSalesFinancial: -3, returnDispositionCodeId: 'CREDIT' }] as Awaited<ReturnType<typeof salesOrderLinesApi.list>>);
+    return { packingSlipId: 'PS-RET-1', qty: 3 };
+  });
   vi.mocked(custReturnApi.credit).mockResolvedValue({
     invoiceId: 'CN-1',
     creditAmount: 300,
@@ -103,7 +107,7 @@ it('walks the return order, receipt and credit note in order', async () => {
   renderDialog('C-001');
 
   await choose(/^invoice$/i, /INV-1/);
-  await choose(/disposition code/i, /SCRAP/);
+  await choose(/disposition code/i, /CREDIT/);
 
   // Only the chosen invoice's lines can be returned.
   expect(await screen.findByText('ITEM-A')).toBeInTheDocument();
@@ -121,7 +125,7 @@ it('walks the return order, receipt and credit note in order', async () => {
   expect(vi.mocked(custReturnApi.create).mock.calls[0][0]).toEqual({
     invoiceId: 'INV-1',
     returnReasonCodeId: undefined,
-    lines: [{ custInvoiceTransRecId: 501, qty: 3, dispositionCodeId: 'SCRAP' }],
+    lines: [{ custInvoiceTransRecId: 501, qty: 3, dispositionCodeId: 'CREDIT' }],
   });
 
   // The receipt posts against the return order's own lines, whose quantities are negative.
@@ -135,6 +139,7 @@ it('walks the return order, receipt and credit note in order', async () => {
   expect(receiveRequest.requestId).toBeTruthy();
 
   const credit = await screen.findByRole('button', { name: /post credit note/i });
+  await waitFor(() => expect(credit).toBeEnabled());
   fireEvent.click(credit);
   await waitFor(() => expect(custReturnApi.credit).toHaveBeenCalledTimes(1));
   expect(vi.mocked(custReturnApi.credit).mock.calls[0][0]).toBe(77);
@@ -147,7 +152,7 @@ it('refuses to return more than the invoiced quantity', async () => {
   renderDialog('C-002');
 
   await choose(/^invoice$/i, /INV-1/);
-  await choose(/disposition code/i, /SCRAP/);
+  await choose(/disposition code/i, /CREDIT/);
   fireEvent.change(await screen.findByLabelText(/return quantity for ITEM-A/i), {
     target: { value: '11' },
   });

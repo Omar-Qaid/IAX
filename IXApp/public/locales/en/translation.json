@@ -1,4 +1,26 @@
 {
+  "arOperations": {
+    "correctInvoice": "Correct invoice",
+    "createCorrection": "Create correction",
+    "correctionHint": "Create an editable correction from this invoice. Review the lines and post the correction to reverse the original and post the replacement.",
+    "refund": "Customer refund",
+    "postRefund": "Post refund",
+    "refundHint": "Refund the full remaining amount of an open customer credit. The bank must use the credit currency.",
+    "posted": "Posted",
+    "openCredit": "Open credit",
+    "bankAccount": "Bank account",
+    "journalName": "Journal name",
+    "refundDate": "Refund date",
+    "noCredits": "No refundable open credits were found.",
+    "reversePayment": "Reverse customer payment",
+    "reversalHint": "Reverse this posted payment, including its settlements and bank movement.",
+    "reversed": "Payment reversed.",
+    "journalNumber": "Journal batch number",
+    "reversalDate": "Reversal date",
+    "resumeReturn": "Resume return order",
+    "newReturn": "New return order",
+    "returnUnavailable": "Return progress could not be determined. Refresh the order and verify its disposition codes before posting."
+  },
   "customerParameterSettings": {
     "notConfigured": "Customer parameters have not been configured for this company.",
     "readOnly": "You can view these settings but do not have permission to change them.",

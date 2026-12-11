@@ -31,6 +31,7 @@ public static class SalesOrderLinePresenter
         multiLineDiscount = line.MultiLnDisc, multiLineDiscountPercent = line.MultiLnPercent,
         overDeliveryPercent = line.OverDeliveryPct, underDeliveryPercent = line.UnderDeliveryPct,
         line.RemainSalesPhysical, line.RemainSalesFinancial, line.SalesDeliverNow, line.InventDeliverNow,
+        line.ReturnDispositionCodeId,
         line.PackingUnit, packingUnitQuantity = line.PackingUnitQty, deliveryMode = line.DlvMode,
         deliveryTerms = line.DlvTerm,
         shippingDateRequested = line.ShippingDateRequested == default ? (DateTime?)null : line.ShippingDateRequested,

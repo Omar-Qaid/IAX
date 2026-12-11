@@ -89,6 +89,9 @@ export function useSalesOrderDocument() {
   );
   const { hasPermission: canEditLines } = usePermission(PERMISSIONS.SALES_ORDER_UPDATE);
   const { hasPermission: canPostSalesOrder } = usePermission(PERMISSIONS.SALES_ORDER_POST);
+  const { hasPermission: canCreateReturn } = usePermission(PERMISSIONS.RETURN_ORDER_CREATE);
+  const { hasPermission: canPostReturn } = usePermission(PERMISSIONS.RETURN_ORDER_POST);
+  const [returnOpen, setReturnOpen] = useState(false);
   const [lineTab, setLineTab] = useState('General');
   const [tab, setTab] = useState('lines');
   const [selectedLineId, setSelectedLineId] = useState<string>();
@@ -280,7 +283,9 @@ export function useSalesOrderDocument() {
       id: 'credit-note',
       label: t('salesOrder.ui.creditNote', 'Credit note'),
       actions: [
-        { id: 'credit-note', label: t('salesOrder.ui.creditNote', 'Credit note'), disabled: true },
+        { id: 'credit-note', label: t('salesOrder.ui.creditNote', 'Credit note'),
+          disabled: !order || Boolean(activeHeader) || Boolean(lineDetailDraft) || (order.salesType === 4 ? !canPostReturn : !canCreateReturn),
+          onClick: () => setReturnOpen(true) },
       ],
     },
     {
@@ -753,6 +758,7 @@ export function useSalesOrderDocument() {
     }
   };
   return {
+    returnOpen, setReturnOpen, canPostReturn,
     confirmationDialog,
     invalidateOrder,
     company,

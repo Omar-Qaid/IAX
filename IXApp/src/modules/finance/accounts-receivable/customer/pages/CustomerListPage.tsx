@@ -22,6 +22,7 @@ import { ACCOUNTS_RECEIVABLE_RECORD_PREVIEWS } from '../../previews/accountsRece
 import { errorMessage, errorMessageOrNull } from '@core/errors/errorMessage';
 
 export function CustomerListPage(): React.ReactElement {
+  const [operation, setOperation] = React.useState<CustomerOperation | null>(null);
   const company = useCompanyStore((state) => state.currentCompany);
   const { t, currentLanguage, isRtl } = useAppTranslation();
   const navigate = useNavigate();
@@ -150,6 +151,8 @@ export function CustomerListPage(): React.ReactElement {
         t: (key, fallback) => t(key, fallback ?? key),
         hasPermission,
         navigate,
+        onUndoSettlement: record => setOperation({ company, accountNum: record.accountNumber, action: 'undo' }),
+        onRefund: record => setOperation({ company, accountNum: record.accountNumber, action: 'refund' }),
         onContacts: (record) => {
           if (record) navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.customer(record.id));
         },
@@ -207,6 +210,7 @@ export function CustomerListPage(): React.ReactElement {
       dataGridProps={{ storageKey: 'accounts-receivable.customers.reference-view' }}
       dialogs={
         <>
+          <CustomerOperationDrawer operation={operation} onClose={() => setOperation(null)} />
           <SalesOrderQuickCreate
             key={company}
             open={Boolean(newOrderCustomer)}
@@ -238,3 +242,4 @@ export function CustomerListPage(): React.ReactElement {
     />
   );
 }
+import { CustomerOperationDrawer, type CustomerOperation } from '../components/CustomerOperationDrawer';

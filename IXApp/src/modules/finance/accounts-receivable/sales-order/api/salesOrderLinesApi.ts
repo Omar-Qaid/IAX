@@ -67,6 +67,7 @@ export interface SalesOrderLineRecord {
   underDeliveryPercent?: number;
   remainSalesPhysical?: number;
   remainSalesFinancial?: number;
+  returnDispositionCodeId?: string;
   salesDeliverNow?: number;
   inventDeliverNow?: number;
   packingUnit?: string;

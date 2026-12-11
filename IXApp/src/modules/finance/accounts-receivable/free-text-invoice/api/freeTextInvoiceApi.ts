@@ -62,6 +62,13 @@ export interface FreeTextInvoiceInput {
 export type FreeTextInvoiceRecord = FreeTextInvoice & { id: string };
 const dataOf = apiDataRequirer({ message: 'Unable to load free text invoice.' });
 export const freeTextInvoiceApi = {
+  async correct(recId: number, input: FreeTextInvoiceInput): Promise<FreeTextInvoiceRecord> {
+    const { data } = await apiClient.post<ApiResponse<FreeTextInvoice>>(
+      `/v1/CustInvoiceTable/${recId}/corrections`, input
+    );
+    const row = dataOf(data);
+    return { ...row, id: String(row.recId) };
+  },
   async headerLookups(signal?: AbortSignal) {
     const endpoints = ['/v1/Currency', '/v1/PaymTerm', '/v1/CustPaymMode', '/v1/TaxGroup'];
     const rows = await Promise.all(

@@ -32,7 +32,27 @@ export interface CustPaymentPostResult {
 
 const unwrap = apiDataRequirer();
 
+export interface CustRefundRequest {
+  custAccount: string;
+  bankAccountId: string;
+  journalName: string;
+  creditRecId: number;
+  refundDate: string;
+  requestId: string;
+}
+
 export const custPaymentApi = {
+  async refund(request: CustRefundRequest): Promise<CustPaymentPostResult> {
+    const { data } = await apiClient.post<ApiResponse<CustPaymentPostResult>>('/v1/customer-payments/refund', request);
+    return unwrap(data, 'The customer refund could not be posted.');
+  },
+  async reverse(journalNum: string, reversalDate: string): Promise<unknown> {
+    const { data } = await apiClient.post<ApiResponse<unknown>>(
+      `/v1/customer-payments/${encodeURIComponent(journalNum)}/reverse`, undefined,
+      { params: { reversalDate } }
+    );
+    return unwrap(data, 'The customer payment could not be reversed.');
+  },
   async bankAccounts(signal?: AbortSignal): Promise<CustPaymentBankAccount[]> {
     const { data } = await apiClient.get<ApiResponse<CustPaymentBankAccount[]>>(
       '/v1/customer-payments/bank-accounts',

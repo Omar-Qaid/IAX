@@ -10,6 +10,7 @@ import { SalesOrderInvoicePostingDialog } from '../components/SalesOrderInvoiceP
 import type { SalesOrderDocumentView } from './useSalesOrderDocument';
 import type { buildSalesOrderTotals } from './salesOrderTotals';
 import { errorMessage } from '@core/errors/errorMessage';
+import { CustReturnOrderDialog } from '../../return-order/components/CustReturnOrderDialog';
 
 type DialogScope = SalesOrderDocumentView & ReturnType<typeof buildSalesOrderTotals>;
 
@@ -50,6 +51,11 @@ export function SalesOrderDetailsDialogs({ scope }: { scope: DialogScope }): Rea
   } = scope;
   return (
     <>
+      {scope.returnOpen && <CustReturnOrderDialog key={order.id} open custAccount={order.invoiceAccount || order.customerAccount}
+        customerName={order.customerName} canPost={scope.canPostReturn}
+        initialReturnId={order.salesType === 4 ? order.recId : undefined}
+        sourceSalesId={order.salesType === 4 ? undefined : order.salesId}
+        onClose={() => { scope.setReturnOpen(false); void invalidateOrder(order.id); }} />}
       <DocumentTotalsDrawer
         open={totalsOpen}
         onClose={() => setTotalsOpen(false)}

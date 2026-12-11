@@ -105,6 +105,7 @@ const createCustomer = (record: CustomerRecord) =>
   });
 
 export function CustTablePage(): React.ReactElement {
+  const [operation, setOperation] = React.useState<CustomerOperation | null>(null);
   const compactViewport = useMediaQuery(useTheme().breakpoints.down('md'));
   const company = useCompanyStore((state) => state.currentCompany);
   const { t, isRtl } = useAppTranslation();
@@ -543,6 +544,8 @@ export function CustTablePage(): React.ReactElement {
         t: (key, fallback) => t(key, fallback ?? key),
         hasPermission,
         navigate,
+        onUndoSettlement: record => setOperation({ company, accountNum: record.accountNumber, action: 'undo' }),
+        onRefund: record => setOperation({ company, accountNum: record.accountNumber, action: 'refund' }),
         onContacts: showContacts,
         onNewSalesOrder: setNewOrderCustomer,
         onReturnOrder: (customer) => setReturnCustomer({ company, record: customer }),
@@ -639,6 +642,7 @@ export function CustTablePage(): React.ReactElement {
       config={config}
       dialogs={
         <>
+          <CustomerOperationDrawer operation={operation} onClose={() => setOperation(null)} />
           {settlementCustomer?.company === company && (
             <CustOpenTrans
               open
@@ -716,3 +720,4 @@ function RelatedValue({
     </Typography>
   );
 }
+import { CustomerOperationDrawer, type CustomerOperation } from '../components/CustomerOperationDrawer';

@@ -36,6 +36,8 @@ export function buildCustomerCommands(
     onSettleTransactions,
     onPaymentJournal,
     onChangePartyAssociation,
+    onUndoSettlement,
+    onRefund,
   }: {
     t: (key: string, fallback?: string) => string;
     hasPermission: (permission: string) => boolean;
@@ -46,6 +48,8 @@ export function buildCustomerCommands(
     onSettleTransactions?: (record: CustomerRecord) => void;
     onPaymentJournal?: (record: CustomerRecord) => void;
     onChangePartyAssociation?: (record: CustomerRecord) => void;
+    onUndoSettlement?: (record: CustomerRecord) => void;
+    onRefund?: (record: CustomerRecord) => void;
   }
 ): CustomerCommand[] {
   const commands: CustomerCommand[] = [
@@ -221,6 +225,10 @@ export function buildCustomerCommands(
       disabled: !record || record.recId <= 0,
       ribbonPersistenceKey: 'accounts-receivable.customers.collect-ribbon-pinned',
       groups: buildCustomerCollectRibbonGroups((key, fallback) => t(key, fallback), {
+        onUndoSettlement: onUndoSettlement && hasPermission(PERMISSIONS.CUSTOMER_PAYMENT_POST)
+          ? () => { if (record && record.recId > 0) onUndoSettlement(record); } : undefined,
+        onRefund: onRefund && hasPermission(PERMISSIONS.CUSTOMER_PAYMENT_POST)
+          ? () => { if (record && record.recId > 0) onRefund(record); } : undefined,
         onSettleTransactions:
           onSettleTransactions && hasPermission(PERMISSIONS.CUSTOMER_PAYMENT_VIEW)
             ? () => {

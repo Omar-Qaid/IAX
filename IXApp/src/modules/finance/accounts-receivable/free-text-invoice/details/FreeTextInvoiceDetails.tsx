@@ -20,6 +20,7 @@ import { localizedName } from '@shared/utilities/localizedName';
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS as paths } from '../../routes/accountsReceivableRoutePaths';
 
 import { asInvoice } from './freeTextInvoiceModel';
+import { FreeTextInvoiceCorrectionDrawer } from './FreeTextInvoiceCorrectionDrawer';
 
 export function FreeTextInvoiceDetails({
   company,
@@ -28,6 +29,7 @@ export function FreeTextInvoiceDetails({
   startEditing,
 }: FreeTextInvoiceDetailsProps) {
   const scope = useFreeTextInvoiceDocument({ company, invoice, isNew, startEditing });
+  const [correcting, setCorrecting] = React.useState(false);
   const {
     t,
     isRtl,
@@ -200,6 +202,15 @@ export function FreeTextInvoiceDetails({
                   : [],
               },
               {
+                id: 'correct',
+                label: t('arOperations.correctInvoice', 'Correct invoice'),
+                actions: hasPermission(PERMISSIONS.FREE_TEXT_INVOICE_CREATE) ? [{
+                  id: 'correct', label: t('arOperations.correctInvoice', 'Correct invoice'),
+                  disabled: busy || editing || isNew || !invoice.posted,
+                  onClick: () => setCorrecting(true),
+                }] : [],
+              },
+              {
                 id: 'view',
                 label: t('freeTextInvoices.view'),
                 actions: [
@@ -262,6 +273,7 @@ export function FreeTextInvoiceDetails({
         }}
       />
       <FreeTextInvoiceDetailsDialogs scope={scope} totalsSections={totalsSections} />
+      {correcting && <FreeTextInvoiceCorrectionDrawer invoice={invoice} company={company} onClose={() => setCorrecting(false)} />}
     </>
   );
 }
