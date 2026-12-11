@@ -64,7 +64,8 @@ const dataOf = apiDataRequirer({ message: 'Unable to load free text invoice.' })
 export const freeTextInvoiceApi = {
   async correct(recId: number, input: FreeTextInvoiceInput): Promise<FreeTextInvoiceRecord> {
     const { data } = await apiClient.post<ApiResponse<FreeTextInvoice>>(
-      `/v1/CustInvoiceTable/${recId}/corrections`, input
+      `/v1/CustInvoiceTable/${recId}/corrections`,
+      input
     );
     const row = dataOf(data);
     return { ...row, id: String(row.recId) };

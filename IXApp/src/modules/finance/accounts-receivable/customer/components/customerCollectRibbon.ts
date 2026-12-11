@@ -3,7 +3,12 @@ import type { ActionPaneRibbonGroup } from '@shared/components/action-pane/Actio
 /** Collect actions use implemented customer-scoped screens; other reference commands stay disabled. */
 export function buildCustomerCollectRibbonGroups(
   tr: (key: string, fallback: string) => string,
-  actions: { onSettleTransactions?: () => void; onPaymentJournal?: () => void; onUndoSettlement?: () => void; onRefund?: () => void } = {}
+  actions: {
+    onSettleTransactions?: () => void;
+    onPaymentJournal?: () => void;
+    onUndoSettlement?: () => void;
+    onRefund?: () => void;
+  } = {}
 ): ActionPaneRibbonGroup[] {
   return [
     {
@@ -11,7 +16,15 @@ export function buildCustomerCollectRibbonGroups(
       label: tr('customerCollectRibbon.groups.new', 'New'),
       columns: 1,
       actions: [
-        ...(actions.onRefund ? [{ id: 'refund', label: tr('arOperations.refund', 'Customer refund'), onClick: actions.onRefund }] : []),
+        ...(actions.onRefund
+          ? [
+              {
+                id: 'refund',
+                label: tr('arOperations.refund', 'Customer refund'),
+                onClick: actions.onRefund,
+              },
+            ]
+          : []),
         {
           id: 'paymentJournal',
           label: tr('customerCollectRibbon.actions.paymentJournal', 'Payment journal'),

@@ -37,6 +37,29 @@ const context = () => ({
 });
 
 describe('shared customer commands', () => {
+  it('wires refund and undo settlement to the selected customer and checks posting permission', () => {
+    const actions = { ...context(), onRefund: vi.fn(), onUndoSettlement: vi.fn() };
+    const collect = buildCustomerCommands(customer, actions).find(
+      (command) => command.id === 'collect'
+    )!;
+    const buttons = collect.groups.flatMap((group) => group.actions);
+    buttons.find((action) => action.id === 'refund')!.onClick!();
+    buttons.find((action) => action.id === 'undoSettlement')!.onClick!();
+    expect(actions.onRefund).toHaveBeenCalledWith(customer);
+    expect(actions.onUndoSettlement).toHaveBeenCalledWith(customer);
+    const blocked = buildCustomerCommands(customer, {
+      ...actions,
+      hasPermission: () => false,
+    }).find((command) => command.id === 'collect')!;
+    expect(
+      blocked.groups.flatMap((group) => group.actions).find((action) => action.id === 'refund')
+    ).toBeUndefined();
+    expect(
+      blocked.groups
+        .flatMap((group) => group.actions)
+        .find((action) => action.id === 'undoSettlement')?.disabled
+    ).toBe(true);
+  });
   it('keeps the order and routes actions to the selected customer', () => {
     const actions = context();
     const commands = buildCustomerCommands(customer, actions);

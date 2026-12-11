@@ -51,11 +51,21 @@ export function SalesOrderDetailsDialogs({ scope }: { scope: DialogScope }): Rea
   } = scope;
   return (
     <>
-      {scope.returnOpen && <CustReturnOrderDialog key={order.id} open custAccount={order.invoiceAccount || order.customerAccount}
-        customerName={order.customerName} canPost={scope.canPostReturn}
-        initialReturnId={order.salesType === 4 ? order.recId : undefined}
-        sourceSalesId={order.salesType === 4 ? undefined : order.salesId}
-        onClose={() => { scope.setReturnOpen(false); void invalidateOrder(order.id); }} />}
+      {scope.returnOpen && (
+        <CustReturnOrderDialog
+          key={order.id}
+          open
+          custAccount={order.invoiceAccount || order.customerAccount}
+          customerName={order.customerName}
+          canPost={scope.canPostReturn}
+          initialReturnId={order.salesType === 4 ? order.recId : undefined}
+          sourceSalesId={order.salesType === 4 ? undefined : order.salesId}
+          onClose={() => {
+            scope.setReturnOpen(false);
+            void invalidateOrder(order.id);
+          }}
+        />
+      )}
       <DocumentTotalsDrawer
         open={totalsOpen}
         onClose={() => setTotalsOpen(false)}
@@ -131,8 +141,8 @@ export function SalesOrderDetailsDialogs({ scope }: { scope: DialogScope }): Rea
         busy={copyBusy}
         error={
           copyError ||
-          (errorMessage(copySourcesQuery.error, '')) ||
-          (errorMessage(copyLinesQuery.error, ''))
+          errorMessage(copySourcesQuery.error, '') ||
+          errorMessage(copyLinesQuery.error, '')
         }
         onSourceChange={(source) => setCopySourceId(source?.id)}
         onClose={() => {

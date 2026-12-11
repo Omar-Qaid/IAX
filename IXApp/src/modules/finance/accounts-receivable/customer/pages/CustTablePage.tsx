@@ -544,8 +544,10 @@ export function CustTablePage(): React.ReactElement {
         t: (key, fallback) => t(key, fallback ?? key),
         hasPermission,
         navigate,
-        onUndoSettlement: record => setOperation({ company, accountNum: record.accountNumber, action: 'undo' }),
-        onRefund: record => setOperation({ company, accountNum: record.accountNumber, action: 'refund' }),
+        onUndoSettlement: (record) =>
+          setOperation({ company, accountNum: record.accountNumber, action: 'undo' }),
+        onRefund: (record) =>
+          setOperation({ company, accountNum: record.accountNumber, action: 'refund' }),
         onContacts: showContacts,
         onNewSalesOrder: setNewOrderCustomer,
         onReturnOrder: (customer) => setReturnCustomer({ company, record: customer }),
@@ -720,4 +722,7 @@ function RelatedValue({
     </Typography>
   );
 }
-import { CustomerOperationDrawer, type CustomerOperation } from '../components/CustomerOperationDrawer';
+import {
+  CustomerOperationDrawer,
+  type CustomerOperation,
+} from '../components/CustomerOperationDrawer';

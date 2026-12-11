@@ -225,10 +225,18 @@ export function buildCustomerCommands(
       disabled: !record || record.recId <= 0,
       ribbonPersistenceKey: 'accounts-receivable.customers.collect-ribbon-pinned',
       groups: buildCustomerCollectRibbonGroups((key, fallback) => t(key, fallback), {
-        onUndoSettlement: onUndoSettlement && hasPermission(PERMISSIONS.CUSTOMER_PAYMENT_POST)
-          ? () => { if (record && record.recId > 0) onUndoSettlement(record); } : undefined,
-        onRefund: onRefund && hasPermission(PERMISSIONS.CUSTOMER_PAYMENT_POST)
-          ? () => { if (record && record.recId > 0) onRefund(record); } : undefined,
+        onUndoSettlement:
+          onUndoSettlement && hasPermission(PERMISSIONS.CUSTOMER_PAYMENT_POST)
+            ? () => {
+                if (record && record.recId > 0) onUndoSettlement(record);
+              }
+            : undefined,
+        onRefund:
+          onRefund && hasPermission(PERMISSIONS.CUSTOMER_PAYMENT_POST)
+            ? () => {
+                if (record && record.recId > 0) onRefund(record);
+              }
+            : undefined,
         onSettleTransactions:
           onSettleTransactions && hasPermission(PERMISSIONS.CUSTOMER_PAYMENT_VIEW)
             ? () => {

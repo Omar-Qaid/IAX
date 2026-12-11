@@ -24,6 +24,7 @@ import { custSalesLinesApi, type CustSalesLine } from '../../invoice/api/custSal
 import { salesOrderLinesApi } from '../../sales-order/api/salesOrderLinesApi';
 import { returnOrderQueryKeys } from '../../queries/accountsReceivableQueryKeys';
 import { errorMessage } from '@core/errors/errorMessage';
+import { ApiError } from '@core/api/apiError';
 import { useAuth } from '@core/auth/useAuth';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { salesOrderListApi } from '../../sales-order/api/salesOrderListApi';
@@ -70,9 +71,13 @@ export function CustReturnOrderDialog({
     enabled: open && hasPermission(PERMISSIONS.SALES_ORDER_VIEW),
     staleTime: 0,
   });
-  const resumable = (ordersQuery.data ?? []).filter(row => row.salesType === 4 &&
-    (row.customerAccount === custAccount || row.invoiceAccount === custAccount) &&
-    row.salesStatus !== 'Invoiced' && row.salesStatus !== 'Canceled');
+  const resumable = (ordersQuery.data ?? []).filter(
+    (row) =>
+      row.salesType === 4 &&
+      (row.customerAccount === custAccount || row.invoiceAccount === custAccount) &&
+      row.salesStatus !== 'Invoiced' &&
+      row.salesStatus !== 'Canceled'
+  );
   const [stage, setStage] = useState<Stage>('create');
   const [invoiceId, setInvoiceId] = useState('');
   const [reasonCodeId, setReasonCodeId] = useState('');
@@ -121,7 +126,9 @@ export function CustReturnOrderDialog({
     setReasonCodeId('');
     setDispositionCodeId('');
     setQuantities({});
-    setCreated(initialReturnId ? { recId: initialReturnId, salesId: '', returnItemNum: '' } : undefined);
+    setCreated(
+      initialReturnId ? { recId: initialReturnId, salesId: '', returnItemNum: '' } : undefined
+    );
     setReceiptDate(dateToday());
     setInvoiceDate(dateToday());
     setError('');
@@ -131,8 +138,14 @@ export function CustReturnOrderDialog({
 
   // Memoized because the ?? [] fallback is a new array each render, which would make the
   // derived memos below recompute every time.
-  const allLines = useMemo(() => (linesQuery.data?.lines ?? []).filter(line =>
-    !sourceSalesId || line.salesId === sourceSalesId || line.origSalesId === sourceSalesId), [linesQuery.data, sourceSalesId]);
+  const allLines = useMemo(
+    () =>
+      (linesQuery.data?.lines ?? []).filter(
+        (line) =>
+          !sourceSalesId || line.salesId === sourceSalesId || line.origSalesId === sourceSalesId
+      ),
+    [linesQuery.data, sourceSalesId]
+  );
   const invoiceIds = useMemo(
     () => Array.from(new Set(allLines.map((line) => line.invoiceId).filter(Boolean))).sort(),
     [allLines]
@@ -213,7 +226,11 @@ export function CustReturnOrderDialog({
   });
 
   const run = async (what: 'create' | 'receive' | 'credit') => {
-    if (operationLock.current || (what === 'create' ? !canCreate : what === 'receive' ? !canReceive : !canCredit)) return;
+    if (
+      operationLock.current ||
+      (what === 'create' ? !canCreate : what === 'receive' ? !canReceive : !canCredit)
+    )
+      return;
     operationLock.current = true;
     setBusy(true);
     setError('');
@@ -256,8 +273,13 @@ export function CustReturnOrderDialog({
           queryKey: returnOrderQueryKeys.invoicedLines(company, custAccount),
         });
       }
-      await queryClient.invalidateQueries({ predicate: q => q.queryKey.includes(company) });
+      await queryClient.invalidateQueries({ predicate: (q) => q.queryKey.includes(company) });
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500)
+        setRequestIds((current) => ({
+          ...current,
+          [what === 'receive' ? 'receipt' : 'credit']: undefined,
+        }));
       setError(errorMessage(cause, t('returnOrder.failed')));
     } finally {
       operationLock.current = false;
@@ -275,8 +297,22 @@ export function CustReturnOrderDialog({
     selectedLines.length > 0 &&
     !hasInvalidQuantity;
   const canReceive =
-    canPost && !busy && stage === 'receive' && Boolean(receiptDate) && progress.valid && progress.receipts.length > 0 && !returnLinesQuery.isFetching && !returnLinesQuery.isError;
-  const canCredit = canPost && !busy && stage === 'credit' && Boolean(invoiceDate) && progress.valid && !returnLinesQuery.isFetching && !returnLinesQuery.isError;
+    canPost &&
+    !busy &&
+    stage === 'receive' &&
+    Boolean(receiptDate) &&
+    progress.valid &&
+    progress.receipts.length > 0 &&
+    !returnLinesQuery.isFetching &&
+    !returnLinesQuery.isError;
+  const canCredit =
+    canPost &&
+    !busy &&
+    stage === 'credit' &&
+    Boolean(invoiceDate) &&
+    progress.valid &&
+    !returnLinesQuery.isFetching &&
+    !returnLinesQuery.isError;
 
   const primary = (): { label: string; onClick: () => void; disabled: boolean } => {
     if (stage === 'receive')
@@ -330,19 +366,55 @@ export function CustReturnOrderDialog({
       }
     >
       <Stack spacing={1.5} sx={{ minHeight: '100%' }}>
-        {(ordersQuery.error || returnLinesQuery.error || dispositionQuery.error || reasonQuery.error || linesQuery.error) &&
-          <Alert severity="error">{ordersQuery.error?.message || returnLinesQuery.error?.message || dispositionQuery.error?.message || reasonQuery.error?.message || linesQuery.error?.message}</Alert>}
-        {!initialReturnId && <TextField select label={t('arOperations.resumeReturn', 'Resume return order')} value={created?.recId ?? ''} disabled={busy || ordersQuery.isFetching}
-          onChange={e => {
-            const row = resumable.find(order => order.recId === Number(e.target.value));
-            setCreated(row ? { recId: row.recId, salesId: row.salesId, returnItemNum: '' } : undefined);
-            setStage(row ? 'receive' : 'create'); setError(''); setMessage(''); setRequestIds({});
-          }}>
-          <MenuItem value="">{t('arOperations.newReturn', 'New return order')}</MenuItem>
-          {resumable.map(row => <MenuItem key={row.recId} value={row.recId}>{row.salesId}</MenuItem>)}
-          {created && !resumable.some(row => row.recId === created.recId) && <MenuItem value={created.recId}>{created.salesId}</MenuItem>}
-        </TextField>}
-        {created && !returnLinesQuery.isFetching && !progress.valid && <Alert severity="warning">{t('arOperations.returnUnavailable', 'Return progress could not be determined. Refresh the order and verify its disposition codes before posting.')}</Alert>}
+        {(ordersQuery.error ||
+          returnLinesQuery.error ||
+          dispositionQuery.error ||
+          reasonQuery.error ||
+          linesQuery.error) && (
+          <Alert severity="error">
+            {ordersQuery.error?.message ||
+              returnLinesQuery.error?.message ||
+              dispositionQuery.error?.message ||
+              reasonQuery.error?.message ||
+              linesQuery.error?.message}
+          </Alert>
+        )}
+        {!initialReturnId && (
+          <TextField
+            select
+            label={t('arOperations.resumeReturn', 'Resume return order')}
+            value={created?.recId ?? ''}
+            disabled={busy || ordersQuery.isFetching}
+            onChange={(e) => {
+              const row = resumable.find((order) => order.recId === Number(e.target.value));
+              setCreated(
+                row ? { recId: row.recId, salesId: row.salesId, returnItemNum: '' } : undefined
+              );
+              setStage(row ? 'receive' : 'create');
+              setError('');
+              setMessage('');
+              setRequestIds({});
+            }}
+          >
+            <MenuItem value="">{t('arOperations.newReturn', 'New return order')}</MenuItem>
+            {resumable.map((row) => (
+              <MenuItem key={row.recId} value={row.recId}>
+                {row.salesId}
+              </MenuItem>
+            ))}
+            {created && !resumable.some((row) => row.recId === created.recId) && (
+              <MenuItem value={created.recId}>{created.salesId}</MenuItem>
+            )}
+          </TextField>
+        )}
+        {created && !returnLinesQuery.isFetching && !progress.valid && (
+          <Alert severity="warning">
+            {t(
+              'arOperations.returnUnavailable',
+              'Return progress could not be determined. Refresh the order and verify its disposition codes before posting.'
+            )}
+          </Alert>
+        )}
         <Typography variant="body2" color="text.secondary">
           {t('returnOrder.hint', { custAccount, customerName })}
         </Typography>
@@ -384,11 +456,13 @@ export function CustReturnOrderDialog({
                   disabled={busy || dispositionQuery.isLoading}
                   onChange={(event) => setDispositionCodeId(event.target.value)}
                 >
-                  {(dispositionQuery.data ?? []).filter(code => code.dispositionAction === 1 || code.dispositionAction === 2).map((code) => (
-                    <MenuItem key={code.dispositionCodeId} value={code.dispositionCodeId}>
-                      {code.dispositionCodeId} — {code.description}
-                    </MenuItem>
-                  ))}
+                  {(dispositionQuery.data ?? [])
+                    .filter((code) => code.dispositionAction === 1 || code.dispositionAction === 2)
+                    .map((code) => (
+                      <MenuItem key={code.dispositionCodeId} value={code.dispositionCodeId}>
+                        {code.dispositionCodeId} — {code.description}
+                      </MenuItem>
+                    ))}
                 </Select>
               </FormControl>
               <FormControl size="small" sx={{ minWidth: 240 }}>

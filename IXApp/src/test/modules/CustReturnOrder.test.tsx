@@ -7,7 +7,10 @@ import { custReturnApi } from '@modules/finance/accounts-receivable/return-order
 import { custSalesLinesApi } from '@modules/finance/accounts-receivable/invoice/api/custSalesLinesApi';
 import { salesOrderLinesApi } from '@modules/finance/accounts-receivable/sales-order/api/salesOrderLinesApi';
 import { buildCustomerSellRibbonGroups } from '@modules/finance/accounts-receivable/customer/components/customerSellRibbon';
-vi.mock('@modules/finance/accounts-receivable/sales-order/api/salesOrderListApi', () => ({ salesOrderListApi: { list: vi.fn().mockResolvedValue([]) } }));
+import { salesOrderListApi } from '@modules/finance/accounts-receivable/sales-order/api/salesOrderListApi';
+vi.mock('@modules/finance/accounts-receivable/sales-order/api/salesOrderListApi', () => ({
+  salesOrderListApi: { list: vi.fn().mockResolvedValue([]) },
+}));
 
 vi.mock('@core/auth/useAuth', () => ({ useAuth: () => ({ hasPermission: () => true }) }));
 vi.mock('@modules/finance/accounts-receivable/return-order/api/custReturnApi', () => ({
@@ -52,6 +55,7 @@ const invoicedLines = {
 } as unknown as Awaited<ReturnType<typeof custSalesLinesApi.load>>;
 
 const primeApis = () => {
+  vi.mocked(salesOrderListApi.list).mockResolvedValue([]);
   vi.mocked(custSalesLinesApi.load).mockResolvedValue(invoicedLines);
   vi.mocked(custReturnApi.dispositionCodes).mockResolvedValue([
     { dispositionCodeId: 'CREDIT', description: 'Credit', dispositionAction: 1 },
@@ -60,7 +64,13 @@ const primeApis = () => {
     { reasonCodeId: 'DAMAGED', description: 'Damaged', reasonCodeGroupId: 'G1' },
   ]);
   vi.mocked(salesOrderLinesApi.list).mockResolvedValue([
-    { id: '900', quantity: -3, remainSalesPhysical: -3, remainSalesFinancial: -3, returnDispositionCodeId: 'CREDIT' },
+    {
+      id: '900',
+      quantity: -3,
+      remainSalesPhysical: -3,
+      remainSalesFinancial: -3,
+      returnDispositionCodeId: 'CREDIT',
+    },
   ] as unknown as Awaited<ReturnType<typeof salesOrderLinesApi.list>>);
 };
 
@@ -95,7 +105,15 @@ it('walks the return order, receipt and credit note in order', async () => {
     returnItemNum: 'RMA-1',
   });
   vi.mocked(custReturnApi.receive).mockImplementation(async () => {
-    vi.mocked(salesOrderLinesApi.list).mockResolvedValue([{ id: '900', quantity: -3, remainSalesPhysical: 0, remainSalesFinancial: -3, returnDispositionCodeId: 'CREDIT' }] as Awaited<ReturnType<typeof salesOrderLinesApi.list>>);
+    vi.mocked(salesOrderLinesApi.list).mockResolvedValue([
+      {
+        id: '900',
+        quantity: -3,
+        remainSalesPhysical: 0,
+        remainSalesFinancial: -3,
+        returnDispositionCodeId: 'CREDIT',
+      },
+    ] as Awaited<ReturnType<typeof salesOrderLinesApi.list>>);
     return { packingSlipId: 'PS-RET-1', qty: 3 };
   });
   vi.mocked(custReturnApi.credit).mockResolvedValue({
@@ -184,4 +202,51 @@ it('offers the return order action on the Sell ribbon only when a handler is sup
   expect(find(buildCustomerSellRibbonGroups((_k, f) => f, {}))).toBeUndefined();
   const withHandler = find(buildCustomerSellRibbonGroups((_k, f) => f, { onReturnOrder: vi.fn() }));
   expect(withHandler?.onClick).toBeTypeOf('function');
+});
+
+it('reopens an existing partially received return and posts only its remaining receipt', async () => {
+  primeApis();
+  vi.mocked(custReturnApi.create).mockClear();
+  vi.mocked(custReturnApi.receive).mockClear();
+  vi.mocked(salesOrderListApi.list).mockResolvedValue([
+    {
+      id: '88',
+      recId: 88,
+      salesId: 'RET-88',
+      salesType: 4,
+      customerAccount: 'C-008',
+      invoiceAccount: 'C-008',
+      salesStatus: 'Backorder',
+    },
+    {
+      id: '89',
+      recId: 89,
+      salesId: 'OTHER-CUSTOMER',
+      salesType: 4,
+      customerAccount: 'C-009',
+      salesStatus: 'Backorder',
+    },
+  ] as Awaited<ReturnType<typeof salesOrderListApi.list>>);
+  vi.mocked(salesOrderLinesApi.list).mockResolvedValue([
+    {
+      id: '908',
+      quantity: -10,
+      remainSalesPhysical: -4,
+      remainSalesFinancial: -10,
+      returnDispositionCodeId: 'CREDIT',
+    },
+  ] as Awaited<ReturnType<typeof salesOrderLinesApi.list>>);
+  vi.mocked(custReturnApi.receive).mockResolvedValue({ packingSlipId: 'PS-88', qty: 4 });
+  renderDialog('C-008');
+  await choose(/resume return order/i, /RET-88/);
+  const receipt = await screen.findByRole('button', { name: /post return receipt/i });
+  await waitFor(() => expect(receipt).toBeEnabled());
+  fireEvent.click(receipt);
+  await waitFor(() =>
+    expect(custReturnApi.receive).toHaveBeenCalledWith(
+      88,
+      expect.objectContaining({ lines: [{ salesLineRecId: 908, qty: 4 }] })
+    )
+  );
+  expect(custReturnApi.create).not.toHaveBeenCalled();
 });

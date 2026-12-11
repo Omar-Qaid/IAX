@@ -27,7 +27,10 @@ import {
   type DetailLine,
 } from './salesOrderDetailsConfig';
 import { useSalesOrderOptions } from './useSalesOrderOptions';
-import { SiteLookupField, WarehouseLookupField } from '@modules/Shared/components/site-warehouse-lookup';
+import {
+  SiteLookupField,
+  WarehouseLookupField,
+} from '@modules/Shared/components/site-warehouse-lookup';
 import { useSalesOrderDocumentData } from './useSalesOrderDocumentData';
 import { errorMessage } from '@core/errors/errorMessage';
 import { useConfirmation } from '@shared/components/dialogs/useConfirmation';
@@ -283,9 +286,16 @@ export function useSalesOrderDocument() {
       id: 'credit-note',
       label: t('salesOrder.ui.creditNote', 'Credit note'),
       actions: [
-        { id: 'credit-note', label: t('salesOrder.ui.creditNote', 'Credit note'),
-          disabled: !order || Boolean(activeHeader) || Boolean(lineDetailDraft) || (order.salesType === 4 ? !canPostReturn : !canCreateReturn),
-          onClick: () => setReturnOpen(true) },
+        {
+          id: 'credit-note',
+          label: t('salesOrder.ui.creditNote', 'Credit note'),
+          disabled:
+            !order ||
+            Boolean(activeHeader) ||
+            Boolean(lineDetailDraft) ||
+            (order.salesType === 4 ? !canPostReturn : !canCreateReturn),
+          onClick: () => setReturnOpen(true),
+        },
       ],
     },
     {
@@ -425,9 +435,7 @@ export function useSalesOrderDocument() {
               );
               await Promise.all([invalidateOrder(order.id)]);
             } catch (cause) {
-              setConfirmNowError(
-                errorMessage(cause, 'The sales order could not be confirmed.')
-              );
+              setConfirmNowError(errorMessage(cause, 'The sales order could not be confirmed.'));
             } finally {
               confirmNowLock.current = false;
               setConfirmNowBusy(false);
@@ -758,7 +766,9 @@ export function useSalesOrderDocument() {
     }
   };
   return {
-    returnOpen, setReturnOpen, canPostReturn,
+    returnOpen,
+    setReturnOpen,
+    canPostReturn,
     confirmationDialog,
     invalidateOrder,
     company,

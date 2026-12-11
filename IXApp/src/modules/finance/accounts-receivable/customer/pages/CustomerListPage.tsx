@@ -151,8 +151,10 @@ export function CustomerListPage(): React.ReactElement {
         t: (key, fallback) => t(key, fallback ?? key),
         hasPermission,
         navigate,
-        onUndoSettlement: record => setOperation({ company, accountNum: record.accountNumber, action: 'undo' }),
-        onRefund: record => setOperation({ company, accountNum: record.accountNumber, action: 'refund' }),
+        onUndoSettlement: (record) =>
+          setOperation({ company, accountNum: record.accountNumber, action: 'undo' }),
+        onRefund: (record) =>
+          setOperation({ company, accountNum: record.accountNumber, action: 'refund' }),
         onContacts: (record) => {
           if (record) navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.customer(record.id));
         },
@@ -242,4 +244,7 @@ export function CustomerListPage(): React.ReactElement {
     />
   );
 }
-import { CustomerOperationDrawer, type CustomerOperation } from '../components/CustomerOperationDrawer';
+import {
+  CustomerOperationDrawer,
+  type CustomerOperation,
+} from '../components/CustomerOperationDrawer';

@@ -204,11 +204,16 @@ export function FreeTextInvoiceDetails({
               {
                 id: 'correct',
                 label: t('arOperations.correctInvoice', 'Correct invoice'),
-                actions: hasPermission(PERMISSIONS.FREE_TEXT_INVOICE_CREATE) ? [{
-                  id: 'correct', label: t('arOperations.correctInvoice', 'Correct invoice'),
-                  disabled: busy || editing || isNew || !invoice.posted,
-                  onClick: () => setCorrecting(true),
-                }] : [],
+                actions: hasPermission(PERMISSIONS.FREE_TEXT_INVOICE_CREATE)
+                  ? [
+                      {
+                        id: 'correct',
+                        label: t('arOperations.correctInvoice', 'Correct invoice'),
+                        disabled: busy || editing || isNew || !invoice.posted,
+                        onClick: () => setCorrecting(true),
+                      },
+                    ]
+                  : [],
               },
               {
                 id: 'view',
@@ -273,7 +278,13 @@ export function FreeTextInvoiceDetails({
         }}
       />
       <FreeTextInvoiceDetailsDialogs scope={scope} totalsSections={totalsSections} />
-      {correcting && <FreeTextInvoiceCorrectionDrawer invoice={invoice} company={company} onClose={() => setCorrecting(false)} />}
+      {correcting && (
+        <FreeTextInvoiceCorrectionDrawer
+          invoice={invoice}
+          company={company}
+          onClose={() => setCorrecting(false)}
+        />
+      )}
     </>
   );
 }
