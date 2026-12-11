@@ -23,8 +23,7 @@ public sealed class AccountsReceivableGenericArchitectureTests
         var controllers = typeof(CustomerController).Assembly.GetTypes()
             .Where(type => type.IsClass && type.Namespace?.Contains(".AccountsReceivable") == true
                 && type.Name.EndsWith("Controller", StringComparison.Ordinal)
-                && type.BaseType is { IsGenericType: true }
-                && type.BaseType.GetGenericTypeDefinition() == typeof(BaseController<,>))
+                && ControllerSurface.DerivesFromGenericBase(type))
             .ToList();
 
         var expectedControllers = new[]
@@ -96,12 +95,17 @@ public sealed class AccountsReceivableGenericArchitectureTests
     {
         foreach (var action in new[] { "Create", "Update", "Delete" })
         {
-            Assert.True(typeof(CustTransController).GetMethod(action)!
-                .IsDefined(typeof(NonActionAttribute), inherit: false));
-            Assert.True(typeof(CustPaymentController).GetMethod(action)!
-                .IsDefined(typeof(NonActionAttribute), inherit: false));
-            Assert.True(typeof(SalesOrderCopyController).GetMethod(action)!
-                .IsDefined(typeof(NonActionAttribute), inherit: false));
+            foreach (var controller in new[]
+            {
+                typeof(CustTransController),
+                typeof(CustPaymentController),
+                typeof(SalesOrderCopyController),
+            })
+            {
+                Assert.False(
+                    ControllerSurface.ExposesAction(controller, action),
+                    $"{controller.Name} must not route {action}.");
+            }
         }
     }
 }

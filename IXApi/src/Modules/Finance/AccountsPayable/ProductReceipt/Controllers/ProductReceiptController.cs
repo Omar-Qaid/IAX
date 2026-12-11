@@ -9,7 +9,7 @@ namespace IAX.IXApi.Modules.Finance.AccountsPayable;
 [ApiController]
 [Route("api/v1/[controller]")]
 [DomainPermission("AccountsPayable", "PurchaseOrders", "View")]
-public class ProductReceiptController : BaseController<VendPackingSlipJour, VendPackingSlipJourDto>
+public class ProductReceiptController : ReadOnlyBaseController<VendPackingSlipJour, VendPackingSlipJourDto>
 {
     private readonly IProductReceiptService _receiptService;
 
@@ -35,25 +35,6 @@ public class ProductReceiptController : BaseController<VendPackingSlipJour, Vend
     [DomainPermission("AccountsPayable", "PurchaseOrders", "Post")]
     public async Task<IActionResult> Cancel(long recId, [FromBody] ProductReceiptCancelDto input, CancellationToken ct) =>
         Present(await _receiptService.CancelAsync(recId, input.AccountingDate, ct));
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<VendPackingSlipJourDto>>> Create(
-        VendPackingSlipJourDto dto,
-        CancellationToken cancellationToken = default) =>
-        base.Create(dto, cancellationToken);
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<VendPackingSlipJourDto>>> Update(
-        string id,
-        VendPackingSlipJourDto dto,
-        CancellationToken cancellationToken = default) =>
-        base.Update(id, dto, cancellationToken);
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<bool>>> Delete(
-        string id,
-        CancellationToken cancellationToken = default) =>
-        base.Delete(id, cancellationToken);
 
     private IActionResult Present(PurchResult result) => result.StatusCode switch
     {

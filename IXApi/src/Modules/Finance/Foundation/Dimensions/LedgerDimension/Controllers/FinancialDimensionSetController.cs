@@ -1,5 +1,6 @@
 using IAX.IXApi.Modules.Identity.Permissions;
 using Microsoft.AspNetCore.Mvc;
+using IAX.IXApi.Api.Controllers;
 
 namespace IAX.IXApi.Modules.Finance.Foundation.Dimensions.LedgerDimension.Controllers
 {
@@ -12,14 +13,14 @@ namespace IAX.IXApi.Modules.Finance.Foundation.Dimensions.LedgerDimension.Contro
         public async Task<IActionResult> List(CancellationToken ct)
         {
             var (items, error) = await service.ListAsync(ct);
-            return items != null ? Ok(items) : UnprocessableEntity(new { error });
+            return this.OkOrRefuse(items, error);
         }
 
         [HttpPost]
         public async Task<IActionResult> Create(FinancialDimensionSetInputDto input, CancellationToken ct)
         {
             var (result, error) = await service.CreateAsync(input, ct);
-            return result != null ? Ok(result) : UnprocessableEntity(new { error });
+            return this.OkOrRefuse(result, error);
         }
 
         [HttpPut("{recId:long}")]
@@ -27,7 +28,7 @@ namespace IAX.IXApi.Modules.Finance.Foundation.Dimensions.LedgerDimension.Contro
         {
             var (result, error) = await service.UpdateAsync(recId, input, ct);
             if (result != null) return Ok(result);
-            return error == null ? NotFound() : UnprocessableEntity(new { error });
+            return this.NotFoundOrRefuse(error);
         }
 
         [HttpDelete("{recId:long}")]
@@ -35,7 +36,7 @@ namespace IAX.IXApi.Modules.Finance.Foundation.Dimensions.LedgerDimension.Contro
         {
             var (deleted, error) = await service.DeleteAsync(recId, ct);
             if (deleted) return Ok(new { deleted });
-            return error == null ? NotFound() : UnprocessableEntity(new { error });
+            return this.NotFoundOrRefuse(error);
         }
     }
 }

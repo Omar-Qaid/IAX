@@ -435,11 +435,9 @@ public class LedgerFiscalCalendarPeriodStatusTests
         Assert.Contains(nameof(LedgerFiscalCalendarPeriodController.SetStatus), actions);
         foreach (var blocked in new[] { "Update", "UpdateRange", "Delete", "DeleteRange" })
         {
-            var method = typeof(LedgerFiscalCalendarPeriodController).GetMethod(blocked,
-                BindingFlags.Public | BindingFlags.Instance);
-            Assert.NotNull(method);
-            Assert.Equal(typeof(LedgerFiscalCalendarPeriodController), method!.DeclaringType);
-            Assert.True(method.IsDefined(typeof(NonActionAttribute), inherit: false), blocked);
+            Assert.False(
+                ControllerSurface.ExposesAction(typeof(LedgerFiscalCalendarPeriodController), blocked),
+                $"LedgerFiscalCalendarPeriodController must not route {blocked}.");
         }
 
         // Reads stay available, and the feature still uses the project's generic controller base.

@@ -1,5 +1,6 @@
 using IAX.IXApi.Modules.Identity.Permissions;
 using Microsoft.AspNetCore.Mvc;
+using IAX.IXApi.Api.Controllers;
 
 namespace IAX.IXApi.Modules.Finance.Inventory.Transfer
 {
@@ -12,7 +13,7 @@ namespace IAX.IXApi.Modules.Finance.Inventory.Transfer
         public async Task<IActionResult> List(CancellationToken ct)
         {
             var orders = await service.ListAsync(ct);
-            return orders == null ? UnprocessableEntity(new { error = "A company must be selected." }) : Ok(orders);
+            return orders == null ? this.Refuse("A company must be selected.") : Ok(orders);
         }
 
         [HttpGet("{transferId}")]
@@ -20,7 +21,7 @@ namespace IAX.IXApi.Modules.Finance.Inventory.Transfer
         {
             var (order, error) = await service.GetAsync(transferId, ct);
             if (order != null) return Ok(order);
-            return error == null ? NotFound() : UnprocessableEntity(new { error });
+            return this.NotFoundOrRefuse(error);
         }
 
         [HttpPost]
@@ -38,7 +39,7 @@ namespace IAX.IXApi.Modules.Finance.Inventory.Transfer
         public async Task<IActionResult> Delete(string transferId, CancellationToken ct)
         {
             var error = await service.DeleteAsync(transferId, ct);
-            return error == null ? NoContent() : UnprocessableEntity(new { error });
+            return error == null ? NoContent() : this.Refuse(error);
         }
 
         [HttpPost("{transferId}/ship")]
@@ -52,6 +53,6 @@ namespace IAX.IXApi.Modules.Finance.Inventory.Transfer
             Result(await service.ReceiveAsync(transferId, input, ct));
 
         private IActionResult Result((InventTransferOrderDto? Order, string? Error) result) =>
-            result.Order != null ? Ok(result.Order) : UnprocessableEntity(new { result.Error });
+            result.Order != null ? Ok(result.Order) : this.Refuse(result.Error);
     }
 }

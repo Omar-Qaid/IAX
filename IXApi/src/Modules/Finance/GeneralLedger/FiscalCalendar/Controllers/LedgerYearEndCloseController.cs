@@ -5,6 +5,7 @@ using IAX.IXApi.Modules.Finance.Entities;
 using IAX.IXApi.Modules.Identity.Permissions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using IAX.IXApi.Api.Controllers;
 
 namespace IAX.IXApi.Modules.Finance.GeneralLedger.FiscalCalendar;
 
@@ -17,7 +18,7 @@ public sealed class LedgerYearEndCloseController(IUnitOfWork work, ICurrentUserS
     public async Task<IActionResult> Close([FromBody] LedgerYearEndCloseRequest request, CancellationToken ct)
     {
         var area = user.GetDataAreaId();
-        if (string.IsNullOrWhiteSpace(area)) return UnprocessableEntity(new { error = "A company must be selected." });
+        if (string.IsNullOrWhiteSpace(area)) return this.Refuse("A company must be selected.");
         var db = work.Context;
         return await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
@@ -270,7 +271,7 @@ public sealed class LedgerYearEndCloseController(IUnitOfWork work, ICurrentUserS
             {
                 await work.RollbackTransactionAsync(ct);
                 db.ChangeTracker.Clear();
-                return UnprocessableEntity(new { error });
+                return this.Refuse(error);
             }
         });
     }

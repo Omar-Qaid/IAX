@@ -110,18 +110,6 @@ namespace IAX.IXApi.Modules.Communication.Chat.Controllers
             base.Delete(id, cancellationToken);
 
         [NonAction]
-        public override Task<ActionResult<APIResponse<IEnumerable<SysChatMessageDto>>>> CreateRange(IEnumerable<SysChatMessageDto> dtos, CancellationToken cancellationToken = default) =>
-            base.CreateRange(dtos, cancellationToken);
-
-        [NonAction]
-        public override Task<ActionResult<APIResponse<IEnumerable<SysChatMessageDto>>>> UpdateRange(IEnumerable<SysChatMessageDto> dtos, CancellationToken cancellationToken = default) =>
-            base.UpdateRange(dtos, cancellationToken);
-
-        [NonAction]
-        public override Task<ActionResult<APIResponse<bool>>> DeleteRange(IEnumerable<string> ids, CancellationToken cancellationToken = default) =>
-            base.DeleteRange(ids, cancellationToken);
-
-        [NonAction]
         public override Task<ActionResult<APIResponse<NumberSequenceMetadataDto>>> GetNumberSequence(CancellationToken cancellationToken = default) =>
             base.GetNumberSequence(cancellationToken);
     }

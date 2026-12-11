@@ -35,7 +35,9 @@ public sealed class AccountsPayableGenericArchitectureTests
             typeof(VendPaymentController)
         })
         {
-            Assert.Equal(typeof(BaseController<,>), controller.BaseType?.GetGenericTypeDefinition());
+            Assert.True(
+                ControllerSurface.DerivesFromGenericBase(controller),
+                $"{controller.Name} should derive from a generic base controller.");
             var entity = controller.BaseType!.GetGenericArguments()[0];
             var contract = controller.GetConstructors().Single().GetParameters()[0].ParameterType;
             Assert.True(typeof(IBaseService<>).MakeGenericType(entity).IsAssignableFrom(contract));
@@ -94,10 +96,13 @@ public sealed class AccountsPayableGenericArchitectureTests
             Assert.True(contract.IsAssignableFrom(registration.ImplementationType));
         }
         Assert.True(typeof(BaseController<PurchTable, PurchTableDto>).IsAssignableFrom(typeof(PurchTableController)));
-        Assert.True(typeof(BaseController<VendPurchOrderJour, VendPurchOrderJourDto>).IsAssignableFrom(typeof(PurchConfirmationController)));
-        Assert.True(typeof(BaseController<VendPackingSlipJour, VendPackingSlipJourDto>).IsAssignableFrom(typeof(ProductReceiptController)));
-        Assert.True(typeof(BaseController<VendInvoiceJour, VendInvoiceJourDto>).IsAssignableFrom(typeof(VendorInvoiceController)));
         Assert.Equal(typeof(BaseController<PurchTable, PurchReturnDto>), typeof(PurchReturnController).BaseType);
+
+        // The posted journals are read-only resources, so they are built on the read-only base and
+        // have no generic write to suppress.
+        Assert.True(typeof(ReadOnlyBaseController<VendPurchOrderJour, VendPurchOrderJourDto>).IsAssignableFrom(typeof(PurchConfirmationController)));
+        Assert.True(typeof(ReadOnlyBaseController<VendPackingSlipJour, VendPackingSlipJourDto>).IsAssignableFrom(typeof(ProductReceiptController)));
+        Assert.True(typeof(ReadOnlyBaseController<VendInvoiceJour, VendInvoiceJourDto>).IsAssignableFrom(typeof(VendorInvoiceController)));
     }
 
     [Fact]
@@ -115,10 +120,9 @@ public sealed class AccountsPayableGenericArchitectureTests
         {
             foreach (var action in new[] { "Create", "Update", "Delete" })
             {
-                var method = Assert.Single(controller.GetMethods(), candidate =>
-                    candidate.Name == action && candidate.DeclaringType == controller
-                    && candidate.GetBaseDefinition().DeclaringType != controller);
-                Assert.True(method.IsDefined(typeof(NonActionAttribute), inherit: false));
+                Assert.False(
+                    ControllerSurface.ExposesAction(controller, action),
+                    $"{controller.Name} must not route {action}.");
             }
         }
     }

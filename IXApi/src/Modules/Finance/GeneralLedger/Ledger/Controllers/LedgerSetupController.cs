@@ -1,5 +1,6 @@
 using IAX.IXApi.Modules.Identity.Permissions;
 using Microsoft.AspNetCore.Mvc;
+using IAX.IXApi.Api.Controllers;
 
 namespace IAX.IXApi.Modules.Finance.GeneralLedger.Ledger
 {
@@ -13,7 +14,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.Ledger
         public async Task<IActionResult> GainLossAccounts(CancellationToken ct)
         {
             var (items, error) = await service.GainLossAccountsAsync(ct);
-            return items != null ? Ok(items) : UnprocessableEntity(new { error });
+            return this.OkOrRefuse(items, error);
         }
 
         [HttpPut("gain-loss-accounts")]
@@ -22,7 +23,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.Ledger
             IReadOnlyList<LedgerGainLossAccountInputDto> input, CancellationToken ct)
         {
             var (items, error) = await service.SaveGainLossAccountsAsync(input, ct);
-            return items != null ? Ok(items) : UnprocessableEntity(new { error });
+            return this.OkOrRefuse(items, error);
         }
 
         [HttpPost("recalculate-periods")]
@@ -30,7 +31,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.Ledger
         public async Task<IActionResult> RecalculatePeriods(CancellationToken ct)
         {
             var (result, error) = await service.RecalculatePeriodsAsync(ct);
-            return result != null ? Ok(result) : UnprocessableEntity(new { error });
+            return this.OkOrRefuse(result, error);
         }
     }
 }

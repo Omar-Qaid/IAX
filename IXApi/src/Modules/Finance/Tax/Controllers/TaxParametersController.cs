@@ -1,5 +1,6 @@
 using IAX.IXApi.Modules.Identity.Permissions;
 using Microsoft.AspNetCore.Mvc;
+using IAX.IXApi.Api.Controllers;
 
 namespace IAX.IXApi.Modules.Finance.Tax;
 
@@ -12,7 +13,7 @@ public sealed class TaxParametersController(ITaxParametersService service) : Con
     public async Task<IActionResult> Get(CancellationToken ct)
     {
         var (result, error) = await service.GetAsync(ct);
-        return result != null ? Ok(result) : UnprocessableEntity(new { error });
+        return this.OkOrRefuse(result, error);
     }
 
     [HttpPut]
@@ -20,6 +21,6 @@ public sealed class TaxParametersController(ITaxParametersService service) : Con
     public async Task<IActionResult> Update(TaxParametersDto input, CancellationToken ct)
     {
         var (result, error) = await service.UpdateAsync(input, ct);
-        return result != null ? Ok(result) : UnprocessableEntity(new { error });
+        return this.OkOrRefuse(result, error);
     }
 }

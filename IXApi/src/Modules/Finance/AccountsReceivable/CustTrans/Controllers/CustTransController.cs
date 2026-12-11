@@ -11,7 +11,7 @@ namespace IAX.IXApi.Modules.Finance.AccountsReceivable;
 [Route("api/v1/[controller]")]
 [Route("api/[controller]")]
 [DomainPermission("AccountsReceivable", "Transactions", "View")]
-public class CustTransController : BaseController<CustTrans, CustTransDto>
+public class CustTransController : ReadOnlyBaseController<CustTrans, CustTransDto>
 {
     private readonly ICustTransService _custTransService;
 
@@ -70,15 +70,4 @@ public class CustTransController : BaseController<CustTrans, CustTransDto>
         Ok(APIResponse<CustAgingDto>.Ok(await _custTransService.GetAgingAsync(
             accountNum, balanceAsOf, agingAsOf ?? balanceAsOf, ct)));
 
-    [NonAction]
-    public override Task<ActionResult<APIResponse<CustTransDto>>> Create(CustTransDto dto, CancellationToken cancellationToken = default) =>
-        base.Create(dto, cancellationToken);
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<CustTransDto>>> Update(string id, CustTransDto dto, CancellationToken cancellationToken = default) =>
-        base.Update(id, dto, cancellationToken);
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<bool>>> Delete(string id, CancellationToken cancellationToken = default) =>
-        base.Delete(id, cancellationToken);
 }

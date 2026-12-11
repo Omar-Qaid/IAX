@@ -35,11 +35,11 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.LedgerAccount
         public async Task<IActionResult> ManualEntry(CancellationToken ct)
         {
             var area = _user.GetDataAreaId();
-            if (string.IsNullOrWhiteSpace(area)) return UnprocessableEntity(new { error = "A company must be selected." });
+            if (string.IsNullOrWhiteSpace(area)) return this.Refuse("A company must be selected.");
             var db = _work.Context;
             var company = await db.Set<CompanyInfo>().AsNoTracking()
                 .Where(x => x.DataAreaId == area).Select(x => x.RecId).FirstOrDefaultAsync(ct);
-            if (company == 0) return UnprocessableEntity(new { error = "The selected company does not exist." });
+            if (company == 0) return this.Refuse("The selected company does not exist.");
             var values = await (from account in db.Set<MainAccount>().AsNoTracking()
                                 join legal in db.Set<MainAccountLegalEntity>().AsNoTracking()
                                     on account.RecId equals legal.MainAccount
@@ -55,11 +55,11 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.LedgerAccount
         public async Task<IActionResult> SaveManualEntry(long id, [FromBody] ManualEntryRequest request, CancellationToken ct)
         {
             var area = _user.GetDataAreaId();
-            if (string.IsNullOrWhiteSpace(area)) return UnprocessableEntity(new { error = "A company must be selected." });
+            if (string.IsNullOrWhiteSpace(area)) return this.Refuse("A company must be selected.");
             var db = _work.Context;
             var company = await db.Set<CompanyInfo>().AsNoTracking()
                 .Where(x => x.DataAreaId == area).Select(x => x.RecId).FirstOrDefaultAsync(ct);
-            if (company == 0) return UnprocessableEntity(new { error = "The selected company does not exist." });
+            if (company == 0) return this.Refuse("The selected company does not exist.");
             if (!await db.Set<MainAccount>().AsNoTracking()
                 .AnyAsync(x => x.RecId == id && x.DataAreaId == area, ct)) return NotFound();
             var legal = await db.Set<MainAccountLegalEntity>()

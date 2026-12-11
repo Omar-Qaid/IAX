@@ -1,6 +1,7 @@
 using IAX.IXApi.Modules.Finance.Common;
 using IAX.IXApi.Modules.Identity.Permissions;
 using Microsoft.AspNetCore.Mvc;
+using IAX.IXApi.Api.Controllers;
 
 namespace IAX.IXApi.Modules.Finance.GeneralLedger.JournalEntry
 {
@@ -15,7 +16,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.JournalEntry
             CancellationToken ct = default)
         {
             var (result, error) = await service.GetAsync(fromDate, toDate, postingLayer, ct);
-            return result != null ? Ok(result) : UnprocessableEntity(new { error });
+            return this.OkOrRefuse(result, error);
         }
     }
 }

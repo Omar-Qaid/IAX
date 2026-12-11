@@ -30,7 +30,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.FiscalCalendar
         {
             var (result, error) = await _periods.SetStatusAsync(recId, input.Status, ct);
             if (result != null) return Ok(result);
-            return error == null ? NotFound() : UnprocessableEntity(new { error });
+            return this.NotFoundOrRefuse(error);
         }
 
         // Status is posting control data: it changes only through the guarded action above, so that
@@ -41,18 +41,9 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.FiscalCalendar
             throw new NotSupportedException("Use the period status action to change a ledger period.");
 
         [NonAction]
-        public override Task<ActionResult<APIResponse<IEnumerable<LedgerFiscalCalendarPeriodDto>>>> UpdateRange(
-            IEnumerable<LedgerFiscalCalendarPeriodDto> dtos, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException("Use the period status action to change a ledger period.");
-
-        [NonAction]
         public override Task<ActionResult<APIResponse<bool>>> Delete(
             string id, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException("A ledger period status row cannot be deleted; hold or close the period instead.");
 
-        [NonAction]
-        public override Task<ActionResult<APIResponse<bool>>> DeleteRange(
-            IEnumerable<string> ids, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException("A ledger period status row cannot be deleted; hold or close the period instead.");
     }
 }

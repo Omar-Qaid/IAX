@@ -53,8 +53,7 @@ public sealed class GeneralLedgerGenericArchitectureTests
 
         foreach (var controller in controllers)
         {
-            Assert.True(controller.BaseType is { IsGenericType: true } &&
-                controller.BaseType.GetGenericTypeDefinition() == typeof(BaseController<,>), controller.FullName);
+            Assert.True(ControllerSurface.DerivesFromGenericBase(controller), controller.FullName);
 
             var entity = controller.BaseType!.GetGenericArguments()[0];
             var serviceContract = typeof(IBaseService<>).MakeGenericType(entity);

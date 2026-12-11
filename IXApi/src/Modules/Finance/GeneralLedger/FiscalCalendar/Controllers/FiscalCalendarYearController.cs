@@ -23,7 +23,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.FiscalCalendar
         public async Task<IActionResult> CreateWithPeriods(FiscalCalendarYearCreateDto input, CancellationToken ct)
         {
             var (result, error) = await _years.CreateWithPeriodsAsync(input, ct);
-            return result != null ? Ok(result) : UnprocessableEntity(new { error });
+            return this.OkOrRefuse(result, error);
         }
 
         /// <summary>Delete year: the year, its periods and the ledgers' status rows for them.</summary>
@@ -33,7 +33,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.FiscalCalendar
         {
             var (deleted, error) = await _years.DeleteWithPeriodsAsync(recId, ct);
             if (deleted) return Ok(new { deleted });
-            return error == null ? NotFound() : UnprocessableEntity(new { error });
+            return this.NotFoundOrRefuse(error);
         }
     }
 }

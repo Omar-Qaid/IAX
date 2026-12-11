@@ -102,7 +102,7 @@ namespace IAX.IXApi.Api.Controllers
             var existingEntity = await _service.GetByIdAsync(id, cancellationToken: cancellationToken);
             if (existingEntity == null)
             {
-                return NotFound(APIResponse<TDto>.Fail($"{_entityName} not found"));
+                return NotFound(APIResponse<TDto>.Fail(NotFoundMessage));
             }
 
             dto.Adapt(existingEntity);
@@ -128,7 +128,7 @@ namespace IAX.IXApi.Api.Controllers
             var entity = await _service.GetByIdAsync(id, cancellationToken: cancellationToken);
             if (entity == null)
             {
-                return NotFound(APIResponse<bool>.Fail($"{_entityName} not found"));
+                return NotFound(APIResponse<bool>.Fail(NotFoundMessage));
             }
 
             await OnBeforeDeleteAsync(entity);

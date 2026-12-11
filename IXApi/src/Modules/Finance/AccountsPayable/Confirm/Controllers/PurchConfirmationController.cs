@@ -9,7 +9,7 @@ namespace IAX.IXApi.Modules.Finance.AccountsPayable;
 [ApiController]
 [Route("api/v1/[controller]")]
 [DomainPermission("AccountsPayable", "PurchaseOrders", "View")]
-public class PurchConfirmationController : BaseController<VendPurchOrderJour, VendPurchOrderJourDto>
+public class PurchConfirmationController : ReadOnlyBaseController<VendPurchOrderJour, VendPurchOrderJourDto>
 {
     private readonly IPurchConfirmationService _confirmationService;
 
@@ -25,25 +25,6 @@ public class PurchConfirmationController : BaseController<VendPurchOrderJour, Ve
     [DomainPermission("AccountsPayable", "PurchaseOrders", "Confirm")]
     public async Task<IActionResult> Confirm(long recId, CancellationToken ct) =>
         Present(await _confirmationService.ConfirmAsync(recId, ct));
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<VendPurchOrderJourDto>>> Create(
-        VendPurchOrderJourDto dto,
-        CancellationToken cancellationToken = default) =>
-        base.Create(dto, cancellationToken);
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<VendPurchOrderJourDto>>> Update(
-        string id,
-        VendPurchOrderJourDto dto,
-        CancellationToken cancellationToken = default) =>
-        base.Update(id, dto, cancellationToken);
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<bool>>> Delete(
-        string id,
-        CancellationToken cancellationToken = default) =>
-        base.Delete(id, cancellationToken);
 
     private IActionResult Present(PurchResult result) => result.StatusCode switch
     {

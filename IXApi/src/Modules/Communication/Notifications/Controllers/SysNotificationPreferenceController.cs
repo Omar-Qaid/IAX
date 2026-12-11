@@ -67,16 +67,5 @@ namespace IAX.IXApi.Modules.Communication.Notifications.Controllers
         public override Task<ActionResult<APIResponse<SysNotificationPreferenceDto>>> GetById(string id, CancellationToken cancellationToken = default) =>
             base.GetById(id, cancellationToken);
 
-        [NonAction]
-        public override Task<ActionResult<APIResponse<IEnumerable<SysNotificationPreferenceDto>>>> CreateRange(IEnumerable<SysNotificationPreferenceDto> dtos, CancellationToken cancellationToken = default) =>
-            base.CreateRange(dtos, cancellationToken);
-
-        [NonAction]
-        public override Task<ActionResult<APIResponse<IEnumerable<SysNotificationPreferenceDto>>>> UpdateRange(IEnumerable<SysNotificationPreferenceDto> dtos, CancellationToken cancellationToken = default) =>
-            base.UpdateRange(dtos, cancellationToken);
-
-        [NonAction]
-        public override Task<ActionResult<APIResponse<bool>>> DeleteRange(IEnumerable<string> ids, CancellationToken cancellationToken = default) =>
-            base.DeleteRange(ids, cancellationToken);
     }
 }

@@ -148,9 +148,9 @@ public sealed class AuthorizationPolicyTests
             nameof(WfRequestController.DeleteRange),
         })
         {
-            var method = typeof(WfRequestController).GetMethods()
-                .Single(candidate => candidate.Name == methodName && candidate.DeclaringType == typeof(WfRequestController));
-            Assert.NotNull(method.GetCustomAttributes(typeof(Microsoft.AspNetCore.Mvc.NonActionAttribute), false).SingleOrDefault());
+            Assert.False(
+                ControllerSurface.ExposesAction(typeof(WfRequestController), methodName),
+                $"WfRequestController must not route {methodName}.");
         }
 
         Assert.Equal(typeof(WfRequestController), typeof(WfRequestController).GetMethod(nameof(WfRequestController.GetById))?.DeclaringType);
@@ -201,16 +201,16 @@ public sealed class AuthorizationPolicyTests
                 || attribute.AttributeType == typeof(Microsoft.AspNetCore.Mvc.HttpDeleteAttribute));
         }
 
-        foreach (var methodName in new[]
+        // The audit log is read-only through its base class, so there is no write action to
+        // suppress: asserting the members are absent is stronger than asserting [NonAction] on
+        // members that exist. ReadOnlyBaseController carries the reads only.
+        Assert.Equal(
+            typeof(IAX.IXApi.Api.Controllers.ReadOnlyBaseController<,>),
+            typeof(SysAuditLogController).BaseType!.GetGenericTypeDefinition());
+
+        foreach (var methodName in new[] { "Create", "Update", "Delete", "CreateRange", "UpdateRange", "DeleteRange" })
         {
-            nameof(SysAuditLogController.Create),
-            nameof(SysAuditLogController.Update),
-            nameof(SysAuditLogController.Delete),
-        })
-        {
-            var method = typeof(SysAuditLogController).GetMethods()
-                .Single(candidate => candidate.Name == methodName && candidate.DeclaringType == typeof(SysAuditLogController));
-            Assert.NotNull(method.GetCustomAttributes(typeof(Microsoft.AspNetCore.Mvc.NonActionAttribute), false).SingleOrDefault());
+            Assert.DoesNotContain(typeof(SysAuditLogController).GetMethods(), candidate => candidate.Name == methodName);
         }
     }
 

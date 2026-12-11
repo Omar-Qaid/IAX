@@ -9,7 +9,7 @@ namespace IAX.IXApi.Modules.Finance.AccountsPayable;
 [ApiController]
 [Route("api/v1/vendor-settlements")]
 [DomainPermission("AccountsPayable", "VendorPayments", "View")]
-public sealed class VendSettlementReversalController : BaseController<VendSettlement, VendSettlementDto>
+public sealed class VendSettlementReversalController : ReadOnlyBaseController<VendSettlement, VendSettlementDto>
 {
     private readonly IVendSettlementReversalService _reversal;
     private readonly IVendSettleOpenTransactionsService _settle;
@@ -55,18 +55,4 @@ public sealed class VendSettlementReversalController : BaseController<VendSettle
         _ => StatusCode(result.StatusCode, APIResponse<object>.Fail(result.Message ?? fallback))
     };
 
-    [NonAction]
-    public override Task<ActionResult<APIResponse<VendSettlementDto>>> Create(
-        VendSettlementDto dto, CancellationToken cancellationToken = default) =>
-        base.Create(dto, cancellationToken);
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<VendSettlementDto>>> Update(
-        string id, VendSettlementDto dto, CancellationToken cancellationToken = default) =>
-        base.Update(id, dto, cancellationToken);
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<bool>>> Delete(
-        string id, CancellationToken cancellationToken = default) =>
-        base.Delete(id, cancellationToken);
 }

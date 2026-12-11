@@ -90,18 +90,6 @@ namespace IAX.IXApi.Modules.Administration.BackgroundJobs.Controllers
             base.Delete(id, cancellationToken);
 
         [NonAction]
-        public override Task<ActionResult<APIResponse<IEnumerable<BatchJobActivePeriodDto>>>> CreateRange(IEnumerable<BatchJobActivePeriodDto> dtos, CancellationToken cancellationToken = default) =>
-            base.CreateRange(dtos, cancellationToken);
-
-        [NonAction]
-        public override Task<ActionResult<APIResponse<IEnumerable<BatchJobActivePeriodDto>>>> UpdateRange(IEnumerable<BatchJobActivePeriodDto> dtos, CancellationToken cancellationToken = default) =>
-            base.UpdateRange(dtos, cancellationToken);
-
-        [NonAction]
-        public override Task<ActionResult<APIResponse<bool>>> DeleteRange(IEnumerable<string> ids, CancellationToken cancellationToken = default) =>
-            base.DeleteRange(ids, cancellationToken);
-
-        [NonAction]
         public override Task<ActionResult<APIResponse<NumberSequenceMetadataDto>>> GetNumberSequence(CancellationToken cancellationToken = default) =>
             base.GetNumberSequence(cancellationToken);
     }

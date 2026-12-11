@@ -10,7 +10,7 @@ namespace IAX.IXApi.Modules.Finance.AccountsReceivable.Settlement;
 [ApiController]
 [Route("api/v1/customer-settlements")]
 [DomainPermission("AccountsReceivable", "CustomerPayments", "View")]
-public sealed class CustSettlementReversalController : BaseController<CustSettlement, CustSettlementDto>
+public sealed class CustSettlementReversalController : ReadOnlyBaseController<CustSettlement, CustSettlementDto>
 {
     private readonly ICustSettlementReversalService _reversal;
     private readonly ICustSettleOpenTransactionsService _settle;
@@ -56,18 +56,4 @@ public sealed class CustSettlementReversalController : BaseController<CustSettle
         _ => StatusCode(result.StatusCode, APIResponse<object>.Fail(result.Message ?? fallback))
     };
 
-    [NonAction]
-    public override Task<ActionResult<APIResponse<CustSettlementDto>>> Create(
-        CustSettlementDto dto, CancellationToken cancellationToken = default) =>
-        base.Create(dto, cancellationToken);
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<CustSettlementDto>>> Update(
-        string id, CustSettlementDto dto, CancellationToken cancellationToken = default) =>
-        base.Update(id, dto, cancellationToken);
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<bool>>> Delete(
-        string id, CancellationToken cancellationToken = default) =>
-        base.Delete(id, cancellationToken);
 }

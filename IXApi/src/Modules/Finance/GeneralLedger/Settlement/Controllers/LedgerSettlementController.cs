@@ -1,5 +1,6 @@
 using IAX.IXApi.Modules.Identity.Permissions;
 using Microsoft.AspNetCore.Mvc;
+using IAX.IXApi.Api.Controllers;
 
 namespace IAX.IXApi.Modules.Finance.GeneralLedger.Settlement
 {
@@ -13,7 +14,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.Settlement
         public async Task<IActionResult> Settle(LedgerSettlementRequestDto input, CancellationToken ct)
         {
             var (result, error) = await service.SettleAsync(input, ct);
-            return result != null ? Ok(result) : UnprocessableEntity(new { error });
+            return this.OkOrRefuse(result, error);
         }
 
         [HttpPost("{settleId}/reverse")]
@@ -22,7 +23,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.Settlement
         {
             var (result, error) = await service.ReverseAsync(settleId, ct);
             if (result != null) return Ok(result);
-            return error == null ? NotFound() : UnprocessableEntity(new { error });
+            return this.NotFoundOrRefuse(error);
         }
 
         [HttpGet("open-items/{mainAccountId}")]
@@ -31,7 +32,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.Settlement
             var (items, error) = await service.OpenItemsAsync(mainAccountId, ct);
             return items != null
                 ? Ok(new { items, scope = "Posted entries not covered by a standing settlement; balances are unaffected by settlement." })
-                : UnprocessableEntity(new { error });
+                : this.Refuse(error);
         }
     }
 }

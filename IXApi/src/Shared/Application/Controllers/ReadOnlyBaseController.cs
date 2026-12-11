@@ -92,7 +92,7 @@ namespace IAX.IXApi.Api.Controllers
             if (entity == null)
             {
                 _logger.LogWarning("[{EntityName}] - Record with ID: {Id} not found", _entityName, id);
-                return NotFound(APIResponse<TDto>.Fail($"{_entityName} not found"));
+                return NotFound(APIResponse<TDto>.Fail(NotFoundMessage));
             }
 
             var dto = entity.Adapt<TDto>();
@@ -101,6 +101,13 @@ namespace IAX.IXApi.Api.Controllers
         }
 
         protected virtual Task OnAfterGetAsync(TDto dto) => Task.CompletedTask;
+
+        /// <summary>
+        /// The sentence a read answers with when the record is absent. Override it where the
+        /// entity's type name is a D365 table name (VendTable, CustTable) rather than a word the
+        /// reader would recognise.
+        /// </summary>
+        protected virtual string NotFoundMessage => $"{_entityName} not found";
 
         /// <summary>
         /// Override to specify default includes for the read operations. The write endpoints in

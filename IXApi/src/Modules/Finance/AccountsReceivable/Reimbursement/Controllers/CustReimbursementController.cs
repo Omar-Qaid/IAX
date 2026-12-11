@@ -1,5 +1,6 @@
 using IAX.IXApi.Modules.Identity.Permissions;
 using Microsoft.AspNetCore.Mvc;
+using IAX.IXApi.Api.Controllers;
 
 namespace IAX.IXApi.Modules.Finance.AccountsReceivable.Reimbursement;
 
@@ -13,6 +14,6 @@ public sealed class CustReimbursementController(ICustReimbursementService servic
     public async Task<IActionResult> Run(CustReimbursementRequestDto input, CancellationToken ct)
     {
         var (result, error) = await service.RunAsync(input, ct);
-        return result != null ? Ok(result) : UnprocessableEntity(new { error });
+        return this.OkOrRefuse(result, error);
     }
 }

@@ -5,6 +5,7 @@ using IAX.IXApi.Modules.Finance.Entities;
 using IAX.IXApi.Modules.Identity.Permissions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using IAX.IXApi.Api.Controllers;
 
 namespace IAX.IXApi.Modules.Finance.GeneralLedger.JournalEntry;
 
@@ -19,15 +20,15 @@ public sealed class LedgerFinancialStatementsController(IUnitOfWork unitOfWork, 
         CancellationToken ct = default)
     {
         var area = currentUser.GetDataAreaId();
-        if (string.IsNullOrWhiteSpace(area)) return UnprocessableEntity(new { error = "A company must be selected." });
+        if (string.IsNullOrWhiteSpace(area)) return this.Refuse("A company must be selected.");
         if (toDate.Date < fromDate.Date) return BadRequest(new { error = "The end date cannot precede the start date." });
         var db = unitOfWork.Context;
         var ledger = await db.Set<Entities.Ledger>().AsNoTracking().SingleOrDefaultAsync(x => x.DataAreaId == area, ct);
-        if (ledger == null) return UnprocessableEntity(new { error = "A ledger is required for the selected company." });
+        if (ledger == null) return this.Refuse("A ledger is required for the selected company.");
         var fiscalYear = await db.Set<FiscalCalendarYear>().AsNoTracking()
             .SingleOrDefaultAsync(x => x.FiscalCalendar == ledger.FiscalCalendar &&
                 x.StartDate <= toDate.Date && x.EndDate >= toDate.Date, ct);
-        if (fiscalYear == null) return UnprocessableEntity(new { error = "No fiscal year contains the report end date." });
+        if (fiscalYear == null) return this.Refuse("No fiscal year contains the report end date.");
         var hasOpeningTransfer = await db.Set<GeneralJournalEntry>().AsNoTracking().AnyAsync(x =>
             x.Ledger == ledger.RecId && x.FiscalCalendarYear == fiscalYear.RecId &&
             x.JournalCategory == LedgerJournalCategory.YearEndOpening && x.PostingLayer == postingLayer, ct);
@@ -43,7 +44,7 @@ public sealed class LedgerFinancialStatementsController(IUnitOfWork unitOfWork, 
         var accounts = await db.Set<MainAccount>().AsNoTracking()
             .Where(x => ids.Contains(x.RecId) && x.LedgerChartOfAccounts == ledger.ChartOfAccounts)
             .Select(x => new { x.RecId, x.MainAccountId, x.Name, x.Type }).ToListAsync(ct);
-        if (accounts.Count != ids.Count) return UnprocessableEntity(new { error = "A posted main account is missing from the ledger chart of accounts." });
+        if (accounts.Count != ids.Count) return this.Refuse("A posted main account is missing from the ledger chart of accounts.");
 
         var lines = accounts.Select(account =>
         {

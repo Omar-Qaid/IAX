@@ -68,7 +68,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.LedgerJournalTable
         {
             var (result, error) = await _journalService.SimulateAsync(recId, ct);
             if (result != null) return Ok(result);
-            return error == null ? NotFound() : UnprocessableEntity(new { error, message = error });
+            return this.NotFoundOrRefuse(error);
         }
 
         [HttpPost("{recId:long}/post")]
@@ -77,7 +77,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.LedgerJournalTable
         {
             var (result, error) = await _journalService.PostAsync(recId, ct);
             if (result != null) return Ok(result);
-            return error == null ? NotFound() : UnprocessableEntity(new { error, message = error });
+            return this.NotFoundOrRefuse(error);
         }
 
         [HttpPost("{recId:long}/reverse")]
@@ -86,7 +86,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.LedgerJournalTable
         {
             var (result, error) = await _reversalService.ReverseAsync(recId, reversalDate, ct);
             if (result != null) return Ok(result);
-            return error == null ? NotFound() : UnprocessableEntity(new { error });
+            return this.NotFoundOrRefuse(error);
         }
 
         /// <summary>D365 Voucher transactions &gt; Reverse transactions: what would be reversed.</summary>
@@ -103,7 +103,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.LedgerJournalTable
         {
             var (result, error) = await _reversalService.ReverseVoucherAsync(request, ct);
             if (result != null) return Ok(result);
-            return UnprocessableEntity(new { error, message = error });
+            return this.Refuse(error);
         }
 
         public LedgerJournalTableController(

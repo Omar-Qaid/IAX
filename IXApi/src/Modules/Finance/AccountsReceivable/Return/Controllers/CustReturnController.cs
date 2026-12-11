@@ -10,7 +10,7 @@ namespace IAX.IXApi.Modules.Finance.AccountsReceivable.Return;
 [ApiController]
 [Route("api/v1/return-orders")]
 [DomainPermission("AccountsReceivable", "ReturnOrders", "View")]
-public sealed class CustReturnController : BaseController<SalesTable, CustReturnDto>
+public sealed class CustReturnController : ReadOnlyBaseController<SalesTable, CustReturnDto>
 {
     private readonly ICustReturnService _returnService;
 
@@ -26,18 +26,6 @@ public sealed class CustReturnController : BaseController<SalesTable, CustReturn
     [DomainPermission("AccountsReceivable", "ReturnOrders", "Create")]
     public async Task<IActionResult> Create([FromBody] CustReturnCreateDto input, CancellationToken ct) =>
         Present(await _returnService.CreateAsync(input, ct));
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<CustReturnDto>>> Create(CustReturnDto dto, CancellationToken cancellationToken = default) =>
-        base.Create(dto, cancellationToken);
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<CustReturnDto>>> Update(string id, CustReturnDto dto, CancellationToken cancellationToken = default) =>
-        base.Update(id, dto, cancellationToken);
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<bool>>> Delete(string id, CancellationToken cancellationToken = default) =>
-        base.Delete(id, cancellationToken);
 
     [HttpPost("{recId:long}/receipts")]
     [DomainPermission("AccountsReceivable", "ReturnOrders", "Post")]

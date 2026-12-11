@@ -1,5 +1,6 @@
 using IAX.IXApi.Modules.Identity.Permissions;
 using Microsoft.AspNetCore.Mvc;
+using IAX.IXApi.Api.Controllers;
 
 namespace IAX.IXApi.Modules.Finance.CreditLimitManagement;
 
@@ -13,7 +14,7 @@ public sealed class CreditLimitController(ICreditLimitService service) : Control
     public async Task<IActionResult> GetParameters(CancellationToken ct)
     {
         var (result, error) = await service.GetParametersAsync(ct);
-        return result != null ? Ok(result) : UnprocessableEntity(new { error });
+        return this.OkOrRefuse(result, error);
     }
 
     [HttpPut("parameters")]
@@ -21,14 +22,14 @@ public sealed class CreditLimitController(ICreditLimitService service) : Control
     public async Task<IActionResult> UpdateParameters(CreditLimitParametersDto input, CancellationToken ct)
     {
         var (result, error) = await service.UpdateParametersAsync(input, ct);
-        return result != null ? Ok(result) : UnprocessableEntity(new { error });
+        return this.OkOrRefuse(result, error);
     }
 
     [HttpGet("customers")]
     public async Task<IActionResult> Customers(CancellationToken ct)
     {
         var (result, error) = await service.CustomersAsync(ct);
-        return result != null ? Ok(result) : UnprocessableEntity(new { error });
+        return this.OkOrRefuse(result, error);
     }
     /// <summary>D365 credit management settings outside basic scope: read only, no write endpoint.</summary>
     [HttpGet("credit-management")]

@@ -11,7 +11,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.Bank
     [ApiController]
     [Route("api/v1/[controller]")]
     [DomainPermission("GeneralLedger", "Bank")]
-    public class BankAccountStatementController : BaseController<BankAccountStatement, BankAccountStatementDto>
+    public class BankAccountStatementController : ReadOnlyBaseController<BankAccountStatement, BankAccountStatementDto>
     {
         private readonly IBankAccountStatementService _statementService;
 
@@ -28,36 +28,12 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.Bank
             var (statement, error) = await _statementService.ReconcileAsync(request.AccountId,
                 request.StatementNumber, request.StatementDate, request.EndingBalance,
                 request.TransactionIds ?? [], ct);
-            return statement == null ? UnprocessableEntity(new { error }) : Ok(new
+            return statement == null ? this.Refuse(error) : Ok(new
             {
                 statement.RecId, statement.AccountId, statement.AccountStatementNum,
                 statement.AccountStatementDate, statement.EndingBalance, statement.CurrencyCode
             });
         }
-
-        [NonAction]
-        public override Task<ActionResult<APIResponse<BankAccountStatementDto>>> Create(BankAccountStatementDto dto, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException("Use the reconciliation command.");
-
-        [NonAction]
-        public override Task<ActionResult<APIResponse<BankAccountStatementDto>>> Update(string id, BankAccountStatementDto dto, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException("Reconciled statements cannot be edited.");
-
-        [NonAction]
-        public override Task<ActionResult<APIResponse<bool>>> Delete(string id, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException("Reconciled statements cannot be deleted.");
-
-        [NonAction]
-        public override Task<ActionResult<APIResponse<IEnumerable<BankAccountStatementDto>>>> CreateRange(IEnumerable<BankAccountStatementDto> dtos, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException("Use the reconciliation command.");
-
-        [NonAction]
-        public override Task<ActionResult<APIResponse<IEnumerable<BankAccountStatementDto>>>> UpdateRange(IEnumerable<BankAccountStatementDto> dtos, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException("Reconciled statements cannot be edited.");
-
-        [NonAction]
-        public override Task<ActionResult<APIResponse<bool>>> DeleteRange(IEnumerable<string> ids, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException("Reconciled statements cannot be deleted.");
 
         public BankAccountStatementController(
             IBankAccountStatementService service,

@@ -1,5 +1,6 @@
 using IAX.IXApi.Modules.Identity.Permissions;
 using Microsoft.AspNetCore.Mvc;
+using IAX.IXApi.Api.Controllers;
 
 namespace IAX.IXApi.Modules.Finance.Inventory.InventTransPosting
 {
@@ -12,14 +13,14 @@ namespace IAX.IXApi.Modules.Finance.Inventory.InventTransPosting
         public async Task<IActionResult> ByInventTransId(string inventTransId, CancellationToken ct)
         {
             var (items, error) = await service.ByInventTransIdAsync(inventTransId, ct);
-            return items != null ? Ok(items) : UnprocessableEntity(new { error });
+            return this.OkOrRefuse(items, error);
         }
 
         [HttpGet("by-voucher/{voucher}")]
         public async Task<IActionResult> ByVoucher(string voucher, CancellationToken ct)
         {
             var (items, error) = await service.ByVoucherAsync(voucher, ct);
-            return items != null ? Ok(items) : UnprocessableEntity(new { error });
+            return this.OkOrRefuse(items, error);
         }
     }
 }

@@ -9,7 +9,7 @@ namespace IAX.IXApi.Modules.Finance.AccountsPayable;
 [ApiController]
 [Route("api/v1/[controller]")]
 [DomainPermission("AccountsPayable", "PurchaseOrders", "View")]
-public class VendorInvoiceController : BaseController<VendInvoiceJour, VendInvoiceJourDto>
+public class VendorInvoiceController : ReadOnlyBaseController<VendInvoiceJour, VendInvoiceJourDto>
 {
     private readonly IVendorInvoiceService _invoiceService;
 
@@ -25,25 +25,6 @@ public class VendorInvoiceController : BaseController<VendInvoiceJour, VendInvoi
     [DomainPermission("AccountsPayable", "PurchaseOrders", "Post")]
     public async Task<IActionResult> Post(long recId, [FromBody] VendorInvoicePostDto input, CancellationToken ct) =>
         Present(await _invoiceService.PostAsync(recId, input, ct));
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<VendInvoiceJourDto>>> Create(
-        VendInvoiceJourDto dto,
-        CancellationToken cancellationToken = default) =>
-        base.Create(dto, cancellationToken);
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<VendInvoiceJourDto>>> Update(
-        string id,
-        VendInvoiceJourDto dto,
-        CancellationToken cancellationToken = default) =>
-        base.Update(id, dto, cancellationToken);
-
-    [NonAction]
-    public override Task<ActionResult<APIResponse<bool>>> Delete(
-        string id,
-        CancellationToken cancellationToken = default) =>
-        base.Delete(id, cancellationToken);
 
     private IActionResult Present(PurchResult result) => result.StatusCode switch
     {

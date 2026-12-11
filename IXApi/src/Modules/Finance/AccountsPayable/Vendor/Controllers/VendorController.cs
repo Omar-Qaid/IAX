@@ -28,17 +28,9 @@ namespace IAX.IXApi.Modules.Finance.AccountsPayable
         // The name is read from the vendor's party record.
         protected override string[]? GetDefaultIncludes() => new[] { nameof(VendTable.DirPartyTable) };
 
-        public override async Task<ActionResult<APIResponse<VendorDto>>> GetById(
-            string id, CancellationToken cancellationToken = default)
-        {
-            // Load the party too, so a single vendor carries its name like the list does.
-            var entity = await ReloadWithDefaultsAsync(id, cancellationToken);
-            if (entity == null)
-                return NotFound(APIResponse<VendorDto>.Fail("Vendor not found"));
-            var dto = entity.Adapt<VendorDto>();
-            await OnAfterGetAsync(dto);
-            return Ok(APIResponse<VendorDto>.Ok(dto));
-        }
+        // The base read loads the default includes, so a single vendor carries its party name the
+        // way the list does; only the wording needs saying, because VendTable is a table name.
+        protected override string NotFoundMessage => "Vendor not found";
 
         public override async Task<ActionResult<APIResponse<VendorDto>>> Create(
             [FromBody] VendorDto dto, CancellationToken cancellationToken = default)
