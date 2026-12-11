@@ -59,28 +59,27 @@ Two further consolidations came out of inspecting the backend rather than the fr
 
 Not slipped into a backend-only stage, because each one changes what a client reads.
 
-6. **One response envelope.** 96 of 220 controllers return the bare object instead of
-   `APIResponse<T>`, so the frontend still has to know which endpoint answers in which shape.
-   Enveloping them means changing every matching frontend call site in the same commit. The
-   per-module unwrapping is already gone on the client — every envelope goes through
-   `@core/api/apiResponseData` — so the frontend side of this is a single adapter rather than 81
-   files. (Was item 1.)
+6. **One response envelope.** Measured on 2026-12-12, after the earlier count here proved to be
+   wrong. Of the 220 controller files: 89 declare no action of their own and inherit the base's
+   enveloped CRUD, so they are already consistent; 110 use `APIResponse<T>` in the actions they
+   declare; and **21 declare 87 actions that return the bare object**. Those 87 are the whole of
+   the inconsistency, not the 96 controllers claimed before — that figure came from grepping for
+   the string `APIResponse` per file, which counts a thin `BaseController<T, TDto>` subclass as
+   "bare" even though every endpoint it exposes is enveloped by the base.
 
-7. **One lookup contract, paged on the server.** Sites/warehouses, units, released products and
-   ledger accounts each have their own lookup endpoint with different paging and search
-   parameters, and `fetchUnitLookupPage` is the only one that returns a real `LookupPage`. The
-   rest return a bare list that the browser pages in memory through `lookupPageOf`, so the whole
-   table travels to the client. One contract — `search`, `pageNumber`, `pageSize`, `sort`, and a
-   response carrying `code`, `name` and paging metadata — would let one frontend adapter serve
-   them all and drop the in-memory step. (Was items 4 and 7.)
+   The 21 are concentrated: `OrganizationStructureController` alone declares 27,
+   `CreditLimitController` 9, `FinancialDimensionController` 8, `InventTransferOrderController` 7.
+   Enveloping them means changing each matching frontend call site in the same commit; the
+   per-module unwrapping is already gone on the client, so each site becomes a
+   `requireApiData` call rather than bespoke handling.
 
-8. **Company scoping in the request.** Some endpoints take the company as a parameter
+7. **Company scoping in the request.** Some endpoints take the company as a parameter
    (`salesParametersApi.get(company)`) and others read it from the request context. Pick one, the
    header or the context, for every company-scoped endpoint. (Was item 5.)
 
 ## Noted, not acted on
 
-10. **`IBaseService` is declared in Shared but namespaced as Infrastructure.** The file is
+8. **`IBaseService` is declared in Shared but namespaced as Infrastructure.** The file is
     `src/Shared/Application/Services/IBaseService.cs`, yet its namespace is
     `IAX.IXApi.Infrastructure.Persistence.Services`. `ARCHITECTURE.md` rule 1 says Shared must
     stay independent of Infrastructure, and it does — there is no project reference, only a
@@ -91,7 +90,25 @@ Not slipped into a backend-only stage, because each one changes what a client re
 
 ## Withdrawn
 
-9. **Date-only fields.** The original entry asked for `DateOnly` to serialize as `yyyy-MM-dd`.
+9. **One lookup contract, paged on the server.** The original entry claimed that
+   `fetchUnitLookupPage` was the only lookup returning a real `LookupPage` and that the rest sent
+   whole tables to the browser. Checked against the endpoints on 2026-12-12, that is not so. The
+   lookup endpoints on `SalesTableController` — `units`, `items`, `ledger-dimensions`,
+   `return-lots` — already take the same `search`, `pageNumber`, `pageSize` parameters and page in
+   the database, and the matching frontend files already type their response as `LookupPage<T>`.
+   `inventory-dimensions` and `tax-groups` return unpaged lists deliberately: they are small
+   reference sets that every line grid shares and caches, and `warehouseInSite` validates against
+   the whole set. A shared contract is effectively already in place.
+
+   The ten remaining `lookupPageOf` call sites are not these endpoints. Four page over data that
+   is already in memory and has no server side at all — process-builder nodes, report-designer
+   fields, workflow control options. The other six page over small setup tables (workflow
+   processes and categories, organization units) fetched with the generic list endpoint, where
+   fetching once and searching locally answers every keystroke without a round-trip. Moving those
+   to server paging would add a request per keystroke and remove instant search, for tables of
+   this size. Worth revisiting only if one of those tables is observed to grow large.
+
+10. **Date-only fields.** The original entry asked for `DateOnly` to serialize as `yyyy-MM-dd`.
    It already does: only 16 `DateOnly` properties exist in `src`, and System.Text.Json writes
    them that way without a converter. The actual cause of the `yyyy-MM-ddT00:00:00` values the
    frontend trims is date-only `DateTime` fields, and no global converter can tell those from a

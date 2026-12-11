@@ -70,12 +70,6 @@ public sealed class PackingSlipJournalController : BaseController<CustPackingSli
     public override Task<ActionResult<APIResponse<bool>>> Delete(string id, CancellationToken cancellationToken = default) =>
         base.Delete(id, cancellationToken);
 
-    private IActionResult Present(PackingSlipJournalResult result) => result.StatusCode switch
-    {
-        200 => Ok(APIResponse<object>.Ok(result.Data!, result.Message!)),
-        400 => BadRequest(APIResponse<object>.Fail(result.Message!)),
-        404 => NotFound(APIResponse<object>.Fail(result.Message!)),
-        422 => UnprocessableEntity(APIResponse<object>.Fail(result.Message!)),
-        _ => StatusCode(result.StatusCode, APIResponse<object>.Fail(result.Message ?? "Packing slip request failed."))
-    };
+    private IActionResult Present(PackingSlipJournalResult result) =>
+        this.PresentOutcome(result.StatusCode, result.Message, result.Data, "Packing slip request failed.");
 }

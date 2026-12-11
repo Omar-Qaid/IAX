@@ -26,12 +26,6 @@ public class VendorInvoiceController : ReadOnlyBaseController<VendInvoiceJour, V
     public async Task<IActionResult> Post(long recId, [FromBody] VendorInvoicePostDto input, CancellationToken ct) =>
         Present(await _invoiceService.PostAsync(recId, input, ct));
 
-    private IActionResult Present(PurchResult result) => result.StatusCode switch
-    {
-        200 => Ok(APIResponse<object>.Ok(result.Data!, result.Message ?? string.Empty)),
-        400 => BadRequest(APIResponse<object>.Fail(result.Message!)),
-        404 => NotFound(APIResponse<object>.Fail(result.Message!)),
-        422 => UnprocessableEntity(APIResponse<object>.Fail(result.Message!)),
-        _ => StatusCode(result.StatusCode, APIResponse<object>.Fail(result.Message ?? "Vendor invoice operation failed."))
-    };
+    private IActionResult Present(PurchResult result) =>
+        this.PresentOutcome(result.StatusCode, result.Message, result.Data, "Vendor invoice operation failed.");
 }

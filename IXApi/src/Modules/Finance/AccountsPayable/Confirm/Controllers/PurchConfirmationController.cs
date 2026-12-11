@@ -26,12 +26,6 @@ public class PurchConfirmationController : ReadOnlyBaseController<VendPurchOrder
     public async Task<IActionResult> Confirm(long recId, CancellationToken ct) =>
         Present(await _confirmationService.ConfirmAsync(recId, ct));
 
-    private IActionResult Present(PurchResult result) => result.StatusCode switch
-    {
-        200 => Ok(APIResponse<object>.Ok(result.Data!, result.Message ?? string.Empty)),
-        400 => BadRequest(APIResponse<object>.Fail(result.Message!)),
-        404 => NotFound(APIResponse<object>.Fail(result.Message!)),
-        422 => UnprocessableEntity(APIResponse<object>.Fail(result.Message!)),
-        _ => StatusCode(result.StatusCode, APIResponse<object>.Fail(result.Message ?? "Purchase confirmation failed."))
-    };
+    private IActionResult Present(PurchResult result) =>
+        this.PresentOutcome(result.StatusCode, result.Message, result.Data, "Purchase confirmation failed.");
 }

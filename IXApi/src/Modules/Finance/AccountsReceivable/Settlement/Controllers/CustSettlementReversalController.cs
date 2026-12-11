@@ -47,13 +47,7 @@ public sealed class CustSettlementReversalController : ReadOnlyBaseController<Cu
         return Present(result, "Settlement reversal failed.");
     }
 
-    private IActionResult Present(CustPaymentResult result, string fallback) => result.StatusCode switch
-    {
-        200 => Ok(APIResponse<object>.Ok(result.Data!, result.Message ?? string.Empty)),
-        400 => BadRequest(APIResponse<object>.Fail(result.Message!)),
-        404 => NotFound(APIResponse<object>.Fail(result.Message!)),
-        422 => UnprocessableEntity(APIResponse<object>.Fail(result.Message!)),
-        _ => StatusCode(result.StatusCode, APIResponse<object>.Fail(result.Message ?? fallback))
-    };
+    private IActionResult Present(CustPaymentResult result, string fallback) =>
+        this.PresentOutcome(result.StatusCode, result.Message, result.Data, fallback);
 
 }

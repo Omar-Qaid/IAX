@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using IAX.IXApi.Shared.Application.Contracts;
 using Microsoft.AspNetCore.Mvc;
 
@@ -45,6 +46,37 @@ namespace IAX.IXApi.Api.Controllers
             return result is null
                 ? controller.Refuse(error, fallback)
                 : controller.Ok(result);
+        }
+
+        /// <summary>
+        /// Presents an operation result that carries its own HTTP status, as the posting and
+        /// journal services return: the payload enveloped on 200, otherwise the status with a
+        /// sentence. Thirteen controllers had a private copy of this switch; nine of them agreed
+        /// on exactly this mapping and differed only in <paramref name="fallback"/>.
+        ///
+        /// The arms return the typed results rather than <c>StatusCode(status, body)</c>, because
+        /// a bare status produces a plain <c>ObjectResult</c> and the controller tests assert
+        /// <c>NotFoundObjectResult</c>, <c>BadRequestObjectResult</c> and
+        /// <c>UnprocessableEntityObjectResult</c> by type.
+        /// </summary>
+        public static ActionResult PresentOutcome(
+            this ControllerBase controller,
+            int statusCode,
+            string? message,
+            object? data,
+            string fallback)
+        {
+            if (statusCode == StatusCodes.Status200OK)
+                return controller.Ok(APIResponse<object>.Ok(data!, message ?? string.Empty));
+
+            var body = APIResponse<object>.Fail(string.IsNullOrWhiteSpace(message) ? fallback : message!);
+            return statusCode switch
+            {
+                StatusCodes.Status400BadRequest => controller.BadRequest(body),
+                StatusCodes.Status404NotFound => controller.NotFound(body),
+                StatusCodes.Status422UnprocessableEntity => controller.UnprocessableEntity(body),
+                _ => controller.StatusCode(statusCode, body),
+            };
         }
 
         /// <summary>
