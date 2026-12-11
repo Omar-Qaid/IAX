@@ -1,4 +1,4 @@
-using IAX.IXApi.Shared.Application.Contracts;
+﻿using IAX.IXApi.Shared.Application.Contracts;
 using IAX.IXApi.Infrastructure.Persistence.Services;
 using Mapster;
 using Microsoft.AspNetCore.Authorization;
@@ -14,85 +14,15 @@ namespace IAX.IXApi.Api.Controllers
 {
     [ApiController]
     [Authorize]
-    public abstract class BaseController<TEntity, TDto> : ControllerBase
+    public abstract class BaseController<TEntity, TDto> : ReadOnlyBaseController<TEntity, TDto>
         where TEntity : class
         where TDto : class
     {
-        protected readonly IBaseService<TEntity> _service;
-        protected readonly ILogger<BaseController<TEntity, TDto>> _logger;
-        protected readonly string _entityName;
-
         protected BaseController(IBaseService<TEntity> service, ILogger<BaseController<TEntity, TDto>> logger)
+            : base(service, logger)
         {
-            _service = service;
-            _logger = logger;
-            _entityName = typeof(TEntity).Name;
         }
 
-        /// <summary>
-        /// Gets all entities.
-        /// </summary>
-        [HttpGet]
-        public virtual async Task<ActionResult<APIResponse<IEnumerable<TDto>>>> GetAll(CancellationToken cancellationToken = default)
-        {
-            _logger.LogInformation("[{EntityName}] - Fetching all records", _entityName);
-
-            // Eager-load the same default navigations as the paged endpoint so DTO flattening
-            // (e.g. DepartmentName <- Department.Name over non-nullable navs) doesn't dereference null.
-            var defaults = GetDefaultIncludes();
-            var entities = defaults is { Length: > 0 }
-                ? await _service.GetAllAsync(defaults, cancellationToken)
-                : await _service.GetAllAsync(cancellationToken: cancellationToken);
-
-            // Materialize the mapping (Mapster's Adapt to IEnumerable is deferred): keeps any mapping
-            // error inside the action (handled -> clean 500) instead of crashing mid-serialization.
-            var dtos = entities.Adapt<List<TDto>>();
-            return Ok(APIResponse<IEnumerable<TDto>>.Ok(dtos));
-        }
-
-        /// <summary>
-        /// Gets paged entities based on filter parameters.
-        /// </summary>
-        [HttpGet("paged")]
-        public virtual async Task<ActionResult<APIResponse<IEnumerable<TDto>>>> GetPaged([FromQuery] QueryFilterDto paginationParams, CancellationToken cancellationToken = default)
-        {
-            _logger.LogInformation("[{EntityName}] - Fetching paged records", _entityName);
-            
-            // Apply default includes if none provided
-            if (paginationParams.Includes == null || !paginationParams.Includes.Any())
-            {
-                var defaults = GetDefaultIncludes();
-                if (defaults != null) paginationParams.Includes = defaults.ToList();
-            }
-
-            var pagedEntities = await _service.GetPagedAsync(paginationParams, cancellationToken: cancellationToken);
-            var dtos = pagedEntities.Items.Adapt<List<TDto>>();
-            
-            var response = APIResponse<IEnumerable<TDto>>.Ok(dtos);
-            response.Pagination = new PaginationMetadata(pagedEntities.PageNumber, pagedEntities.PageSize, pagedEntities.TotalCount);
-            
-            return Ok(response);
-        }
-
-        [HttpGet("{id}")]
-        public virtual async Task<ActionResult<APIResponse<TDto>>> GetById(string id, CancellationToken cancellationToken = default)
-        {
-            _logger.LogInformation("[{EntityName}] - Fetching record with ID: {Id}", _entityName, id);
-            
-            // By passing null to the lambda version, we ensure that any Service-level overrides 
-            // that use the lambda signature are correctly triggered.
-            var entity = await _service.GetByIdAsync(id, include: null!, cancellationToken: cancellationToken);
-
-            if (entity == null)
-            {
-                _logger.LogWarning("[{EntityName}] - Record with ID: {Id} not found", _entityName, id);
-                return NotFound(APIResponse<TDto>.Fail($"{_entityName} not found"));
-            }
-
-            var dto = entity.Adapt<TDto>();
-            await OnAfterGetAsync(dto);
-            return Ok(APIResponse<TDto>.Ok(dto));
-        }
 
         /// <summary>
         /// Creates a new entity.
@@ -311,27 +241,7 @@ namespace IAX.IXApi.Api.Controllers
         protected virtual Task OnAfterUpdateAsync(TDto dto) => Task.CompletedTask;
         protected virtual Task OnBeforeDeleteAsync(TEntity entity) => Task.CompletedTask;
         protected virtual Task OnAfterDeleteAsync(string id) => Task.CompletedTask;
-        protected virtual Task OnAfterGetAsync(TDto dto) => Task.CompletedTask;
 
         #endregion
-
-        /// <summary>
-        /// Override to specify default includes for the GetById and GetPaged operations.
-        /// </summary>
-        protected virtual string[]? GetDefaultIncludes() => null;
-
-        /// <summary>
-        /// Re-loads an entity with the same default navigations the read endpoints use, so a freshly
-        /// created/updated entity (whose navigations the write path didn't eager-load) maps to a
-        /// complete DTO without dereferencing a null navigation during flattening. Returns null when
-        /// there are no default includes (callers fall back to the entity they already hold).
-        /// </summary>
-        protected async Task<TEntity?> ReloadWithDefaultsAsync(object? id, CancellationToken cancellationToken)
-        {
-            var defaults = GetDefaultIncludes();
-            if (id is null || defaults is not { Length: > 0 })
-                return null;
-            return await _service.GetByIdAsync(id, defaults, cancellationToken: cancellationToken);
-        }
     }
 }
