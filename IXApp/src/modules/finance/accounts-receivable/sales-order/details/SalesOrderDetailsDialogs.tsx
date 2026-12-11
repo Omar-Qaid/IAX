@@ -53,7 +53,7 @@ export function SalesOrderDetailsDialogs({ scope }: { scope: DialogScope }): Rea
     <>
       {scope.returnOpen && (
         <CustReturnOrderDialog
-          key={order.id}
+          key={`${scope.company}:${order.id}`}
           open
           custAccount={order.invoiceAccount || order.customerAccount}
           customerName={order.customerName}

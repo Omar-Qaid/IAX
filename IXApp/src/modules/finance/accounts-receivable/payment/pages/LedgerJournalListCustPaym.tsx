@@ -27,9 +27,9 @@ export function LedgerJournalListCustPaym() {
                 id: 'reverse-customer-payment',
                 label: t('arOperations.reversePayment', 'Reverse customer payment'),
                 requiresSelection: true,
-                disabled: !journal || journal.posted !== 1,
+                disabled: !journal || journal.posted !== 1 || Boolean(journal.originalJournalNum),
                 onClick: () => {
-                  if (journal?.posted === 1)
+                  if (journal?.posted === 1 && !journal.originalJournalNum)
                     setSelected({ company, journalNum: journal.journalNum });
                 },
               },
