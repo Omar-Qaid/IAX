@@ -22,7 +22,7 @@ import {
   useCounties,
 } from '@modules/Shared/hooks/useLogisticsAddress';
 import type { LogisticsPostalAddress } from '@modules/Shared/types/logistics';
-import { useLogicalDrawerAnchor } from '@modules/Shared/hooks/useLogicalDrawerAnchor';
+import { useLogicalDrawerAnchor } from '@shared/hooks/useLogicalDrawerAnchor';
 import { todayIsoDate } from '@core/utilities/dateUtils';
 import { errorMessage } from '@core/errors/errorMessage';
 

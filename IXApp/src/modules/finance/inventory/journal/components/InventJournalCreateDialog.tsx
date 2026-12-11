@@ -7,6 +7,7 @@ import type {
   FastTabValue,
 } from '@patterns/dialog-fast-tabs/FastTabsDialog';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
+import { errorMessage } from '@core/errors/errorMessage';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { inventJournalApi, type InventJournal } from '../api/inventJournalApi';
 import { inventJournalNameApi } from '../api/inventJournalNameApi';
@@ -38,6 +39,8 @@ export function InventJournalCreateDialog({
   setupFields = [],
   overviewExpanded = true,
   loading: extraLoading = false,
+  extraLoadError,
+  onExtraLoadRetry,
 }: {
   kind: InventJournalKind;
   open: boolean;
@@ -49,6 +52,8 @@ export function InventJournalCreateDialog({
   setupFields?: FastTabField[];
   overviewExpanded?: boolean;
   loading?: boolean;
+  extraLoadError?: unknown;
+  onExtraLoadRetry?: () => void;
 }): React.ReactElement {
   const { t } = useAppTranslation();
   const company = useCompanyStore((state) => state.currentCompany);
@@ -237,14 +242,22 @@ export function InventJournalCreateDialog({
       title={create('title', 'Create inventory journal')}
       viewLabel={t('common.standardView', 'Standard view')}
       sections={sections}
-      loading={lookups.isLoading || names.isLoading || extraLoading}
+      loading={lookups.isLoading || names.isLoading || siteWarehouse.isLoading || extraLoading}
       loadError={
-        lookups.error instanceof Error
-          ? lookups.error.message
-          : names.error instanceof Error
-            ? names.error.message
-            : null
+        lookups.error || names.error || siteWarehouse.error || extraLoadError
+          ? errorMessage(
+              lookups.error ?? names.error ?? siteWarehouse.error ?? extraLoadError,
+              t('errors.generic')
+            )
+          : null
       }
+      onLoadRetry={() => {
+        if (lookups.isError) void lookups.refetch();
+        if (names.isError) void names.refetch();
+        if (siteWarehouse.isError) void siteWarehouse.refetch();
+        onExtraLoadRetry?.();
+      }}
+      retryLabel={t('common.retry', 'Retry')}
       initialValues={(): Values => ({
         journalNameId: defaultName,
         description: '',

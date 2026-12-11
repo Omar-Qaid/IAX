@@ -9,6 +9,7 @@ import { ErrorState } from '@shared/components/feedback/ErrorState';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { APP_PAGE_DEFINITIONS, getPageDefinition } from './pageRegistry';
 import { AppAccessDeniedState } from './AppAccessDeniedState';
+import { errorMessage } from '@core/errors/errorMessage';
 
 const LoginPage = lazy(() =>
   import('@modules/identity/pages/LoginPage').then((module) => ({ default: module.LoginPage }))
@@ -50,7 +51,7 @@ const AccessDeniedPage = () => {
 const RouteErrorPage = () => {
   const { t } = useAppTranslation();
   const routeError = useRouteError();
-  const message = routeError instanceof Error ? routeError.message : t('errors.generic');
+  const message = errorMessage(routeError, t('errors.generic'));
   return <ErrorState title={t('errors.boundaryTitle')} message={message} />;
 };
 

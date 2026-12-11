@@ -1,4 +1,4 @@
-import { ROUTE_PATHS } from '@app/routes/routePaths';
+import { INVENTORY_ROUTE_PATHS } from '@modules/finance/inventory/routes/inventoryRoutePaths';
 import { useSiteWarehouseOptions } from '@modules/Shared/components/site-warehouse-lookup';
 import { INVENTORY_ROUTE_PATHS as MASTER_INVENTORY_ROUTES } from '@modules/finance/inventory/routes/inventoryRoutePaths';
 import React, { useMemo } from 'react';
@@ -58,7 +58,7 @@ export function InventParametersPage(): React.ReactElement {
             name: 'defaultUnitId',
             label: t('inventParameters.fields.defaultUnit', 'Default unit'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.UNITS_OF_MEASURE,
+            masterRoute: INVENTORY_ROUTE_PATHS.UNITS_OF_MEASURE,
             options: [
               { value: '', label: '' },
               ...(lookups.data?.units.map((x) => option(x.id, x.name)) ?? []),
@@ -118,28 +118,28 @@ export function InventParametersPage(): React.ReactElement {
             name: 'movementJournalNameId',
             label: t('inventParameters.fields.movementJournal', 'Movement'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.JOURNAL_NAMES,
+            masterRoute: INVENTORY_ROUTE_PATHS.JOURNAL_NAMES,
             options: journalOptions(journalTypes.movement),
           },
           {
             name: 'lossProfitJournalNameId',
             label: t('inventParameters.fields.adjustmentJournal', 'Inventory adjustment'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.JOURNAL_NAMES,
+            masterRoute: INVENTORY_ROUTE_PATHS.JOURNAL_NAMES,
             options: journalOptions(journalTypes.adjustment),
           },
           {
             name: 'transferJournalNameId',
             label: t('inventParameters.fields.transferJournal', 'Transfer'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.JOURNAL_NAMES,
+            masterRoute: INVENTORY_ROUTE_PATHS.JOURNAL_NAMES,
             options: journalOptions(journalTypes.transfer),
           },
           {
             name: 'countJournalNameId',
             label: t('inventParameters.fields.countingJournal', 'Counting'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.JOURNAL_NAMES,
+            masterRoute: INVENTORY_ROUTE_PATHS.JOURNAL_NAMES,
             options: journalOptions(journalTypes.counting),
           },
         ],

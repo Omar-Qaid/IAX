@@ -1,4 +1,4 @@
-import { ROUTE_PATHS } from '@app/routes/routePaths';
+
 import { TAX_ROUTE_PATHS } from '@modules/finance/tax/routes/taxRoutePaths';
 import {
   listRecordLoader,
@@ -215,7 +215,7 @@ registerRecordPreview<DeliveryCodePreview>(FOUNDATION_RECORD_PREVIEWS.DELIVERY_T
 });
 
 registerRecordPreview('exchangeRateType', {
-  masterRoute: ROUTE_PATHS.FOUNDATION.EXCHANGE_RATE_TYPES,
+  masterRoute: FOUNDATION_ROUTE_PATHS.EXCHANGE_RATE_TYPES,
   load: listRecordLoader(exchangeRateTypeApi.list, (record) => String(record.recId)),
   fields: [
     {

@@ -1,5 +1,5 @@
 import { listRecordLoader, registerRecordPreview } from '@shared/components/record-preview';
-import { ROUTE_PATHS } from '@app/routes/routePaths';
+import { ADMINISTRATION_ROUTE_PATHS } from '@modules/administration/routes/administrationRoutePaths';
 import { sysBackgroundJobApi } from '../api/sysBackgroundJobApi';
 import { sysNumberSequenceApi } from '../api/sysNumberSequenceApi';
 
@@ -10,7 +10,7 @@ export const ADMINISTRATION_RECORD_PREVIEWS = {
 } as const;
 
 registerRecordPreview('numberSequence', {
-  masterRoute: ROUTE_PATHS.SYSTEM_ADMINISTRATION.NUMBER_SEQUENCES,
+  masterRoute: ADMINISTRATION_ROUTE_PATHS.NUMBER_SEQUENCES,
   load: listRecordLoader(sysNumberSequenceApi.list, (record) => String(record.recId)),
   fields: [
     {

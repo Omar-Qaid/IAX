@@ -1,5 +1,5 @@
 import { listRecordLoader, registerRecordPreview } from '@shared/components/record-preview';
-import { ROUTE_PATHS } from '@app/routes/routePaths';
+import { GENERAL_LEDGER_ROUTE_PATHS } from '@modules/finance/general-ledger/routes/generalLedgerRoutePaths';
 import { mainAccountApi } from '../main-account/api/mainAccountApi';
 import { mainAccountCategoryApi } from '../main-account-category/api/mainAccountCategoryApi';
 import { ledgerChartOfAccountsApi } from '../chart-of-accounts/api/ledgerChartOfAccountsApi';
@@ -35,7 +35,7 @@ registerRecordPreview('mainAccount', {
 });
 
 registerRecordPreview('mainAccountCategory', {
-  masterRoute: ROUTE_PATHS.GENERAL_LEDGER.MAIN_ACCOUNT_CATEGORIES,
+  masterRoute: GENERAL_LEDGER_ROUTE_PATHS.MAIN_ACCOUNT_CATEGORIES,
   load: listRecordLoader(mainAccountCategoryApi.list, (record) => String(record.recId)),
   fields: [
     {
@@ -49,7 +49,7 @@ registerRecordPreview('mainAccountCategory', {
 });
 
 registerRecordPreview('ledgerChartOfAccounts', {
-  masterRoute: ROUTE_PATHS.GENERAL_LEDGER.CHARTS_OF_ACCOUNTS,
+  masterRoute: GENERAL_LEDGER_ROUTE_PATHS.CHARTS_OF_ACCOUNTS,
   load: listRecordLoader(ledgerChartOfAccountsApi.list, (record) => String(record.recId)),
   fields: [
     {
@@ -63,7 +63,7 @@ registerRecordPreview('ledgerChartOfAccounts', {
 });
 
 registerRecordPreview('ledgerJournalName', {
-  masterRoute: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_JOURNAL_SETUP,
+  masterRoute: GENERAL_LEDGER_ROUTE_PATHS.LEDGER_JOURNAL_SETUP,
   load: listRecordLoader(ledgerJournalNameApi.list, (record) => record.journalName),
   fields: [
     { labelKey: 'fields.journalName', defaultLabel: 'Name', value: 'journalName', lookup: true },
@@ -72,7 +72,7 @@ registerRecordPreview('ledgerJournalName', {
 });
 
 registerRecordPreview('reasonTable', {
-  masterRoute: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_REASONS,
+  masterRoute: GENERAL_LEDGER_ROUTE_PATHS.LEDGER_REASONS,
   load: listRecordLoader(reasonTableApi.list, (record) => record.reason),
   fields: [
     { labelKey: 'fields.reasonCode', defaultLabel: 'Reason code', value: 'reason', lookup: true },
@@ -93,7 +93,7 @@ registerRecordPreview('financialDimension', {
 });
 
 registerRecordPreview('fiscalCalendar', {
-  masterRoute: ROUTE_PATHS.GENERAL_LEDGER.FISCAL_CALENDARS,
+  masterRoute: GENERAL_LEDGER_ROUTE_PATHS.FISCAL_CALENDARS,
   load: listRecordLoader(fiscalCalendarApi.calendars, (record) => String(record.recId)),
   fields: [
     {

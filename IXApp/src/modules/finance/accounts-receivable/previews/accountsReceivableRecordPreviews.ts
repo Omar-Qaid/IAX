@@ -1,4 +1,4 @@
-import { ROUTE_PATHS } from '@app/routes/routePaths';
+
 import { queryClient } from '@core/api/queryClient';
 import { customerPostingAccountApi } from '../setup/api/customerPostingProfileApi';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../general-ledger/routes/generalLedgerRoutePaths';
@@ -160,7 +160,7 @@ registerRecordPreview<PaymModePreview>(ACCOUNTS_RECEIVABLE_RECORD_PREVIEWS.PAYME
 });
 
 registerRecordPreview('cashDiscount', {
-  masterRoute: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CASH_DISCOUNTS,
+  masterRoute: ACCOUNTS_RECEIVABLE_ROUTE_PATHS.CASH_DISCOUNTS,
   load: listRecordLoader(cashDiscountApi.list, (record) => record.cashDiscCode),
   fields: [
     {
@@ -174,7 +174,7 @@ registerRecordPreview('cashDiscount', {
 });
 
 registerRecordPreview('paymentSchedule', {
-  masterRoute: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.PAYMENT_SCHEDULES,
+  masterRoute: ACCOUNTS_RECEIVABLE_ROUTE_PATHS.PAYMENT_SCHEDULES,
   load: listRecordLoader(paymentScheduleApi.list, (record) => record.name),
   fields: [
     {
@@ -188,7 +188,7 @@ registerRecordPreview('paymentSchedule', {
 });
 
 registerRecordPreview('paymentDay', {
-  masterRoute: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.PAYMENT_DAYS,
+  masterRoute: ACCOUNTS_RECEIVABLE_ROUTE_PATHS.PAYMENT_DAYS,
   load: listRecordLoader(paymentDayApi.list, (record) => record.paymDayId),
   fields: [
     {

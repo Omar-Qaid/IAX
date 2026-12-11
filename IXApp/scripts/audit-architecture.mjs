@@ -130,7 +130,14 @@ for (const file of files) {
     }
 
     const targetModule = moduleOfFile(targetFile);
-    if (sourceModule && targetModule && sourceModule !== targetModule) {
+    // Shared business components are intentionally consumable by every module, but
+    // their own imports still obey the normal module boundary.
+    if (
+      sourceModule &&
+      targetModule &&
+      sourceModule !== targetModule &&
+      targetModule !== 'Shared'
+    ) {
       crossModuleViolations.push(
         `${normalizedRelative(file)} -> ${normalizedRelative(targetFile)}`
       );

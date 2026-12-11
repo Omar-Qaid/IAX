@@ -24,7 +24,7 @@ import {
 } from '@app/configuration/navigation';
 import { useAuth } from '@core/auth/useAuth';
 import { findPageDefinitionForPath } from '@app/routes/pageRegistry';
-import { getLogicalDrawerAnchor } from '@modules/Shared/hooks/useLogicalDrawerAnchor';
+import { getLogicalDrawerAnchor } from '@shared/hooks/useLogicalDrawerAnchor';
 
 const SIDEBAR_ICON_MAP: Record<string, React.ElementType> = {
   receipt: ReceiptIcon,

@@ -1,4 +1,4 @@
-import { ROUTE_PATHS } from '@app/routes/routePaths';
+
 import type { TFunction } from 'i18next';
 import type { DetailSectionConfig, DetailValues } from '@patterns/list-details/types';
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../routes/accountsReceivableRoutePaths';
@@ -60,7 +60,7 @@ export function paymentTermSections(t: TFunction): DetailSectionConfig[] {
               name: 'paymMethod',
               label: label('paymentMethod'),
               type: 'select',
-              masterRoute: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_PAYMENT_METHODS,
+              masterRoute: ACCOUNTS_RECEIVABLE_ROUTE_PATHS.CUSTOMER_PAYMENT_METHODS,
               width: 184,
               options: ['net', 'currentMonth', 'cod', 'cutOffDate'].map((key, value) => ({
                 value: String(value),

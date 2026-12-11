@@ -497,6 +497,13 @@ export function SalesOrderQuickCreate({
                 ? customerDefaultsQuery.error.message
                 : null
       }
+      onLoadRetry={() => {
+        if (customersQuery.isError) void customersQuery.refetch();
+        if (deliveryLookupsQuery.isError) void deliveryLookupsQuery.refetch();
+        if (dimensionsQuery.isError) void dimensionsQuery.refetch();
+        if (customerDefaultsQuery.isError) void customerDefaultsQuery.refetch();
+      }}
+      retryLabel={t('common.retry', 'Retry')}
       initialValues={(): Record<string, FastTabValue> => ({
         ...initialValues(),
         ...(initialCustomer

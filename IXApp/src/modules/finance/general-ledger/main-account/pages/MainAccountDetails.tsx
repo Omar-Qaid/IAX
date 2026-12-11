@@ -1,4 +1,4 @@
-import { ROUTE_PATHS } from '@app/routes/routePaths';
+import { FOUNDATION_ROUTE_PATHS } from '@modules/finance/foundation/routes/foundationRoutePaths';
 import React from 'react';
 import FunctionsIcon from '@mui/icons-material/Functions';
 import { useQuery } from '@tanstack/react-query';
@@ -307,7 +307,7 @@ function MainAccountDetailsContent({
                 name: 'ledgerChartOfAccounts',
                 label: label('fields.chartOfAccounts'),
                 type: 'select',
-                masterRoute: ROUTE_PATHS.GENERAL_LEDGER.CHARTS_OF_ACCOUNTS,
+                masterRoute: GENERAL_LEDGER_ROUTE_PATHS.CHARTS_OF_ACCOUNTS,
                 disabled: record.recId > 0,
                 options: (charts.data ?? []).map((item) => ({
                   value: String(item.recId),
@@ -332,7 +332,7 @@ function MainAccountDetailsContent({
                 name: 'accountCategoryRef',
                 label: label('fields.mainAccountCategory'),
                 type: 'select',
-                masterRoute: ROUTE_PATHS.GENERAL_LEDGER.MAIN_ACCOUNT_CATEGORIES,
+                masterRoute: GENERAL_LEDGER_ROUTE_PATHS.MAIN_ACCOUNT_CATEGORIES,
                 options: categoryOptions,
                 disabled: categoryOptions.length === 0,
                 formatValue: (value) =>
@@ -437,7 +437,7 @@ function MainAccountDetailsContent({
                 name: 'currencyCode',
                 label: label('fields.defaultCurrency'),
                 type: 'select',
-                masterRoute: ROUTE_PATHS.FOUNDATION.CURRENCIES,
+                masterRoute: FOUNDATION_ROUTE_PATHS.CURRENCIES,
                 options: currencyOptions,
                 sectionTitle: label('groups.currency'),
               },

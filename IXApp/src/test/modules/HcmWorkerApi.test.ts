@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '@core/api/apiClient';
 import { hcmWorkerApi, type HcmWorkerDto } from '@modules/organization/api/hcmWorkerApi';
+import { listHcmWorkers } from '@modules/Shared/services/hcmWorkers';
 
 vi.mock('@core/api/apiClient', () => ({
   apiClient: {
@@ -55,6 +56,21 @@ describe('hcmWorkerApi identity mapping', () => {
     );
   });
 
+  it('shares list request cancellation and error handling with worker consumers', async () => {
+    const signal = new AbortController().signal;
+    vi.mocked(apiClient.get).mockResolvedValueOnce({
+      data: { success: true, data: [worker(11, 'W-11')] },
+    });
+    await expect(listHcmWorkers(signal)).resolves.toEqual([
+      expect.objectContaining({ id: '11', recordId: 11, personnelNumber: 'W-11' }),
+    ]);
+    expect(apiClient.get).toHaveBeenCalledWith('/v1/HcmWorker', { signal });
+
+    vi.mocked(apiClient.get).mockResolvedValueOnce({
+      data: { success: false, data: null, message: 'Workers unavailable' },
+    });
+    await expect(listHcmWorkers(signal)).rejects.toThrow('Workers unavailable');
+  });
   it('rejects a response without a valid RecId instead of duplicating selection ids', async () => {
     vi.mocked(apiClient.get).mockResolvedValue({
       data: { success: true, data: [{ ...worker(1, 'W-1'), recId: undefined }] },

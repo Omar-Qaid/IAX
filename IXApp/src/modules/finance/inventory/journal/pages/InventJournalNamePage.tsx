@@ -1,4 +1,4 @@
-import { ROUTE_PATHS } from '@app/routes/routePaths';
+import { ADMINISTRATION_ROUTE_PATHS } from '@core/routing/administrationRoutePaths';
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
@@ -99,7 +99,7 @@ export function InventJournalNamePage(): React.ReactElement {
                   name: 'voucherNumberSequenceTable',
                   label: t('inventJournalName.fields.voucherSequence', 'Voucher number sequence'),
                   type: 'select',
-                  masterRoute: ROUTE_PATHS.SYSTEM_ADMINISTRATION.NUMBER_SEQUENCES,
+                  masterRoute: ADMINISTRATION_ROUTE_PATHS.NUMBER_SEQUENCES,
                   options: [
                     {
                       value: '0',

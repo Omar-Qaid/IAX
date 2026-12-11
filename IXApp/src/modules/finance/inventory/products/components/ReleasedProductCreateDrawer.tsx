@@ -1,9 +1,11 @@
-import { ROUTE_PATHS } from '@app/routes/routePaths';
+import { TAX_ROUTE_PATHS } from '@modules/finance/tax/routes/taxRoutePaths';
+import { INVENTORY_ROUTE_PATHS } from '@modules/finance/inventory/routes/inventoryRoutePaths';
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { FastTabsDrawer } from '@patterns/drawer-fast-tabs';
 import type { FastTabSection, FastTabValue } from '@patterns/dialog-fast-tabs/FastTabsDialog';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
+import { errorMessage } from '@core/errors/errorMessage';
 import {
   releasedProductApi,
   type ConfigureReleasedProductInput,
@@ -173,28 +175,28 @@ export function ReleasedProductCreateDrawer({
             name: 'modelGroupId',
             label: t('releasedProduct.fields.modelGroup', 'Item model group'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.MODEL_GROUPS,
+            masterRoute: INVENTORY_ROUTE_PATHS.MODEL_GROUPS,
             options: options?.modelGroups ?? [],
           },
           {
             name: 'itemGroupId',
             label: t('releasedProduct.fields.itemGroup', 'Item group'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.ITEM_GROUPS,
+            masterRoute: INVENTORY_ROUTE_PATHS.ITEM_GROUPS,
             options: options?.itemGroups ?? [],
           },
           {
             name: 'storageDimensionGroupId',
             label: t('releasedProduct.fields.storageGroup', 'Storage dimension group'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.STORAGE_DIMENSION_GROUPS,
+            masterRoute: INVENTORY_ROUTE_PATHS.STORAGE_DIMENSION_GROUPS,
             options: options?.storageDimensionGroups ?? [],
           },
           {
             name: 'trackingDimensionGroupId',
             label: t('releasedProduct.fields.trackingGroup', 'Tracking dimension group'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.TRACKING_DIMENSION_GROUPS,
+            masterRoute: INVENTORY_ROUTE_PATHS.TRACKING_DIMENSION_GROUPS,
             options: options?.trackingDimensionGroups ?? [],
           },
         ],
@@ -207,14 +209,14 @@ export function ReleasedProductCreateDrawer({
             name: 'inventoryUnit',
             label: t('releasedProduct.fields.inventoryUnit', 'Inventory unit'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.UNITS_OF_MEASURE,
+            masterRoute: INVENTORY_ROUTE_PATHS.UNITS_OF_MEASURE,
             options: options?.units ?? [],
           },
           {
             name: 'purchaseUnit',
             label: t('releasedProduct.fields.purchaseUnit', 'Purchase unit'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.UNITS_OF_MEASURE,
+            masterRoute: INVENTORY_ROUTE_PATHS.UNITS_OF_MEASURE,
             options: options?.units ?? [],
           },
           {
@@ -229,7 +231,7 @@ export function ReleasedProductCreateDrawer({
             name: 'salesUnit',
             label: t('releasedProduct.fields.salesUnit', 'Sales unit'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.UNITS_OF_MEASURE,
+            masterRoute: INVENTORY_ROUTE_PATHS.UNITS_OF_MEASURE,
             options: options?.units ?? [],
           },
           {
@@ -247,14 +249,14 @@ export function ReleasedProductCreateDrawer({
             name: 'salesTaxItemGroupId',
             label: t('releasedProduct.fields.salesTaxItemGroup', 'Sales item tax group'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.TAX.TAX_ITEM_GROUPS,
+            masterRoute: TAX_ROUTE_PATHS.TAX_ITEM_GROUPS,
             options: options?.taxItemGroups ?? [],
           },
           {
             name: 'purchaseTaxItemGroupId',
             label: t('releasedProduct.fields.purchaseTaxItemGroup', 'Purchase item tax group'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.TAX.TAX_ITEM_GROUPS,
+            masterRoute: TAX_ROUTE_PATHS.TAX_ITEM_GROUPS,
             options: options?.taxItemGroups ?? [],
           },
           {
@@ -285,14 +287,14 @@ export function ReleasedProductCreateDrawer({
             name: 'purchaseSiteId',
             label: t('releasedProduct.fields.purchaseSite', 'Purchase site'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.SITES,
+            masterRoute: INVENTORY_ROUTE_PATHS.SITES,
             options: (siteWarehouse.data?.sites ?? []).map(choice),
           },
           {
             name: 'purchaseWarehouseId',
             label: t('releasedProduct.fields.purchaseWarehouse', 'Purchase warehouse'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.WAREHOUSES,
+            masterRoute: INVENTORY_ROUTE_PATHS.WAREHOUSES,
             // As on the sales order: only the chosen site's warehouses.
             optionsGetter: (values) =>
               (siteWarehouse.data?.warehouses ?? [])
@@ -318,14 +320,14 @@ export function ReleasedProductCreateDrawer({
             name: 'salesSiteId',
             label: t('releasedProduct.fields.salesSite', 'Sales site'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.SITES,
+            masterRoute: INVENTORY_ROUTE_PATHS.SITES,
             options: (siteWarehouse.data?.sites ?? []).map(choice),
           },
           {
             name: 'salesWarehouseId',
             label: t('releasedProduct.fields.salesWarehouse', 'Sales warehouse'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.WAREHOUSES,
+            masterRoute: INVENTORY_ROUTE_PATHS.WAREHOUSES,
             // As on the sales order: only the chosen site's warehouses.
             optionsGetter: (values) =>
               (siteWarehouse.data?.warehouses ?? [])
@@ -351,14 +353,14 @@ export function ReleasedProductCreateDrawer({
             name: 'inventorySiteId',
             label: t('releasedProduct.fields.inventorySite', 'Inventory site'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.SITES,
+            masterRoute: INVENTORY_ROUTE_PATHS.SITES,
             options: (siteWarehouse.data?.sites ?? []).map(choice),
           },
           {
             name: 'inventoryWarehouseId',
             label: t('releasedProduct.fields.inventoryWarehouse', 'Inventory warehouse'),
             type: 'select',
-            masterRoute: ROUTE_PATHS.INVENTORY.WAREHOUSES,
+            masterRoute: INVENTORY_ROUTE_PATHS.WAREHOUSES,
             // As on the sales order: only the chosen site's warehouses.
             optionsGetter: (values) =>
               (siteWarehouse.data?.warehouses ?? [])
@@ -401,8 +403,17 @@ export function ReleasedProductCreateDrawer({
       title={t('releasedProduct.createTitle', 'New released product')}
       viewLabel={t('common.standardView')}
       sections={sections}
-      loading={lookups.isLoading}
-      loadError={lookups.error instanceof Error ? lookups.error.message : null}
+      loading={lookups.isLoading || siteWarehouse.isLoading}
+      loadError={
+        lookups.error || siteWarehouse.error
+          ? errorMessage(lookups.error ?? siteWarehouse.error, t('errors.generic'))
+          : null
+      }
+      onLoadRetry={() => {
+        if (lookups.isError) void lookups.refetch();
+        if (siteWarehouse.isError) void siteWarehouse.refetch();
+      }}
+      retryLabel={t('common.retry', 'Retry')}
       initialValues={initialValues}
       // A site change clears a warehouse of another site.
       onFieldChange={(name, value, values) => {

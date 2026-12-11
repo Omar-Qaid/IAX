@@ -15,7 +15,7 @@ import {
 import CloseIcon from '@mui/icons-material/Close';
 import { useTranslation } from 'react-i18next';
 import type { LogisticsElectronicAddress, ElectronicAddressType } from '@modules/Shared/types/logistics';
-import { useLogicalDrawerAnchor } from '@modules/Shared/hooks/useLogicalDrawerAnchor';
+import { useLogicalDrawerAnchor } from '@shared/hooks/useLogicalDrawerAnchor';
 import { errorMessage } from '@core/errors/errorMessage';
 
 export interface LogisticsElectronicAddressDrawerProps {

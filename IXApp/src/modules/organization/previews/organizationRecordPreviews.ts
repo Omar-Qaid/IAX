@@ -1,5 +1,5 @@
 import { listRecordLoader, registerRecordPreview } from '@shared/components/record-preview';
-import { ROUTE_PATHS } from '@app/routes/routePaths';
+import { ORGANIZATION_ROUTE_PATHS } from '@modules/organization/routes/organizationRoutePaths';
 import {
   organizationStructureApi,
   type OrganizationPosition,
@@ -14,7 +14,7 @@ export const ORGANIZATION_RECORD_PREVIEWS = {
 } as const;
 
 registerRecordPreview<HcmWorkerRecord>('hcmWorker', {
-  masterRoute: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_WORKERS,
+  masterRoute: ORGANIZATION_ROUTE_PATHS.HCM_WORKERS,
   load: listRecordLoader(hcmWorkerApi.list, (record) => String(record.recordId)),
   fields: [
     {
@@ -33,7 +33,7 @@ registerRecordPreview<HcmWorkerRecord>('hcmWorker', {
 
 // Keyed by position record ID, as the reporting lines store it; positions valid today.
 registerRecordPreview<OrganizationPosition>('hcmPosition', {
-  masterRoute: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_POSITIONS,
+  masterRoute: ORGANIZATION_ROUTE_PATHS.HCM_POSITIONS,
   load: listRecordLoader(
     (signal) => organizationStructureApi.positions(todayIsoDate(), signal),
     (record) => String(record.id)

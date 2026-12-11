@@ -31,7 +31,13 @@ const initialValues = (accountNumber: string): Record<string, FastTabValue> => (
   vatNumber: '',
   notes: '',
   country: '',
-  state: '', city: '', county: '', building: '', zipCode: '', buildingComplement: '', postBox: '',
+  state: '',
+  city: '',
+  county: '',
+  building: '',
+  zipCode: '',
+  buildingComplement: '',
+  postBox: '',
   street: '',
 });
 
@@ -44,7 +50,12 @@ export function CustomerQuickCreate({
   const company = useCompanyStore((state) => state.currentCompany);
   const [country, setCountry] = useState('');
   const [state, setState] = useState('');
-  useEffect(() => { if (!open) { setCountry(''); setState(''); } }, [open]);
+  useEffect(() => {
+    if (!open) {
+      setCountry('');
+      setState('');
+    }
+  }, [open]);
   const states = useStates(open ? country : undefined);
   const cities = useCities(open ? country : undefined, open ? state : undefined);
   const counties = useCounties(open ? country : undefined, open ? state : undefined);
@@ -142,13 +153,36 @@ export function CustomerQuickCreate({
             required: true,
             options: lookup?.countryRegions ?? [],
           },
-          { name: 'state', label: t('logistics.state'), type: 'select', disabled: !country,
-            options: (states.data ?? []).map((row) => ({ value: row.stateId, label: `${row.stateId} - ${row.name}` })) },
-          { name: 'city', label: t('logistics.city'), type: 'select', disabled: !state,
-            options: (cities.data ?? []).map((row) => ({ value: row.name, label: row.name })) },
-          { name: 'county', label: t('logistics.county'), type: 'select', disabled: !state,
-            options: (counties.data ?? []).map((row) => ({ value: row.countyId, label: row.name })) },
-          { name: 'street', label: t('customerQuickCreate.fields.street'), type: 'multiline', rows: 3 },
+          {
+            name: 'state',
+            label: t('logistics.state'),
+            type: 'select',
+            disabled: !country,
+            options: (states.data ?? []).map((row) => ({
+              value: row.stateId,
+              label: `${row.stateId} - ${row.name}`,
+            })),
+          },
+          {
+            name: 'city',
+            label: t('logistics.city'),
+            type: 'select',
+            disabled: !state,
+            options: (cities.data ?? []).map((row) => ({ value: row.name, label: row.name })),
+          },
+          {
+            name: 'county',
+            label: t('logistics.county'),
+            type: 'select',
+            disabled: !state,
+            options: (counties.data ?? []).map((row) => ({ value: row.countyId, label: row.name })),
+          },
+          {
+            name: 'street',
+            label: t('customerQuickCreate.fields.street'),
+            type: 'multiline',
+            rows: 3,
+          },
           { name: 'building', label: t('logistics.building') },
           { name: 'zipCode', label: t('logistics.zipCode') },
           { name: 'buildingComplement', label: t('logistics.buildingComplement') },
@@ -167,10 +201,21 @@ export function CustomerQuickCreate({
       sections={sections}
       loading={lookups.isLoading}
       loadError={lookups.error instanceof Error ? lookups.error.message : null}
+      onLoadRetry={() => {
+        if (lookups.isError) void lookups.refetch();
+      }}
+      retryLabel={t('common.retry', 'Retry')}
       initialValues={() => initialValues(nextAccount)}
       onFieldChange={(name, value) => {
-        if (name === 'country') { setCountry(String(value)); setState(''); return { state: '', city: '', county: '', zipCode: '' }; }
-        if (name === 'state') { setState(String(value)); return { city: '', county: '', zipCode: '' }; }
+        if (name === 'country') {
+          setCountry(String(value));
+          setState('');
+          return { state: '', city: '', county: '', zipCode: '' };
+        }
+        if (name === 'state') {
+          setState(String(value));
+          return { city: '', county: '', zipCode: '' };
+        }
         if (name !== 'customerGroupId') return;
         const group = lookup?.customerGroups.find((item) => item.value === String(value));
         return {
@@ -202,9 +247,13 @@ export function CustomerQuickCreate({
           vatNum: String(values.vatNumber),
           countryRegionId: String(values.country),
           street: String(values.street),
-          state: String(values.state), city: String(values.city), county: String(values.county),
-          building: String(values.building), zipCode: String(values.zipCode),
-          buildingComplement: String(values.buildingComplement), postBox: String(values.postBox),
+          state: String(values.state),
+          city: String(values.city),
+          county: String(values.county),
+          building: String(values.building),
+          zipCode: String(values.zipCode),
+          buildingComplement: String(values.buildingComplement),
+          postBox: String(values.postBox),
           memo: String(values.notes),
         });
         await onSave(customer, mode === 'save-and-open');

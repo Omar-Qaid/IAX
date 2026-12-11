@@ -1,10 +1,10 @@
-import { ROUTE_PATHS } from '@app/routes/routePaths';
+import { ORGANIZATION_ROUTE_PATHS } from '@core/routing/organizationRoutePaths';
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { FastTabField, FastTabSection } from '@patterns/dialog-fast-tabs/FastTabsDialog';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useCompanyStore } from '@core/company/useCompanyStore';
-import { hcmWorkerApi } from '@modules/organization/api/hcmWorkerApi';
+import { listHcmWorkers } from '@modules/Shared/services/hcmWorkers';
 import type { InventJournal } from '../api/inventJournalApi';
 import { InventJournalCreateDialog, JOURNAL_CREATE_WIDTH as W } from './InventJournalCreateDialog';
 import { COUNTING_JOURNAL_KIND } from './inventJournalKinds';
@@ -34,7 +34,7 @@ export function InventJournalCountingCreateDialog({
     t(`inventJournalTransMovement.fields.${key}`, fallback);
   const workers = useQuery({
     queryKey: ['organization', 'workers', company],
-    queryFn: ({ signal }) => hcmWorkerApi.list(signal),
+    queryFn: ({ signal }) => listHcmWorkers(signal),
     enabled: open,
   });
 
@@ -100,7 +100,7 @@ export function InventJournalCountingCreateDialog({
         name: 'worker',
         label: create('worker', 'Worker'),
         type: 'select',
-        masterRoute: ROUTE_PATHS.ORGANIZATION_ADMINISTRATION.HCM_WORKERS,
+        masterRoute: ORGANIZATION_ROUTE_PATHS.HCM_WORKERS,
         column: 3,
         width: W.standard,
         group: create('employee', 'Employee'),
@@ -128,6 +128,10 @@ export function InventJournalCountingCreateDialog({
       setupFields={setupFields}
       overviewExpanded={false}
       loading={workers.isLoading}
+      extraLoadError={workers.error}
+      onExtraLoadRetry={() => {
+        if (workers.isError) void workers.refetch();
+      }}
     />
   );
 }

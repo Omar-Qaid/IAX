@@ -24,7 +24,7 @@ import { useNavigationStore } from '@app/store/useNavigationStore';
 import { usePreferenceStore } from '@app/store/usePreferenceStore';
 import { LAYOUT } from '@app/configuration/constants';
 import { ARABIC_UI_FONT_FAMILIES, DEFAULT_UI_FONT_FAMILY } from '@shared/constants/fontFamilies';
-import { useLogicalDrawerAnchor } from '@modules/Shared/hooks/useLogicalDrawerAnchor';
+import { useLogicalDrawerAnchor } from '@shared/hooks/useLogicalDrawerAnchor';
 
 const COLOR_PRESETS: Record<string, { primary: { main: string } }> = {
   default: { primary: { main: '#005a9e' } },

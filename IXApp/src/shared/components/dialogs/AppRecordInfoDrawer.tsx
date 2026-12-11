@@ -4,7 +4,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { RecordValueDisplay } from './RecordValueDisplay';
-import { useLogicalDrawerAnchor } from '@modules/Shared/hooks/useLogicalDrawerAnchor';
+import { useLogicalDrawerAnchor } from '@shared/hooks/useLogicalDrawerAnchor';
 
 export interface AppRecordInfoDrawerProps {
   open: boolean;

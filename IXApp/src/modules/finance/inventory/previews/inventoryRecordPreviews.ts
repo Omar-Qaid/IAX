@@ -1,4 +1,4 @@
-import { ROUTE_PATHS } from '@app/routes/routePaths';
+
 import {
   listRecordLoader,
   pagedRecordLoader,
@@ -161,7 +161,7 @@ registerRecordPreview(INVENTORY_RECORD_PREVIEWS.JOURNAL_NAME, {
 });
 
 registerRecordPreview('ecoResProduct', {
-  masterRoute: ROUTE_PATHS.INVENTORY.PRODUCTS,
+  masterRoute: INVENTORY_ROUTE_PATHS.PRODUCTS,
   load: listRecordLoader(ecoResProductApi.list, (record) => record.productNumber),
   fields: [
     {
@@ -175,7 +175,7 @@ registerRecordPreview('ecoResProduct', {
 });
 
 registerRecordPreview('wmsLocation', {
-  masterRoute: ROUTE_PATHS.INVENTORY.INVENTORY_LOCATIONS,
+  masterRoute: INVENTORY_ROUTE_PATHS.INVENTORY_LOCATIONS,
   load: listRecordLoader(wmsLocationApi.list, (record) => record.wmsLocationId),
   fields: [
     { labelKey: 'fields.location', defaultLabel: 'Location', value: 'wmsLocationId', lookup: true },

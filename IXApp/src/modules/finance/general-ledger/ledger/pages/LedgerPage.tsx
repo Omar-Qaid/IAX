@@ -1,4 +1,4 @@
-import { ROUTE_PATHS } from '@app/routes/routePaths';
+import { FOUNDATION_ROUTE_PATHS } from '@modules/finance/foundation/routes/foundationRoutePaths';
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -192,7 +192,7 @@ export function LedgerPage(): React.ReactElement {
           label: t('ledger.chartOfAccounts', 'Chart of accounts'),
           type: 'select',
           options: options.charts,
-          masterRoute: ROUTE_PATHS.GENERAL_LEDGER.CHARTS_OF_ACCOUNTS,
+          masterRoute: GENERAL_LEDGER_ROUTE_PATHS.CHARTS_OF_ACCOUNTS,
           // D365 changes the chart only through Change chart of accounts.
           disabledWhen: (x) => x.chartOfAccounts > 0,
           getValue: (x) => (x.chartOfAccounts ? String(x.chartOfAccounts) : ''),
@@ -204,7 +204,7 @@ export function LedgerPage(): React.ReactElement {
           label: t('ledger.fiscalCalendar', 'Fiscal calendar'),
           type: 'select',
           options: options.calendars,
-          masterRoute: ROUTE_PATHS.GENERAL_LEDGER.FISCAL_CALENDARS,
+          masterRoute: GENERAL_LEDGER_ROUTE_PATHS.FISCAL_CALENDARS,
           getValue: (x) => (x.fiscalCalendar ? String(x.fiscalCalendar) : ''),
           setValue: (x, v) => ({ ...x, fiscalCalendar: Number(v) || 0 }),
         },
@@ -288,7 +288,7 @@ export function LedgerPage(): React.ReactElement {
                   name: 'accountingCurrency',
                   label: t('ledger.accountingCurrency', 'Accounting currency'),
                   type: 'select',
-                  masterRoute: ROUTE_PATHS.FOUNDATION.CURRENCIES,
+                  masterRoute: FOUNDATION_ROUTE_PATHS.CURRENCIES,
                   options: options.currencies,
                 },
               ],
@@ -300,7 +300,7 @@ export function LedgerPage(): React.ReactElement {
                   name: 'reportingCurrency',
                   label: t('ledger.reportingCurrency', 'Reporting currency'),
                   type: 'select',
-                  masterRoute: ROUTE_PATHS.FOUNDATION.CURRENCIES,
+                  masterRoute: FOUNDATION_ROUTE_PATHS.CURRENCIES,
                   options: options.currencies,
                 },
               ],
@@ -312,7 +312,7 @@ export function LedgerPage(): React.ReactElement {
                   name: 'defaultExchangeRateType',
                   label: t('ledger.accountingRateType', 'Accounting currency exchange rate type'),
                   type: 'select',
-                  masterRoute: ROUTE_PATHS.FOUNDATION.EXCHANGE_RATE_TYPES,
+                  masterRoute: FOUNDATION_ROUTE_PATHS.EXCHANGE_RATE_TYPES,
                   options: options.rateTypes,
                 },
               ],
@@ -324,7 +324,7 @@ export function LedgerPage(): React.ReactElement {
                   name: 'reportingCurrencyExchangeRateType',
                   label: t('ledger.reportingRateType', 'Reporting currency exchange rate type'),
                   type: 'select',
-                  masterRoute: ROUTE_PATHS.FOUNDATION.EXCHANGE_RATE_TYPES,
+                  masterRoute: FOUNDATION_ROUTE_PATHS.EXCHANGE_RATE_TYPES,
                   options: options.rateTypes,
                   disabled: !record.reportingCurrency,
                 },

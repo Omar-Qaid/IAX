@@ -87,6 +87,8 @@ export interface FastTabsDialogProps<TValues extends Record<string, FastTabValue
   embedded?: boolean;
   loading?: boolean;
   loadError?: string | null;
+  onLoadRetry?: () => void;
+  retryLabel?: string;
   canSave?: boolean;
   onFieldChange?: (name: string, value: FastTabValue, values: TValues) => Partial<TValues> | void;
   onCancel: () => void;
@@ -113,6 +115,8 @@ export function FastTabsDialog<TValues extends Record<string, FastTabValue>>({
   embedded = false,
   loading = false,
   loadError,
+  onLoadRetry,
+  retryLabel = 'Retry',
   canSave = true,
   onFieldChange,
   onCancel,
@@ -326,7 +330,17 @@ export function FastTabsDialog<TValues extends Record<string, FastTabValue>>({
           </Box>
         )}
         {loadError && (
-          <Alert severity="error" sx={{ mb: 1 }}>
+          <Alert
+            severity="error"
+            sx={{ mb: 1 }}
+            action={
+              onLoadRetry ? (
+                <Button color="inherit" size="small" onClick={onLoadRetry}>
+                  {retryLabel}
+                </Button>
+              ) : undefined
+            }
+          >
             {loadError}
           </Alert>
         )}
