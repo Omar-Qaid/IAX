@@ -7,7 +7,7 @@ import type {
   EnterpriseListDetailsConfig,
 } from '@patterns/list-details/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { taxGroupApi, type TaxGroupRecord } from '../api/taxGroupApi';
 import { taxTableApi } from '../api/taxTableApi';
 import { TaxGroupLinesPanel } from '../components/TaxGroupLinesPanel';
@@ -257,12 +257,7 @@ export function TaxGroupPage(): React.ReactElement {
           ],
         },
       ],
-      permissions: {
-        view: PERMISSIONS.TAX_GROUP_VIEW,
-        create: PERMISSIONS.TAX_GROUP_CREATE,
-        edit: PERMISSIONS.TAX_GROUP_EDIT,
-        delete: PERMISSIONS.TAX_GROUP_DELETE,
-      },
+      permissions: crudPermissions('TAX_GROUP'),
       validate: (r) => ({
         ...(!r.taxGroup.trim()
           ? {

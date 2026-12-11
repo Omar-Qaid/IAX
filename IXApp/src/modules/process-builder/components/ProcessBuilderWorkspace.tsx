@@ -1,5 +1,6 @@
 import { localizedName } from '@shared/utilities/localizedName';
 import React from 'react';
+import { filterBySearchText, lookupPageOf } from '@shared/components/lookups/lookupPage';
 import { TransitionRuleGroup } from './TransitionRuleGroup';
 import { isSupportedBuilderOperator, resolveBuilderOperator } from '../api/processBuilderOperators';
 import {
@@ -86,19 +87,12 @@ const activityLookupPage =
     signal?: AbortSignal;
   }) => {
     const records = await load(signal);
-    const query = search.trim().toLocaleLowerCase();
-    const filtered = query
-      ? records.filter((record) =>
-          `${record.code ?? ''} ${record.name ?? ''}`.toLocaleLowerCase().includes(query)
-        )
-      : records;
-    const start = (pageNumber - 1) * pageSize;
-    return {
-      data: filtered.slice(start, start + pageSize),
-      pageNumber,
-      totalPages: Math.max(1, Math.ceil(filtered.length / pageSize)),
-      totalRecords: filtered.length,
-    };
+    const filtered = filterBySearchText(
+      records,
+      search,
+      (record) => `${record.code ?? ''} ${record.name ?? ''}`
+    );
+    return lookupPageOf(filtered, pageNumber, pageSize);
   };
 const fetchPerformerPage = activityLookupPage(wfPerformerApi.list);
 const builderTypeFromLabel = (

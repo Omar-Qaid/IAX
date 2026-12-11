@@ -12,7 +12,7 @@ import { PERMISSIONS } from '@core/permissions/permissions';
 import { useNotifications } from '@shared/hooks/useNotifications';
 import { inventClosingApi, type InventClosingRecord } from '../api/inventClosingApi';
 import { todayIsoDate } from '@core/utilities/dateUtils';
-import { errorMessage } from '@core/errors/errorMessage';
+import { errorMessage, errorMessageOrNull } from '@core/errors/errorMessage';
 
 type RunKind = 'close' | 'recalculate';
 type ActiveFilter = 'active' | 'all';
@@ -241,7 +241,7 @@ export function InventClosingPage(): React.ReactElement {
       dataSource={{ type: 'controlled', rows }}
       columns={columns}
       loading={closings.isLoading}
-      error={closings.error instanceof Error ? closings.error.message : null}
+      error={errorMessageOrNull(closings.error)}
       onRetry={() => closings.refetch()}
       filterBar={
         <Box sx={{ mx: { xs: 1, sm: 2.5 }, mb: 1 }}>

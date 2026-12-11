@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { errorMessageOrNull } from '@core/errors/errorMessage';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { SimpleListPage, type EnterpriseListConfig } from '@patterns/simple-list/SimpleListPage';
@@ -121,7 +122,7 @@ export function EcoResProductListPage(): React.ReactElement {
       dataSource={{ type: 'controlled', rows: query.data ?? [] }}
       columns={columns}
       loading={query.isLoading}
-      error={query.error instanceof Error ? query.error.message : null}
+      error={errorMessageOrNull(query.error)}
       onRetry={() => query.refetch()}
       dataGridProps={{ storageKey: 'inventory.released-products.standard-view' }}
       dialogs={

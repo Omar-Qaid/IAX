@@ -1,4 +1,5 @@
 ﻿import React, { useMemo, useState } from 'react';
+import { errorMessageOrNull } from '@core/errors/errorMessage';
 import { useQuery } from '@tanstack/react-query';
 import { SimpleListPage, type EnterpriseListConfig } from '@patterns/simple-list/SimpleListPage';
 import { ListInfoValue } from '@patterns/simple-list/ListInfoValue';
@@ -171,7 +172,7 @@ export function SalesOrderListPage(): React.ReactElement {
       dataSource={{ type: 'controlled', rows: orders }}
       columns={columns}
       loading={orderQuery.isLoading}
-      error={orderQuery.error instanceof Error ? orderQuery.error.message : null}
+      error={errorMessageOrNull(orderQuery.error)}
       onRetry={() => orderQuery.refetch()}
       dataGridProps={{
         storageKey: 'accounts-receivable.sales-orders.reference-view',

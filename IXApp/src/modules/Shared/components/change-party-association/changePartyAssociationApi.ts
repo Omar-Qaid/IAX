@@ -1,3 +1,4 @@
+import { requireApiData } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import { ApiError } from '@core/api/apiError';
 import type { ApiResponse } from '@core/api/apiResponse';
@@ -26,9 +27,7 @@ export const changePartyAssociationApi = {
       accountPath(role, accountNum),
       { signal }
     );
-    if (!data.success || !data.data)
-      throw new ApiError(data.message || 'Unable to load the party association.', 500);
-    return data.data;
+    return requireApiData(data, { message: 'Unable to load the party association.' });
   },
 
   async parties(
@@ -46,9 +45,7 @@ export const changePartyAssociationApi = {
         signal: params.signal,
       }
     );
-    if (!data.success || !data.data)
-      throw new ApiError(data.message || 'Unable to load party records.', 500);
-    return data.data;
+    return requireApiData(data, { message: 'Unable to load party records.' });
   },
 
   async change(
@@ -60,8 +57,6 @@ export const changePartyAssociationApi = {
       accountPath(role, accountNum),
       input
     );
-    if (!data.success || !data.data)
-      throw new ApiError(data.message || 'Unable to change the party association.', 500);
-    return data.data;
+    return requireApiData(data, { message: 'Unable to change the party association.' });
   },
 };

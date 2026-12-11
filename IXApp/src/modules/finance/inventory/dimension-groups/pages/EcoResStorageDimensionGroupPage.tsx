@@ -9,7 +9,7 @@ import type {
 import { DataGrid } from '@shared/components/data-grid/DataGrid';
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import {
   storageDimensionGroupApi,
   type StorageDimensionGroupRecord,
@@ -123,12 +123,7 @@ export function EcoResStorageDimensionGroupPage(): React.ReactElement {
           },
         ];
       },
-      permissions: {
-        view: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-        create: PERMISSIONS.INVENTORY_TRANSACTION_CREATE,
-        edit: PERMISSIONS.INVENTORY_TRANSACTION_EDIT,
-        delete: PERMISSIONS.INVENTORY_TRANSACTION_DELETE,
-      },
+      permissions: crudPermissions('INVENTORY_TRANSACTION'),
       validate: (record) => ({
         ...(!record.groupId.trim()
           ? { groupId: t('validation.required', { field: t('storageDimensionGroup.fields.name') }) }

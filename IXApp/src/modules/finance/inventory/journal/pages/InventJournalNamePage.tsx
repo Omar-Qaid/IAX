@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
 import type { DetailValues, EnterpriseListDetailsConfig } from '@patterns/list-details/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { inventJournalNameApi, type InventJournalNameRecord } from '../api/inventJournalNameApi';
 
 const emptyRecord = (): InventJournalNameRecord => ({
@@ -147,12 +147,7 @@ export function InventJournalNamePage(): React.ReactElement {
           ],
         },
       ],
-      permissions: {
-        view: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-        create: PERMISSIONS.INVENTORY_TRANSACTION_CREATE,
-        edit: PERMISSIONS.INVENTORY_TRANSACTION_EDIT,
-        delete: PERMISSIONS.INVENTORY_TRANSACTION_DELETE,
-      },
+      permissions: crudPermissions('INVENTORY_TRANSACTION'),
       validate: (x) => ({
         ...(!x.journalNameId.trim()
           ? {

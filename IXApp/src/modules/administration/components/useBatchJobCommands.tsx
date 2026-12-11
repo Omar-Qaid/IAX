@@ -153,7 +153,7 @@ export function useBatchJobCommands() {
           }
         } catch (reason) {
           throw new Error(
-            `Copy ${copy.recId} was created disabled, but task copying failed. Review its tasks before enabling it. ${reason instanceof Error ? reason.message : reason}`,
+            `Copy ${copy.recId} was created disabled, but task copying failed. Review its tasks before enabling it. ${errorMessage(reason)}`,
             { cause: reason }
           );
         }

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ListDetailsListGridPage } from '@patterns/list-details-listgrid/ListDetailsListGridPage';
 import type { DetailValues, EnterpriseListDetailsConfig } from '@patterns/list-details/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { taxItemGroupApi, type TaxItemGroupRecord } from '../api/taxItemGroupApi';
 import { taxTableApi } from '../api/taxTableApi';
 import { TaxItemGroupLinesPanel } from '../components/TaxItemGroupLinesPanel';
@@ -91,12 +91,7 @@ export function TaxItemGroupPage(): React.ReactElement {
           ),
         },
       ],
-      permissions: {
-        view: PERMISSIONS.TAX_ITEM_GROUP_VIEW,
-        create: PERMISSIONS.TAX_ITEM_GROUP_CREATE,
-        edit: PERMISSIONS.TAX_ITEM_GROUP_EDIT,
-        delete: PERMISSIONS.TAX_ITEM_GROUP_DELETE,
-      },
+      permissions: crudPermissions('TAX_ITEM_GROUP'),
       validate: (record) => ({
         ...(!record.taxItemGroup.trim()
           ? {

@@ -1,3 +1,4 @@
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 
@@ -77,11 +78,7 @@ export interface PackingSlipPostingPreview {
   lines: PackingSlipPostingLine[];
 }
 
-function unwrap<T>(response: ApiResponse<T>): T {
-  if (!response.success || response.data == null)
-    throw new Error(response.message || 'The packing slip journal request failed.');
-  return response.data;
-}
+const unwrap = apiDataRequirer({ message: 'The packing slip journal request failed.' });
 
 const orderPath = (salesOrderId: string) =>
   `/v1/SalesTable/${encodeURIComponent(salesOrderId)}/packing-slips`;

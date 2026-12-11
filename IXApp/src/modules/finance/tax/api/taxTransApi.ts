@@ -1,5 +1,5 @@
+import { requireApiData } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
-import { ApiError } from '@core/api/apiError';
 import type { ApiResponse } from '@core/api/apiResponse';
 
 /** One posted sales tax transaction (D365 TaxTrans). "Cur" amounts are in the transaction currency. */
@@ -48,8 +48,6 @@ export const taxTransApi = {
       },
       signal,
     });
-    if (!data.success || !data.data)
-      throw new ApiError(data.message || 'Unable to load posted sales tax.', 500);
-    return data.data;
+    return requireApiData(data, { message: 'Unable to load posted sales tax.' });
   },
 };

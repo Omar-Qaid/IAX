@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { errorMessageOrNull } from '@core/errors/errorMessage';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SimpleListPage, type EnterpriseListConfig } from '@patterns/simple-list/SimpleListPage';
 import type { ColumnDef } from '@shared/components/data-grid/types';
@@ -85,7 +86,7 @@ export function MarkupGroupPage({ module }: { module: MarkupGroupModule }): Reac
         type: 'controlled',
         rows,
         loading: query.isLoading,
-        error: query.error instanceof Error ? query.error.message : null,
+        error: errorMessageOrNull(query.error),
         refresh: () => void query.refetch(),
       }}
       columns={columns}

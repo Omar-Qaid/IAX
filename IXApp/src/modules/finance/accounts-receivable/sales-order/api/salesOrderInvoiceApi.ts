@@ -1,3 +1,4 @@
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 
@@ -19,11 +20,7 @@ export interface SalesInvoicePostRequest {
   lines: { salesLineRecId: number; qty: number }[];
 }
 
-function unwrap<T>(response: ApiResponse<T>): T {
-  if (!response.success || response.data == null)
-    throw new Error(response.message || 'The sales invoice request failed.');
-  return response.data;
-}
+const unwrap = apiDataRequirer({ message: 'The sales invoice request failed.' });
 
 export const salesOrderInvoiceApi = {
   async post(

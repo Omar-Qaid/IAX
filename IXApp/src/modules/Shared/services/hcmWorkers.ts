@@ -1,3 +1,4 @@
+import { requireApiData } from '@core/api/apiResponseData';
 import { ApiError } from '@core/api/apiError';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
@@ -42,8 +43,5 @@ export const toHcmWorkerRecord = ({ recId, ...dto }: HcmWorkerDto): HcmWorkerRec
 
 export async function listHcmWorkers(signal?: AbortSignal): Promise<HcmWorkerRecord[]> {
   const response = await apiClient.get<ApiResponse<HcmWorkerDto[]>>('/v1/HcmWorker', { signal });
-  if (!response.data.success || response.data.data == null) {
-    throw new ApiError(response.data.message || 'The worker response did not contain data.', 500);
-  }
-  return response.data.data.map(toHcmWorkerRecord);
+  return requireApiData(response.data, 'worker').map(toHcmWorkerRecord);
 }

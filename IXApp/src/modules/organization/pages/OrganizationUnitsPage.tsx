@@ -1,5 +1,6 @@
 import { localizedName } from '@shared/utilities/localizedName';
 import React, { useState } from 'react';
+import { filterBySearchText, lookupPageOf } from '@shared/components/lookups/lookupPage';
 import { useQuery } from '@tanstack/react-query';
 import { LookupField } from '@shared/components/lookups/LookupField';
 import { ORGANIZATION_ROUTE_PATHS } from '../routes/organizationRoutePaths';
@@ -212,29 +213,21 @@ function OrganizationUnitsContent({ company }: { company: string }): React.React
                       }
                       fetchPage={async ({ pageNumber, pageSize, search }) => {
                         const term = search.trim().toLocaleLowerCase();
-                        const filtered = available
-                          .filter((unit) =>
-                            term
-                              ? `${unit.code} ${unit.name} ${unit.nameAlias ?? ''}`
-                                  .toLocaleLowerCase()
-                                  .includes(term)
-                              : true
-                          )
-                          .sort((left, right) =>
-                            localizedName(left, isRtl).localeCompare(localizedName(right, isRtl))
-                          );
-                        const start = (pageNumber - 1) * pageSize;
-                        return {
-                          data: filtered.slice(start, start + pageSize).map((unit) => ({
-                            id: unit.recordId,
-                            code: unit.code,
-                            name: unit.name,
-                            nameAlias: unit.nameAlias,
-                          })),
-                          pageNumber,
-                          totalPages: Math.max(1, Math.ceil(filtered.length / pageSize)),
-                          totalRecords: filtered.length,
-                        };
+                        const filtered = [
+                          ...filterBySearchText(
+                            available,
+                            search,
+                            (unit) => `${unit.code} ${unit.name} ${unit.nameAlias ?? ''}`
+                          ),
+                        ].sort((left, right) =>
+                          localizedName(left, isRtl).localeCompare(localizedName(right, isRtl))
+                        );
+                        return lookupPageOf(filtered, pageNumber, pageSize, (unit) => ({
+                          id: unit.recordId,
+                          code: unit.code,
+                          name: unit.name,
+                          nameAlias: unit.nameAlias,
+                        }));
                       }}
                       onChange={(nextValue) => onChange(nextValue == null ? '' : Number(nextValue))}
                     />

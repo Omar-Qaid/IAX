@@ -1,3 +1,4 @@
+import { apiDataRequirer, requireApiSuccess } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 import type { LookupOption, LookupPage } from '@shared/components/lookups/types';
@@ -59,11 +60,7 @@ export interface FreeTextInvoiceInput {
   lines: FreeTextInvoiceLineInput[];
 }
 export type FreeTextInvoiceRecord = FreeTextInvoice & { id: string };
-const dataOf = <T>(response: ApiResponse<T>): T => {
-  if (!response.success || response.data == null)
-    throw new Error(response.message || 'Unable to load free text invoice.');
-  return response.data;
-};
+const dataOf = apiDataRequirer({ message: 'Unable to load free text invoice.' });
 export const freeTextInvoiceApi = {
   async headerLookups(signal?: AbortSignal) {
     const endpoints = ['/v1/Currency', '/v1/PaymTerm', '/v1/CustPaymMode', '/v1/TaxGroup'];
@@ -151,7 +148,6 @@ export const freeTextInvoiceApi = {
   async remove(recId: number): Promise<void> {
     const response = (await apiClient.delete<ApiResponse<unknown>>(`/v1/CustInvoiceTable/${recId}`))
       .data;
-    if (!response.success)
-      throw new Error(response.message || 'Unable to delete free text invoice.');
+    requireApiSuccess(response, 'Unable to delete free text invoice.');
   },
 };

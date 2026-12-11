@@ -1,5 +1,6 @@
 import { alpha } from '@mui/material/styles';
 import React from 'react';
+import { lookupPageOf } from '@shared/components/lookups/lookupPage';
 import { dateBoundValid, resolveDateBound } from './dateBounds';
 import {
   Box,
@@ -193,17 +194,11 @@ export function DynamicControlRenderer({
                   option.value.toLocaleLowerCase().includes(term) ||
                   option.label.toLocaleLowerCase().includes(term)
               );
-              const start = (pageNumber - 1) * pageSize;
-              return {
-                data: available.slice(start, start + pageSize).map((option) => ({
-                  id: option.value,
-                  code: option.value,
-                  name: option.label,
-                })),
-                pageNumber,
-                totalPages: Math.max(1, Math.ceil(available.length / pageSize)),
-                totalRecords: available.length,
-              };
+              return lookupPageOf(available, pageNumber, pageSize, (option) => ({
+                id: option.value,
+                code: option.value,
+                name: option.label,
+              }));
             }
           }}
         />

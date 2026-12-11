@@ -4,7 +4,7 @@ import { ListGridField } from '@patterns/list-details-listgrid/ListGridField';
 import type { EnterpriseListDetailsConfig } from '@patterns/list-details/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useCompanyStore } from '@core/company/useCompanyStore';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import {
   customerPostingProfileApi as api,
   newPostingProfile,
@@ -106,12 +106,7 @@ function CompanyProfiles({ company }: { company: string }): React.ReactElement {
         ],
       },
     ],
-    permissions: {
-      view: PERMISSIONS.CUSTOMER_POSTING_PROFILE_VIEW,
-      create: PERMISSIONS.CUSTOMER_POSTING_PROFILE_CREATE,
-      edit: PERMISSIONS.CUSTOMER_POSTING_PROFILE_EDIT,
-      delete: PERMISSIONS.CUSTOMER_POSTING_PROFILE_DELETE,
-    },
+    permissions: crudPermissions('CUSTOMER_POSTING_PROFILE'),
     validate: (record) => {
       const errors: Record<string, string> = {};
       for (const [field, max] of [

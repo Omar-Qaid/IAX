@@ -1,5 +1,5 @@
 import { apiClient } from '@core/api/apiClient';
-import { ApiError } from '@core/api/apiError';
+import { requireApiData } from '@core/api/apiResponseData';
 import type { ApiResponse } from '@core/api/apiResponse';
 import type { FetchPageFn, LookupOption, LookupPage } from '@shared/components/lookups/types';
 
@@ -9,9 +9,9 @@ export const fetchUnitLookupPage: FetchPageFn<LookupOption> = async ({ signal, .
     '/v1/SalesTable/units',
     { params, signal }
   );
-  if (!data.success || !data.data) throw new ApiError(data.message || 'Unable to load units.', 500);
+  const page = requireApiData(data, { message: 'Unable to load units.' });
   return {
-    ...data.data,
-    data: data.data.data.map((unit) => ({ id: unit.symbol, code: unit.symbol, name: unit.symbol })),
+    ...page,
+    data: page.data.map((unit) => ({ id: unit.symbol, code: unit.symbol, name: unit.symbol })),
   };
 };

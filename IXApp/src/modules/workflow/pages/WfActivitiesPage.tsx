@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { filterBySearchText, lookupPageOf } from '@shared/components/lookups/lookupPage';
 import { useSearchParams } from 'react-router-dom';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
@@ -47,21 +48,12 @@ const createLookupPage =
     signal?: AbortSignal;
   }) => {
     const records = await load(signal);
-    const query = search.trim().toLocaleLowerCase();
-    const filtered = query
-      ? records.filter((record) =>
-          `${record.code ?? ''} ${record.name ?? ''} ${record.nameAlias ?? ''} ${record.description ?? ''}`
-            .toLocaleLowerCase()
-            .includes(query)
-        )
-      : records;
-    const start = (pageNumber - 1) * pageSize;
-    return {
-      data: filtered.slice(start, start + pageSize),
-      pageNumber,
-      totalPages: Math.max(1, Math.ceil(filtered.length / pageSize)),
-      totalRecords: filtered.length,
-    };
+    const filtered = filterBySearchText(
+      records,
+      search,
+      (record) => `${record.code ?? ''} ${record.name ?? ''} ${record.nameAlias ?? ''} ${record.description ?? ''}`
+    );
+    return lookupPageOf(filtered, pageNumber, pageSize);
   };
 
 const fetchStepPage = createLookupPage(wfStepApi.list);

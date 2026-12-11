@@ -6,7 +6,7 @@ import type {
   EnterpriseListDetailsConfig,
 } from '@patterns/list-details/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { inventModelGroupApi, type InventModelGroupRecord } from '../api/inventModelGroupApi';
 
 const bool = (value: DetailValue | undefined): boolean => value === true;
@@ -526,12 +526,7 @@ export function InventModelGroupPage(): React.ReactElement {
           ],
         },
       ],
-      permissions: {
-        view: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-        create: PERMISSIONS.INVENTORY_TRANSACTION_CREATE,
-        edit: PERMISSIONS.INVENTORY_TRANSACTION_EDIT,
-        delete: PERMISSIONS.INVENTORY_TRANSACTION_DELETE,
-      },
+      permissions: crudPermissions('INVENTORY_TRANSACTION'),
       validate: (record) => ({
         ...(!record.modelGroupId.trim()
           ? {

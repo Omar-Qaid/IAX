@@ -1,3 +1,4 @@
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { ApiError } from '@core/api/apiError';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
@@ -39,11 +40,7 @@ export interface UnitConversionInput {
   rounding: number;
 }
 const endpoint = '/v1/UnitOfMeasure';
-const requireData = <T>(response: ApiResponse<T>): T => {
-  if (!response.success || response.data == null)
-    throw new ApiError(response.message || 'The unit response did not contain data.', 500);
-  return response.data;
-};
+const requireData = apiDataRequirer({ resourceName: 'unit' });
 const payload = (x: UnitOfMeasureRecord) => ({
   symbol: x.symbol.trim(),
   unitOfMeasureClass: x.unitOfMeasureClass,

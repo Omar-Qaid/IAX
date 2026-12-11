@@ -8,7 +8,7 @@ import type { ColumnDef } from '@shared/components/data-grid/types';
 import { FormDialog } from '@shared/components/dialogs/FormDialog';
 import { ConfirmationDialog } from '@shared/components/dialogs/ConfirmationDialog';
 import { useNotifications } from '@shared/hooks/useNotifications';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { formatDate } from '@core/utilities/dateUtils';
@@ -317,12 +317,7 @@ function CompanyFiscalCalendars({ company }: { company: string }): React.ReactEl
         newLabel: t('fiscalCalendars.commands.newYear', 'New year'),
         deleteLabel: t('fiscalCalendars.commands.deleteYear', 'Delete year'),
       },
-      permissions: {
-        view: PERMISSIONS.FISCAL_CALENDAR_VIEW,
-        create: PERMISSIONS.FISCAL_CALENDAR_CREATE,
-        edit: PERMISSIONS.FISCAL_CALENDAR_EDIT,
-        delete: PERMISSIONS.FISCAL_CALENDAR_DELETE,
-      },
+      permissions: crudPermissions('FISCAL_CALENDAR'),
       validate: (x) => {
         const errors: Record<string, string> = {};
         if (!calendarId)

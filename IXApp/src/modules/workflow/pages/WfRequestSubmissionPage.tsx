@@ -18,7 +18,7 @@ import { wfCategoryApi, type WfCategoryRecord } from '../api/wfCategoryApi';
 import { wfProcessApi } from '../api/wfProcessApi';
 import { WORKFLOW_ROUTE_PATHS } from '../routes/workflowRoutePaths';
 import { todayIsoDate } from '@core/utilities/dateUtils';
-import { errorMessage } from '@core/errors/errorMessage';
+import { errorMessage, errorMessageOrNull } from '@core/errors/errorMessage';
 
 const emptyCategory = (): WfCategoryRecord => ({
   id: 'empty-category',
@@ -152,7 +152,7 @@ export function RequestSubmissionPage(): React.ReactElement {
       records,
       onRecordsChange: () => undefined,
       loading: categories.isLoading,
-      error: categories.error instanceof Error ? categories.error.message : null,
+      error: errorMessageOrNull(categories.error),
       refresh: async () => {
         await categories.refetch();
       },

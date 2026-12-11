@@ -1,4 +1,4 @@
-import { ApiError } from '@core/api/apiError';
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 
@@ -101,14 +101,7 @@ export interface SysBackgroundJobTaskRecord {
   isEnabled: boolean;
 }
 const endpoint = '/v1/SysBackgroundJob';
-const requireData = <T>(response: ApiResponse<T>): T => {
-  if (!response.success || response.data == null)
-    throw new ApiError(
-      response.message || 'The background-job response did not contain data.',
-      500
-    );
-  return response.data;
-};
+const requireData = apiDataRequirer({ resourceName: 'background-job' });
 const decodeRecurrence = (value: string, type: SysJobScheduleType): string => {
   const decoded = atob(value);
   if (type === 2 && decoded.length === 4 && !/^[0-9]+$/.test(decoded)) {

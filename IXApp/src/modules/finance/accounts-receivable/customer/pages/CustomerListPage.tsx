@@ -19,7 +19,7 @@ import { PERMISSIONS } from '@core/permissions/permissions';
 import { useNotifications } from '@shared/hooks/useNotifications';
 import { FOUNDATION_RECORD_PREVIEWS } from '../../../foundation/previews/foundationRecordPreviews';
 import { ACCOUNTS_RECEIVABLE_RECORD_PREVIEWS } from '../../previews/accountsReceivableRecordPreviews';
-import { errorMessage } from '@core/errors/errorMessage';
+import { errorMessage, errorMessageOrNull } from '@core/errors/errorMessage';
 
 export function CustomerListPage(): React.ReactElement {
   const company = useCompanyStore((state) => state.currentCompany);
@@ -202,7 +202,7 @@ export function CustomerListPage(): React.ReactElement {
       }}
       columns={columns}
       loading={customerQuery.isLoading}
-      error={customerQuery.error instanceof Error ? customerQuery.error.message : null}
+      error={errorMessageOrNull(customerQuery.error)}
       onRetry={() => customerQuery.refetch()}
       dataGridProps={{ storageKey: 'accounts-receivable.customers.reference-view' }}
       dialogs={

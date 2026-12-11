@@ -1,4 +1,5 @@
 import React from 'react';
+import { filterBySearchText, lookupPageOf } from '@shared/components/lookups/lookupPage';
 import {
   Accordion,
   AccordionDetails,
@@ -137,21 +138,12 @@ function RequestControlBindingLookup({
       queryKey={['workflow', 'print-template-request-controls', processId, compatibility]}
       fetchPage={async ({ pageNumber, pageSize, search, signal }) => {
         const controls = await compatibleControls(signal);
-        const query = search.trim().toLocaleLowerCase();
-        const filtered = query
-          ? controls.filter((control) =>
-              `${control.code} ${control.name} ${control.nameAr}`
-                .toLocaleLowerCase()
-                .includes(query)
-            )
-          : controls;
-        const start = (pageNumber - 1) * pageSize;
-        return {
-          data: filtered.slice(start, start + pageSize),
-          pageNumber,
-          totalPages: Math.max(1, Math.ceil(filtered.length / pageSize)),
-          totalRecords: filtered.length,
-        };
+        const filtered = filterBySearchText(
+          controls,
+          search,
+          (control) => `${control.code} ${control.name} ${control.nameAr}`
+        );
+        return lookupPageOf(filtered, pageNumber, pageSize);
       }}
       fetchById={async (nextValue) =>
         (await compatibleControls()).find(

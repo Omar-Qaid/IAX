@@ -1,5 +1,5 @@
+import { requireApiData } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
-import { ApiError } from '@core/api/apiError';
 import type { ApiResponse } from '@core/api/apiResponse';
 import type { LookupPage } from '@shared/components/lookups/types';
 import type { ReleasedProductLookupRow } from './types';
@@ -16,7 +16,5 @@ export async function fetchReleasedProductLookupPage(params: {
     '/v1/SalesTable/items',
     { params: query, signal }
   );
-  if (!data.success || !data.data)
-    throw new ApiError(data.message || 'Unable to load released products.', 500);
-  return data.data;
+  return requireApiData(data, { message: 'Unable to load released products.' });
 }

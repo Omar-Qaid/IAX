@@ -1,3 +1,4 @@
+import { requireApiData } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import { ApiError } from '@core/api/apiError';
 import type { ApiResponse } from '@core/api/apiResponse';
@@ -47,8 +48,6 @@ export const partyStatisticsApi = {
       `/v1/party-statistics/${resource}/${encodeURIComponent(accountNum.trim())}`,
       { signal }
     );
-    if (!data.success || !data.data)
-      throw new ApiError(data.message || 'Unable to load statistics.', 500);
-    return data.data;
+    return requireApiData(data, { message: 'Unable to load statistics.' });
   },
 };

@@ -1,3 +1,4 @@
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { ApiError } from '@core/api/apiError';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
@@ -167,6 +168,7 @@ export interface ItemBarcodeRecord extends ItemBarcodeInput {
 }
 
 const endpoint = '/v1/InventTable/released-products';
+const requireData = apiDataRequirer({ status: 400 });
 
 export const releasedProductApi = {
   async barcodes(id: string, signal?: AbortSignal): Promise<ItemBarcodeRecord[]> {
@@ -174,18 +176,14 @@ export const releasedProductApi = {
       `${endpoint}/${encodeURIComponent(id)}/barcodes`,
       { signal }
     );
-    if (!response.data.success || !Array.isArray(response.data.data))
-      throw new ApiError(response.data.message || 'Barcodes could not be loaded.', 400);
-    return response.data.data;
+    return requireData.array(response.data, 'Barcodes could not be loaded.');
   },
   async createBarcode(id: string, input: ItemBarcodeInput): Promise<ItemBarcodeRecord> {
     const response = await apiClient.post<ApiResponse<ItemBarcodeRecord>>(
       `${endpoint}/${encodeURIComponent(id)}/barcodes`,
       input
     );
-    if (!response.data.success || !response.data.data)
-      throw new ApiError(response.data.message || 'Barcode could not be created.', 400);
-    return response.data.data;
+    return requireData(response.data, 'Barcode could not be created.');
   },
   async updateBarcode(
     id: string,
@@ -196,9 +194,7 @@ export const releasedProductApi = {
       `${endpoint}/${encodeURIComponent(id)}/barcodes/${recId}`,
       input
     );
-    if (!response.data.success || !response.data.data)
-      throw new ApiError(response.data.message || 'Barcode could not be updated.', 400);
-    return response.data.data;
+    return requireData(response.data, 'Barcode could not be updated.');
   },
   async deleteBarcode(id: string, recId: number): Promise<void> {
     const response = await apiClient.delete<ApiResponse<boolean>>(
@@ -211,37 +207,25 @@ export const releasedProductApi = {
     const response = await apiClient.get<ApiResponse<ReleasedProductRecord[]>>(endpoint, {
       signal,
     });
-    if (!response.data.success || !Array.isArray(response.data.data)) {
-      throw new ApiError(
-        response.data.message || 'The released products response did not contain data.',
-        500
-      );
-    }
-    return response.data.data;
+    return requireData.array(
+      response.data,
+      'The released products response did not contain data.',
+      { status: 500 }
+    );
   },
   async lookups(signal?: AbortSignal): Promise<ReleasedProductLookups> {
     const response = await apiClient.get<ApiResponse<ReleasedProductLookups>>(
       `${endpoint}/lookups`,
       { signal }
     );
-    if (!response.data.success || !response.data.data)
-      throw new ApiError(
-        response.data.message || 'Released product lookups could not be loaded.',
-        400
-      );
-    return response.data.data;
+    return requireData(response.data, 'Released product lookups could not be loaded.');
   },
   async create(input: CreateReleasedProductInput): Promise<ReleasedProductRecord> {
     const response = await apiClient.post<ApiResponse<ReleasedProductRecord>>(
       `${endpoint}/create`,
       input
     );
-    if (!response.data.success || !response.data.data)
-      throw new ApiError(
-        response.data.message || 'The released product could not be created.',
-        400
-      );
-    return response.data.data;
+    return requireData(response.data, 'The released product could not be created.');
   },
 
   async createShared(input: CreateSharedProductInput): Promise<ReleasedProductRecord> {
@@ -249,9 +233,7 @@ export const releasedProductApi = {
       `${endpoint}/shared-products`,
       input
     );
-    if (!response.data.success || !response.data.data)
-      throw new ApiError(response.data.message || 'The product could not be created.', 400);
-    return response.data.data;
+    return requireData(response.data, 'The product could not be created.');
   },
 
   async release(input: ReleaseProductInput): Promise<ReleasedProductRecord> {
@@ -259,9 +241,7 @@ export const releasedProductApi = {
       `${endpoint}/release`,
       input
     );
-    if (!response.data.success || !response.data.data)
-      throw new ApiError(response.data.message || 'The product could not be released.', 400);
-    return response.data.data;
+    return requireData(response.data, 'The product could not be released.');
   },
   async releaseToCompany(
     input: ReleaseProductInput,
@@ -272,9 +252,7 @@ export const releasedProductApi = {
       input,
       { headers: { 'X-Company': company } }
     );
-    if (!response.data.success || !response.data.data)
-      throw new ApiError(response.data.message || 'The product could not be released.', 400);
-    return response.data.data;
+    return requireData(response.data, 'The product could not be released.');
   },
   async companies(signal?: AbortSignal): Promise<ReleaseCompanyRecord[]> {
     const response = await apiClient.get<
@@ -282,14 +260,14 @@ export const releasedProductApi = {
         Array<{ recId: number; dataArea: string; name: string; arabicName?: string | null }>
       >
     >('/v1/CompanyInfo', { signal });
-    if (!response.data.success || !Array.isArray(response.data.data))
-      throw new ApiError(response.data.message || 'Legal entities could not be loaded.', 500);
-    return response.data.data.map((row) => ({
-      id: String(row.recId),
-      code: row.dataArea,
-      name: row.name,
-      nameAlias: row.arabicName ?? '',
-    }));
+    return requireData
+      .array(response.data, 'Legal entities could not be loaded.', { status: 500 })
+      .map((row) => ({
+        id: String(row.recId),
+        code: row.dataArea,
+        name: row.name,
+        nameAlias: row.arabicName ?? '',
+      }));
   },
 
   async configure(
@@ -300,9 +278,7 @@ export const releasedProductApi = {
       `${endpoint}/${encodeURIComponent(id)}/configuration`,
       input
     );
-    if (!response.data.success || !response.data.data)
-      throw new ApiError(response.data.message || 'The product could not be configured.', 400);
-    return response.data.data;
+    return requireData(response.data, 'The product could not be configured.');
   },
 
   async assignGroups(
@@ -313,9 +289,7 @@ export const releasedProductApi = {
       `${endpoint}/${encodeURIComponent(id)}/groups`,
       input
     );
-    if (!response.data.success || !response.data.data)
-      throw new ApiError(response.data.message || 'The product groups could not be assigned.', 400);
-    return response.data.data;
+    return requireData(response.data, 'The product groups could not be assigned.');
   },
 
   async assignUnits(
@@ -326,9 +300,7 @@ export const releasedProductApi = {
       `${endpoint}/${encodeURIComponent(id)}/units`,
       input
     );
-    if (!response.data.success || !response.data.data)
-      throw new ApiError(response.data.message || 'The product units could not be assigned.', 400);
-    return response.data.data;
+    return requireData(response.data, 'The product units could not be assigned.');
   },
 
   async validate(id: string, signal?: AbortSignal): Promise<ReleasedProductValidation> {
@@ -336,8 +308,6 @@ export const releasedProductApi = {
       `${endpoint}/${encodeURIComponent(id)}/validate`,
       { signal }
     );
-    if (!response.data.success || !response.data.data)
-      throw new ApiError(response.data.message || 'The product could not be validated.', 400);
-    return response.data.data;
+    return requireData(response.data, 'The product could not be validated.');
   },
 };

@@ -1,5 +1,5 @@
+import { requireApiData } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
-import { ApiError } from '@core/api/apiError';
 import type { ApiResponse } from '@core/api/apiResponse';
 
 export interface CustInvoiceJournalRecord {
@@ -27,8 +27,6 @@ export const custInvoiceJournalApi = {
       '/v1/CustInvoiceJour',
       { signal }
     );
-    if (!data.success || !data.data)
-      throw new ApiError(data.message || 'Unable to load invoice journal.', 500);
-    return data.data;
+    return requireApiData(data, { message: 'Unable to load invoice journal.' });
   },
 };

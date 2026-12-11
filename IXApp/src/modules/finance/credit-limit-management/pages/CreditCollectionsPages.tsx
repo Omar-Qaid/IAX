@@ -1,4 +1,5 @@
 import React from 'react';
+import { errorMessageOrNull } from '@core/errors/errorMessage';
 import { Button, MenuItem, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -181,7 +182,7 @@ function CompanyList({
         type: 'controlled',
         rows,
         loading: query.isLoading,
-        error: query.error instanceof Error ? query.error.message : null,
+        error: errorMessageOrNull(query.error),
         refresh: () => {
           void query.refetch();
         },

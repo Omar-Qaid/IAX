@@ -1,5 +1,5 @@
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
-import { ApiError } from '@core/api/apiError';
 import type { ApiResponse } from '@core/api/apiResponse';
 import type { PartySettlementRole } from './types';
 
@@ -20,11 +20,7 @@ export interface PartyTransOpenRow {
 const base = (role: PartySettlementRole) =>
   `/v1/party-open-transactions/${role === 'customer' ? 'customers' : 'vendors'}`;
 
-const data = <T>(response: ApiResponse<T>, fallback: string): T => {
-  if (!response.success || response.data == null)
-    throw new ApiError(response.message || fallback, 500);
-  return response.data;
-};
+const data = apiDataRequirer();
 
 export const partyTransOpenApi = {
   async list(

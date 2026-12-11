@@ -1,4 +1,4 @@
-import { ApiError } from '@core/api/apiError';
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 
@@ -23,11 +23,7 @@ export interface EcoResProductInput {
 }
 
 const endpoint = '/v1/EcoResProduct';
-const data = <T>(response: ApiResponse<T>, fallback: string): T => {
-  if (!response.success || response.data == null)
-    throw new ApiError(response.message || fallback, 400);
-  return response.data;
-};
+const data = apiDataRequirer({ status: 400 });
 
 export const ecoResProductApi = {
   async list(signal?: AbortSignal): Promise<EcoResProductRecord[]> {

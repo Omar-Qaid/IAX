@@ -7,7 +7,7 @@ import type {
   EnterpriseListDetailsConfig,
 } from '@patterns/list-details/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { inventItemGroupApi, type InventItemGroupRecord } from '../api/inventItemGroupApi';
 import {
   InventItemGroupPostingGrid,
@@ -148,12 +148,7 @@ export function InventItemGroupPage(): React.ReactElement {
           ),
         },
       ],
-      permissions: {
-        view: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-        create: PERMISSIONS.INVENTORY_TRANSACTION_CREATE,
-        edit: PERMISSIONS.INVENTORY_TRANSACTION_EDIT,
-        delete: PERMISSIONS.INVENTORY_TRANSACTION_DELETE,
-      },
+      permissions: crudPermissions('INVENTORY_TRANSACTION'),
       validate: (record) => ({
         ...(!record.itemGroupId.trim()
           ? {

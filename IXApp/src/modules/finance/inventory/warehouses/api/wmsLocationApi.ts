@@ -1,4 +1,4 @@
-import { ApiError } from '@core/api/apiError';
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 
@@ -15,11 +15,7 @@ export interface WMSLocationRecord {
 }
 
 const endpoint = '/v1/WMSLocation';
-const data = <T>(response: ApiResponse<T>): T => {
-  if (!response.success || response.data == null)
-    throw new ApiError(response.message || 'Inventory location request failed.', 500);
-  return response.data;
-};
+const data = apiDataRequirer({ message: 'Inventory location request failed.' });
 const body = ({
   id: _id,
   recId: _recId,

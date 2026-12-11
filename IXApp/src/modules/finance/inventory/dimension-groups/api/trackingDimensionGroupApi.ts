@@ -1,3 +1,4 @@
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { ApiError } from '@core/api/apiError';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
@@ -14,12 +15,10 @@ export type TrackingDimensionGroupInput = Omit<TrackingDimensionGroupRecord, 'id
 
 const endpoint = '/v1/EcoResTrackingDimensionGroup';
 
-const requireData = <T>(response: ApiResponse<T>): T => {
-  if (!response.success || response.data == null) {
-    throw new ApiError(response.message || 'Tracking dimension group request failed.', 400);
-  }
-  return response.data;
-};
+const requireData = apiDataRequirer({
+  message: 'Tracking dimension group request failed.',
+  status: 400,
+});
 
 export const trackingDimensionGroupApi = {
   async list(signal?: AbortSignal): Promise<TrackingDimensionGroupRecord[]> {

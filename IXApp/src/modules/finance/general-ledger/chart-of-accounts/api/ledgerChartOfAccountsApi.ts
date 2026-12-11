@@ -1,4 +1,4 @@
-import { ApiError } from '@core/api/apiError';
+import { apiDataRequirer, requireApiSuccess } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 
@@ -16,11 +16,7 @@ type LedgerChartOfAccountsDto = Omit<LedgerChartOfAccountsRecord, 'id'>;
 
 const endpoint = '/v1/LedgerChartOfAccounts';
 
-const requireData = <T>(response: ApiResponse<T>, fallback: string): T => {
-  if (!response.success || response.data == null)
-    throw new ApiError(response.message || fallback, 500);
-  return response.data;
-};
+const requireData = apiDataRequirer();
 
 const toRecord = (x: LedgerChartOfAccountsDto): LedgerChartOfAccountsRecord => ({
   ...x,
@@ -73,10 +69,6 @@ export const ledgerChartOfAccountsApi = {
   },
   async delete(x: LedgerChartOfAccountsRecord): Promise<void> {
     const response = await apiClient.delete<ApiResponse<boolean>>(`${endpoint}/${x.recId}`);
-    if (!response.data.success)
-      throw new ApiError(
-        response.data.message || 'The chart of accounts could not be deleted.',
-        500
-      );
+    requireApiSuccess(response.data, 'The chart of accounts could not be deleted.');
   },
 };

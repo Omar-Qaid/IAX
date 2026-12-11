@@ -1,4 +1,4 @@
-import { ApiError } from '@core/api/apiError';
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 
@@ -87,15 +87,7 @@ export interface MailRequestDetailsDto {
 
 const endpoint = '/v1/WfRequest';
 
-const requireData = <T>(response: ApiResponse<T>): T => {
-  if (!response.success || response.data == null) {
-    throw new ApiError(
-      response.message || 'The workflow-request response did not contain data.',
-      500
-    );
-  }
-  return response.data;
-};
+const requireData = apiDataRequirer({ resourceName: 'workflow-request' });
 
 const toRecord = (dto: WfRequestDto): WfRequestRecord => ({ ...dto, id: String(dto.recId) });
 const toDto = ({ id: _id, ...record }: WfRequestRecord): WfRequestDto => ({

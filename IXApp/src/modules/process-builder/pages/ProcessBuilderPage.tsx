@@ -1,3 +1,4 @@
+import { useConfirmation } from '@shared/components/dialogs/useConfirmation';
 import { useEffect, useState } from 'react';
 import {
   Box,
@@ -155,8 +156,10 @@ export function ProcessBuilderPage() {
       (n, x) => n + x.activities.reduce((m, a) => m + a.controls.length, 0),
       0
     );
-  const reset = () => {
-    if (!window.confirm(t('wfProcessBuilder.confirmReset'))) return;
+  const { confirm, confirmationDialog } = useConfirmation();
+  const reset = async () => {
+    if (!(await confirm({ message: t('wfProcessBuilder.confirmReset'), severity: 'warning' })))
+      return;
     draft.clear();
     builder.initialize(createProcessBuilderDocument(builderId));
   };
@@ -522,7 +525,7 @@ export function ProcessBuilderPage() {
             size="small"
             sx={{ display: { xs: 'none', sm: 'inline-flex' }, color: 'warning.dark' }}
             startIcon={<RestartAlt />}
-            onClick={reset}
+            onClick={() => void reset()}
           >
             {t('wfProcessBuilder.actions.reset')}
           </Button>
@@ -762,6 +765,7 @@ export function ProcessBuilderPage() {
             </Button>
           </DialogActions>
         </Dialog>
+        {confirmationDialog}
       </Box>
     </>
   );

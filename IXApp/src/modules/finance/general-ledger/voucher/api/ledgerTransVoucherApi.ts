@@ -1,5 +1,5 @@
+import { requireApiData } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
-import { ApiError } from '@core/api/apiError';
 import type { ApiResponse } from '@core/api/apiResponse';
 
 /** One posted ledger line of the voucher transactions inquiry. */
@@ -45,9 +45,7 @@ export const ledgerTransVoucherApi = {
         signal,
       }
     );
-    if (!data.success || !data.data)
-      throw new ApiError(data.message || 'Unable to load voucher transactions.', 500);
-    return data.data;
+    return requireApiData(data, { message: 'Unable to load voucher transactions.' });
   },
 };
 
@@ -77,9 +75,7 @@ export const transactionOriginApi = {
       '/v1/LedgerTransVoucher/origin',
       { params: { voucher, transDate: transDate || undefined }, signal }
     );
-    if (!data.success || !data.data)
-      throw new ApiError(data.message || 'Unable to load the transaction origin.', 500);
-    return data.data;
+    return requireApiData(data, { message: 'Unable to load the transaction origin.' });
   },
 };
 
@@ -103,9 +99,7 @@ export const auditTrailApi = {
       '/v1/LedgerTransVoucher/audit-trail',
       { params: { voucher, transDate: transDate || undefined }, signal }
     );
-    if (!data.success || !data.data)
-      throw new ApiError(data.message || 'Unable to load the audit trail.', 500);
-    return data.data;
+    return requireApiData(data, { message: 'Unable to load the audit trail.' });
   },
 };
 
@@ -136,9 +130,7 @@ export const voucherReversalApi = {
       '/v1/LedgerJournalTable/vouchers/reversal-preview',
       { params: { voucher, transDate: transDate.slice(0, 10) }, signal }
     );
-    if (!data.success || !data.data)
-      throw new ApiError(data.message || 'Unable to check the voucher reversal.', 500);
-    return data.data;
+    return requireApiData(data, { message: 'Unable to check the voucher reversal.' });
   },
   async reverse(request: VoucherReversalRequest): Promise<{ journalNum: string }> {
     const { data } = await apiClient.post<{ journalNum: string }>(

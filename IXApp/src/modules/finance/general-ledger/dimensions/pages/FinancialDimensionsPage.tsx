@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
 import type { DetailValues, EnterpriseListDetailsConfig } from '@patterns/list-details/types';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../routes/generalLedgerRoutePaths';
@@ -139,12 +139,7 @@ export function FinancialDimensionsPage(): React.ReactElement {
           onClick: () => navigate(GENERAL_LEDGER_ROUTE_PATHS.FINANCIAL_DIMENSION_SETS),
         },
       ],
-      permissions: {
-        view: PERMISSIONS.DIMENSION_VIEW,
-        create: PERMISSIONS.DIMENSION_CREATE,
-        edit: PERMISSIONS.DIMENSION_EDIT,
-        delete: PERMISSIONS.DIMENSION_DELETE,
-      },
+      permissions: crudPermissions('DIMENSION'),
       validate: (x): Record<string, string> => {
         const name = x.name.trim();
         if (!name)

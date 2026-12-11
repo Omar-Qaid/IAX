@@ -1,4 +1,4 @@
-import { ApiError } from '@core/api/apiError';
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 
@@ -25,15 +25,7 @@ export interface ExchangeRateTypeRecord {
 
 const endpoint = '/v1/ExchangeRateType';
 
-const requireData = <T>(response: ApiResponse<T>): T => {
-  if (!response.success || response.data == null) {
-    throw new ApiError(
-      response.message || 'The exchange-rate-type response did not contain data.',
-      500
-    );
-  }
-  return response.data;
-};
+const requireData = apiDataRequirer({ resourceName: 'exchange-rate-type' });
 
 const toRecord = (dto: ExchangeRateTypeDto): ExchangeRateTypeRecord => ({
   id: String(dto.recId),

@@ -5,9 +5,9 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { queryClient } from '@core/api/queryClient';
 import { useNotifications } from '@shared/hooks/useNotifications';
+import { useBulkDelete } from '@shared/hooks/useBulkDelete';
 import type { createHcmReferenceApi, HcmReferenceRecord } from '../api/hcmReferenceApi';
 import { useNavigate } from 'react-router-dom';
-import { errorMessage } from '@core/errors/errorMessage';
 
 interface HcmReferencePageProps {
   titleKey: string;
@@ -29,7 +29,7 @@ export function HcmReferencePage({
 }: HcmReferencePageProps): React.ReactElement {
   const queryKey = ['simple-list', sourceKey] as const;
   const { t, currentLanguage } = useAppTranslation();
-  const { notifyError, notifySuccess } = useNotifications();
+  const { notifySuccess } = useNotifications();
   const navigate = useNavigate();
 
   const columns = useMemo<ColumnDef<HcmReferenceRecord>[]>(
@@ -55,6 +55,7 @@ export function HcmReferencePage({
   );
 
   const refresh = async () => queryClient.invalidateQueries({ queryKey });
+  const deleteRows = useBulkDelete(api.delete, refresh);
 
   const config: EnterpriseListConfig<HcmReferenceRecord> = {
     contextLabel: t(titleKey),
@@ -73,15 +74,7 @@ export function HcmReferencePage({
       editPermission: PERMISSIONS.ORGANIZATION_STRUCTURE_VIEW,
       newPermission: PERMISSIONS.ORGANIZATION_STRUCTURE_VIEW,
       deletePermission: PERMISSIONS.ORGANIZATION_STRUCTURE_VIEW,
-      onDelete: async (rows) => {
-        try {
-          await Promise.all(rows.map((row) => api.delete(row)));
-          await refresh();
-          notifySuccess(t('messages.deletedSuccessfully'));
-        } catch (error) {
-          notifyError(errorMessage(error, t('errors.deleteFailed')));
-        }
-      },
+      onDelete: deleteRows,
     },
     advancedFilter: {
       title: t('filters.title'),

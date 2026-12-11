@@ -20,7 +20,7 @@ import {
   type TradeAgreementJournal,
   type TradeAgreementJournalName,
 } from '../api/priceDiscSetupApi';
-import { errorMessage } from '@core/errors/errorMessage';
+import { errorMessage, errorMessageOrNull } from '@core/errors/errorMessage';
 
 type SetupRecord = (TradeAgreementJournal | PriceDiscountGroup | TradeAgreementJournalName) & {
   journalNum?: string;
@@ -359,7 +359,7 @@ export function PriceDiscSetupListPage({ kind }: { kind: SetupKind }): React.Rea
         type: 'controlled',
         rows: query.data ?? [],
         loading: query.isLoading,
-        error: query.error instanceof Error ? query.error.message : null,
+        error: errorMessageOrNull(query.error),
         refresh: () => {
           void query.refetch();
         },

@@ -7,7 +7,7 @@ import type {
   EnterpriseListDetailsConfig,
 } from '@patterns/list-details/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { taxPeriodApi, type TaxPeriodRecord } from '../api/taxPeriodApi';
 import { taxAuthorityApi } from '../api/taxAuthorityApi';
 import { TaxPeriodIntervalsPanel } from '../components/TaxPeriodIntervalsPanel';
@@ -204,12 +204,7 @@ export function TaxPeriodPage(): React.ReactElement {
           ),
         },
       ],
-      permissions: {
-        view: PERMISSIONS.TAX_PERIOD_VIEW,
-        create: PERMISSIONS.TAX_PERIOD_CREATE,
-        edit: PERMISSIONS.TAX_PERIOD_EDIT,
-        delete: PERMISSIONS.TAX_PERIOD_DELETE,
-      },
+      permissions: crudPermissions('TAX_PERIOD'),
       validate: (record) => ({
         ...(!record.taxPeriod.trim()
           ? {

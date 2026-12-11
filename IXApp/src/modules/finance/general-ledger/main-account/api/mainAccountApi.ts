@@ -1,5 +1,5 @@
+import { apiDataRequirer, requireApiSuccess } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
-import { ApiError } from '@core/api/apiError';
 import type { ApiResponse } from '@core/api/apiResponse';
 
 /** `MainAccount`, as the chart of accounts form reads and writes it. */
@@ -41,10 +41,7 @@ export interface MainAccountRecord {
 
 const endpoint = '/v1/MainAccount';
 
-function unwrap<T>(response: ApiResponse<T>, fallback: string): T {
-  if (!response.success || response.data == null) throw new ApiError(response.message || fallback, 500);
-  return response.data;
-}
+const unwrap = apiDataRequirer();
 
 /** The server keys records by RecId; the pattern wants a string id. */
 const toRecord = (row: MainAccountRecord): MainAccountRecord => ({
@@ -91,10 +88,9 @@ export const mainAccountApi = {
     return unwrap(data, 'Unable to load main account categories.');
   },
   async currencies(signal?: AbortSignal): Promise<MainAccountCurrencyRecord[]> {
-    const { data } = await apiClient.get<ApiResponse<MainAccountCurrencyRecord[]>>(
-      '/v1/Currency',
-      { signal }
-    );
+    const { data } = await apiClient.get<ApiResponse<MainAccountCurrencyRecord[]>>('/v1/Currency', {
+      signal,
+    });
     return unwrap(data, 'Unable to load currencies.');
   },
   async charts(signal?: AbortSignal): Promise<LedgerChartOfAccountsRecord[]> {
@@ -134,6 +130,6 @@ export const mainAccountApi = {
     const { data } = await apiClient.delete<ApiResponse<boolean>>(
       `${endpoint}/${encodeURIComponent(id)}`
     );
-    if (!data.success) throw new ApiError(data.message || 'The main account could not be deleted.', 500);
+    requireApiSuccess(data, 'The main account could not be deleted.');
   },
 };

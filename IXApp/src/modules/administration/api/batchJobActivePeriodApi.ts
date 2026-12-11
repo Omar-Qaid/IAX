@@ -1,4 +1,4 @@
-import { ApiError } from '@core/api/apiError';
+import { requireApiData } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 export interface BatchJobActivePeriodRecord {
@@ -16,9 +16,7 @@ export interface BatchJobActivePeriodRecord {
 type Dto = Omit<BatchJobActivePeriodRecord, 'id' | 'periodId'> & { id: string };
 const endpoint = '/v1/BatchJobActivePeriod';
 const data = <T>(r: ApiResponse<T>) => {
-  if (!r.success || r.data == null)
-    throw new ApiError(r.message || 'Active-period response has no data.', 500);
-  return r.data;
+  return requireApiData(r, { message: 'Active-period response has no data.' });
 };
 const fromDto = (x: Dto): BatchJobActivePeriodRecord => ({
   ...x,

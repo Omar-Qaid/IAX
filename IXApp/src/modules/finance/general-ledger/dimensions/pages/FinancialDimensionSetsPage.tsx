@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
 import type { EnterpriseListDetailsConfig } from '@patterns/list-details/types';
 import { DualListSelector } from '@shared/components/fields/DualListSelector';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import {
@@ -119,12 +119,7 @@ export function FinancialDimensionSetsPage(): React.ReactElement {
           disabled: true,
         },
       ],
-      permissions: {
-        view: PERMISSIONS.DIMENSION_VIEW,
-        create: PERMISSIONS.DIMENSION_CREATE,
-        edit: PERMISSIONS.DIMENSION_EDIT,
-        delete: PERMISSIONS.DIMENSION_DELETE,
-      },
+      permissions: crudPermissions('DIMENSION'),
       validate: (x) => {
         const errors: Record<string, string> = {};
         if (!x.name.trim())

@@ -11,7 +11,7 @@ import { LookupField } from '@shared/components/lookups/LookupField';
 import type { LookupOption } from '@shared/components/lookups/types';
 import { TreeControl } from '@shared/components/tree-control';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { inventLocationApi, type InventLocationRecord } from '../api/inventLocationApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
 
@@ -550,12 +550,7 @@ export function InventLocationPage(): React.ReactElement {
         ].filter(
           (section) => section.id === 'general' || section.id === 'hierarchy'
         ) as DetailSectionConfig[],
-      permissions: {
-        view: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-        create: PERMISSIONS.INVENTORY_TRANSACTION_CREATE,
-        edit: PERMISSIONS.INVENTORY_TRANSACTION_EDIT,
-        delete: PERMISSIONS.INVENTORY_TRANSACTION_DELETE,
-      },
+      permissions: crudPermissions('INVENTORY_TRANSACTION'),
       validate: (x) => ({
         ...(!x.inventLocationId.trim() ? { inventLocationId: 'Warehouse is required.' } : {}),
         ...(!x.name.trim() ? { name: 'Name is required.' } : {}),

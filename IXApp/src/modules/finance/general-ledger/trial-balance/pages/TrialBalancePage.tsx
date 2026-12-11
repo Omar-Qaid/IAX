@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { errorMessageOrNull } from '@core/errors/errorMessage';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
@@ -198,7 +199,7 @@ export function TrialBalancePage(): React.ReactElement {
         type: 'controlled',
         rows,
         loading: query.isFetching,
-        error: query.error instanceof Error ? query.error.message : null,
+        error: errorMessageOrNull(query.error),
         refresh: () => {
           if (params && company) void query.refetch();
         },

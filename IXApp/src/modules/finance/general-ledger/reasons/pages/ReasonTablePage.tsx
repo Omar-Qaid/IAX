@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
 import type { DetailValues, EnterpriseListDetailsConfig } from '@patterns/list-details/types';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { reasonTableApi, type ReasonTableRecord } from '../api/reasonTableApi';
 
@@ -88,12 +88,7 @@ export function ReasonTablePage(): React.ReactElement {
           ],
         },
       ],
-      permissions: {
-        view: PERMISSIONS.LEDGER_JOURNAL_VIEW,
-        create: PERMISSIONS.LEDGER_JOURNAL_CREATE,
-        edit: PERMISSIONS.LEDGER_JOURNAL_EDIT,
-        delete: PERMISSIONS.LEDGER_JOURNAL_DELETE,
-      },
+      permissions: crudPermissions('LEDGER_JOURNAL'),
       validate: (x) => ({
         ...(!x.reason.trim()
           ? { reason: t('financialReasons.reasonRequired', 'Reason code is required.') }

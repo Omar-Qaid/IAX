@@ -1,6 +1,6 @@
 # Shared hooks
 
-Generic hooks cover debounce, disclosure, previous value, local storage, notifications, page mode/refresh, list/document helpers, lookup/logistics interaction, and unsaved-change browser handling.
+Generic hooks cover async actions, bulk delete, debounce, disclosure, escape-to-cancel, local storage, notifications, breadcrumbs, drawer anchoring, scoped selection, lookup/logistics interaction, and unsaved-change browser handling.
 
 Hooks do not own business endpoints. `useUnsavedChanges` currently attaches `beforeunload`; consumers needing in-app navigation blocking must verify and implement that requirement separately.
 

@@ -1,5 +1,5 @@
+import { requireApiArray } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
-import { ApiError } from '@core/api/apiError';
 import type { ApiResponse } from '@core/api/apiResponse';
 
 export interface BuilderNotificationTemplate {
@@ -16,7 +16,7 @@ export async function loadBuilderNotificationTemplates(
     '/v1/SysNotificationTemplate',
     { signal }
   );
-  if (!response.data.success || !Array.isArray(response.data.data))
-    throw new ApiError(response.data.message || 'Unable to load notification templates.', 500);
-  return response.data.data;
+  return requireApiArray(response.data, {
+    message: 'Unable to load notification templates.',
+  });
 }

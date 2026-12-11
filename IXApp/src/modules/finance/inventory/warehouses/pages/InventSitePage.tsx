@@ -8,7 +8,7 @@ import type {
   EnterpriseListDetailsConfig,
 } from '@patterns/list-details/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { TreeControl, type TreeControlConfig } from '@shared/components/tree-control';
 import { inventSiteApi, type InventSiteRecord } from '../api/inventSiteApi';
 
@@ -191,12 +191,7 @@ export function InventSitePage(): React.ReactElement {
           },
         ] satisfies DetailSectionConfig[];
       },
-      permissions: {
-        view: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-        create: PERMISSIONS.INVENTORY_TRANSACTION_CREATE,
-        edit: PERMISSIONS.INVENTORY_TRANSACTION_EDIT,
-        delete: PERMISSIONS.INVENTORY_TRANSACTION_DELETE,
-      },
+      permissions: crudPermissions('INVENTORY_TRANSACTION'),
       validate: (site) => ({
         ...(!site.siteId.trim()
           ? { siteId: t('validation.required', { field: t('inventSite.fields.site', 'Site') }) }

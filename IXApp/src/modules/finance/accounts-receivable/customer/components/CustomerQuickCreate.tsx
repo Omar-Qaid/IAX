@@ -1,6 +1,7 @@
 import { TAX_ROUTE_PATHS } from '@modules/finance/tax/routes/taxRoutePaths';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { errorMessageOrNull } from '@core/errors/errorMessage';
 import { Box, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { FastTabsDrawer } from '@patterns/drawer-fast-tabs';
@@ -200,7 +201,7 @@ export function CustomerQuickCreate({
       viewLabel={t('common.standardView')}
       sections={sections}
       loading={lookups.isLoading}
-      loadError={lookups.error instanceof Error ? lookups.error.message : null}
+      loadError={errorMessageOrNull(lookups.error)}
       onLoadRetry={() => {
         if (lookups.isError) void lookups.refetch();
       }}

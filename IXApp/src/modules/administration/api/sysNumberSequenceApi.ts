@@ -1,4 +1,4 @@
-import { ApiError } from '@core/api/apiError';
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 
@@ -41,15 +41,7 @@ export interface SysNumberSequenceRecord extends SysNumberSequenceDto {
 
 const endpoint = '/v1/SysNumberSequence';
 
-const requireData = <T>(response: ApiResponse<T>): T => {
-  if (!response.success || response.data == null) {
-    throw new ApiError(
-      response.message || 'The number-sequence response did not contain data.',
-      500
-    );
-  }
-  return response.data;
-};
+const requireData = apiDataRequirer({ resourceName: 'number-sequence' });
 
 const toRecord = (dto: SysNumberSequenceDto): SysNumberSequenceRecord => ({
   ...dto,

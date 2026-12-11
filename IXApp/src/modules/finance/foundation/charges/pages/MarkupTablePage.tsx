@@ -10,7 +10,7 @@ import type {
   EnterpriseListDetailsConfig,
 } from '@patterns/list-details/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { markupTableApi, type MarkupTableRecord } from '../api/markupTableApi';
 import { taxItemGroupApi } from '@modules/finance/tax/api/taxItemGroupApi';
 import { useCompanyStore } from '@core/company/useCompanyStore';
@@ -329,12 +329,7 @@ export function MarkupTablePage(): React.ReactElement {
         { id: 'translations', label: L('translations', 'Translations'), disabled: true },
         { id: 'external-codes', label: L('externalCodes', 'External codes'), disabled: true },
       ],
-      permissions: {
-        view: PERMISSIONS.MARKUP_TABLE_VIEW,
-        create: PERMISSIONS.MARKUP_TABLE_CREATE,
-        edit: PERMISSIONS.MARKUP_TABLE_EDIT,
-        delete: PERMISSIONS.MARKUP_TABLE_DELETE,
-      },
+      permissions: crudPermissions('MARKUP_TABLE'),
       validate: (record) => ({
         ...(!record.markupCode.trim()
           ? { markupCode: t('validation.required', { field: L('code', 'Charges code') }) }

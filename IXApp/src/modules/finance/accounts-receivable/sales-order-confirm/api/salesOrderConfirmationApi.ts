@@ -1,3 +1,4 @@
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 
@@ -51,11 +52,7 @@ export interface SalesOrderConfirmationDetail {
   lines: SalesOrderConfirmationLine[];
 }
 
-function unwrap<T>(response: ApiResponse<T>): T {
-  if (!response.success || response.data == null)
-    throw new Error(response.message || 'The sales order confirmation request failed.');
-  return response.data;
-}
+const unwrap = apiDataRequirer({ message: 'The sales order confirmation request failed.' });
 
 export const salesOrderConfirmationApi = {
   async preview(orderId: string, signal?: AbortSignal): Promise<SalesOrderConfirmationDetail> {

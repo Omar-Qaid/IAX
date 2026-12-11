@@ -4,6 +4,7 @@ import {
 } from '../components/inventoryTransactionFilters';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import React, { useEffect, useMemo, useState } from 'react';
+import { errorMessageOrNull } from '@core/errors/errorMessage';
 import {
   Box,
   Dialog,
@@ -237,7 +238,7 @@ export function InventTransPage(): React.ReactElement {
       dataSource={{ type: 'controlled', rows, refresh: () => void query.refetch() }}
       columns={columns}
       loading={query.isLoading}
-      error={query.error instanceof Error ? query.error.message : null}
+      error={errorMessageOrNull(query.error)}
       onRetry={() => query.refetch()}
       dataGridProps={{
         storageKey: `inventory.transactions.${display.dimensions.join('-') || 'item'}`,

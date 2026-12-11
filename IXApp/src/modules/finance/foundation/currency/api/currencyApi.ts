@@ -1,4 +1,4 @@
-import { ApiError } from '@core/api/apiError';
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 
@@ -30,12 +30,7 @@ export interface CurrencyRecord extends CurrencyDto {
 
 const endpoint = '/v1/Currency';
 
-const requireData = <T>(response: ApiResponse<T>): T => {
-  if (!response.success || response.data == null) {
-    throw new ApiError(response.message || 'The currency response did not contain data.', 500);
-  }
-  return response.data;
-};
+const requireData = apiDataRequirer({ resourceName: 'currency' });
 
 const toRecord = (dto: CurrencyDto): CurrencyRecord => ({ ...dto, id: String(dto.recId) });
 const toDto = ({ id: _id, ...record }: CurrencyRecord): CurrencyDto => ({

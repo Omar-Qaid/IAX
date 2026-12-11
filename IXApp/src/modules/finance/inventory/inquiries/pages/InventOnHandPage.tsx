@@ -4,6 +4,7 @@ import {
   ON_HAND_DIMENSIONS,
 } from '../components/aggregateInventOnHandRows';
 import React, { useMemo, useState } from 'react';
+import { errorMessageOrNull } from '@core/errors/errorMessage';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { SimpleListPage, type EnterpriseListConfig } from '@patterns/simple-list/SimpleListPage';
@@ -230,7 +231,7 @@ export function InventOnHandPage(): React.ReactElement {
       dataSource={{ type: 'controlled', rows, refresh: () => void query.refetch() }}
       columns={columns}
       loading={query.isLoading}
-      error={query.error instanceof Error ? query.error.message : null}
+      error={errorMessageOrNull(query.error)}
       onRetry={() => query.refetch()}
       dataGridProps={{
         storageKey: `inventory.on-hand-list.${display.dimensions.join('-') || 'item'}`,

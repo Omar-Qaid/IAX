@@ -1,3 +1,5 @@
+import { ApiError } from '@core/api/apiError';
+import { requireApiData } from '@core/api/apiResponseData';
 import { resolveDateBound } from '@modules/workflow/components/dateBounds';
 import { readControlMetadataForSave } from './controlMetadata';
 import { validateRecordOwnership } from './recordOwnership';
@@ -286,13 +288,10 @@ async function getCodeMetadata(entity: string, signal?: AbortSignal): Promise<Pr
     `/v1/${entity}/number-sequence`,
     { signal }
   );
-  if (!response.data.success || !response.data.data)
-    throw new Error(response.data.message || 'Workflow process number sequence is unavailable.');
-  if (!response.data.data.available)
-    throw new Error(
-      response.data.data.message || 'Workflow process number sequence is unavailable.'
-    );
-  return response.data.data;
+  const unavailable = 'Workflow process number sequence is unavailable.';
+  const metadata = requireApiData(response.data, { message: unavailable });
+  if (!metadata.available) throw new ApiError(metadata.message || unavailable, 500);
+  return metadata;
 }
 
 export const getProcessCodeMetadata = (signal?: AbortSignal) =>

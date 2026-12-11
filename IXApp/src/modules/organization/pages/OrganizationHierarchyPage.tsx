@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { filterBySearchText, lookupPageOf } from '@shared/components/lookups/lookupPage';
 import { useNavigate } from 'react-router-dom';
 import { queryClient } from '@core/api/queryClient';
 import { useCompanyStore } from '@core/company/useCompanyStore';
@@ -78,26 +79,17 @@ export function OrganizationHierarchyPage(): React.ReactElement {
                 queryFn: ({ signal }) => api.units(asOf, signal),
                 staleTime: 60_000,
               });
-              const term = search.trim().toLocaleLowerCase();
-              const filtered = units.filter((unit) =>
-                `${unit.code} ${unit.name} ${unit.nameAlias ?? ''}`
-                  .toLocaleLowerCase()
-                  .includes(term)
+              const filtered = filterBySearchText(
+                units,
+                search,
+                (unit) => `${unit.code} ${unit.name} ${unit.nameAlias ?? ''}`
               );
-              const start = (pageNumber - 1) * pageSize;
-              return {
-                data: filtered
-                  .slice(start, start + pageSize)
-                  .map((unit) => ({
-                    id: unit.id,
-                    code: unit.code,
-                    name: unit.name,
-                    nameAlias: unit.nameAlias,
-                  })),
-                pageNumber,
-                totalPages: Math.max(1, Math.ceil(filtered.length / pageSize)),
-                totalRecords: filtered.length,
-              };
+              return lookupPageOf(filtered, pageNumber, pageSize, (unit) => ({
+                id: unit.id,
+                code: unit.code,
+                name: unit.name,
+                nameAlias: unit.nameAlias,
+              }));
             }}
           />
         ),

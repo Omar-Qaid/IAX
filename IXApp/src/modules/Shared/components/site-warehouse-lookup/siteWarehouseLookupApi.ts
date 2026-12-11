@@ -1,6 +1,6 @@
+import { requireApiData } from '@core/api/apiResponseData';
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '@core/api/apiClient';
-import { ApiError } from '@core/api/apiError';
 import type { ApiResponse } from '@core/api/apiResponse';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import type { SiteWarehouseOptions } from './types';
@@ -13,9 +13,7 @@ export async function fetchSiteWarehouseOptions(
     '/v1/SalesTable/inventory-dimensions',
     { signal }
   );
-  if (!data.success || !data.data)
-    throw new ApiError(data.message || 'Unable to load sites and warehouses.', 500);
-  return data.data;
+  return requireApiData(data, { message: 'Unable to load sites and warehouses.' });
 }
 
 /** The company's sites and warehouses, cached for five minutes and shared by every line grid. */

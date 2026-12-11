@@ -1,4 +1,4 @@
-import { ApiError } from '@core/api/apiError';
+import { apiDataRequirer, requireApiData, requireApiSuccess } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 import type { Customer } from '@mocks/data/customers';
@@ -160,14 +160,9 @@ interface CustomerListDto {
   createdAt: string;
 }
 
-const data = (response: ApiResponse<LookupRow[]>, name: string): LookupRow[] => {
-  if (!response.success || !Array.isArray(response.data))
-    throw new ApiError(
-      response.message || `The ${name} lookup response did not contain data.`,
-      500
-    );
-  return response.data;
-};
+const requireRows = apiDataRequirer();
+const data = (response: ApiResponse<LookupRow[]>, name: string): LookupRow[] =>
+  requireRows.array(response, `The ${name} lookup response did not contain data.`);
 
 const text = (row: LookupRow, key: string): string => String(row[key] ?? '').trim();
 const options = (rows: LookupRow[], valueKey: string, labelKey: string): CustomerLookupOption[] =>
@@ -186,11 +181,7 @@ const load = async (endpoint: string, name: string, signal?: AbortSignal): Promi
 const requireCustomerData = (
   response: ApiResponse<CustomerListDto[]>,
   name: string
-): CustomerListDto[] => {
-  if (!response.success || !Array.isArray(response.data))
-    throw new ApiError(response.message || `The ${name} response did not contain data.`, 500);
-  return response.data;
-};
+): CustomerListDto[] => requireRows.array(response, `The ${name} response did not contain data.`);
 
 const toCustomer = (row: CustomerListDto): CustomerRecord => ({
   recId: row.recId,
@@ -255,12 +246,9 @@ export const customerQuickCreateApi = {
       `/v1/CustTable/${encodeURIComponent(accountNumber)}/sales-order-defaults`,
       { signal }
     );
-    if (!response.data.success || !response.data.data)
-      throw new ApiError(
-        response.data.message || 'Customer sales order defaults could not be loaded.',
-        500
-      );
-    return response.data.data;
+    return requireApiData(response.data, {
+      message: 'Customer sales order defaults could not be loaded.',
+    });
   },
 
   async list(signal?: AbortSignal): Promise<CustomerRecord[]> {
@@ -275,9 +263,9 @@ export const customerQuickCreateApi = {
       '/v1/CustTable/quick-create',
       input
     );
-    if (!response.data.success || !response.data.data)
-      throw new ApiError(response.data.message || 'The customer could not be created.', 500);
-    return toCustomer(response.data.data);
+    return toCustomer(
+      requireApiData(response.data, { message: 'The customer could not be created.' })
+    );
   },
 
   async update(record: CustomerRecord): Promise<CustomerRecord> {
@@ -315,15 +303,14 @@ export const customerQuickCreateApi = {
       `/v1/CustTable/quick-update/${record.recId}`,
       input
     );
-    if (!response.data.success || !response.data.data)
-      throw new ApiError(response.data.message || 'The customer could not be updated.', 500);
-    return toCustomer(response.data.data);
+    return toCustomer(
+      requireApiData(response.data, { message: 'The customer could not be updated.' })
+    );
   },
 
   async remove(record: CustomerRecord): Promise<void> {
     const response = await apiClient.delete<ApiResponse<boolean>>(`/v1/CustTable/${record.recId}`);
-    if (!response.data.success)
-      throw new ApiError(response.data.message || 'The customer could not be deleted.', 500);
+    requireApiSuccess(response.data, 'The customer could not be deleted.');
   },
 
   async lookups(signal?: AbortSignal): Promise<CustomerQuickCreateLookups> {

@@ -1,3 +1,4 @@
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { ApiError } from '@core/api/apiError';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
@@ -22,11 +23,7 @@ export interface InventSiteRecord {
 }
 
 const endpoint = '/v1/InventSite';
-const requireData = <T>(response: ApiResponse<T>): T => {
-  if (!response.success || response.data == null)
-    throw new ApiError(response.message || 'The site response did not contain data.', 500);
-  return response.data;
-};
+const requireData = apiDataRequirer({ resourceName: 'site' });
 const payload = (site: InventSiteRecord) => ({
   siteId: site.siteId.trim().toUpperCase(),
   name: site.name.trim(),

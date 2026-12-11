@@ -1,4 +1,5 @@
 ﻿import { ApiError } from '@core/api/apiError';
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 import type { LookupOption } from '@shared/components/lookups/types';
@@ -58,11 +59,7 @@ export interface InventLocationRecord {
 }
 type LocationLookup = LookupOption & { siteId?: string };
 const endpoint = '/v1/InventLocation';
-const data = <T>(r: ApiResponse<T>): T => {
-  if (!r.success || r.data == null)
-    throw new ApiError(r.message || 'Warehouse request failed.', 500);
-  return r.data;
-};
+const data = apiDataRequirer({ message: 'Warehouse request failed.' });
 const payload = ({ id: _id, recId: _recId, ...record }: InventLocationRecord) => record;
 export const inventLocationApi = {
   async list(signal?: AbortSignal) {

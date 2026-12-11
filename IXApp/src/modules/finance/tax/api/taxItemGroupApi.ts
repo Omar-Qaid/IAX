@@ -1,4 +1,4 @@
-import { ApiError } from '@core/api/apiError';
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 
@@ -30,15 +30,7 @@ export interface TaxItemGroupRecord extends Omit<TaxItemGroupDto, 'lines'> {
 }
 
 const endpoint = '/v1/TaxItemGroup';
-const requireData = <T>(response: ApiResponse<T>): T => {
-  if (!response.success || response.data == null) {
-    throw new ApiError(
-      response.message || 'The item sales tax group response did not contain data.',
-      500
-    );
-  }
-  return response.data;
-};
+const requireData = apiDataRequirer({ resourceName: 'item sales tax group' });
 const toLine = (line: TaxItemGroupLineDto): TaxItemGroupLine => ({
   ...line,
   id: line.recId ? String(line.recId) : `new-${crypto.randomUUID()}`,

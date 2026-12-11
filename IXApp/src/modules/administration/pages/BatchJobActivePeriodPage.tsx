@@ -4,19 +4,19 @@ import type { ColumnDef } from '@shared/components/data-grid/types';
 import { queryClient } from '@core/api/queryClient';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { useNotifications } from '@shared/hooks/useNotifications';
+import { useBulkDelete } from '@shared/hooks/useBulkDelete';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import {
   batchJobActivePeriodApi,
   type BatchJobActivePeriodRecord,
 } from '../api/batchJobActivePeriodApi';
-import { errorMessage } from '@core/errors/errorMessage';
 
 const queryKey = ['simple-list', 'batch-job-active-periods'] as const;
 const minimumTime = 0;
 const maximumTime = 86_399;
 
 export function BatchJobActivePeriodPage(): React.ReactElement {
-  const { notifyError, notifySuccess } = useNotifications();
+  const { notifySuccess } = useNotifications();
   const { t } = useAppTranslation();
   const columns = useMemo<ColumnDef<BatchJobActivePeriodRecord>[]>(
     () => [
@@ -74,6 +74,7 @@ export function BatchJobActivePeriodPage(): React.ReactElement {
     [t]
   );
   const refresh = () => queryClient.invalidateQueries({ queryKey });
+  const deleteRows = useBulkDelete(batchJobActivePeriodApi.remove, refresh);
   const config: EnterpriseListConfig<BatchJobActivePeriodRecord> = {
     contextLabel: t('pages.batchJobActivePeriods.title'),
     viewLabel: t('pages.batchJobActivePeriods.standardView'),
@@ -88,15 +89,7 @@ export function BatchJobActivePeriodPage(): React.ReactElement {
       editPermission: PERMISSIONS.BACKGROUND_JOB_EDIT,
       newPermission: PERMISSIONS.BACKGROUND_JOB_CREATE,
       deletePermission: PERMISSIONS.BACKGROUND_JOB_DELETE,
-      onDelete: async (rows) => {
-        try {
-          await Promise.all(rows.map(batchJobActivePeriodApi.remove));
-          await refresh();
-          notifySuccess(t('messages.deletedSuccessfully'));
-        } catch (error) {
-          notifyError(errorMessage(error, t('errors.deleteFailed')));
-        }
-      },
+      onDelete: deleteRows,
     },
     advancedFilter: {
       title: t('actions.filter'),

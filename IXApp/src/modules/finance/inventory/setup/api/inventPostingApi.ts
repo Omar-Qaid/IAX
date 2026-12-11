@@ -1,4 +1,4 @@
-import { ApiError } from '@core/api/apiError';
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 
@@ -30,11 +30,7 @@ export interface InventPostingLookups {
   ledgerAccounts: PostingLookup[];
 }
 const endpoint = '/v1/InventPosting';
-const requireData = <T>(response: ApiResponse<T>): T => {
-  if (!response.success || response.data == null)
-    throw new ApiError(response.message || 'Inventory posting request failed.', 400);
-  return response.data;
-};
+const requireData = apiDataRequirer({ message: 'Inventory posting request failed.', status: 400 });
 export const inventPostingApi = {
   async list(accountType: number, signal?: AbortSignal): Promise<InventPostingRule[]> {
     return requireData(

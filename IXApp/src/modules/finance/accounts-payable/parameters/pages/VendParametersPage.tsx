@@ -1,5 +1,8 @@
+import { ErrorState } from '@shared/components/feedback/ErrorState';
+import { LoadingState } from '@shared/components/feedback/LoadingState';
 import React from 'react';
-import { Alert, Button, CircularProgress } from '@mui/material';
+import { errorMessage } from '@core/errors/errorMessage';
+import { Alert, Button } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
@@ -25,14 +28,22 @@ function CompanyParameters({ company }: { company: string }): React.ReactElement
     queryKey: ['vendor-parameters', company],
     queryFn: ({ signal }) => api.get(company, signal),
   });
-  if (query.isLoading) return <CircularProgress aria-label={t('common.loading')} />;
-  if (query.error || !query.data)
+  if (query.isLoading) return <LoadingState />;
+  if (query.error)
+    return (
+      <ErrorState
+        message={errorMessage(query.error, t('errors.generic'))}
+        onRetry={() => void query.refetch()}
+      />
+    );
+  // Not configured is a business state, not a failure, so it keeps its own message.
+  if (!query.data)
     return (
       <Alert
-        severity={query.error ? 'error' : 'info'}
+        severity="info"
         action={<Button onClick={() => void query.refetch()}>{t('actions.refresh')}</Button>}
       >
-        {query.error?.message ?? t('customerParameterSettings.notConfigured')}
+        {t('customerParameterSettings.notConfigured')}
       </Alert>
     );
   return <ParametersForm key={query.data.recId} record={query.data} company={company} />;

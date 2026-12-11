@@ -1,5 +1,5 @@
+import { requireApiData } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
-import { ApiError } from '@core/api/apiError';
 import type { ApiResponse } from '@core/api/apiResponse';
 
 /** One open sales line of D365 Backorder lines (SalesLineBackOrder). */
@@ -45,8 +45,6 @@ export const salesLineBackOrderApi = {
       '/v1/SalesLineBackOrder',
       { params: { backorderDate, custAccount: custAccount || undefined }, signal }
     );
-    if (!data.success || !data.data)
-      throw new ApiError(data.message || 'Unable to load backorder lines.', 500);
-    return data.data;
+    return requireApiData(data, { message: 'Unable to load backorder lines.' });
   },
 };

@@ -1,17 +1,12 @@
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '@core/api/apiClient';
 import type { CountryRegion, State, City, County } from '@modules/Shared/types/logistics';
 import type { ApiResponse } from '@core/api/apiResponse';
-import { ApiError } from '@core/api/apiError';
 
-const unwrap = <T>(response: ApiResponse<T[]>, lookup: string): T[] => {
-  if (!response.success || !Array.isArray(response.data))
-    throw new ApiError(
-      response.message || `The ${lookup} lookup response did not contain data.`,
-      500
-    );
-  return response.data;
-};
+const requireRows = apiDataRequirer();
+const unwrap = <T>(response: ApiResponse<T[]>, lookup: string): T[] =>
+  requireRows.array(response, `The ${lookup} lookup response did not contain data.`);
 
 /** `enabled` lets a closed dialog hold the lookup back; it defaults to the previous behavior. */
 export const useCountryRegions = (enabled = true) => {

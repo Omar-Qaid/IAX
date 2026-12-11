@@ -6,6 +6,7 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { SimpleListPage, type EnterpriseListConfig } from '@patterns/simple-list/SimpleListPage';
 import type { ColumnDef, FetchRowsParams } from '@shared/components/data-grid/types';
 import { useNotifications } from '@shared/hooks/useNotifications';
+import { useBulkDelete } from '@shared/hooks/useBulkDelete';
 import type { WorkflowMasterDto, WorkflowMasterRecord } from '../api/workflowMasterApi';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
@@ -126,7 +127,7 @@ export function WorkflowSetupListPage<TDto extends WorkflowMasterDto>({
   extraFields = [],
 }: WorkflowSetupListPageProps<TDto>): React.ReactElement {
   const { t, currentLanguage, isRtl } = useAppTranslation();
-  const { notifyError, notifySuccess } = useNotifications();
+  const { notifySuccess } = useNotifications();
   const navigate = useNavigate();
   const queryKey = useMemo(() => ['simple-list', resourceKey] as const, [resourceKey]);
   const paging = useWorkflowSetupPaging(api.listPage);
@@ -211,6 +212,7 @@ export function WorkflowSetupListPage<TDto extends WorkflowMasterDto>({
     if (api.listPage) await paging.refresh();
     else await queryClient.invalidateQueries({ queryKey });
   };
+  const deleteRows = useBulkDelete(api.delete, refresh);
   const config: EnterpriseListConfig<WorkflowMasterRecord<TDto>> = {
     contextLabel: t(titleKey),
     searchMode: 'quick',
@@ -228,15 +230,7 @@ export function WorkflowSetupListPage<TDto extends WorkflowMasterDto>({
       editPermission: permissions?.edit,
       newPermission: permissions?.create,
       deletePermission: permissions?.delete,
-      onDelete: async (rows) => {
-        try {
-          await Promise.all(rows.map((row) => api.delete(row)));
-          await refresh();
-          notifySuccess(t('messages.deletedSuccessfully'));
-        } catch (error) {
-          notifyError(errorMessage(error, t('errors.deleteFailed')));
-        }
-      },
+      onDelete: deleteRows,
     },
     advancedFilter: {
       title: t('filters.title'),

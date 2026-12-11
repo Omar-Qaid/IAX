@@ -1,3 +1,4 @@
+import { filterBySearchText, lookupPageOf } from '@shared/components/lookups/lookupPage';
 import { wfProcessApi } from '../api/wfProcessApi';
 
 export const processLookupColumns = [
@@ -18,19 +19,10 @@ export const fetchProcessPage = async ({
   signal?: AbortSignal;
 }) => {
   const processes = await wfProcessApi.list(signal);
-  const query = search.trim().toLocaleLowerCase();
-  const filtered = query
-    ? processes.filter((process) =>
-        `${process.code ?? ''} ${process.name ?? ''} ${process.nameAlias ?? ''}`
-          .toLocaleLowerCase()
-          .includes(query)
-      )
-    : processes;
-  const start = (pageNumber - 1) * pageSize;
-  return {
-    data: filtered.slice(start, start + pageSize),
-    pageNumber,
-    totalPages: Math.max(1, Math.ceil(filtered.length / pageSize)),
-    totalRecords: filtered.length,
-  };
+  const filtered = filterBySearchText(
+    processes,
+    search,
+    (process) => `${process.code ?? ''} ${process.name ?? ''} ${process.nameAlias ?? ''}`
+  );
+  return lookupPageOf(filtered, pageNumber, pageSize);
 };

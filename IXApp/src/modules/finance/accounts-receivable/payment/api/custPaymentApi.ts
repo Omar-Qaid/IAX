@@ -1,5 +1,5 @@
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
-import { ApiError } from '@core/api/apiError';
 import type { ApiResponse } from '@core/api/apiResponse';
 
 export interface CustPaymentBankAccount {
@@ -30,11 +30,7 @@ export interface CustPaymentPostResult {
   settled?: number;
 }
 
-function unwrap<T>(response: ApiResponse<T>, fallback: string): T {
-  if (!response.success || response.data == null)
-    throw new ApiError(response.message || fallback, 500);
-  return response.data;
-}
+const unwrap = apiDataRequirer();
 
 export const custPaymentApi = {
   async bankAccounts(signal?: AbortSignal): Promise<CustPaymentBankAccount[]> {

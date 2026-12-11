@@ -1,4 +1,4 @@
-import { ApiError } from '@core/api/apiError';
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 import type {
@@ -11,11 +11,9 @@ export type SalesOrderCopyMode = 'fromAll' | 'fromJournal';
 
 const segment = (mode: SalesOrderCopyMode) => (mode === 'fromAll' ? 'from-all' : 'from-journal');
 
-function data<T>(response: { data: ApiResponse<T> }, message: string): T {
-  if (!response.data.success || response.data.data == null)
-    throw new ApiError(response.data.message || message, 500);
-  return response.data.data;
-}
+const requireData = apiDataRequirer();
+const data = <T>(response: { data: ApiResponse<T> }, message: string): T =>
+  requireData(response.data, message);
 
 export const salesOrderCopyApi = {
   async documents(orderId: string, mode: SalesOrderCopyMode, signal?: AbortSignal) {

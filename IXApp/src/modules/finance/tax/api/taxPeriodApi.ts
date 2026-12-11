@@ -1,4 +1,4 @@
-import { ApiError } from '@core/api/apiError';
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 
@@ -35,15 +35,7 @@ export interface TaxPeriodRecord extends Omit<TaxPeriodDto, 'intervals'> {
 }
 
 const endpoint = '/v1/TaxPeriodHead';
-const requireData = <T>(response: ApiResponse<T>): T => {
-  if (!response.success || response.data == null) {
-    throw new ApiError(
-      response.message || 'The sales tax settlement period response did not contain data.',
-      500
-    );
-  }
-  return response.data;
-};
+const requireData = apiDataRequirer({ resourceName: 'sales tax settlement period' });
 const toInterval = (row: TaxPeriodIntervalDto): TaxPeriodInterval => ({
   ...row,
   id: row.recId ? String(row.recId) : `new-${crypto.randomUUID()}`,

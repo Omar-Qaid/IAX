@@ -13,7 +13,7 @@ IXApp deliberately uses different tools for different kinds of state.
 
 The response interceptor converts backend problem responses to `ApiError`. A `401` clears authentication and emits `session-expired`; a `403` emits `access-denied` without clearing the session.
 
-Frontend APIs consume the backend `ApiResponse<T>` envelope and should reject unsuccessful or empty envelopes. Existing examples include `currencyApi`, `workflowMasterApi`, the workflow-specific APIs, and repository adapters under `modules/administration` and `modules/organization`.
+Frontend APIs consume the backend `ApiResponse<T>` envelope and reject unsuccessful or empty envelopes through `@core/api/apiResponseData`, never with a hand-written check. See [Unwrapping the envelope](frontend-conventions.md#unwrapping-the-success-message-data-envelope) for which helper to use.
 
 ## Server state
 

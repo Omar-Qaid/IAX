@@ -1,3 +1,4 @@
+import { requireApiData, requireApiSuccess } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import { ApiError } from '@core/api/apiError';
 import type { ApiResponse } from '@core/api/apiResponse';
@@ -38,9 +39,7 @@ export const partySettlementApi = {
         signal,
       }
     );
-    if (!data.success || !data.data)
-      throw new ApiError(data.message || 'Unable to load settlements.', 500);
-    return data.data;
+    return requireApiData(data, { message: 'Unable to load settlements.' });
   },
 
   async settledTransactions(
@@ -53,9 +52,7 @@ export const partySettlementApi = {
       `${accountPath(role, accountNum)}/transactions/${transRecId}`,
       { signal }
     );
-    if (!data.success || !data.data)
-      throw new ApiError(data.message || 'Unable to load the settled transactions.', 500);
-    return data.data;
+    return requireApiData(data, { message: 'Unable to load the settled transactions.' });
   },
 
   /** Reverses one posted settlement voucher, restoring the open balances it closed. */
@@ -70,7 +67,7 @@ export const partySettlementApi = {
       undefined,
       { params: { reversalDate } }
     );
-    if (!data.success) throw new ApiError(data.message || 'Settlement reversal failed.', 500);
+    requireApiSuccess(data, 'Settlement reversal failed.');
     return { settlementVoucher, reversalVoucher: data.data?.reversalVoucher ?? '' };
   },
 };

@@ -1,3 +1,4 @@
+import { requireApiArray, requireApiData, requireApiSuccess } from '@core/api/apiResponseData';
 import { ApiError } from '@core/api/apiError';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
@@ -194,12 +195,7 @@ export const salesOrderListApi = {
     const response = await apiClient.get<ApiResponse<SalesOrderListDto[]>>('/v1/SalesTable/list', {
       signal,
     });
-    if (!response.data.success || !Array.isArray(response.data.data))
-      throw new ApiError(
-        response.data.message || 'The sales-order list response did not contain data.',
-        500
-      );
-    return response.data.data.map(toRecord);
+    return requireApiArray(response.data, 'sales-order list').map(toRecord);
   },
 
   /** One order in the list shape; `null` when it does not exist in this company. */
@@ -209,12 +205,7 @@ export const salesOrderListApi = {
         `/v1/SalesTable/${encodeURIComponent(id)}/details`,
         { signal }
       );
-      if (!response.data.success || !response.data.data)
-        throw new ApiError(
-          response.data.message || 'The sales-order response did not contain data.',
-          500
-        );
-      return toRecord(response.data.data);
+      return toRecord(requireApiData(response.data, 'sales-order'));
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) return null;
       throw error;
@@ -233,14 +224,12 @@ export const salesOrderListApi = {
       fixedDueDate: optionalDate(input.fixedDueDate),
       paymentTermsBaseDate: optionalDate(input.paymentTermsBaseDate),
     });
-    if (!response.data.success)
-      throw new ApiError(response.data.message || 'The sales order could not be saved.', 500);
+    requireApiSuccess(response.data, 'The sales order could not be saved.');
   },
 
   async cancel(id: string): Promise<void> {
     const response = await apiClient.post<ApiResponse<unknown>>(`/v1/SalesTable/${id}/cancel`);
-    if (!response.data.success)
-      throw new ApiError(response.data.message || 'The sales order could not be cancelled.', 500);
+    requireApiSuccess(response.data, 'The sales order could not be cancelled.');
   },
 
   async create(input: SalesOrderQuickCreateInput): Promise<SalesOrderListRecord> {
@@ -248,8 +237,8 @@ export const salesOrderListApi = {
       '/v1/SalesTable/quick-create',
       input
     );
-    if (!response.data.success || !response.data.data)
-      throw new ApiError(response.data.message || 'The sales order could not be created.', 500);
-    return toRecord(response.data.data);
+    return toRecord(
+      requireApiData(response.data, { message: 'The sales order could not be created.' })
+    );
   },
 };

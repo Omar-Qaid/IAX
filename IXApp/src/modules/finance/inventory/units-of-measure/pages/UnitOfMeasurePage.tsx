@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
 import type { DetailValues, EnterpriseListDetailsConfig } from '@patterns/list-details/types';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { unitOfMeasureApi, type UnitOfMeasureRecord } from '../api/unitOfMeasureApi';
 import { UnitConversionEditor } from '../components/UnitConversionEditor';
@@ -105,12 +105,7 @@ export function UnitOfMeasurePage(): React.ReactElement {
           content: <UnitConversionEditor unit={record} />,
         },
       ],
-      permissions: {
-        view: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-        create: PERMISSIONS.INVENTORY_TRANSACTION_CREATE,
-        edit: PERMISSIONS.INVENTORY_TRANSACTION_EDIT,
-        delete: PERMISSIONS.INVENTORY_TRANSACTION_DELETE,
-      },
+      permissions: crudPermissions('INVENTORY_TRANSACTION'),
       validate: (x) => ({
         ...(!x.symbol.trim()
           ? { symbol: t('unitOfMeasure.symbolRequired', 'Symbol is required.') }

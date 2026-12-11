@@ -1,3 +1,4 @@
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 import type { LogisticsPostalAddress } from '@modules/Shared/types/logistics';
@@ -147,11 +148,7 @@ function withWarning(response: ApiResponse<SalesOrderLineRecord>): SalesOrderLin
   return message.startsWith('Warning:') ? { ...record, quantityWarning: message } : record;
 }
 
-function unwrap<T>(response: ApiResponse<T>): T {
-  if (!response.success || response.data == null)
-    throw new Error(response.message || 'Unable to load sales order data.');
-  return response.data;
-}
+const unwrap = apiDataRequirer({ message: 'Unable to load sales order data.' });
 export const salesOrderLinesApi = {
   async createDeliveryAddress(
     orderId: string,

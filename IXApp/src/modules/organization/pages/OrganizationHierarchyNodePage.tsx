@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { filterBySearchText, lookupPageOf } from '@shared/components/lookups/lookupPage';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Alert, Box, Button, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -493,25 +494,18 @@ function PagedLookup<T>({
             : []
         }
         fetchPage={async ({ pageNumber, pageSize, search }) => {
-          const term = search.trim().toLocaleLowerCase();
-          const filtered = records
-            .filter((record) =>
-              term
-                ? `${getCode(record)} ${getName(record)}`.toLocaleLowerCase().includes(term)
-                : true
-            )
-            .sort((left, right) => getName(left).localeCompare(getName(right)));
-          const start = (pageNumber - 1) * pageSize;
-          return {
-            data: filtered.slice(start, start + pageSize).map((record) => ({
-              id: getId(record),
-              code: getCode(record),
-              name: getName(record),
-            })),
-            pageNumber,
-            totalPages: Math.max(1, Math.ceil(filtered.length / pageSize)),
-            totalRecords: filtered.length,
-          };
+          const filtered = [
+            ...filterBySearchText(
+              records,
+              search,
+              (record) => `${getCode(record)} ${getName(record)}`
+            ),
+          ].sort((left, right) => getName(left).localeCompare(getName(right)));
+          return lookupPageOf(filtered, pageNumber, pageSize, (record) => ({
+            id: getId(record),
+            code: getCode(record),
+            name: getName(record),
+          }));
         }}
         onChange={(nextValue) => onChange(nextValue == null ? '' : Number(nextValue))}
       />

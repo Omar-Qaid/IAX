@@ -33,9 +33,46 @@ Use an existing page pattern instead of composing layout and commands by hand. U
   The only `fetch` call is the external OpenStreetMap geocoder in workflow, which is not our API.
 - Put the current company in the query key of company-scoped data: `['inventory', 'parameters', company]`.
 
+### Unwrapping the `{ success, message, data }` envelope
+
+Most endpoints answer with that envelope. Never write the check by hand: everything in
+`@core/api/apiResponseData` throws the same `ApiError`, carrying the server's own `message` when it
+sent one.
+
+An API file that unwraps the same way in every method declares its wording and status once:
+
+```ts
+// finance/inventory/warehouses/api/inventSiteApi.ts
+const requireData = apiDataRequirer({ resourceName: 'site' });
+// -> 'The site response did not contain data.', status 500
+
+// finance/inventory/item-groups/api/inventItemGroupApi.ts
+const requireData = apiDataRequirer({ message: 'Item group request failed.', status: 400 });
+```
+
+Where each method reports its own refusal, declare only what they share and pass the sentence per
+call. `requireData.array` additionally refuses a payload that is not an array, so a malformed list
+cannot reach a grid as a non-iterable value:
+
+```ts
+// finance/inventory/products/api/releasedProductApi.ts
+const requireData = apiDataRequirer({ status: 400 });
+return requireData(response.data, 'Barcode could not be created.');
+return requireData.array(response.data, 'Barcodes could not be loaded.');
+```
+
+For a single call in a file that needs nothing else, use `requireApiData(response, resourceName)` or
+`requireApiArray(response, resourceName)` directly.
+
+Pass `status: 400` for a refusal the user must fix, and leave the default 500 for a server fault:
+query retry treats 4xx as final and 5xx as retryable (`core/api/queryClient.ts`). `createEntityApi`
+already unwraps for the plain CRUD endpoints it covers.
+
 ## Loading, empty and error states
 
-Use the shared feedback components. A load error always offers a retry, and a failed request is never shown as an empty result:
+Use the shared feedback components for a page's or panel's whole state: `LoadingState`, `ErrorState`, `EmptyState`, `NoResultsState`, `AccessDeniedState`. A bare `CircularProgress` stands in for one of them only where the indicator sits inside a row of a lines editor, because `LoadingState` is page-scale (200 px minimum height); `PaymentDayLines`, `PaymentScheduleLines`, `CustomerPostingAccountsPanel` and `DocuView` do that deliberately.
+
+A load error always offers a retry, and a failed request is never shown as an empty result:
 
 ```tsx
 // finance/inventory/setup/pages/InventParametersPage.tsx
@@ -59,12 +96,21 @@ Quick-create drawers use `FastTabsDrawer` with `loadError` and `onLoadRetry` whe
 
 ## Errors
 
-To show a caught value, use `errorMessage(error, fallback)` from `@core/errors/errorMessage`. Don't write out `error instanceof Error ? error.message : …` yourself. Leave out the fallback to show the value as text. Use `mapErrorToMessage` when the first validation detail of an `ApiError` should be shown. Use `cause instanceof Error ? cause.message : null` only where the absence of an error has to stay `null`.
+To show a caught value, use `errorMessage(error, fallback)` from `@core/errors/errorMessage`. Don't write out `error instanceof Error ? error.message : …` yourself. Leave out the fallback to show the value as text. Use `mapErrorToMessage` when the first validation detail of an `ApiError` should be shown.
 
 ```ts
 notifyError(errorMessage(error, t('errors.deleteFailed')));
 setError(errorMessage(reason)); // falls back to String(reason)
 ```
+
+For an `error` prop that has to tell "no error" apart from "an error", use `errorMessageOrNull`, not a hand-written conditional:
+
+```tsx
+// finance/inventory/inquiries/pages/InventOnHandPage.tsx
+error={errorMessageOrNull(query.error)}
+```
+
+A list page's delete command is `useBulkDelete(api.remove, refresh)` from `@shared/hooks/useBulkDelete`, which deletes the selected rows, refreshes and reports the outcome once, so the page does not repeat the try/notify block.
 
 ## Dates
 
@@ -78,6 +124,13 @@ transDate: todayIsoDate(),
 ## Lookups, grids and dialogs
 
 - Use `DataGrid` and the shared lookups. Master data that several features pick, such as sites and warehouses, units, released products and ledger accounts, comes from one shared source in `modules/Shared/components`. Example: `useSiteWarehouseOptions()` backs the sales order, inventory journals, transfer orders, inventory parameters and warehouse locations.
+- A lookup whose records are already in memory builds its page with `lookupPageOf` and narrows it with `filterBySearchText`, both from `@shared/components/lookups/lookupPage`, instead of slicing and counting pages by hand. The caller says which text is searchable, because each lookup shows different columns:
+
+  ```ts
+  // workflow/lookups/processLookup.ts
+  const filtered = filterBySearchText(processes, search, (p) => `${p.code ?? ''} ${p.name ?? ''}`);
+  return lookupPageOf(filtered, pageNumber, pageSize);
+  ```
 - A grid column or header field that holds a master key gets a hover card (`preview: { entity }`) and, where a master form exists, a `masterRoute` link. Previews are registered per module in `previews/*RecordPreviews.ts`. See `docs/shared/record-preview.md`.
 
 ## Confirmations
@@ -94,8 +147,15 @@ A hook that owns commands returns the element for its page to render, as `useSal
 
 ## Localization, RTL, permissions, company
 
-- Write all text with `useAppTranslation`, and give a fallback for new keys. Don't assume a language or direction.
+- Write all text through a translation hook, and give a fallback for new keys. Don't assume a language or direction.
+- Use `useAppTranslation` wherever the component needs the current language, `isRtl` or `changeLanguage` — that is, in pages and in any layout that mirrors. A component that needs nothing but `t` may call `useTranslation` directly, and the row-level parts of `DataGrid` deliberately do, because `useAppTranslation` resolves the language object on every render and a virtualized grid renders many rows.
 - Use the existing permission checks and `useCompanyStore` instead of copies of them.
+- A page whose permissions are the four CRUD entries of one prefix declares them with `crudPermissions` from `@core/permissions/crudPermissions`, which fails to typecheck on a prefix that lacks any of the four:
+
+  ```ts
+  // finance/inventory/item-groups/pages/InventItemGroupPage.tsx
+  permissions: crudPermissions('INVENTORY_TRANSACTION'),
+  ```
 
 ## Tests
 

@@ -8,7 +8,7 @@ import type {
   EnterpriseListDetailsConfig,
 } from '@patterns/list-details/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../routes/generalLedgerRoutePaths';
 import { currencyApi } from '@modules/finance/foundation/currency/api/currencyApi';
@@ -392,12 +392,7 @@ function CompanyJournalSetup({ company }: { company: string }): React.ReactEleme
         },
       ],
       sections,
-      permissions: {
-        view: PERMISSIONS.LEDGER_JOURNAL_VIEW,
-        create: PERMISSIONS.LEDGER_JOURNAL_CREATE,
-        edit: PERMISSIONS.LEDGER_JOURNAL_EDIT,
-        delete: PERMISSIONS.LEDGER_JOURNAL_DELETE,
-      },
+      permissions: crudPermissions('LEDGER_JOURNAL'),
       validate: (x) => ({
         ...(!x.journalName.trim()
           ? { journalName: t('validation.required', { field: label('name', 'Name') }) }

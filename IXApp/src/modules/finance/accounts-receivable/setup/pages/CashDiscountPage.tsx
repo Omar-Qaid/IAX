@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMediaQuery, useTheme } from '@mui/material';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
 import type { EnterpriseListDetailsConfig } from '@patterns/list-details/types';
 import { ledgerJournalApiFor } from '@modules/finance/general-ledger/journal/api/ledgerJournalApi';
@@ -142,12 +142,7 @@ export function CashDiscountPage(): React.ReactElement {
         ? { numOfDays: field('nonNegativePeriod') }
         : {}),
     }),
-    permissions: {
-      view: PERMISSIONS.PAYMENT_TERM_VIEW,
-      create: PERMISSIONS.PAYMENT_TERM_CREATE,
-      edit: PERMISSIONS.PAYMENT_TERM_EDIT,
-      delete: PERMISSIONS.PAYMENT_TERM_DELETE,
-    },
+    permissions: crudPermissions('PAYMENT_TERM'),
     presentation: { mode: 'list', listInitiallyVisible: !compact },
   };
   return (

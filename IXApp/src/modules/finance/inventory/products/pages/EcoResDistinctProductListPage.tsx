@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { errorMessageOrNull } from '@core/errors/errorMessage';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { queryClient } from '@core/api/queryClient';
@@ -94,7 +95,7 @@ export function EcoResDistinctProductListPage(): React.ReactElement {
         type: 'controlled',
         rows: query.data ?? [],
         loading: query.isLoading,
-        error: query.error instanceof Error ? query.error.message : null,
+        error: errorMessageOrNull(query.error),
         refresh: () => query.refetch(),
       }}
       columns={columns}

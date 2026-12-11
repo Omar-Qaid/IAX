@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
 import type { DetailValues, EnterpriseListDetailsConfig } from '@patterns/list-details/types';
 import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { useAuth } from '@core/auth/useAuth';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
@@ -250,12 +251,7 @@ function LedgerChartOfAccountsContent({ company }: { company: string }): React.R
         disabled: true,
       },
     ],
-    permissions: {
-      view: PERMISSIONS.MAIN_ACCOUNT_VIEW,
-      create: PERMISSIONS.MAIN_ACCOUNT_CREATE,
-      edit: PERMISSIONS.MAIN_ACCOUNT_EDIT,
-      delete: PERMISSIONS.MAIN_ACCOUNT_DELETE,
-    },
+    permissions: crudPermissions('MAIN_ACCOUNT'),
     validate: (x) => ({
       ...(!x.name.trim()
         ? { name: label('validation.nameRequired', 'Chart of accounts is required.') }

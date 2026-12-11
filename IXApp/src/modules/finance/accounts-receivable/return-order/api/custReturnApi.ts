@@ -1,5 +1,5 @@
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
-import { ApiError } from '@core/api/apiError';
 import type { ApiResponse } from '@core/api/apiResponse';
 
 export interface ReturnDispositionCode {
@@ -39,11 +39,7 @@ export interface CustCreditNoteResult {
   tax: number;
 }
 
-function unwrap<T>(response: ApiResponse<T>, fallback: string): T {
-  if (!response.success || response.data == null)
-    throw new ApiError(response.message || fallback, 500);
-  return response.data;
-}
+const unwrap = apiDataRequirer();
 
 const list = async <T>(path: string, what: string, signal?: AbortSignal): Promise<T[]> => {
   const { data } = await apiClient.get<ApiResponse<T[]>>(path, { signal });

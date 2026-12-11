@@ -8,7 +8,7 @@
 - optional totals in a responsive `xs=12`, `sm=6`, `md=4` region;
 - optional dialogs.
 
-`DocumentHeader`, `DocumentLines`, and `DocumentTotals` are small reusable wrappers. `patterns/document/useDocumentPage.ts` manages a local document and lines collection; `shared/hooks/useDocumentPage.ts` is a separate legacy async hook.
+`DocumentHeader`, `DocumentLines`, and `DocumentTotals` are small reusable wrappers. The two `useDocumentPage` modules were removed because nothing imported them; a document feature owns its own controller hook, as `useSalesOrderDocument` does.
 
 Lifecycle mutations are not supplied by the pattern and must be implemented by the module.
 

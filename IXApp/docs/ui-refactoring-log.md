@@ -148,3 +148,59 @@ Verification for document drawers: six focused unit tests passed; the existing f
 - Corrected the formatting-check paths after feature-folder moves and retained the workspace-wide frontend formatting changes.
 - The two previously failing regressions passed their focused rerun (9 tests). Full verification is recorded below after completion.
 
+
+## Frontend consistency pass — 2026-12-11
+
+Inspected the frontend before editing: layering, routing and the architecture audit already
+pass, and a conventions document already existed, so the gap was adoption rather than
+architecture. Four duplicated shapes were counted in the code and consolidated.
+
+Envelope unwrapping was the largest. 117 hand-written checks across 81 API files repeated one of
+four shapes — a private `requireData` helper, a per-call-message helper, an inline `data == null`
+guard, or an inline `Array.isArray` guard — and four of them threw a plain `Error` instead of the
+`ApiError` the interceptor contract documents. `core/api/apiResponseData.ts` now carries
+`requireApiData`, `requireApiArray`, `requireApiSuccess` and the curried `apiDataRequirer`, whose
+per-file defaults and per-call overrides let 80 local helpers be deleted with no call-site churn.
+Each refusal's original HTTP status was preserved deliberately: `queryClient` retries 5xx and
+treats 4xx as final, so flattening every status to 500 would have changed retry behavior. One
+strict check was left raw on purpose — the barcode delete asserts `data.data !== true`, which is
+not an absence check — and `inventOnHandApi.page` keeps its own `rows` predicate because its
+payload is a paged object, not an array.
+
+Three smaller consolidations followed the same rule of replacing a counted duplication rather
+than anticipating one: `core/permissions/crudPermissions.ts` derives a CRUD permission block from
+a single prefix whose type only admits a prefix with all four permissions defined, so a typo is a
+compile error rather than a silently missing guard (27 sites); `shared/components/lookups/
+lookupPage.ts` provides `filterBySearchText` and `lookupPageOf` for the 10 pages that paged in
+memory, with `filterBySearchText` returning `readonly T[]` so sorting the unfiltered original in
+place is a type error; and `shared/hooks/useBulkDelete.ts` replaces four identical
+try/notify/refresh delete handlers. `errorMessageOrNull` joined `core/errors/errorMessage.ts` for
+the 18 components that pass an error straight to a prop.
+
+Also migrated: one `window.confirm` in the process builder to the shared `useConfirmation`, and
+one page-level `CircularProgress` to `LoadingState`/`ErrorState` — the vendor-parameters
+"not configured" case keeps its own informational alert, because that is a business state rather
+than a failure. Six hooks with no importers were deleted (`useListPage`, `usePageRefresh`,
+`usePrevious`, `usePageMode`, and `useDocumentPage` in both its locations); `PageMode` moved
+verbatim into the action-pane types beside its only consumer.
+
+Three items from the initial plan were withdrawn after reading the code rather than changed: the
+workflow `dateBounds` helper uses UTC deliberately for server parity, the two raw `fetch` calls
+are the external geocoder the conventions already exempt, and the 37 direct `useTranslation`
+calls in DataGrid row components stay direct because `useAppTranslation` resolves a language
+object on every render. The convention's wording was sharpened instead.
+
+Backend work this pass could not do is recorded in `docs/backend-standardization-opportunities.md`
+rather than worked around: 98 of 219 controllers still return bare payloads instead of
+`APIResponse<T>`, only `fetchUnitLookupPage` returns a real server-side `LookupPage`, and
+refusals that carry no `message` force the frontend to supply user-facing wording. The current
+integration keeps working in every case.
+
+Verified: `tsc -b` 0 errors; `npm run build` clean (2935 modules, exit 0); `eslint src` warning
+set diffed clean against the pre-change baseline (11 problems, unchanged) after removing imports
+and destructured values the migrations had made unused; `vitest run` 959 passed / 2 failed across
+214 files. The two failures (`LedgerJournalTransCustPaymActions`, `LedgerJournalVendPaymDaily` —
+Arabic-Indic digit locale pollution) were reproduced identically on a stashed clean tree, so they
+are pre-existing and not regressions. A targeted rerun of the eight files covering the last edits
+and the new helpers passed 77/77. Not done: no live-backend run and no visual inspection of the
+migrated pages.

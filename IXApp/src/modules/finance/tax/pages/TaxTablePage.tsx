@@ -8,7 +8,7 @@ import type {
   EnterpriseListDetailsConfig,
 } from '@patterns/list-details/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { currencyApi } from '../../foundation/currency/api/currencyApi';
 import { taxPeriodApi } from '../api/taxPeriodApi';
 import { taxTableApi, type TaxTableRecord } from '../api/taxTableApi';
@@ -422,12 +422,7 @@ export function TaxTablePage(): React.ReactElement {
           ],
         },
       ],
-      permissions: {
-        view: PERMISSIONS.TAX_CODE_VIEW,
-        create: PERMISSIONS.TAX_CODE_CREATE,
-        edit: PERMISSIONS.TAX_CODE_EDIT,
-        delete: PERMISSIONS.TAX_CODE_DELETE,
-      },
+      permissions: crudPermissions('TAX_CODE'),
       validate: (r) => ({
         ...(!r.taxCode.trim()
           ? {

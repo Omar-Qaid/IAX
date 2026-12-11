@@ -15,7 +15,7 @@ import {
   type InventTransferOrderListRow,
 } from '../api/inventTransferOrderApi';
 import { useTransferStatusLabel } from '../components/useTransferStatusLabel';
-import { errorMessage } from '@core/errors/errorMessage';
+import { errorMessage, errorMessageOrNull } from '@core/errors/errorMessage';
 
 interface TransferOrderRow extends InventTransferOrderListRow {
   id: string;
@@ -172,7 +172,7 @@ export function InventTransferOrderListPage(): React.ReactElement {
       dataSource={{ type: 'controlled', rows, refresh: () => void orders.refetch() }}
       columns={columns}
       loading={orders.isLoading}
-      error={orders.error instanceof Error ? orders.error.message : null}
+      error={errorMessageOrNull(orders.error)}
       onRetry={() => orders.refetch()}
       dataGridProps={{ storageKey: 'inventory.transfer-orders' }}
     />

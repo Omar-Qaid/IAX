@@ -15,7 +15,7 @@ import { InventJournalCreateForKind } from './InventJournalCreateForKind';
 import { COUNTING_JOURNAL_KIND } from './inventJournalKinds';
 import { CountingCreateLinesDialog } from './CountingCreateLinesDialog';
 import type { InventJournalKind } from './inventJournalKinds';
-import { errorMessage } from '@core/errors/errorMessage';
+import { errorMessage, errorMessageOrNull } from '@core/errors/errorMessage';
 
 interface InventJournalRow {
   id: string;
@@ -271,7 +271,7 @@ export function InventJournalListPage({ kind }: { kind: InventJournalKind }): Re
       dataSource={{ type: 'controlled', rows }}
       columns={columns}
       loading={journals.isLoading}
-      error={journals.error instanceof Error ? journals.error.message : null}
+      error={errorMessageOrNull(journals.error)}
       onRetry={() => journals.refetch()}
       dataGridProps={{
         storageKey: kind.storageKey,

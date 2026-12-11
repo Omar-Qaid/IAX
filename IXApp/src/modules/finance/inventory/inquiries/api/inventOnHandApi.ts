@@ -1,3 +1,4 @@
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { ApiError } from '@core/api/apiError';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
@@ -68,6 +69,8 @@ export interface InventOnHandListQuery {
   closedTransactions: boolean;
 }
 
+const requireData = apiDataRequirer();
+
 export const inventOnHandApi = {
   async onHandList(
     query: InventOnHandListQuery,
@@ -83,13 +86,7 @@ export const inventOnHandApi = {
         signal,
       }
     );
-    if (!response.data.success || !Array.isArray(response.data.data)) {
-      throw new ApiError(
-        response.data.message || 'The on-hand list response did not contain data.',
-        500
-      );
-    }
-    return response.data.data;
+    return requireData.array(response.data, 'The on-hand list response did not contain data.');
   },
   async page(
     filters: InventOnHandFilters,
@@ -101,25 +98,15 @@ export const inventOnHandApi = {
       params: { ...filters, page, pageSize },
       signal,
     });
-    const result = response.data.data;
-    if (!response.data.success || !result || !Array.isArray(result.rows)) {
-      throw new ApiError(
-        response.data.message || 'The on-hand inventory response did not contain a page.',
-        500
-      );
-    }
+    const message = 'The on-hand inventory response did not contain a page.';
+    const result = requireData(response.data, message);
+    if (!Array.isArray(result.rows)) throw new ApiError(response.data.message || message, 500);
     return result;
   },
   async list(signal?: AbortSignal): Promise<InventOnHandRecord[]> {
     const response = await apiClient.get<ApiResponse<InventOnHandRecord[]>>('/v1/InventOnHand', {
       signal,
     });
-    if (!response.data.success || !Array.isArray(response.data.data)) {
-      throw new ApiError(
-        response.data.message || 'The on-hand inventory response did not contain data.',
-        500
-      );
-    }
-    return response.data.data;
+    return requireData.array(response.data, 'The on-hand inventory response did not contain data.');
   },
 };

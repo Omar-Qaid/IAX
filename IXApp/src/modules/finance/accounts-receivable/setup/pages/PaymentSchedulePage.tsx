@@ -2,7 +2,7 @@ import React from 'react';
 import { useMediaQuery, useTheme } from '@mui/material';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
 import type { DetailFieldConfig, EnterpriseListDetailsConfig } from '@patterns/list-details/types';
 import { paymentScheduleApi as api, type PaymentSchedule } from '../api/paymentScheduleApi';
@@ -163,12 +163,7 @@ export function PaymentSchedulePage(): React.ReactElement {
           .map((name) => [name, t('validation.invalidNumber')])
       ),
     }),
-    permissions: {
-      view: PERMISSIONS.PAYMENT_SCHEDULE_VIEW,
-      create: PERMISSIONS.PAYMENT_SCHEDULE_CREATE,
-      edit: PERMISSIONS.PAYMENT_SCHEDULE_EDIT,
-      delete: PERMISSIONS.PAYMENT_SCHEDULE_DELETE,
-    },
+    permissions: crudPermissions('PAYMENT_SCHEDULE'),
     presentation: { mode: 'list', listInitiallyVisible: !compact },
   };
   return (

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { errorMessageOrNull } from '@core/errors/errorMessage';
 import { Button, Stack, Typography } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -239,7 +240,7 @@ export function CustFreeInvoiceListPage(): React.ReactElement {
       dataSource={{ type: 'controlled', rows: invoices }}
       columns={columns}
       loading={invoiceQuery.isLoading}
-      error={invoiceQuery.error instanceof Error ? invoiceQuery.error.message : null}
+      error={errorMessageOrNull(invoiceQuery.error)}
       onRetry={() => invoiceQuery.refetch()}
       dataGridProps={{
         storageKey: 'accounts-receivable.free-text-invoices.reference-view',

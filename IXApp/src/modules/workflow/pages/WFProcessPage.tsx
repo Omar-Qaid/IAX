@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { filterBySearchText, lookupPageOf } from '@shared/components/lookups/lookupPage';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { WORKFLOW_ROUTE_PATHS } from '../routes/workflowRoutePaths';
@@ -35,21 +36,12 @@ const fetchCategoryPage = async ({
   signal?: AbortSignal;
 }) => {
   const categories = await wfCategoryApi.list(signal);
-  const normalizedSearch = search.trim().toLocaleLowerCase();
-  const filtered = normalizedSearch
-    ? categories.filter((category) =>
-        `${category.code ?? ''} ${category.name ?? ''} ${category.nameAlias ?? ''}`
-          .toLocaleLowerCase()
-          .includes(normalizedSearch)
-      )
-    : categories;
-  const start = (pageNumber - 1) * pageSize;
-  return {
-    data: filtered.slice(start, start + pageSize),
-    pageNumber,
-    totalPages: Math.max(1, Math.ceil(filtered.length / pageSize)),
-    totalRecords: filtered.length,
-  };
+  const filtered = filterBySearchText(
+    categories,
+    search,
+    (category) => `${category.code ?? ''} ${category.name ?? ''} ${category.nameAlias ?? ''}`
+  );
+  return lookupPageOf(filtered, pageNumber, pageSize);
 };
 
 const emptyProcess = (): WfProcessRecord => ({

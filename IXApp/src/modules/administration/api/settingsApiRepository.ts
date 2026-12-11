@@ -1,5 +1,5 @@
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import type { ApiResponse } from '@core/api/apiResponse';
-import { ApiError } from '@core/api/apiError';
 import { apiClient } from '@core/api/apiClient';
 import type { GlobalSettings, SettingsRepository, UserSettings } from '../types/settingsTypes';
 
@@ -8,12 +8,7 @@ const ENDPOINTS = {
   user: '/v1/SysSettings/user',
 } as const;
 
-const requireData = <T>(response: ApiResponse<T>): T => {
-  if (!response.success || response.data == null) {
-    throw new ApiError(response.message || 'The settings response did not contain data.', 500);
-  }
-  return response.data;
-};
+const requireData = apiDataRequirer({ resourceName: 'settings' });
 
 export const settingsApiRepository: SettingsRepository = {
   async getGlobal(signal): Promise<GlobalSettings> {

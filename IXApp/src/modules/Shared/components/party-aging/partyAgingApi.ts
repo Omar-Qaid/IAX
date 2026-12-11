@@ -1,3 +1,4 @@
+import { requireApiData } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import { ApiError } from '@core/api/apiError';
 import type { ApiResponse } from '@core/api/apiResponse';
@@ -39,8 +40,6 @@ export const partyAgingApi = {
       `/v1/party-aging/${resource}/${encodeURIComponent(accountNum.trim())}`,
       { params: { criteria }, signal }
     );
-    if (!data.success || !data.data)
-      throw new ApiError(data.message || 'Unable to load aging statistics.', 500);
-    return data.data;
+    return requireApiData(data, { message: 'Unable to load aging statistics.' });
   },
 };

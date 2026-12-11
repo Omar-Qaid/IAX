@@ -14,7 +14,7 @@ import type {
   EnterpriseListDetailsConfig,
 } from '@patterns/list-details/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { PERMISSIONS } from '@core/permissions/permissions';
+import { crudPermissions } from '@core/permissions/crudPermissions';
 import { taxAuthorityApi, type TaxAuthorityRecord } from '../api/taxAuthorityApi';
 
 const emptyTaxAuthority = (): TaxAuthorityRecord => ({
@@ -335,12 +335,7 @@ export function TaxAuthorityPage(): React.ReactElement {
         ? { ...section, groups: undefined, content: <AuthorityAddress editing={editing} value={record.address}
             onChange={(address) => onRecordChange({ ...record, address })} /> }
         : section),
-      permissions: {
-        view: PERMISSIONS.TAX_AUTHORITY_VIEW,
-        create: PERMISSIONS.TAX_AUTHORITY_CREATE,
-        edit: PERMISSIONS.TAX_AUTHORITY_EDIT,
-        delete: PERMISSIONS.TAX_AUTHORITY_DELETE,
-      },
+      permissions: crudPermissions('TAX_AUTHORITY'),
       validate: (record) => ({
         ...(!record.taxAuthority.trim()
           ? {

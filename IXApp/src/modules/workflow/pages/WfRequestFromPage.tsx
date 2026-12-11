@@ -1,4 +1,5 @@
 import React from 'react';
+import { errorMessageOrNull } from '@core/errors/errorMessage';
 import {
   Alert,
   Badge,
@@ -181,7 +182,7 @@ function CompanyRequestFromPage(): React.ReactElement {
       records,
       onRecordsChange: () => undefined,
       loading: processes.isLoading,
-      error: processes.error instanceof Error ? processes.error.message : null,
+      error: errorMessageOrNull(processes.error),
       refresh: async () => {
         await processes.refetch();
       },

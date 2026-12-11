@@ -1,3 +1,4 @@
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { ApiError } from '@core/api/apiError';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
@@ -35,11 +36,7 @@ export interface InventCloseResult {
 }
 
 const endpoint = '/v1/inventory-costing';
-const data = <T>(response: ApiResponse<T>): T => {
-  if (!response.success || response.data == null)
-    throw new ApiError(response.message || 'Inventory closing request failed.', 500);
-  return response.data;
-};
+const data = apiDataRequirer({ message: 'Inventory closing request failed.' });
 /** Refusals come back as 4xx with an ApiResponse body; surface its message. */
 async function send<T>(request: () => Promise<{ data: ApiResponse<T> }>): Promise<T> {
   try {

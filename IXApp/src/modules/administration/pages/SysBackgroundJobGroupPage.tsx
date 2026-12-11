@@ -4,17 +4,17 @@ import type { ColumnDef } from '@shared/components/data-grid/types';
 import { queryClient } from '@core/api/queryClient';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { useNotifications } from '@shared/hooks/useNotifications';
+import { useBulkDelete } from '@shared/hooks/useBulkDelete';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import {
   sysBackgroundJobGroupApi,
   type SysBackgroundJobGroupRecord,
 } from '../api/sysBackgroundJobGroupApi';
-import { errorMessage } from '@core/errors/errorMessage';
 
 const queryKey = ['simple-list', 'batch-groups'] as const;
 
 export function SysBackgroundJobGroupPage(): React.ReactElement {
-  const { notifyError, notifySuccess } = useNotifications();
+  const { notifySuccess } = useNotifications();
   const { t } = useAppTranslation();
   const columns = useMemo<ColumnDef<SysBackgroundJobGroupRecord>[]>(
     () => [
@@ -57,6 +57,7 @@ export function SysBackgroundJobGroupPage(): React.ReactElement {
     [t]
   );
   const refresh = () => queryClient.invalidateQueries({ queryKey });
+  const deleteRows = useBulkDelete(sysBackgroundJobGroupApi.remove, refresh);
   const config: EnterpriseListConfig<SysBackgroundJobGroupRecord> = {
     contextLabel: t('pages.batchGroups.title'),
     viewLabel: t('pages.batchGroups.standardView'),
@@ -71,15 +72,7 @@ export function SysBackgroundJobGroupPage(): React.ReactElement {
       editPermission: PERMISSIONS.BACKGROUND_JOB_EDIT,
       newPermission: PERMISSIONS.BACKGROUND_JOB_CREATE,
       deletePermission: PERMISSIONS.BACKGROUND_JOB_DELETE,
-      onDelete: async (rows) => {
-        try {
-          await Promise.all(rows.map(sysBackgroundJobGroupApi.remove));
-          await refresh();
-          notifySuccess(t('messages.deletedSuccessfully'));
-        } catch (error) {
-          notifyError(errorMessage(error, t('errors.deleteFailed')));
-        }
-      },
+      onDelete: deleteRows,
     },
     advancedFilter: {
       title: t('actions.filter'),

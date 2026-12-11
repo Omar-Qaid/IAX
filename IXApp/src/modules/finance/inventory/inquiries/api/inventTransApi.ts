@@ -1,4 +1,4 @@
-import { ApiError } from '@core/api/apiError';
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 
@@ -35,20 +35,18 @@ export interface InventTransRecord {
 
 type InventTransDto = Omit<InventTransRecord, 'id'>;
 
+const requireData = apiDataRequirer();
+
 export const inventTransApi = {
   async list(signal?: AbortSignal): Promise<InventTransRecord[]> {
     const response = await apiClient.get<ApiResponse<InventTransDto[]>>('/v1/InventTrans/list', {
       signal,
     });
-    if (!response.data.success || !Array.isArray(response.data.data)) {
-      throw new ApiError(
-        response.data.message || 'The inventory transaction response did not contain data.',
-        500
-      );
-    }
-    return response.data.data.map((transaction) => ({
-      ...transaction,
-      id: String(transaction.recId),
-    }));
+    return requireData
+      .array(response.data, 'The inventory transaction response did not contain data.')
+      .map((transaction) => ({
+        ...transaction,
+        id: String(transaction.recId),
+      }));
   },
 };

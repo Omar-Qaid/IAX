@@ -1,5 +1,5 @@
+import { apiDataRequirer } from '@core/api/apiResponseData';
 import { apiClient } from '@core/api/apiClient';
-import { ApiError } from '@core/api/apiError';
 import type { ApiResponse } from '@core/api/apiResponse';
 
 export interface TaxAccountGroupRecord {
@@ -16,11 +16,7 @@ export interface TaxLedgerAccount {
   name: string;
 }
 const endpoint = '/v1/TaxLedgerAccountGroup';
-function data<T>(response: ApiResponse<T>): T {
-  if (!response.success || response.data == null)
-    throw new ApiError(response.message || 'The tax posting group request failed.', 500);
-  return response.data;
-}
+const data = apiDataRequirer({ message: 'The tax posting group request failed.' });
 const record = (dto: Omit<TaxAccountGroupRecord, 'id'>): TaxAccountGroupRecord =>
   ({ ...dto, id: String(dto.recId) }) as TaxAccountGroupRecord;
 const payload = ({ id: _id, ...value }: TaxAccountGroupRecord) => ({
