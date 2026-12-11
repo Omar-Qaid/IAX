@@ -207,7 +207,7 @@ export function CustReturnOrderDialog({
         ),
       },
     ],
-    [busy, quantities, stage, t]
+    [busy, quantities, stage, t, setQuantities]
   );
 
   const selectedLines = invoiceLines
@@ -314,26 +314,24 @@ export function CustReturnOrderDialog({
     !returnLinesQuery.isFetching &&
     !returnLinesQuery.isError;
 
-  const primary = (): { label: string; onClick: () => void; disabled: boolean } => {
-    if (stage === 'receive')
-      return {
-        label: t('returnOrder.postReceipt'),
-        onClick: () => void run('receive'),
-        disabled: !canReceive,
-      };
-    if (stage === 'credit')
-      return {
-        label: t('returnOrder.postCreditNote'),
-        onClick: () => void run('credit'),
-        disabled: !canCredit,
-      };
-    return {
-      label: t('returnOrder.createOrder'),
-      onClick: () => void run('create'),
-      disabled: !canCreate,
-    };
-  };
-  const action = primary();
+  const action =
+    stage === 'receive'
+      ? {
+          label: t('returnOrder.postReceipt'),
+          onClick: () => void run('receive'),
+          disabled: !canReceive,
+        }
+      : stage === 'credit'
+        ? {
+            label: t('returnOrder.postCreditNote'),
+            onClick: () => void run('credit'),
+            disabled: !canCredit,
+          }
+        : {
+            label: t('returnOrder.createOrder'),
+            onClick: () => void run('create'),
+            disabled: !canCreate,
+          };
 
   return (
     <AppActionDrawer

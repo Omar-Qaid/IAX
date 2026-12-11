@@ -33,6 +33,7 @@ export function CustRefundDrawer({
   const [posted, setPosted] = React.useState('');
   const lock = React.useRef(false);
   const request = React.useRef<CustRefundRequest | null>(null);
+  const [requestPending, setRequestPending] = React.useState(false);
   const allowed = hasPermission(PERMISSIONS.CUSTOMER_PAYMENT_POST);
   const credits = useQuery({
     queryKey: ['ar-refund-credits', company, accountNum],
@@ -59,7 +60,7 @@ export function CustRefundDrawer({
     date &&
     date >= credit.transDate.slice(0, 10);
   const submit = async () => {
-    if (!valid || lock.current || posted) return;
+    if (!allowed || (!requestPending && !valid) || lock.current || posted) return;
     lock.current = true;
     setBusy(true);
     setError('');
@@ -73,19 +74,22 @@ export function CustRefundDrawer({
         refundDate: date,
         requestId: crypto.randomUUID(),
       };
+      setRequestPending(true);
       const result = await custPaymentApi.refund(request.current);
       setPosted(`${result.journalNum} / ${result.voucher}`);
       void cache.invalidateQueries({ predicate: (q) => q.queryKey.includes(company) });
     } catch (cause) {
-      if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500)
+      if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500) {
         request.current = null;
+        setRequestPending(false);
+      }
       setError(errorMessage(cause, t('errors.generic')));
     } finally {
       lock.current = false;
       setBusy(false);
     }
   };
-  const frozen = busy || Boolean(request.current) || Boolean(posted);
+  const frozen = busy || requestPending || Boolean(posted);
   const problem = error || credits.error?.message || banks.error?.message || names.error?.message;
   return (
     <AppActionDrawer
@@ -102,7 +106,7 @@ export function CustRefundDrawer({
           <Button
             variant="contained"
             onClick={() => void submit()}
-            disabled={!valid || busy || Boolean(posted)}
+            disabled={!allowed || (!requestPending && !valid) || busy || Boolean(posted)}
           >
             {t('arOperations.postRefund', 'Post refund')}
           </Button>
