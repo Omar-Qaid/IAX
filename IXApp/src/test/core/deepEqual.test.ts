@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deepEqual } from '@shared/utils/deepEqual';
+import { deepEqual } from '@core/utilities/deepEqual';
 
 describe('deepEqual', () => {
   it('compares nested form values independently of object key order', () => {

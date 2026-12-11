@@ -45,6 +45,9 @@ export type FetchPageFn<T> = (params: {
   pageNumber: number;
   pageSize: number;
   search: string;
+  /** Column the user sorted by (a lookup column field) and its direction; optional for servers. */
+  sortBy?: string;
+  sortDescending?: boolean;
   signal?: AbortSignal;
 }) => Promise<LookupPage<T>>;
 
@@ -101,6 +104,8 @@ export interface LookupGridFieldProps<
     pageNumber: number;
     pageSize: number;
     search: string;
+    sortBy?: string;
+    sortDescending?: boolean;
     signal?: AbortSignal;
   }) => Promise<{
     data: T[];
@@ -128,6 +133,8 @@ export interface LookupGridFieldProps<
   previewEntity?: string;
   permissionModule?: string;
   permissionResource?: string;
+  /** Popup width (px or CSS); defaults to the columns' total width. */
+  popupWidth?: number | string;
 }
 
 export interface LookupGridFieldBaseProps<T extends object> extends Omit<

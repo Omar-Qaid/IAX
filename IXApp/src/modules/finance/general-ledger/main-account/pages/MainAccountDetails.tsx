@@ -1,7 +1,8 @@
+import { FOUNDATION_ROUTE_PATHS } from '@modules/finance/foundation/routes/foundationRoutePaths';
 import React from 'react';
 import FunctionsIcon from '@mui/icons-material/Functions';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { ListDetailsTreePage } from '@patterns/list-details-tree';
@@ -10,6 +11,7 @@ import type { DetailValue, DetailValues } from '@patterns/list-details/types';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../routes/generalLedgerRoutePaths';
 import { mainAccountApi, type MainAccountRecord } from '../api/mainAccountApi';
 import { mainAccountCategoryApi } from '../../main-account-category/api/mainAccountCategoryApi';
+import { matchesMainAccountMask } from '../../chart-of-accounts/api/ledgerChartOfAccountsApi';
 
 const text = (value: DetailValue | undefined) => String(value ?? '');
 const int = (value: DetailValue | undefined) => Number(value) || 0;
@@ -24,12 +26,42 @@ const dayOrNull = (value: DetailValue | undefined) => {
   return date ? date : null;
 };
 
+/**
+ * D365 Main accounts - chart of accounts. Opened from the Chart of accounts form with
+ * `?chart=` the list shows that chart only; `account` selects a main account and `mode=new`
+ * starts a new one in the chart.
+ */
 export function MainAccountDetails(): React.ReactElement {
   const company = useCompanyStore((state) => state.currentCompany);
-  return <MainAccountDetailsContent key={company} company={company} />;
+  const [params] = useSearchParams();
+  const chartParam = Number(params.get('chart')) || 0;
+  const accountParam = params.get('account') ?? undefined;
+  const newParam = params.get('mode') === 'new';
+  return (
+    <MainAccountDetailsContent
+      key={`${company}:${chartParam}:${accountParam ?? ''}:${newParam}`}
+      company={company}
+      chartFilter={chartParam}
+      initialAccount={accountParam}
+      startNew={newParam}
+    />
+  );
 }
 
-function MainAccountDetailsContent({ company }: { company: string }): React.ReactElement {
+interface MainAccountDetailsContentProps {
+  company: string;
+  /** RecId of the chart of accounts to show; 0 shows every main account. */
+  chartFilter: number;
+  initialAccount?: string;
+  startNew: boolean;
+}
+
+function MainAccountDetailsContent({
+  company,
+  chartFilter,
+  initialAccount,
+  startNew,
+}: MainAccountDetailsContentProps): React.ReactElement {
   const { t } = useAppTranslation();
   const label = (key: string) => t(`mainAccount.${key}`);
   const navigate = useNavigate();
@@ -44,8 +76,9 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
     queryFn: ({ signal }) => mainAccountApi.currencies(signal),
   });
   const chart =
-    (charts.data ?? []).find((row) => row.recId === selected?.ledgerChartOfAccounts) ??
-    (charts.data ?? [])[0];
+    (charts.data ?? []).find(
+      (row) => row.recId === (chartFilter || selected?.ledgerChartOfAccounts)
+    ) ?? (chartFilter ? undefined : (charts.data ?? [])[0]);
   const title = chart ? `${label('title')}: ${chart.name}` : label('title');
   // D365 looks the category up in MainAccountCategory; a closed category cannot be newly chosen.
   const categories = useQuery({
@@ -78,11 +111,16 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
 
   const config: ListDetailsTreePageConfig<MainAccountRecord> = {
     recordTableName: 'MainAccount',
+    initialSelectedId: initialAccount,
+    initialMode: startNew ? 'new' : undefined,
     filterStorageKey: 'main-accounts',
     dataSource: {
       type: 'remote',
-      key: `main-accounts-${company}`,
-      load: (signal) => mainAccountApi.list(signal),
+      key: `main-accounts-${company}-${chartFilter}`,
+      load: async (signal) => {
+        const rows = await mainAccountApi.list(signal);
+        return chartFilter ? rows.filter((row) => row.ledgerChartOfAccounts === chartFilter) : rows;
+      },
       create: (record) => mainAccountApi.create(record),
       update: async (record) => mainAccountApi.update(record.id, record),
       delete: (record) => mainAccountApi.remove(record.id),
@@ -95,7 +133,7 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
       type: 1,
       currencyCode: '',
       accountCategoryRef: 0,
-      ledgerChartOfAccounts: chart?.recId ?? 0,
+      ledgerChartOfAccounts: chartFilter || (chart?.recId ?? 0),
       offsetLedgerDimension: 0,
       openingAccount: 0,
       postingType: 0,
@@ -199,6 +237,19 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
     validate: (record) => {
       const errors: Record<string, string> = {};
       if (!record.mainAccountId.trim()) errors.mainAccountId = label('validation.accountRequired');
+      // D365 checks a new main account against its chart's main account mask.
+      const mask =
+        (charts.data ?? []).find((row) => row.recId === record.ledgerChartOfAccounts)
+          ?.mainAccountFormatMask ?? '';
+      if (
+        record.recId === 0 &&
+        record.mainAccountId.trim() &&
+        !matchesMainAccountMask(record.mainAccountId.trim(), mask)
+      )
+        errors.mainAccountId = t('mainAccount.validation.maskMismatch', {
+          defaultValue: 'The main account does not match the main account mask {{mask}}.',
+          mask,
+        });
       if (!record.name.trim()) errors.name = label('validation.nameRequired');
       if (record.ledgerChartOfAccounts <= 0)
         errors.ledgerChartOfAccounts = label('validation.chartRequired');
@@ -235,19 +286,28 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
             label: label('commands.additionalConsolidationAccounts'),
             disabled: true,
           },
-          { id: 'currency-code-validation', label: label('commands.currencyCodeValidation'), disabled: true },
+          {
+            id: 'currency-code-validation',
+            label: label('commands.currencyCodeValidation'),
+            disabled: true,
+          },
         ],
         groups: [
           {
             id: 'identification',
             title: label('groups.identification'),
             fields: [
-              { name: 'mainAccountId', label: label('fields.mainAccount'), disabled: record.recId > 0 },
+              {
+                name: 'mainAccountId',
+                label: label('fields.mainAccount'),
+                disabled: record.recId > 0,
+              },
               { name: 'name', label: label('fields.name') },
               {
                 name: 'ledgerChartOfAccounts',
                 label: label('fields.chartOfAccounts'),
                 type: 'select',
+                masterRoute: GENERAL_LEDGER_ROUTE_PATHS.CHARTS_OF_ACCOUNTS,
                 disabled: record.recId > 0,
                 options: (charts.data ?? []).map((item) => ({
                   value: String(item.recId),
@@ -272,6 +332,7 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
                 name: 'accountCategoryRef',
                 label: label('fields.mainAccountCategory'),
                 type: 'select',
+                masterRoute: GENERAL_LEDGER_ROUTE_PATHS.MAIN_ACCOUNT_CATEGORIES,
                 options: categoryOptions,
                 disabled: categoryOptions.length === 0,
                 formatValue: (value) =>
@@ -376,6 +437,7 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
                 name: 'currencyCode',
                 label: label('fields.defaultCurrency'),
                 type: 'select',
+                masterRoute: FOUNDATION_ROUTE_PATHS.CURRENCIES,
                 options: currencyOptions,
                 sectionTitle: label('groups.currency'),
               },
@@ -487,8 +549,11 @@ function MainAccountDetailsContent({ company }: { company: string }): React.Reac
                   { value: '14', label: label('postingTypes.14') },
                 ],
                 formatValue: (value) =>
-                  Number(value ?? 0) === 0 ? '' :
-                  Number(value) === 14 ? label('postingTypes.14') : String(value),
+                  Number(value ?? 0) === 0
+                    ? ''
+                    : Number(value) === 14
+                      ? label('postingTypes.14')
+                      : String(value),
               },
               {
                 name: 'validatePosting',

@@ -6,6 +6,18 @@ import { EnterpriseListHeader } from '@shared/components/page/EnterpriseListHead
 import { DocumentHeader } from '@shared/components/page/DocumentHeader';
 
 describe('simple-list title typography', () => {
+  it('supports inquiry view titles without losing the voucher context', () => {
+    render(
+      <EnterpriseListHeader
+        titleIsView
+        pageTitle="Voucher transactions"
+        contextLabel="Voucher transactions | GL-001"
+        viewLabel="Standard view"
+      />
+    );
+    expect(screen.getByRole('heading', { name: 'Standard view', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText('Voucher transactions | GL-001')).toBeInTheDocument();
+  });
   it('updates the record title when the selected customer changes', async () => {
     render(
       <SimpleListPage
@@ -53,7 +65,7 @@ describe('simple-list title typography', () => {
     expect(listStyle.fontSize).toBe(referenceStyle.fontSize);
     expect(listStyle.fontWeight).toBe(referenceStyle.fontWeight);
     expect(listStyle.lineHeight).toBe(referenceStyle.lineHeight);
-    expect(listTitle).toHaveStyle({ fontSize: '16px', fontWeight: 600 });
+    expect(listTitle).toHaveStyle({ fontSize: '20px', fontWeight: 600 });
 
     const caption = getComputedStyle(screen.getByText('Sales orders | Standard view'));
     const referenceCaption = getComputedStyle(

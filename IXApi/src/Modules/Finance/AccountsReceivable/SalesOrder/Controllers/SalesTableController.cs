@@ -52,8 +52,9 @@ public sealed class SalesTableController : BaseController<SalesTable, SalesTable
         => Ok(APIResponse<object>.Ok(await _lookups.UnitsAsync(search, pageNumber, pageSize, cancellationToken)));
 
     [HttpGet("items")]
-    public async Task<IActionResult> Items(string? search = null, int pageNumber = 1, int pageSize = 25, CancellationToken cancellationToken = default)
-        => Ok(APIResponse<object>.Ok(await _lookups.ItemsAsync(search, pageNumber, pageSize, cancellationToken)));
+    public async Task<IActionResult> Items(string? search = null, int pageNumber = 1, int pageSize = 25,
+        string? sortBy = null, bool sortDescending = false, CancellationToken cancellationToken = default)
+        => Ok(APIResponse<object>.Ok(await _lookups.ItemsAsync(search, pageNumber, pageSize, cancellationToken, sortBy, sortDescending)));
 
     [HttpGet("inventory-dimensions")]
     public async Task<IActionResult> InventoryDimensions(CancellationToken cancellationToken = default)

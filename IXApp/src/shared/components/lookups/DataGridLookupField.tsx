@@ -1,5 +1,6 @@
 import type { FieldValues } from 'react-hook-form';
 import { LookupField } from './LookupField';
+import { resolveRecordPreviewEntity } from '../record-preview';
 import type { LookupFieldProps } from './types';
 
 /**
@@ -14,6 +15,8 @@ export function DataGridLookupField<TFieldValues extends FieldValues = FieldValu
     <LookupField
       {...props}
       displayMode="select"
+      // A cell has no label to link, but keeps the master record's hover card.
+      previewEntity={resolveRecordPreviewEntity(props.previewEntity, props.masterRoute)}
       masterRoute={undefined}
       externalLabel
       compact

@@ -164,6 +164,7 @@ function EnterpriseListDetailsPage<T extends ListDetailRecord>({
     !displayedEditing &&
     !state.saving &&
     !config.interactionLocked &&
+    (!config.canEditRecord || config.canEditRecord(state.selected)) &&
     (config.onFieldEdit || (!config.readOnly && canEdit))
       ? (name: string) => (config.onFieldEdit ? config.onFieldEdit(name) : state.startEdit())
       : undefined;
@@ -402,7 +403,12 @@ function EnterpriseListDetailsPage<T extends ListDetailRecord>({
               saving={state.saving}
               canNew={!config.interactionLocked && !state.saving}
               canEdit={
-                Boolean(state.selected) && canEdit && !state.saving && !config.interactionLocked
+                Boolean(state.selected) &&
+                canEdit &&
+                !state.saving &&
+                !config.interactionLocked &&
+                (!config.canEditRecord ||
+                  Boolean(state.selected && config.canEditRecord(state.selected)))
               }
               canDelete={
                 Boolean(state.selected) &&

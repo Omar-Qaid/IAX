@@ -8,6 +8,7 @@ import type { ColumnDef } from '@shared/components/data-grid/types';
 import { localizedName } from '@shared/utilities/localizedName';
 import { DataGridLookupField } from '@shared/components/lookups/DataGridLookupField';
 import { organizationStructureApi as api } from '../api/organizationStructureApi';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 interface HierarchyRecord {
   id: string;
@@ -26,7 +27,7 @@ export function OrganizationHierarchyPage(): React.ReactElement {
   const company = useCompanyStore((state) => state.currentCompany);
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
-  const asOf = new Date().toISOString().slice(0, 10);
+  const asOf = todayIsoDate();
   const sourceKey = `organization-hierarchies-simple-${company}`;
   const columns = useMemo<ColumnDef<HierarchyRecord>[]>(
     () => [

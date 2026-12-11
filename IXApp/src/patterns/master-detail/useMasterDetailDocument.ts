@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { DataGridHandle } from '@shared/components/data-grid/types';
 import { useUnsavedChanges } from '@shared/hooks/useUnsavedChanges';
 import type { MasterDetailRecord } from './types';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export interface MasterDetailDocumentRecord<L extends { id: string }> extends MasterDetailRecord {
   lines: L[];
@@ -89,7 +90,7 @@ export function useMasterDetailDocument<
       );
       change(null);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
+      setError(errorMessage(cause));
     } finally {
       lock.current = false;
       setBusy(false);

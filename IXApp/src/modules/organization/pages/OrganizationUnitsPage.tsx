@@ -9,6 +9,7 @@ import { ListDetailsTreePage } from '@patterns/list-details-tree';
 import type { DetailValue, DetailValues } from '@patterns/list-details/types';
 import type { ListDetailsTreePageConfig } from '@patterns/list-details-tree';
 import { organizationStructureApi as api } from '../api/organizationStructureApi';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 interface UnitRecord {
   id: string;
@@ -22,10 +23,6 @@ interface UnitRecord {
   validTo: string | null;
 }
 
-const today = () => {
-  const date = new Date();
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-};
 const numberValue = (value: DetailValue): number => Number(value) || 0;
 const textValue = (value: DetailValue): string => String(value ?? '');
 
@@ -37,7 +34,7 @@ export function OrganizationUnitsPage(): React.ReactElement {
 function OrganizationUnitsContent({ company }: { company: string }): React.ReactElement {
   const { t, isRtl } = useAppTranslation();
   const label = (key: string) => t(`organizationUnits.${key}`);
-  const [asOf] = useState(today);
+  const [asOf] = useState(todayIsoDate);
   const loadUnits = async (signal?: AbortSignal): Promise<UnitRecord[]> => {
     const loaded = (await api.units(asOf, signal)).map((unit) => ({
       ...unit,

@@ -1,18 +1,57 @@
 {
   "customerParameterSettings": {
-    "defaults": "Customer defaults",
-    "invoicing": "Invoicing",
-    "pricing": "Trade agreement search",
     "notConfigured": "Customer parameters have not been configured for this company.",
     "readOnly": "You can view these settings but do not have permission to change them.",
     "tooLong": "{{field}} must be at most {{max}} characters.",
-    "invalidCreditLimit": "Enter a valid credit limit.",
     "fields": {
-      "postingProfile": "Customer posting profile",
+      "postingProfile": "Posting profile",
       "autoSettle": "Automatic settlement",
-      "mandatoryTaxGroup": "Sales tax group mandatory",
-      "prepaymentPostingProfile": "Prepayment posting profile",
-      "taxOnPrepayment": "Sales tax on prepayments",
+      "mandatoryTaxGroup": "Mandatory tax group",
+      "prepaymentPostingProfile": "Posting profile with prepayment journal voucher",
+      "taxOnPrepayment": "Sales tax on prepayment journal voucher",
+      "priceDiscSearchPrice": "Find prices",
+      "priceDiscSearchLineDisc": "Find line discounts",
+      "priceDiscSearchMultilineDisc": "Find multiline discounts",
+      "priceDiscSearchTotalDisc": "Find total discounts",
+      "minRefund": "Minimum reimbursement",
+      "returnOrdersReasonReq": "Require reasons for return orders",
+      "cancelPaymentReasonReq": "Require reasons for payment cancellations",
+      "transReversalReasonReq": "Require reasons for transaction reversals",
+      "creditNoteReasonReq": "Require reasons for credit notes",
+      "postPackingSlip": "Post packing slip in ledger",
+      "priceDateType": "Date type",
+      "invoiceTaxExemptNumberRequirement": "Invoice tax exempt number requirement",
+      "oneTimeCustomerAccount": "One-time customer account",
+      "taxExemptNumberRequirement": "Tax exempt number requirement",
+      "defaultCustTransFilter": "Default filter for customer transactions",
+      "suppressPaymentScheduleDepreciation": "Suppress depreciation of payment schedule",
+      "assignEmployeeResponsible": "Assign employee responsible from other customer",
+      "preventCopyingRegistrationNumber": "Prevent copying registration number and tax exempt number",
+      "orderType": "Order type",
+      "periodOfValidity": "Period of validity",
+      "salesOrderPool": "Sales order pool",
+      "salesOrigin": "Sales origin",
+      "autoBatchReservation": "Auto batch reservation",
+      "invoiceTimeZone": "Time zone preference for invoices",
+      "freeTextInvoiceTimeZone": "Time zone preference for free text invoices",
+      "reservation": "Reservation",
+      "salesOriginEnterprisePortal": "Sales origin from Enterprise Portal",
+      "salesDocumentTimeZone": "Time zone preference for sales documents",
+      "packingSlipTimeZone": "Time zone preference for packing slips",
+      "deferDirectDeliveryChains": "Defer creation of direct delivery chains",
+      "markOrderAsVoided": "Mark order as voided",
+      "promptQuantityOnPosting": "Prompt quantity field value when posting documents",
+      "onHoldSalesStatus": "\"On Hold\" sales order status",
+      "promptForItemList": "Prompt for item list",
+      "promptForCustomerInformation": "Prompt for customer information",
+      "useBillingClassifications": "Use billing classifications",
+      "maxSalesOrdersForPosting": "Max. number of sales orders for posting",
+      "defaultNoteType": "Enter the type of note that should default",
+      "returnOrderValidityDays": "Return orders (RMA) period of validity",
+      "copyNotesToSalesOrder": "Copy notes when transferring to sales order",
+      "quotationTypeCustomer": "Quotation type customer",
+      "daysCampaignExpires": "Days campaign expires",
+      "daysBeforeFollowUp": "Days before follow-up",
       "creditLimit": "Credit limit",
       "paymTermId": "Terms of payment",
       "paymMode": "Method of payment",
@@ -23,45 +62,98 @@
       "invoiceJournalName": "Invoice journal name",
       "packingSlipJournalName": "Packing slip journal name",
       "custNumSeqGroup": "Number sequence group",
-      "priceDiscSearchPrice": "Find prices",
-      "priceDiscSearchLineDisc": "Find line discounts",
-      "priceDiscSearchMultilineDisc": "Find multiline discounts",
-      "priceDiscSearchTotalDisc": "Find total discounts",
       "priceDiscMandatory": "Require trade agreements",
       "priceDiscJournalNamePrice": "Price journal name",
       "priceDiscJournalNameLineDisc": "Line discount journal name",
       "priceDiscJournalNameMultilineDisc": "Multiline discount journal name",
       "priceDiscJournalNameTotalDisc": "Total discount journal name"
     },
+    "tabs": {
+      "general": "General",
+      "updates": "Updates",
+      "project": "Project",
+      "summaryUpdate": "Summary update",
+      "shipments": "Shipments",
+      "ledgerAndSalesTax": "Ledger and sales tax",
+      "settlement": "Settlement",
+      "directDebit": "Direct debit",
+      "creditCard": "Credit card",
+      "creditManagement": "Credit management",
+      "collections": "Collections",
+      "collectionsAutomation": "Collections process automation",
+      "deductions": "Deductions",
+      "prices": "Prices",
+      "electronicDocuments": "Electronic documents",
+      "inventoryDimensions": "Inventory dimensions",
+      "rebateProgram": "Rebate program",
+      "marginAlerts": "Margin alerts",
+      "numberSequences": "Number sequences",
+      "warehouseManagement": "Warehouse management",
+      "ledger": "Ledger and sales tax",
+      "credit": "Credit management",
+      "number-sequences": "Number sequences"
+    },
+    "tabDescriptions": {
+      "general": "Set up requirements for sales order approval and customer information",
+      "updates": "Set up how sales documents are updated and posted",
+      "project": "Set up project defaults for customer invoices",
+      "summaryUpdate": "Set up how documents are summarized when they are posted",
+      "shipments": "Set up shipping specifications and bills of lading",
+      "ledgerAndSalesTax": "Set up posting profiles and sales tax for customer transactions",
+      "settlement": "Set up how customer transactions are settled",
+      "directDebit": "Set up direct debit mandates",
+      "creditCard": "Set up credit card processing",
+      "creditManagement": "Set up credit limit checks",
+      "collections": "Set up collections, interest and write-offs",
+      "collectionsAutomation": "Set up automated collections processes",
+      "deductions": "Set up customer deductions",
+      "prices": "Set up how prices and discounts are found",
+      "electronicDocuments": "Set up electronic document formats",
+      "inventoryDimensions": "Set up inventory dimensions on sales documents",
+      "rebateProgram": "Set up customer rebate programs",
+      "marginAlerts": "Set up margin alerts on sales orders",
+      "numberSequences": "Set up number sequences for accounts receivable",
+      "warehouseManagement": "Set up warehouse management for sales",
+      "ledger": "Set up ledger and sales tax posting"
+    },
     "sections": {
       "customer": "Customer",
+      "salesDefaultValues": "Sales default values",
+      "salesSetup": "Sales setup",
+      "salesQuotations": "Sales quotations",
+      "packingSlip": "Packing slip",
+      "posting": "Posting",
+      "prepayment": "Prepayment",
+      "settlement": "Settlement",
+      "creditLimits": "Credit limits",
+      "tradeAgreements": "Trade agreements",
       "sales-defaults": "Sales default values",
       "reasons": "Reasons",
       "invoice": "Invoice",
       "ledger": "Ledger",
       "sales-tax": "Sales tax",
-      "settlement": "Settlement",
       "credit-limits": "Credit limits",
       "trade-agreement-search": "Trade agreement search",
       "number-sequences": "Number sequences"
     },
-    "tabs": {
-      "general": "General",
-      "updates": "Updates",
-      "ledger": "Ledger and sales tax",
-      "settlement": "Settlement",
-      "credit": "Credit management",
-      "collections": "Collections",
-      "prices": "Prices",
-      "number-sequences": "Number sequences"
+    "options": {
+      "none": "None",
+      "all": "All",
+      "salesOrder": "Sales order",
+      "legalEntity": "Legal entity",
+      "user": "User",
+      "manual": "Manual",
+      "today": "Today",
+      "deliveryDate": "Delivery date",
+      "orderDate": "Order date (not set)"
     },
-    "tabDescriptions": {
-      "general": "Set up requirements for sales order approval and customer information",
-      "updates": "Set up invoice and packing slip updates",
-      "ledger": "Set up ledger and sales tax posting",
-      "settlement": "Set up settlement of customer transactions",
-      "prices": "Set up how prices and discounts are found"
-    },
+    "notAvailable": "These settings are not available in this system yet.",
+    "creditManagementNote": "Credit limit checks are set up on the Credit limit management page (Accounts receivable > Setup).",
+    "invalidMinRefund": "Enter a minimum reimbursement of zero or more.",
+    "defaults": "Customer defaults",
+    "invoicing": "Invoicing",
+    "pricing": "Trade agreement search",
+    "invalidCreditLimit": "Enter a valid credit limit.",
     "emptyTab": "These settings are outside the basic accounts receivable scope."
   },
   "workspaceHelp": {
@@ -531,6 +623,7 @@
     "mainAccountCategories": "Main account categories",
     "creditAndCollections": "Credit and collections",
     "creditManagement": "Credit management",
+    "chartsOfAccounts": "Chart of accounts",
     "financialDimensions": "Financial dimensions",
     "financialDimensionSets": "Financial dimension sets",
     "accountStructures": "Account structures",
@@ -546,7 +639,9 @@
     "customerChargesGroups": "Customer charges groups",
     "vendorChargesGroups": "Vendor charges groups",
     "outboundOrders": "Outbound orders",
-    "periodicTasks": "Periodic tasks"
+    "periodicTasks": "Periodic tasks",
+    "paymentDays": "Payment days",
+    "backorderLines": "Backorder lines"
   },
   "pages": {
     "login": {
@@ -1303,7 +1398,8 @@
       "after": "After",
       "before": "Before",
       "matches": "Matches"
-    }
+    },
+    "sum": "Sum of {{column}}: {{value}}"
   },
   "settings": {
     "title": "Settings",
@@ -4695,10 +4791,22 @@
       "activeDateOrder": "Active to must be on or after Active from.",
       "currencyRequired": "Select a default currency for Table validation.",
       "accountRequired": "Enter a main account number.",
-      "nameRequired": "Enter a name."
+      "nameRequired": "Enter a name.",
+      "maskMismatch": "The main account does not match the main account mask {{mask}}."
     }
   },
   "ledgerTransVoucher": {
+    "reverse": {
+      "title": "Reverse transactions",
+      "checking": "Checking...",
+      "summary": "{{vouchers}} vouchers containing a total of {{lines}} lines could be reversed:",
+      "useExistingDates": "Use existing dates for reversal",
+      "reversalDate": "Reversal date",
+      "reasonComment": "Reason comment",
+      "reverse": "Reverse",
+      "failed": "The voucher could not be reversed.",
+      "done": "The voucher was reversed by journal {{journal}}."
+    },
     "title": "Voucher transactions",
     "journalNumber": "Journal number",
     "voucher": "Voucher",
@@ -5341,6 +5449,7 @@
   "mainAccountCategory": {
     "title": "Main account categories",
     "fields": {
+      "displayOrder": "Display order",
       "accountCategory": "Main account category",
       "referenceId": "Reference ID",
       "description": "Description",
@@ -5476,6 +5585,40 @@
     },
     "emptyTab": "These settings are outside the basic credit management scope."
   },
+  "ledgerChartOfAccounts": {
+    "title": "Charts of accounts - all",
+    "fields": {
+      "chartOfAccounts": "Charts of accounts",
+      "description": "Description",
+      "mainAccountMask": "Main account mask"
+    },
+    "sections": {
+      "mainAccounts": "Main accounts"
+    },
+    "commands": {
+      "newFromTemplate": "New from template",
+      "automaticAccountTypeSelection": "Automatic account type selection"
+    },
+    "hints": {
+      "templates": "Main account templates are not available in this system."
+    },
+    "mainAccounts": {
+      "mainAccount": "Main account",
+      "name": "Name",
+      "mainAccountType": "Main account type",
+      "mainAccountCategory": "Main account category",
+      "loadFailed": "Unable to load the main accounts.",
+      "deleteFailed": "The main account could not be deleted.",
+      "deleteTitle": "Delete main account",
+      "deleteMessage": "Delete main account {{account}}?"
+    },
+    "validation": {
+      "nameRequired": "Chart of accounts is required.",
+      "tooLong60": "At most 60 characters.",
+      "maskTooLong": "At most 20 characters.",
+      "maskSpaces": "The main account mask cannot contain spaces."
+    }
+  },
   "chargesGroups": {
     "group": "Charges group",
     "description": "Description",
@@ -5568,7 +5711,8 @@
       "runNumber": "Run number",
       "item": "Item number",
       "note": "Note"
-    }
+    },
+    "confirmReverse": "Reverse run {{voucher}}? Its cost adjustments are cancelled."
   },
   "inventTransferOrder": {
     "title": "Transfer order",
@@ -5584,7 +5728,8 @@
     },
     "messages": {
       "shipped": "Transfer order {{id}} shipped.",
-      "received": "Transfer order {{id}} received."
+      "received": "Transfer order {{id}} received.",
+      "deleted": "Transfer order {{transfer}} deleted."
     },
     "commands": {
       "ship": "Ship",
@@ -5626,6 +5771,18 @@
       "transferOrderLines": "Transfer order lines",
       "lineDetails": "Line details",
       "quantities": "Ship now / Receive now"
+    },
+    "confirmDelete": "Delete transfer order {{transfer}}? Its planned inventory transactions are removed.",
+    "ribbon": {
+      "transferOrder": "Transfer order",
+      "print": "Print",
+      "view": "View",
+      "cleanUp": "Clean up",
+      "transferOverview": "Transfer overview",
+      "history": "Transfer order history",
+      "qualityOrders": "Quality orders",
+      "nonConformances": "Non conformances",
+      "manualCorrection": "Transfer order manual correction"
     }
   },
   "partyTransOpen": {
@@ -5649,6 +5806,9 @@
   },
   "creditLimitManagement": {
     "sections": {
+      "creditHolds": "Credit holds",
+      "checkpoints": "Credit management checkpoint",
+      "statistics": "Credit management statistics",
       "creditLimits": "Credit limits"
     },
     "types": {
@@ -5672,6 +5832,258 @@
     },
     "noLimit": "No limit",
     "saved": "Credit limit settings saved.",
-    "customers": "Customer credit"
+    "customers": "Customer credit",
+    "outOfScopeNote": "Credit management setting outside the basic credit limit scope: read only.",
+    "groups": {
+      "creditHolds": "Credit holds",
+      "transportation": "Transportation",
+      "autoRelease": "Auto release",
+      "dso": "Days sales outstanding",
+      "balanceStatistics": "Balance statistics",
+      "temporaryLimits": "Temporary credit limits"
+    },
+    "documentStatus": {
+      "3": "Confirmation",
+      "4": "Picking list",
+      "5": "Packing slip",
+      "7": "Invoice"
+    },
+    "fields": {
+      "allowEditSalesOrder": "Allow edit of sales orders value after order hold is released",
+      "releaseReasonCancel": "Reasons for canceled orders",
+      "checkPaymTermIncrease": "Check credit limit when payment terms are increased",
+      "checkCashDiscIncrease": "Check credit limit when a settlement discount is increased",
+      "releaseReasonOrderModified": "Reason for releasing modified orders",
+      "checkCreditLimitWithPostLoadValidation": "Check credit limit each time a load is released",
+      "allowBlankCreditLimitExpiryDate": "Ignore credit limit expired rule when expiration date is blank",
+      "skipCreditCheckWhenCancelingPackingSlip": "Skip the credit limit check when canceling a packing slip",
+      "skipCreditCheckWhenReducingPackingSlip": "Skip the credit limit check when reducing a packing slip quantity",
+      "preventQtyPickAndReleaseToWhs": "Prevent update picking quantity and release to warehouse",
+      "deleteBlockedLoadLines": "Remove blocked load lines",
+      "releaseReasonReady": "Reason to release automatically",
+      "daySalesOutstanding1": "DSO1 (Months)",
+      "daySalesOutstanding2": "DSO2 (Months)",
+      "avgBalOneMonth": "Average balance 1 (Months)",
+      "avgBalTwoMonths": "Average balance 2 (Months)",
+      "avgCreditLimitPercentMonths": "Average credit limit % (Months)",
+      "avgExposurePercentMonths": "Average exposure % (Months)",
+      "creditLimitExchRateType": "Credit limit exchange rate type",
+      "creditLimitAllowManualEditing": "Allow manual editing of credit limits",
+      "credManBypassInventoryReservations": "Bypass inventory reservations",
+      "restrictViewToOriginatingCompany": "Restrict view to originating company",
+      "graceDays": "Grace days",
+      "proforma": "Proforma"
+    }
+  },
+  "trialBalance": {
+    "title": "Trial balance",
+    "parameters": "Parameters",
+    "totals": "Totals",
+    "mainAccount": "MainAccount",
+    "name": "Name",
+    "opening": "Opening balance",
+    "debit": "Debit",
+    "credit": "Credit",
+    "closing": "Closing balance",
+    "dateRange": "Date range",
+    "fromDate": "From date",
+    "toDate": "To date",
+    "interval": "Date interval",
+    "intervals": {
+      "month": "Current month",
+      "quarter": "Current quarter",
+      "year": "Current year",
+      "previousYear": "Previous year"
+    },
+    "dataToInclude": "Data to include",
+    "dimensionSet": "Financial dimension set",
+    "mainAccountSet": "Main account set",
+    "postingLayer": "Posting layer",
+    "layers": {
+      "0": "Current"
+    },
+    "calculate": "Calculate balances",
+    "debitTotal": "Debit total",
+    "creditTotal": "Credit total",
+    "balance": "Balance",
+    "commands": {
+      "sourceExplorer": "Accounting source explorer",
+      "allTransactions": "All transactions",
+      "fiscalYearTransactions": "Fiscal year transactions",
+      "byCurrency": "By currency",
+      "period": "Period",
+      "cashFlowForecasts": "Cash flow forecasts",
+      "snapshots": "Trial balance snapshots"
+    }
+  },
+  "paymentDays": {
+    "title": "Payment days",
+    "paymentDay": "Payment day",
+    "lines": "Payment day lines",
+    "weekMonth": "Week/Month",
+    "week": "Week",
+    "month": "Month",
+    "dayOfWeek": "Day of week",
+    "dayOfMonth": "Day of month",
+    "saveFirst": "Save the payment day before adding lines.",
+    "confirmDeleteLine": "Remove the selected payment day line?",
+    "validation": {
+      "dayOfWeek": "Select the day of the week.",
+      "dayOfMonth": "The day of the month must be between 1 and 31."
+    },
+    "days": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    }
+  },
+  "salesLineBackOrder": {
+    "title": "Backorder lines",
+    "backorderDate": "Backorder date",
+    "requestedShipDate": "Requested ship date",
+    "confirmedShipDate": "Confirmed ship date",
+    "customer": "Customer",
+    "salesOrder": "Sales order",
+    "itemNumber": "Item number",
+    "salesCategory": "Sales category",
+    "site": "Site",
+    "warehouse": "Warehouse",
+    "batchNumber": "Batch number",
+    "quantity": "Quantity",
+    "unit": "Unit",
+    "quantityTab": "Quantity",
+    "salesQuantity": "Sales quantity",
+    "delivered": "Delivered",
+    "invoiced": "Invoiced",
+    "invoiceRemainder": "Invoice remainder",
+    "deliverRemainder": "Deliver remainder",
+    "picked": "Picked",
+    "physicalReserved": "Physical reserved",
+    "onOrder": "On order",
+    "salesOrderTab": "Sales order",
+    "customerGroup": "Customer",
+    "customerAccount": "Customer account",
+    "customerName": "Customer name",
+    "contact": "Contact",
+    "telephone": "Telephone",
+    "email": "Email",
+    "statusGroup": "Status",
+    "orderType": "Order type",
+    "status": "Status",
+    "documentStatus": "Document status",
+    "deadline": "Deadline",
+    "salesTypes": {
+      "Sales": "Sales order",
+      "ReturnItem": "Returned order",
+      "Journal": "Journal",
+      "Subscription": "Subscription"
+    },
+    "salesStatuses": {
+      "Backorder": "Open order",
+      "Delivered": "Delivered",
+      "Invoiced": "Invoiced",
+      "Canceled": "Canceled"
+    },
+    "documentStatuses": {
+      "None": "None",
+      "Confirmation": "Confirmation",
+      "PickingList": "Picking list",
+      "PackingSlip": "Packing slip",
+      "Invoice": "Invoice"
+    }
+  },
+  "chargesCodes": {
+    "title": "Charges codes",
+    "code": "Charges code",
+    "taxItemGroup": "Item sales tax group",
+    "module": "Module",
+    "prorate": "Prorate",
+    "posting": "Posting",
+    "debit": "Debit",
+    "credit": "Credit",
+    "type": "Type",
+    "account": "Account",
+    "matching": "Matching",
+    "useInMatching": "Use in matching",
+    "maxAmount": "Maximum amount",
+    "brokerFee": "Broker contract fee",
+    "foreignTrade": "Foreign trade",
+    "intrastatInvoice": "Intrastat invoice value",
+    "intrastatStatistical": "Intrastat statistical value",
+    "commerce": "Commerce",
+    "shipping": "Shipping charge",
+    "refundable": "Refundable",
+    "taxRateType": "Tax rate type",
+    "withholdingGroup": "Withholding tax item group",
+    "translations": "Translations",
+    "externalCodes": "External codes",
+    "types": {
+      "ledger": "Ledger account",
+      "custVend": "Customer/Vendor",
+      "item": "Item"
+    },
+    "postings": {
+      "none": "None",
+      "salesCharge": "Sales order charge",
+      "purchCharge": "Purchase order charge",
+      "salesDiscount": "Sales order discount",
+      "purchDiscount": "Purchase order discount"
+    },
+    "modules": {
+      "inventory": "Inventory",
+      "purchase": "Purchase",
+      "sales": "Sales"
+    }
+  },
+  "inventJournalCreate": {
+    "title": "Create inventory journal",
+    "overview": "Overview",
+    "setup": "Setup",
+    "voucherSeries": "Voucher series",
+    "selectionBy": "Selection by",
+    "newVoucherBy": "New voucher by",
+    "detailLevel": "Detail level",
+    "deleteLinesAfterPosting": "Delete lines after posting",
+    "offsetAccount": "Offset account",
+    "reservation": "Reservation",
+    "identification": "Identification",
+    "storeInventory": "Store inventory",
+    "countingBy": "Counting by",
+    "fixedView": "Fixed view",
+    "voucher": "Voucher",
+    "posting": "Posting",
+    "inventory": "Inventory",
+    "counting": "Counting",
+    "employee": "Employee",
+    "countingStatusPolicy": "Counting status registration policy",
+    "worker": "Worker",
+    "dims": {
+      "configuration": "Configuration",
+      "size": "Size",
+      "color": "Color",
+      "style": "Style",
+      "version": "Version",
+      "inventoryStatus": "Inventory status",
+      "location": "Location",
+      "licensePlate": "License plate",
+      "batchNumber": "Batch number",
+      "serialNumber": "Serial number",
+      "owner": "Owner"
+    }
+  },
+  "releasedProductLookup": {
+    "itemNumber": "Item number",
+    "searchName": "Search name",
+    "productName": "Product name",
+    "itemGroup": "Item group",
+    "itemType": "Item type"
+  },
+  "siteWarehouseLookup": {
+    "site": "Site",
+    "warehouse": "Warehouse"
   }
 }

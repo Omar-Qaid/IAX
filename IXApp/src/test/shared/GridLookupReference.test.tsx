@@ -124,7 +124,8 @@ describe('Grid Lookup Reference Integration', () => {
     fireEvent.click(openBtn);
 
     await waitFor(() => {
-      expect(screen.getByPlaceholderText('Search')).toBeInTheDocument();
+      // D365 lookups filter by typing in the field; the popup shows the column headers.
+      expect(screen.getByText('Code')).toBeInTheDocument();
     });
   });
 

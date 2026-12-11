@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { deepEqual } from '@shared/utils/deepEqual';
+import { deepEqual } from '@core/utilities/deepEqual';
 
 export type EntityFormErrors<T> = Partial<Record<keyof T, string>>;
 

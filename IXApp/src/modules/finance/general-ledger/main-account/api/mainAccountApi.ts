@@ -66,6 +66,8 @@ export interface LedgerChartOfAccountsRecord {
   recId: number;
   name: string;
   description: string;
+  /** D365 main account mask: '#' a digit, '&' a letter. */
+  mainAccountFormatMask?: string;
 }
 
 export interface MainAccountCategoryRecord {

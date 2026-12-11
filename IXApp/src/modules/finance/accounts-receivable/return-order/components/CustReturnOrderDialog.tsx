@@ -23,6 +23,7 @@ import { custReturnApi, type CustReturnCreateResult } from '../api/custReturnApi
 import { custSalesLinesApi, type CustSalesLine } from '../../invoice/api/custSalesLinesApi';
 import { salesOrderLinesApi } from '../../sales-order/api/salesOrderLinesApi';
 import { returnOrderQueryKeys } from '../../queries/accountsReceivableQueryKeys';
+import { errorMessage } from '@core/errors/errorMessage';
 
 interface Props {
   open: boolean;
@@ -230,7 +231,7 @@ export function CustReturnOrderDialog({
         });
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('returnOrder.failed'));
+      setError(errorMessage(cause, t('returnOrder.failed')));
     } finally {
       setBusy(false);
     }

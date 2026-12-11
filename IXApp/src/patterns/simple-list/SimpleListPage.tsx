@@ -102,6 +102,12 @@ export interface EnterpriseListAdvancedFilter<T> {
  * default can still be overridden per page without touching the pattern.
  */
 export interface EnterpriseListConfig<T> {
+  /** Inquiry forms place the selected view name below the context caption. */
+  titleIsView?: boolean;
+  /** Aggregate inquiry rows after advanced filters, before grid presentation filters. */
+  transformFilteredRows?: (rows: T[]) => T[];
+  /** Keep inquiry drill-downs in the same applied filter scope. */
+  onAdvancedFiltersChange?: (conditions: EnterpriseFilterCondition[]) => void;
   readOnly?: boolean;
   /** Breadcrumb above the grid (default: the page title). */
   contextLabel?: string;
@@ -387,7 +393,7 @@ export function SimpleListPage<T extends { id: string } = { id: string }>(
 
   const processedRows = useMemo(() => {
     if (!enterpriseConfig) return rows;
-    return rows.filter((row) => {
+    const filtered = rows.filter((row) => {
       const matchesAdvanced =
         !enterpriseConfig.advancedFilter ||
         advancedFilters.every((condition) => {
@@ -409,6 +415,7 @@ export function SimpleListPage<T extends { id: string } = { id: string }>(
         });
       return matchesAdvanced;
     });
+    return enterpriseConfig.transformFilteredRows?.(filtered) ?? filtered;
   }, [advancedFilters, enterpriseConfig, rows, suppliedConfig, columns]);
 
   // Commands and record information must use the current visible record, not a stale
@@ -432,6 +439,7 @@ export function SimpleListPage<T extends { id: string } = { id: string }>(
     const reset = () => {
       const firstRow = config?.initialSelection === 'none' ? null : (rows[0] ?? null);
       setAdvancedFilters([]);
+      enterpriseConfig?.onAdvancedFiltersChange?.([]);
       setDraftAdvancedFilters(initialAdvancedFilters());
       setFilterPanelOpen(config?.advancedFilterOpenOnLoad ?? false);
       setInformationPanelOpen(config?.informationOpenOnLoad ?? false);
@@ -640,14 +648,15 @@ export function SimpleListPage<T extends { id: string } = { id: string }>(
               applyLabel={config.advancedFilter.applyLabel}
               resetLabel={config.advancedFilter.resetLabel}
               onConditionsChange={setDraftAdvancedFilters}
-              onApply={() =>
-                setAdvancedFilters(
-                  draftAdvancedFilters.filter((condition) => condition.value.trim())
-                )
-              }
+              onApply={() => {
+                const applied = draftAdvancedFilters.filter((condition) => condition.value.trim());
+                setAdvancedFilters(applied);
+                config.onAdvancedFiltersChange?.(applied);
+              }}
               onReset={() => {
                 setDraftAdvancedFilters(initialAdvancedFilters());
                 setAdvancedFilters([]);
+                enterpriseConfig?.onAdvancedFiltersChange?.([]);
               }}
             />
           </Box>
@@ -729,6 +738,7 @@ export function SimpleListPage<T extends { id: string } = { id: string }>(
         >
           <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
             <EnterpriseListHeader
+              titleIsView={config?.titleIsView}
               pageTitle={title}
               contextLabel={
                 selectedRow && config?.getRecordTitle

@@ -210,7 +210,7 @@ public sealed class SalesInvoiceService : BaseService<CustInvoiceJour>, ISalesIn
                 var term = await Db.Set<PaymTerm>().AsNoTracking().SingleOrDefaultAsync(
                     x => x.DataAreaId == area && x.PaymTermId == order.PaymTerm, ct);
                 if (term == null) return await Fail(422, "The sales order payment terms were not found in this company.", ct);
-                try { dueDate = IAX.IXApi.Modules.Finance.Foundation.PaymentTerms.PaymentDueDateCalculator.Calculate(date, term); }
+                try { dueDate = await IAX.IXApi.Modules.Finance.Foundation.PaymentTerms.PaymentDueDateCalculator.CalculateAsync(Db, area, date, term, ct); }
                 catch (InvalidOperationException ex) { return await Fail(422, ex.Message, ct); }
             }
             var lines = await Db.Set<SalesLine>().Where(x => x.DataAreaId == area && x.SalesId == order.SalesId).ToListAsync(ct);

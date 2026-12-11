@@ -14,11 +14,12 @@ import { ActionPaneBackButton } from '@shared/components/action-pane/ActionPaneB
 import { SetupNavigation } from './SetupNavigation';
 import { useUnsavedChanges } from '@shared/hooks/useUnsavedChanges';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { deepEqual } from '@shared/utils/deepEqual';
+import { deepEqual } from '@core/utilities/deepEqual';
 import type { SetupFieldConfig, SetupPageProps, SetupSectionConfig, SetupValue } from './types';
 import { LookupNavigationLabel } from '@shared/components/lookups/LookupNavigationLabel';
 import { RecordPreview } from '@shared/components/record-preview';
 import { enterpriseUiTokens } from '@shared/constants/enterpriseUiTokens';
+import { errorMessage } from '@core/errors/errorMessage';
 
 function SetupField({
   field,
@@ -211,7 +212,7 @@ export function SetupPage({
       setSavedValues(values);
       setShowSaved(true);
     } catch (error) {
-      setSaveError(error instanceof Error ? error.message : t('errors.generic', 'Unable to save.'));
+      setSaveError(errorMessage(error, t('errors.generic', 'Unable to save.')));
     } finally {
       setSaving(false);
     }

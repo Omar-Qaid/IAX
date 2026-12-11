@@ -22,6 +22,8 @@ import {
   type ItemBarcodeRecord,
   type ReleasedProductLookupOption,
 } from '../api/releasedProductApi';
+import { errorMessage } from '@core/errors/errorMessage';
+import { useConfirmation } from '@shared/components/dialogs/useConfirmation';
 
 const emptyBarcode = (): ItemBarcodeInput => ({
   itemBarcode: '',
@@ -48,6 +50,7 @@ export function ReleasedProductBarcodesDialog({
   const [form, setForm] = useState<ItemBarcodeInput>(emptyBarcode);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const { confirm, confirmationDialog } = useConfirmation();
   useEffect(() => {
     setEditing(null);
     setForm(emptyBarcode());
@@ -87,13 +90,19 @@ export function ReleasedProductBarcodesDialog({
       setForm(emptyBarcode());
       await rows.refetch();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorMessage(reason));
     } finally {
       setBusy(false);
     }
   };
   const remove = async (row: ItemBarcodeRecord) => {
-    if (!product || !window.confirm(t('inventory.barcode.confirmDelete', 'Delete this barcode?')))
+    if (
+      !product ||
+      !(await confirm({
+        message: t('inventory.barcode.confirmDelete', 'Delete this barcode?'),
+        severity: 'error',
+      }))
+    )
       return;
     setBusy(true);
     setError(null);
@@ -101,7 +110,7 @@ export function ReleasedProductBarcodesDialog({
       await releasedProductApi.deleteBarcode(product.id, row.recId);
       await rows.refetch();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorMessage(reason));
     } finally {
       setBusy(false);
     }
@@ -114,7 +123,7 @@ export function ReleasedProductBarcodesDialog({
       <DialogContent>
         {rows.isError && (
           <Alert severity="error">
-            {rows.error instanceof Error ? rows.error.message : t('errors.generic')}
+            {errorMessage(rows.error, t('errors.generic'))}
           </Alert>
         )}
         {error && (
@@ -256,6 +265,7 @@ export function ReleasedProductBarcodesDialog({
           {t('actions.save', 'Save')}
         </Button>
       </DialogActions>
+      {confirmationDialog}
     </Dialog>
   );
 }

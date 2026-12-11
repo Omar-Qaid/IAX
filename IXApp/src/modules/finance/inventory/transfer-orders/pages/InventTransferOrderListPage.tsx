@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { SimpleListPage, type EnterpriseListConfig } from '@patterns/simple-list/SimpleListPage';
@@ -15,6 +15,7 @@ import {
   type InventTransferOrderListRow,
 } from '../api/inventTransferOrderApi';
 import { useTransferStatusLabel } from '../components/useTransferStatusLabel';
+import { errorMessage } from '@core/errors/errorMessage';
 
 interface TransferOrderRow extends InventTransferOrderListRow {
   id: string;
@@ -29,6 +30,8 @@ export function InventTransferOrderListPage(): React.ReactElement {
   const company = useCompanyStore((state) => state.currentCompany);
   const { notifySuccess, notifyError } = useNotifications();
   const statusLabel = useTransferStatusLabel();
+  const posting = useRef(false);
+  const [busy, setBusy] = useState(false);
   const orders = useQuery({
     queryKey: ['inventory', 'transfer-orders', company, 'list-page'],
     queryFn: ({ signal }) => inventTransferOrderApi.list(signal),
@@ -56,10 +59,16 @@ export function InventTransferOrderListPage(): React.ReactElement {
       { field: 'statusLabel', headerName: label('transferStatus', 'Transfer status'), width: 135 },
       {
         field: 'inventLocationIdFrom',
+        preview: { entity: 'inventLocation' },
         headerName: label('fromWarehouse', 'From warehouse'),
         width: 135,
       },
-      { field: 'inventLocationIdTo', headerName: label('toWarehouse', 'To warehouse'), width: 135 },
+      {
+        field: 'inventLocationIdTo',
+        preview: { entity: 'inventLocation' },
+        headerName: label('toWarehouse', 'To warehouse'),
+        width: 135,
+      },
       { field: 'shipDate', headerName: label('shipDate', 'Ship date'), width: 135, type: 'date' },
       {
         field: 'receiveDate',
@@ -81,6 +90,9 @@ export function InventTransferOrderListPage(): React.ReactElement {
   );
 
   const post = async (row: TransferOrderRow, action: 'ship' | 'receive') => {
+    if (posting.current) return;
+    posting.current = true;
+    setBusy(true);
     try {
       const order = await inventTransferOrderApi.get(row.transferId);
       await inventTransferOrderApi.post(order, action);
@@ -94,13 +106,19 @@ export function InventTransferOrderListPage(): React.ReactElement {
             })
       );
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     } finally {
-      await queryClient.invalidateQueries({ queryKey: ['inventory', 'transfer-orders'] });
+      try {
+        await queryClient.invalidateQueries({ queryKey: ['inventory', 'transfer-orders'] });
+      } finally {
+        posting.current = false;
+        setBusy(false);
+      }
     }
   };
 
   const config: EnterpriseListConfig<TransferOrderRow> = {
+    titleIsView: true,
     showSearchCommand: true,
     contextLabel: t('inventTransferOrder.listTitle', 'Transfer orders'),
     searchFields: [
@@ -123,7 +141,7 @@ export function InventTransferOrderListPage(): React.ReactElement {
         label: t('inventTransferOrder.commands.ship', 'Ship'),
         permission: PERMISSIONS.INVENTORY_TRANSACTION_EDIT,
         requiresSelection: true,
-        disabled: !row || row.transferStatus !== TRANSFER_STATUS.Created,
+        disabled: busy || !row || row.transferStatus !== TRANSFER_STATUS.Created,
         onClick: () => row && void post(row, 'ship'),
       },
       {
@@ -131,7 +149,7 @@ export function InventTransferOrderListPage(): React.ReactElement {
         label: t('inventTransferOrder.commands.receive', 'Receive'),
         permission: PERMISSIONS.INVENTORY_TRANSACTION_EDIT,
         requiresSelection: true,
-        disabled: !row || row.transferStatus !== TRANSFER_STATUS.Shipped,
+        disabled: busy || !row || row.transferStatus !== TRANSFER_STATUS.Shipped,
         onClick: () => row && void post(row, 'receive'),
       },
       {
@@ -151,7 +169,7 @@ export function InventTransferOrderListPage(): React.ReactElement {
     <SimpleListPage
       title={t('inventTransferOrder.listTitle', 'Transfer orders')}
       enterpriseConfig={config}
-      dataSource={{ type: 'controlled', rows }}
+      dataSource={{ type: 'controlled', rows, refresh: () => void orders.refetch() }}
       columns={columns}
       loading={orders.isLoading}
       error={orders.error instanceof Error ? orders.error.message : null}

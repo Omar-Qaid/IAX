@@ -173,6 +173,13 @@ export const EnterpriseFilterPanel: React.FC<EnterpriseFilterPanelProps> = ({
               </IconButton>
             </Stack>
             <TextField
+              slotProps={{
+                htmlInput: {
+                  'aria-label':
+                    fieldOptions.find((field) => field.value === condition.field)?.label ??
+                    condition.field,
+                },
+              }}
               value={condition.value}
               onChange={(event) => update(condition.id, { value: event.target.value })}
               fullWidth

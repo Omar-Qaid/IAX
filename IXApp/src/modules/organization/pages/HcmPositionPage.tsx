@@ -12,6 +12,7 @@ import type {
   EnterpriseListDetailsConfig,
 } from '@patterns/list-details/types';
 import { organizationStructureApi as api } from '../api/organizationStructureApi';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 interface PositionRecord {
   id: string;
@@ -25,7 +26,6 @@ interface PositionRecord {
   validTo: string | null;
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
 const numberValue = (value: DetailValue): number => Number(value) || 0;
 const textValue = (value: DetailValue): string => String(value ?? '');
 
@@ -37,7 +37,7 @@ const emptyPosition = (): PositionRecord => ({
   nameAlias: null,
   organizationUnitId: 0,
   roleId: 0,
-  validFrom: today(),
+  validFrom: todayIsoDate(),
   validTo: null,
 });
 
@@ -60,7 +60,7 @@ function HcmPositionContent({ company }: { company: string }): React.ReactElemen
   const { t, isRtl } = useAppTranslation();
   const unitsQuery = useQuery({
     queryKey: ['organization-structure', company, 'units', 'position-lookup'],
-    queryFn: ({ signal }) => api.units(today(), signal),
+    queryFn: ({ signal }) => api.units(todayIsoDate(), signal),
   });
   const rolesQuery = useQuery({
     queryKey: ['organization-structure', company, 'roles'],
@@ -155,7 +155,7 @@ function HcmPositionContent({ company }: { company: string }): React.ReactElemen
       type: 'remote',
       key: `organization-positions-${company}`,
       load: async (signal) =>
-        (await api.positions(today(), signal)).map((position) => ({
+        (await api.positions(todayIsoDate(), signal)).map((position) => ({
           ...position,
           id: String(position.id),
           recordId: position.id,
@@ -169,7 +169,7 @@ function HcmPositionContent({ company }: { company: string }): React.ReactElemen
         return record;
       },
       delete: async (record) => {
-        await api.closePosition(record.recordId, today());
+        await api.closePosition(record.recordId, todayIsoDate());
       },
     },
     createRecord: emptyPosition,

@@ -8,6 +8,7 @@ import {
   Typography,
 } from '@mui/material';
 import type { SysBackgroundJobRecord as Job } from '../api/sysBackgroundJobApi';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 type Unit = 'minutes' | 'hours' | 'days' | 'weeks' | 'months' | 'years';
 type EndMode = 'none' | 'count' | 'date';
@@ -86,7 +87,7 @@ export function BatchJobRecurrenceForm({
       unit: spec.unit,
       interval: spec.interval,
       ...(mode === 'count' ? { endAfter: spec.endAfter ?? 1 } : {}),
-      ...(mode === 'date' ? { endBy: spec.endBy ?? new Date().toISOString().slice(0, 10) } : {}),
+      ...(mode === 'date' ? { endBy: spec.endBy ?? todayIsoDate() } : {}),
     });
 
   return (

@@ -15,7 +15,9 @@ import {
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import CloseIcon from '@mui/icons-material/Close';
-import SearchIcon from '@mui/icons-material/Search';
+import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useTranslation } from 'react-i18next';
 import { localizedName } from '@shared/utilities/localizedName';
@@ -28,8 +30,17 @@ import { RecordPreview } from '@shared/components/record-preview';
 import { useFieldViewMode } from '@shared/components/fields/FieldPresentationContext';
 
 const DEFAULT_PAGE_SIZE = 50;
-const DEFAULT_ROW_HEIGHT = 36;
-const HEADER_HEIGHT = 36;
+const DEFAULT_ROW_HEIGHT = 30;
+const HEADER_HEIGHT = 32;
+/** D365 lookup popup tokens. */
+const D365_LOOKUP = {
+  border: '#c8c6c4',
+  headerDivider: '#edebe9',
+  selected: '#cfe4fa',
+  hover: '#f3f2f1',
+  text: '#323130',
+  accent: '#2266e3',
+} as const;
 
 const getLookupValue = <T extends object>(row: T, field: keyof T | string): unknown =>
   (row as Record<PropertyKey, unknown>)[field];
@@ -65,14 +76,25 @@ export function LookupGrid<T extends object>({
   const { t, i18n } = useTranslation();
   const anchorRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const fieldInputRef = useRef<HTMLInputElement | null>(null);
 
   const [open, setOpen] = useState(false);
   const [searchInput, setSearchInput] = useState('');
+  // D365: lookups open sorted by their first column; a header click sorts by it, again reverses.
+  const [sort, setSort] = useState<{ field: string; descending: boolean }>(() => ({
+    field: String(columns[0]?.field ?? ''),
+    descending: false,
+  }));
+  const toggleSort = (field: string) =>
+    setSort((current) =>
+      current.field === field
+        ? { field, descending: !current.descending }
+        : { field, descending: false }
+    );
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const {
-    rows,
+    rows: loadedRows,
     totalRecords,
     debouncedSearch,
     isLoading,
@@ -88,8 +110,24 @@ export function LookupGrid<T extends object>({
     pageSize,
     search: searchInput,
     debounceMs: searchDebounceMs,
+    sortBy: sort.field,
+    sortDescending: sort.descending,
   });
 
+  // Loaded rows in the chosen order too, so a server that ignores the sort still shows it.
+  const rows = React.useMemo(() => {
+    if (!sort.field) return loadedRows;
+    const direction = sort.descending ? -1 : 1;
+    return [...loadedRows].sort(
+      (a, b) =>
+        direction *
+        String(getLookupValue(a, sort.field as keyof T) ?? '').localeCompare(
+          String(getLookupValue(b, sort.field as keyof T) ?? ''),
+          undefined,
+          { numeric: true, sensitivity: 'base' }
+        )
+    );
+  }, [loadedRows, sort]);
   const rowCount = rows.length + (hasNextPage ? 1 : 0);
 
   // TanStack Virtual returns mutable functions by design; React Compiler safely skips this component.
@@ -133,10 +171,14 @@ export function LookupGrid<T extends object>({
   const handleOpen = useCallback(() => {
     if (disabled) return;
     setOpen(true);
-    window.setTimeout(() => searchInputRef.current?.focus(), 0);
+    // D365: the field itself is the filter; typing in it narrows the list.
+    window.setTimeout(() => fieldInputRef.current?.focus(), 0);
   }, [disabled]);
 
-  const handleClose = useCallback(() => setOpen(false), []);
+  const handleClose = useCallback(() => {
+    setOpen(false);
+    setSearchInput('');
+  }, []);
 
   const handleSelect = useCallback(
     (row: T) => {
@@ -297,7 +339,8 @@ export function LookupGrid<T extends object>({
         ? popupWidth
         : typeof popupWidth === 'string'
           ? rect.width
-          : Math.max(rect.width, 320);
+          : // D365: the popup is as wide as its columns (plus the row bar, menu and scrollbar).
+            Math.max(rect.width, 320, contentMinWidth + 40);
     const width = Math.max(minWidthFloor, Math.min(desiredWidth, vw - margin * 2));
 
     let left = rect.left;
@@ -353,7 +396,7 @@ export function LookupGrid<T extends object>({
         ? prev
         : { top, left, width, maxHeight, placementY, placementX }
     );
-  }, [popupWidth, popupMaxHeight]);
+  }, [popupWidth, popupMaxHeight, contentMinWidth]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -425,15 +468,22 @@ export function LookupGrid<T extends object>({
           disabled={disabled}
           error={!!error}
           helperText={error ? t(error) : undefined}
-          value={resolvedDisplay}
-          placeholder={placeholder ? t(placeholder) : 'Select...'}
+          inputRef={fieldInputRef}
+          value={open ? searchInput : resolvedDisplay}
+          placeholder={
+            open ? resolvedDisplay : placeholder ? t(placeholder) : t('common.select', 'Select...')
+          }
+          onChange={(event) => {
+            setSearchInput(event.target.value);
+            if (!open) handleOpen();
+          }}
           onClick={handleOpen}
           onKeyDown={handleKeyDown}
           slotProps={{
             ...(gridCell && label ? { htmlInput: { 'aria-label': t(label) } } : {}),
             input: {
               ...(gridCell ? { disableUnderline: true } : {}),
-              readOnly: true,
+              readOnly: disabled,
               endAdornment: (
                 <InputAdornment position="end">
                   {showClearButton && !gridCell && value != null && !disabled && (
@@ -498,13 +548,20 @@ export function LookupGrid<T extends object>({
           <ClickAwayListener onClickAway={handleClose}>
             <Paper
               ref={popupRef}
-              elevation={8}
+              // Grids treat clicks here as inside the editing row.
+              data-grid-popup=""
+              elevation={0}
               // The popup is a portal inside the field's own cell, so without this its
               // clicks reach the cell's handlers (row selection, the record link).
               // Key events still bubble: the field's handler drives arrows and Enter.
               onClick={(event) => event.stopPropagation()}
               onDoubleClick={(event) => event.stopPropagation()}
-              onMouseDown={(event) => event.stopPropagation()}
+              onMouseDown={(event) => {
+                event.stopPropagation();
+                // Keep focus in the field: a grid cell ends its edit when focus leaves it,
+                // which would drop the row picked here.
+                event.preventDefault();
+              }}
               style={{ top: pos.top, left: pos.left, width: pos.width }}
               sx={{
                 position: 'fixed',
@@ -515,45 +572,12 @@ export function LookupGrid<T extends object>({
                 flexDirection: 'column',
                 minHeight: 0,
                 transformOrigin: `${pos.placementY === 'top' ? 'bottom' : 'top'} ${pos.placementX}`,
-                border: '1px solid',
-                borderColor: 'divider',
-                borderTopWidth: pos.placementY === 'bottom' ? 2 : 1,
-                borderBottomWidth: pos.placementY === 'top' ? 2 : 1,
-                borderTopColor: pos.placementY === 'bottom' ? 'primary.main' : 'divider',
-                borderBottomColor: pos.placementY === 'top' ? 'primary.main' : 'divider',
+                border: `1px solid ${D365_LOOKUP.border}`,
+                borderRadius: '2px',
+                boxShadow: '0 3.2px 7.2px rgba(0,0,0,.13), 0 0.6px 1.8px rgba(0,0,0,.11)',
+                color: D365_LOOKUP.text,
               }}
             >
-              <Box sx={{ p: 1 }}>
-                <TextField
-                  inputRef={searchInputRef}
-                  size="small"
-                  fullWidth
-                  placeholder={
-                    t('common.search') === 'common.search' ? 'Search...' : t('common.search')
-                  }
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  slotProps={{
-                    input: {
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <SearchIcon fontSize="small" />
-                        </InputAdornment>
-                      ),
-                      endAdornment: searchInput ? (
-                        <InputAdornment position="end">
-                          <IconButton size="small" onClick={() => setSearchInput('')}>
-                            <CloseIcon fontSize="small" />
-                          </IconButton>
-                        </InputAdornment>
-                      ) : undefined,
-                    },
-                  }}
-                />
-              </Box>
-              <Divider />
-
               <Box
                 ref={scrollRef}
                 sx={{
@@ -570,13 +594,12 @@ export function LookupGrid<T extends object>({
                       display: 'flex',
                       alignItems: 'center',
                       height: HEADER_HEIGHT,
-                      px: 1,
-                      bgcolor: 'grey.100',
+                      px: 0.5,
+                      bgcolor: 'background.paper',
                       fontSize: 12,
                       fontWeight: 600,
-                      color: 'text.secondary',
-                      borderBottom: '1px solid',
-                      borderColor: 'divider',
+                      color: D365_LOOKUP.text,
+                      borderBottom: `1px solid ${D365_LOOKUP.headerDivider}`,
                       position: 'sticky',
                       top: 0,
                       zIndex: 2,
@@ -586,18 +609,58 @@ export function LookupGrid<T extends object>({
                     {columns.map((col) => (
                       <Box
                         key={String(col.field)}
+                        role="columnheader"
+                        tabIndex={0}
+                        aria-sort={
+                          sort.field === String(col.field)
+                            ? sort.descending
+                              ? 'descending'
+                              : 'ascending'
+                            : 'none'
+                        }
+                        onClick={() => toggleSort(String(col.field))}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            toggleSort(String(col.field));
+                          }
+                        }}
                         sx={{
+                          cursor: 'pointer',
+                          userSelect: 'none',
+                          '&:hover': { bgcolor: D365_LOOKUP.hover },
                           ...columnStyle(col),
                           px: 1,
-                          textAlign: col.align ?? 'start',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: col.align === 'right' ? 'flex-end' : 'space-between',
                           overflow: 'hidden',
-                          textOverflow: 'ellipsis',
                           whiteSpace: 'nowrap',
                         }}
                       >
-                        {t(col.header)}
+                        <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {t(col.header)}
+                        </Box>
+                        {/* D365 marks the sorted column and its direction. */}
+                        {sort.field === String(col.field) &&
+                          (sort.descending ? (
+                            <ArrowDownwardIcon
+                              aria-hidden
+                              sx={{ fontSize: 13, color: 'text.secondary', flexShrink: 0 }}
+                            />
+                          ) : (
+                            <ArrowUpwardIcon
+                              aria-hidden
+                              sx={{ fontSize: 13, color: 'text.secondary', flexShrink: 0 }}
+                            />
+                          ))}
                       </Box>
                     ))}
+                    <MoreVertIcon
+                      aria-hidden
+                      sx={{ fontSize: 16, color: 'text.secondary', flexShrink: 0, ml: 'auto' }}
+                    />
                   </Box>
                   {isLoading ? (
                     <Box sx={{ p: 3, textAlign: 'center' }}>
@@ -643,18 +706,19 @@ export function LookupGrid<T extends object>({
                               height: vRow.size,
                               display: 'flex',
                               alignItems: 'center',
-                              px: 1,
+                              px: 0.5,
                               fontSize: 13,
                               cursor: 'pointer',
-                              bgcolor: selected
-                                ? 'primary.lighter'
-                                : active
-                                  ? 'action.hover'
-                                  : 'transparent',
-                              color: selected ? 'primary.main' : 'inherit',
+                              bgcolor: selected || active ? D365_LOOKUP.selected : 'transparent',
+                              '&:hover': {
+                                bgcolor:
+                                  selected || active ? D365_LOOKUP.selected : D365_LOOKUP.hover,
+                              },
+                              color: 'inherit',
                               borderInlineStart: '3px solid',
-                              borderInlineStartColor: selected ? 'primary.main' : 'transparent',
-                              fontWeight: selected ? 600 : 400,
+                              borderInlineStartColor:
+                                selected || active ? D365_LOOKUP.accent : 'transparent',
+                              fontWeight: 400,
                             }}
                           >
                             {isLoaderRow ? (
@@ -688,40 +752,45 @@ export function LookupGrid<T extends object>({
                 </Box>
               </Box>
 
-              <Divider />
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  px: 1.5,
-                  py: 0.75,
-                  bgcolor: 'grey.50',
-                }}
-              >
-                <Typography variant="caption" color="text.secondary">
-                  {isFetching && !isFetchingNextPage
-                    ? t('common.loading') || 'Loading...'
-                    : `${rows.length} / ${totalRecords}`}
-                </Typography>
-                <Box sx={{ display: 'flex', gap: 0.5 }}>
-                  <Button size="small" onClick={() => refetch()} disabled={isFetching}>
-                    {t('common.refresh')}
-                  </Button>
-                  {actions?.map((a) => (
-                    <Button
-                      key={a.label}
-                      size="small"
-                      startIcon={a.icon}
-                      onClick={a.onClick}
-                      disabled={a.disabled}
-                    >
-                      {t(a.label)}
-                    </Button>
-                  ))}
-                </Box>
-              </Box>
+              {/* D365 lookups have no footer; one is shown only for lookup actions (e.g. New). */}
+              {actions?.length ? (
+                <>
+                  <Divider />
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      px: 1.5,
+                      py: 0.75,
+                      bgcolor: 'grey.50',
+                    }}
+                  >
+                    <Typography variant="caption" color="text.secondary">
+                      {isFetching && !isFetchingNextPage
+                        ? t('common.loading') || 'Loading...'
+                        : `${rows.length} / ${totalRecords}`}
+                    </Typography>
+                    <Box sx={{ display: 'flex', gap: 0.5 }}>
+                      <Button size="small" onClick={() => refetch()} disabled={isFetching}>
+                        {t('common.refresh')}
+                      </Button>
+                      {actions?.map((a) => (
+                        <Button
+                          key={a.label}
+                          size="small"
+                          startIcon={a.icon}
+                          onClick={a.onClick}
+                          disabled={a.disabled}
+                        >
+                          {t(a.label)}
+                        </Button>
+                      ))}
+                    </Box>
+                  </Box>
+                </>
+              ) : null}
             </Paper>
           </ClickAwayListener>
         </Portal>

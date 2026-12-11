@@ -23,7 +23,13 @@ describe('Tax module routing', () => {
     expect(tax.defaultPath).toBe(TAX_ROUTE_PATHS.TAX_CODES);
     expect(tax.matchPath).toBe('/tax');
     const taxPaths = tax.sections.flatMap((section) => section.links.map((link) => link.path));
-    const setupPaths = Object.values(TAX_ROUTE_PATHS).filter((path) => path !== TAX_ROUTE_PATHS.ROOT);
+    // Posted sales tax is a drill-down from a voucher (D365 opens it from the voucher), not a menu item.
+    const setupPaths = Object.values(TAX_ROUTE_PATHS).filter(
+      (path): path is Extract<typeof path, string> =>
+        typeof path === 'string' &&
+        path !== TAX_ROUTE_PATHS.ROOT &&
+        path !== TAX_ROUTE_PATHS.POSTED_SALES_TAX
+    );
     expect(taxPaths).toEqual(expect.arrayContaining(setupPaths));
     expect(new Set(taxPaths).size).toBe(setupPaths.length);
     for (const path of taxPaths) expect(getPageDefinition(path!)?.permission).toMatch(/^Tax\./);

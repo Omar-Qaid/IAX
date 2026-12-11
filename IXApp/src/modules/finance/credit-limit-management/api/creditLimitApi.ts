@@ -21,7 +21,38 @@ export interface CustomerCredit {
   checkType: number;
 }
 const base = '/v1/CreditLimitManagement';
+/** D365 credit management settings (CredManParameters, checkpoints): outside basic scope, read only. */
+export interface CreditManagementSettings {
+  allowEditSalesOrder: number;
+  releaseReasonCancel: string;
+  checkPaymTermIncrease: number;
+  checkCashDiscIncrease: number;
+  releaseReasonOrderModified: string;
+  checkCreditLimitWithPostLoadValidation: number;
+  allowBlankCreditLimitExpiryDate: number;
+  skipCreditCheckWhenReducingPackingSlip: number;
+  skipCreditCheckWhenCancelingPackingSlip: number;
+  preventQtyPickAndReleaseToWhs: number;
+  deleteBlockedLoadLines: number;
+  releaseReasonReady: string;
+  daySalesOutstanding1: number;
+  daySalesOutstanding2: number;
+  avgBalOneMonth: number;
+  avgBalTwoMonths: number;
+  avgCreditLimitPercentMonths: number;
+  avgExposurePercentMonths: number;
+  creditLimitExchRateType: number;
+  creditLimitAllowManualEditing: number;
+  credManBypassInventoryReservations: number;
+  restrictViewToOriginatingCompany: number;
+  checkpoints: { documentStatus: number; proforma: number; graceDays: number }[];
+}
+
 export const creditLimitApi = {
+  async creditManagement(signal?: AbortSignal): Promise<CreditManagementSettings> {
+    return (await apiClient.get<CreditManagementSettings>(`${base}/credit-management`, { signal }))
+      .data;
+  },
   async parameters(signal?: AbortSignal): Promise<CreditLimitParameters> {
     return (await apiClient.get<CreditLimitParameters>(`${base}/parameters`, { signal })).data;
   },

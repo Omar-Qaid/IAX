@@ -61,6 +61,7 @@ export function ReasonAreaPage({ area }: { area: ReasonArea }): React.ReactEleme
   );
 
   const config: EnterpriseListConfig<ReasonTableRecord> = {
+    titleIsView: true,
     recordTableName: 'ReasonTable',
     getAuditRecordId: (row) => row.recId,
     contextLabel: title,
@@ -89,6 +90,8 @@ export function ReasonAreaPage({ area }: { area: ReasonArea }): React.ReactEleme
       }}
       columns={columns}
       dataGridProps={{
+        showCellBorders: false,
+        showColumnBorders: false,
         storageKey: `general-ledger.reasons.${area}`,
         masterForm: true,
         onNewRow: () => ({

@@ -28,3 +28,7 @@ stored as their number until their AOT values are confirmed.
 They are **stored only**: the basic credit limit check does not read them (credit holds, blocking
 rules, groups and limit adjustments are D365 *Credit management*, the advanced feature). No API or
 page yet. `CredManCreditLimitAdvanced` and `CredManCreditLimitCustGroup` were not in the schema file.
+
+## 2026-12-07: credit management settings shown read only
+
+The Credit tab of Credit and collections parameters now shows the Credit holds, Credit management checkpoint and Credit management statistics FastTabs and the advanced Credit limits options (exchange rate type, manual editing, bypass reservations, restrict view) with their stored `CredManParameters` / `CredManStatusCheckSetup` values, read only (`GET api/v1/CreditLimitManagement/credit-management`; there is no write endpoint). Not shown: the checkpoint Posting column (its stored field is not confirmed), "Check customer credit groups credit limit", "Exclude intercompany sales orders", "Automatically release" and "Automatically recalculate estimated credit limit" (no stored field). Blocking rules, account statuses and payment term / cash discount ranking remain out of scope with no page.

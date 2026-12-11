@@ -1,3 +1,4 @@
+
 import {
   listRecordLoader,
   pagedRecordLoader,
@@ -5,7 +6,14 @@ import {
 } from '@shared/components/record-preview';
 import { releasedProductApi } from '../products/api/releasedProductApi';
 import { unitOfMeasureApi } from '../units-of-measure/api/unitOfMeasureApi';
+import { inventItemGroupApi } from '../item-groups/api/inventItemGroupApi';
+import { inventModelGroupApi } from '../item-groups/api/inventModelGroupApi';
+import { storageDimensionGroupApi } from '../dimension-groups/api/storageDimensionGroupApi';
+import { trackingDimensionGroupApi } from '../dimension-groups/api/trackingDimensionGroupApi';
+import { inventJournalNameApi } from '../journal/api/inventJournalNameApi';
 import { INVENTORY_ROUTE_PATHS } from '../routes/inventoryRoutePaths';
+import { ecoResProductApi } from '../products/api/ecoResProductApi';
+import { wmsLocationApi } from '../warehouses/api/wmsLocationApi';
 
 /** Record preview entities (D365 hover cards) owned by Inventory. */
 export const INVENTORY_RECORD_PREVIEWS = {
@@ -13,6 +21,11 @@ export const INVENTORY_RECORD_PREVIEWS = {
   WAREHOUSE: 'inventLocation',
   RELEASED_PRODUCT: 'releasedProduct',
   UNIT: 'unitOfMeasure',
+  ITEM_GROUP: 'inventItemGroup',
+  MODEL_GROUP: 'inventModelGroup',
+  STORAGE_DIMENSION_GROUP: 'storageDimensionGroup',
+  TRACKING_DIMENSION_GROUP: 'trackingDimensionGroup',
+  JOURNAL_NAME: 'inventJournalName',
 } as const;
 
 registerRecordPreview(INVENTORY_RECORD_PREVIEWS.RELEASED_PRODUCT, {
@@ -74,5 +87,98 @@ registerRecordPreview<WarehousePreview>(INVENTORY_RECORD_PREVIEWS.WAREHOUSE, {
       lookup: true,
     },
     { labelKey: 'fields.name', defaultLabel: 'Name', value: 'name' },
+  ],
+});
+
+registerRecordPreview(INVENTORY_RECORD_PREVIEWS.ITEM_GROUP, {
+  masterRoute: INVENTORY_ROUTE_PATHS.ITEM_GROUPS,
+  load: listRecordLoader(inventItemGroupApi.list, (record) => record.itemGroupId),
+  fields: [
+    {
+      labelKey: 'fields.itemGroup',
+      defaultLabel: 'Item group',
+      value: 'itemGroupId',
+      lookup: true,
+    },
+    { labelKey: 'fields.description', defaultLabel: 'Description', value: 'name' },
+  ],
+});
+
+registerRecordPreview(INVENTORY_RECORD_PREVIEWS.MODEL_GROUP, {
+  masterRoute: INVENTORY_ROUTE_PATHS.MODEL_GROUPS,
+  load: listRecordLoader(inventModelGroupApi.list, (record) => record.modelGroupId),
+  fields: [
+    {
+      labelKey: 'fields.itemModelGroup',
+      defaultLabel: 'Item model group',
+      value: 'modelGroupId',
+      lookup: true,
+    },
+    { labelKey: 'fields.description', defaultLabel: 'Description', value: 'name' },
+  ],
+});
+
+registerRecordPreview(INVENTORY_RECORD_PREVIEWS.STORAGE_DIMENSION_GROUP, {
+  masterRoute: INVENTORY_ROUTE_PATHS.STORAGE_DIMENSION_GROUPS,
+  load: listRecordLoader(storageDimensionGroupApi.list, (record) => record.groupId),
+  fields: [
+    {
+      labelKey: 'fields.storageDimensionGroup',
+      defaultLabel: 'Storage dimension group',
+      value: 'groupId',
+      lookup: true,
+    },
+    { labelKey: 'fields.description', defaultLabel: 'Description', value: 'name' },
+  ],
+});
+
+registerRecordPreview(INVENTORY_RECORD_PREVIEWS.TRACKING_DIMENSION_GROUP, {
+  masterRoute: INVENTORY_ROUTE_PATHS.TRACKING_DIMENSION_GROUPS,
+  load: listRecordLoader(trackingDimensionGroupApi.list, (record) => record.groupId),
+  fields: [
+    {
+      labelKey: 'fields.trackingDimensionGroup',
+      defaultLabel: 'Tracking dimension group',
+      value: 'groupId',
+      lookup: true,
+    },
+    { labelKey: 'fields.description', defaultLabel: 'Description', value: 'name' },
+  ],
+});
+
+registerRecordPreview(INVENTORY_RECORD_PREVIEWS.JOURNAL_NAME, {
+  masterRoute: INVENTORY_ROUTE_PATHS.JOURNAL_NAMES,
+  load: listRecordLoader(inventJournalNameApi.list, (record) => record.journalNameId),
+  fields: [
+    {
+      labelKey: 'fields.journalName',
+      defaultLabel: 'Journal name',
+      value: 'journalNameId',
+      lookup: true,
+    },
+    { labelKey: 'fields.description', defaultLabel: 'Description', value: 'description' },
+  ],
+});
+
+registerRecordPreview('ecoResProduct', {
+  masterRoute: INVENTORY_ROUTE_PATHS.PRODUCTS,
+  load: listRecordLoader(ecoResProductApi.list, (record) => record.productNumber),
+  fields: [
+    {
+      labelKey: 'fields.productNumber',
+      defaultLabel: 'Product number',
+      value: 'productNumber',
+      lookup: true,
+    },
+    { labelKey: 'fields.name', defaultLabel: 'Name', value: 'name' },
+  ],
+});
+
+registerRecordPreview('wmsLocation', {
+  masterRoute: INVENTORY_ROUTE_PATHS.INVENTORY_LOCATIONS,
+  load: listRecordLoader(wmsLocationApi.list, (record) => record.wmsLocationId),
+  fields: [
+    { labelKey: 'fields.location', defaultLabel: 'Location', value: 'wmsLocationId', lookup: true },
+    { labelKey: 'fields.warehouse', defaultLabel: 'Warehouse', value: 'inventLocationId' },
   ],
 });

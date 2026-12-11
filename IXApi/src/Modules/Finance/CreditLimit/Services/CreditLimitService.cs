@@ -122,6 +122,23 @@ public sealed class CreditLimitService(IUnitOfWork unitOfWork, ICurrentUserServi
             .OrderBy(x => x.ReasonId).Select(x => new CreditReasonRow(x.RecId, x.Type, x.ReasonId, x.Description)).ToListAsync(ct);
     }
 
+    /// <summary>The stored D365 credit management settings, for read-only display.</summary>
+    public async Task<CreditManagementSettingsDto> CreditManagementSettingsAsync(CancellationToken ct)
+    {
+        var area = RequireCompany();
+        var p = await Db.Set<CredManParameters>().AsNoTracking().Where(x => x.DataAreaId == area)
+            .OrderBy(x => x.Key).FirstOrDefaultAsync(ct) ?? new CredManParameters();
+        var checkpoints = await Db.Set<CredManStatusCheckSetup>().AsNoTracking().Where(x => x.DataAreaId == area)
+            .OrderBy(x => x.DocumentStatus).Select(x => new CreditCheckpointRow(x.DocumentStatus, x.Proforma, x.GraceDays)).ToListAsync(ct);
+        return new CreditManagementSettingsDto(p.AllowEditSalesOrder, p.ReleaseReasonCancel, p.CheckPaymTermIncrease,
+            p.CheckCashDiscIncrease, p.ReleaseReasonOrderModified, p.CheckCreditLimitWithPostLoadValidation,
+            p.AllowBlankCreditLimitExpiryDate, p.SkipCreditCheckWhenReducingPackingSlip, p.SkipCreditCheckWhenCancelingPackingSlip,
+            p.PreventQtyPickAndReleaseToWhs, p.DeleteBlockedLoadLines, p.ReleaseReasonReady,
+            p.DaySalesOutstanding1, p.DaySalesOutstanding2, p.AvgBalOneMonth, p.AvgBalTwoMonths,
+            p.AvgCreditLimitPercentMonths, p.AvgExposurePercentMonths, p.CreditLimitExchRateType,
+            p.CreditLimitAllowManualEditing, p.CredManBypassInventoryReservations, p.RestrictViewToOriginatingCompany, checkpoints);
+    }
+
     private string RequireCompany()
     {
         var area = currentUser.GetDataAreaId();

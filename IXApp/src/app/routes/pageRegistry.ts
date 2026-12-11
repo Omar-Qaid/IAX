@@ -41,6 +41,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'PaymentDayPage',
+    path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.PAYMENT_DAYS,
+    permission: PERMISSIONS.PAYMENT_TERM_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/accounts-receivable/setup/pages/PaymentDayPage'),
+      (module) => module.PaymentDayPage
+    ),
+  },
+  {
     id: 'PaymentSchedulePage',
     path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.PAYMENT_SCHEDULES,
     permission: PERMISSIONS.PAYMENT_SCHEDULE_VIEW,
@@ -581,6 +590,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'backorder-lines',
+    path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.BACKORDER_LINES,
+    permission: PERMISSIONS.SALES_ORDER_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/accounts-receivable/sales-order/pages/SalesLineBackOrderPage'),
+      (module) => module.SalesLineBackOrderPage
+    ),
+  },
+  {
     id: 'sales-orders',
     path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.SALES_ORDERS,
     permission: PERMISSIONS.SALES_ORDER_VIEW,
@@ -623,6 +641,16 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     component: lazyPage(
       () => import('@modules/finance/general-ledger/main-account/pages/MainAccountDetails'),
       (module) => module.MainAccountDetails
+    ),
+  },
+  {
+    id: 'charts-of-accounts',
+    path: ROUTE_PATHS.GENERAL_LEDGER.CHARTS_OF_ACCOUNTS,
+    permission: PERMISSIONS.MAIN_ACCOUNT_VIEW,
+    component: lazyPage(
+      () =>
+        import('@modules/finance/general-ledger/chart-of-accounts/pages/LedgerChartOfAccountsPage'),
+      (module) => module.LedgerChartOfAccountsPage
     ),
   },
   {

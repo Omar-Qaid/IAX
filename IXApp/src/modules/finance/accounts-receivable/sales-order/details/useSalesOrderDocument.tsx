@@ -5,7 +5,7 @@ import { useUnsavedChanges } from '@shared/hooks/useUnsavedChanges';
 import type { ActionPaneRibbonGroup } from '@shared/components/action-pane/ActionPaneRibbon';
 import { useNavigate, useParams } from 'react-router-dom';
 import { salesOrderLinesApi } from '../api/salesOrderLinesApi';
-import type { LogisticsPostalAddress } from '@shared/types/logistics';
+import type { LogisticsPostalAddress } from '@modules/Shared/types/logistics';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { usePermission } from '@core/permissions/usePermission';
 import { useQueryClient } from '@tanstack/react-query';
@@ -27,7 +27,10 @@ import {
   type DetailLine,
 } from './salesOrderDetailsConfig';
 import { useSalesOrderOptions } from './useSalesOrderOptions';
+import { SiteLookupField, WarehouseLookupField } from '@modules/Shared/components/site-warehouse-lookup';
 import { useSalesOrderDocumentData } from './useSalesOrderDocumentData';
+import { errorMessage } from '@core/errors/errorMessage';
+import { useConfirmation } from '@shared/components/dialogs/useConfirmation';
 
 /** Header fields sent as booleans / numbers (everything else is text). */
 const BOOLEAN_HEADER_FIELDS = new Set<string>([
@@ -60,6 +63,7 @@ const NUMERIC_HEADER_FIELDS = new Set<string>([
 export function useSalesOrderDocument() {
   const company = useCompanyStore((state) => state.currentCompany);
   const { t, currentLanguage } = useAppTranslation();
+  const { confirm, confirmationDialog } = useConfirmation();
   const {
     salesDeliveryTypeOptions,
     sourcingOriginOptions,
@@ -151,7 +155,7 @@ export function useSalesOrderDocument() {
       await salesOrderLinesApi.recalculateDiscounts(order.id);
       await Promise.all([invalidateOrder(order.id), refetchOrder()]);
     } catch (error) {
-      setHeaderError(error instanceof Error ? error.message : t('errors.generic'));
+      setHeaderError(errorMessage(error, t('errors.generic')));
     } finally {
       recalculateLock.current = false;
       setRecalculating(false);
@@ -185,8 +189,14 @@ export function useSalesOrderDocument() {
           disabled: !canEditHeader || Boolean(activeHeader) || cancelingOrder,
           onClick: async () => {
             if (!order || !canEditHeader || activeHeader || cancelOrderLock.current) return;
-            if (!window.confirm(t('salesOrder.confirmCancelRemaining', { salesId: order.salesId })))
+            if (
+              !(await confirm({
+                message: t('salesOrder.confirmCancelRemaining', { salesId: order.salesId }),
+              }))
+            )
               return;
+            // Re-check: the order may have changed while the dialog was open.
+            if (cancelOrderLock.current) return;
             cancelOrderLock.current = true;
             setCancelingOrder(true);
             setHeaderError('');
@@ -194,7 +204,7 @@ export function useSalesOrderDocument() {
               await salesOrderListApi.cancel(order.id);
               await Promise.all([invalidateOrder(order.id)]);
             } catch (error) {
-              setHeaderError(error instanceof Error ? error.message : t('errors.generic'));
+              setHeaderError(errorMessage(error, t('errors.generic')));
             } finally {
               cancelOrderLock.current = false;
               setCancelingOrder(false);
@@ -411,7 +421,7 @@ export function useSalesOrderDocument() {
               await Promise.all([invalidateOrder(order.id)]);
             } catch (cause) {
               setConfirmNowError(
-                cause instanceof Error ? cause.message : 'The sales order could not be confirmed.'
+                errorMessage(cause, 'The sales order could not be confirmed.')
               );
             } finally {
               confirmNowLock.current = false;
@@ -557,7 +567,7 @@ export function useSalesOrderDocument() {
       await refetchOrder({ throwOnError: true });
       setHeaderDraft(null);
     } catch (error) {
-      setHeaderError(error instanceof Error ? error.message : t('errors.generic'));
+      setHeaderError(errorMessage(error, t('errors.generic')));
     } finally {
       headerSaveLock.current = false;
       setSavingHeader(false);
@@ -628,41 +638,33 @@ export function useSalesOrderDocument() {
   };
   const selectedLine: DetailLine | undefined =
     lines.find((line) => line.id === selectedLineId) ?? lines[0];
-  const headerDimensionInput = (name: 'inventSiteId' | 'inventLocationId', label: string) => {
-    const options =
-      name === 'inventSiteId'
-        ? (dimensionsQuery.data?.sites ?? [])
-        : (dimensionsQuery.data?.warehouses ?? []).filter(
-            (warehouse) =>
-              Boolean(activeHeader?.inventSiteId) && warehouse.siteId === activeHeader?.inventSiteId
-          );
-    return (
-      <Box sx={{ minWidth: 0 }}>
-        <LookupField
-          name={name}
-          masterRoute={headerMasterRoutes[name]}
-          label={label}
-          value={activeHeader?.[name] ?? ''}
-          options={options}
-          displayMode="select"
-          searchable
-          lazyLoading={false}
-          disabled={savingHeader || dimensionsQuery.isLoading}
-          onChange={(value) =>
-            setHeaderDraft((draft) =>
-              draft
-                ? {
-                    ...draft,
-                    [name]: String(value ?? ''),
-                    ...(name === 'inventSiteId' ? { inventLocationId: '' } : {}),
-                  }
-                : draft
-            )
-          }
-        />
-      </Box>
+  // Shared D365 site/warehouse lookups (@modules/Shared/components/site-warehouse-lookup), form placement.
+  const headerDimensionInput = (name: 'inventSiteId' | 'inventLocationId', label: string) =>
+    name === 'inventSiteId' ? (
+      <SiteLookupField
+        placement="form"
+        label={label}
+        value={activeHeader?.inventSiteId ?? ''}
+        disabled={savingHeader}
+        onChange={(site) =>
+          setHeaderDraft((draft) =>
+            draft ? { ...draft, inventSiteId: site, inventLocationId: '' } : draft
+          )
+        }
+      />
+    ) : (
+      <WarehouseLookupField
+        placement="form"
+        label={label}
+        value={activeHeader?.inventLocationId ?? ''}
+        siteId={activeHeader?.inventSiteId}
+        requireSite
+        disabled={savingHeader}
+        onChange={(warehouse) =>
+          setHeaderDraft((draft) => (draft ? { ...draft, inventLocationId: warehouse } : draft))
+        }
+      />
     );
-  };
   useEffect(() => {
     if (!activeHeader || !selectedLine) {
       setLineDetailDraft(null);
@@ -694,7 +696,7 @@ export function useSalesOrderDocument() {
       });
       await refetchOrder();
     } catch (error) {
-      setHeaderError(error instanceof Error ? error.message : t('errors.generic'));
+      setHeaderError(errorMessage(error, t('errors.generic')));
     } finally {
       lineDetailSaveLock.current = false;
       setSavingLineDetail(false);
@@ -747,10 +749,11 @@ export function useSalesOrderDocument() {
         );
       }
     } catch (error) {
-      setHeaderError(error instanceof Error ? error.message : t('errors.generic'));
+      setHeaderError(errorMessage(error, t('errors.generic')));
     }
   };
   return {
+    confirmationDialog,
     invalidateOrder,
     company,
     queryClient,

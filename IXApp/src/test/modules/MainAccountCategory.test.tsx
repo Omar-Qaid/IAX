@@ -4,7 +4,6 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { apiClient } from '@core/api/apiClient';
 import { useCompanyStore } from '@core/company/useCompanyStore';
-import type { EnterpriseListDetailsConfig } from '@patterns/list-details/types';
 import { MainAccountCategoryPage } from '@modules/finance/general-ledger/main-account-category/pages/MainAccountCategoryPage';
 import { LinkMainAccountsDrawer } from '@modules/finance/general-ledger/main-account-category/components/LinkMainAccountsDrawer';
 import {
@@ -12,10 +11,10 @@ import {
   type MainAccountCategoryRecord,
 } from '@modules/finance/general-ledger/main-account-category/api/mainAccountCategoryApi';
 
-let renderedConfig: EnterpriseListDetailsConfig<MainAccountCategoryRecord>;
-vi.mock('@patterns/list-details/ListDetailsPage', () => ({
-  ListDetailsPage: ({ config }: { config: typeof renderedConfig }) => {
-    renderedConfig = config;
+let renderedConfig: any;
+vi.mock('@patterns/simple-list/SimpleListPage', () => ({
+  SimpleListPage: (props: any) => {
+    renderedConfig = props;
     return null;
   },
 }));
@@ -55,49 +54,59 @@ afterEach(() => {
 });
 
 describe('Main account categories page', () => {
-  it('requires a category name and description, and shows the reference ID read-only', () => {
-    render(<MainAccountCategoryPage />);
-    const draft = renderedConfig.createRecord();
-    expect(renderedConfig.validate?.(draft)).toEqual(
-      expect.objectContaining({
-        accountCategory: expect.any(String),
-        description: expect.any(String),
-      })
+  const show = () => {
+    vi.mocked(apiClient.get).mockResolvedValue({ data: { success: true, data: [] } });
+    return render(
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        <MainAccountCategoryPage />
+      </QueryClientProvider>
     );
-    expect(
-      renderedConfig.validate?.({ ...draft, accountCategory: 'CASH', description: 'Cash' })
-    ).toEqual({});
-    expect(
-      renderedConfig.validate?.({ ...draft, accountCategory: 'X'.repeat(21), description: 'Cash' })
-    ).toHaveProperty('accountCategory');
-    expect(renderedConfig.getValues(category)).toMatchObject({
-      accountCategoryRef: '1001',
-      accountType: '1',
-      closed: false,
-    });
-    const sections =
-      typeof renderedConfig.sections === 'function'
-        ? renderedConfig.sections({ record: category, editing: true, onRecordChange: vi.fn() })
-        : renderedConfig.sections;
-    const fields = sections.flatMap(
-      (section) => section.groups?.flatMap((group) => group.fields) ?? []
+  };
+  it('validates required fields before persistence and uses the reference grid columns', async () => {
+    show();
+    const draft = renderedConfig.dataGridProps.onNewRow();
+    await expect(renderedConfig.dataGridProps.onRowSave(draft, true)).rejects.toThrow(
+      'Main account category is required.'
     );
-    expect(fields.find((field) => field.name === 'accountCategoryRef')?.disabled).toBe(true);
-    expect(fields.find((field) => field.name === 'accountType')?.options).toHaveLength(5);
+    await expect(
+      renderedConfig.dataGridProps.onRowSave({ ...draft, accountCategory: 'CASH' }, true)
+    ).rejects.toThrow('Description is required.');
+    await expect(
+      renderedConfig.dataGridProps.onRowSave({ ...category, accountCategory: 'X'.repeat(21) }, true)
+    ).rejects.toThrow('At most 20 characters.');
+    expect(apiClient.post).not.toHaveBeenCalled();
+    expect(renderedConfig.columns.map((column: any) => column.field)).toEqual([
+      'accountCategoryDisplayOrder',
+      'accountCategory',
+      'description',
+      'accountType',
+      'closed',
+    ]);
+    expect(
+      renderedConfig.columns.find((column: any) => column.field === 'accountType').valueOptions
+    ).toHaveLength(5);
   });
 
   it('disables Link main accounts for a closed or unsaved category', () => {
-    render(<MainAccountCategoryPage />);
+    show();
     const commands = (record: MainAccountCategoryRecord | null) =>
-      typeof renderedConfig.commands === 'function'
-        ? renderedConfig.commands(record)
-        : (renderedConfig.commands ?? []);
+      renderedConfig.enterpriseConfig.getCommands(record);
     const link = (record: MainAccountCategoryRecord | null) =>
-      commands(record).find((command) => command.id === 'link-main-accounts');
+      commands(record).find((command: any) => command.id === 'link-main-accounts');
     expect(link(category)?.disabled).toBe(false);
     expect(link({ ...category, closed: true })?.disabled).toBe(true);
     expect(link({ ...category, recId: 0 })?.disabled).toBe(true);
     expect(link(null)?.disabled).toBe(true);
+  });
+  it('does not close a category when checking linked accounts fails', async () => {
+    show();
+    vi.mocked(apiClient.get).mockRejectedValue(new Error('Linked accounts unavailable'));
+    await expect(
+      renderedConfig.dataGridProps.onRowSave({ ...category, closed: true }, false)
+    ).rejects.toThrow('Linked accounts unavailable');
+    expect(apiClient.put).not.toHaveBeenCalled();
   });
 });
 

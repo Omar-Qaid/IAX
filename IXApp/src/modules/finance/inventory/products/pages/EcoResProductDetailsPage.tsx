@@ -1,3 +1,4 @@
+import { INVENTORY_ROUTE_PATHS } from '@modules/finance/inventory/routes/inventoryRoutePaths';
 import { TAX_ROUTE_PATHS as MASTER_TAX_ROUTES } from '@modules/finance/tax/routes/taxRoutePaths';
 import React, { useMemo, useState } from 'react';
 import { Alert, Snackbar } from '@mui/material';
@@ -18,6 +19,7 @@ import {
   type ReleasedProductValidation,
 } from '../api/releasedProductApi';
 import { useCompanyStore } from '@core/company/useCompanyStore';
+import { useSiteWarehouseOptions } from '@modules/Shared/components/site-warehouse-lookup';
 import { ReleasedProductBarcodesDialog } from '../components/ReleasedProductBarcodesDialog';
 
 const createEmptyProduct = (): ReleasedProductRecord => ({
@@ -92,6 +94,8 @@ export function EcoResProductDetailsPage(): React.ReactElement {
   const [barcodeProduct, setBarcodeProduct] = useState<{ id: string; itemNumber: string } | null>(
     null
   );
+  // Sites and warehouses from the shared source the sales order uses.
+  const siteWarehouse = useSiteWarehouseOptions();
   const lookups = useQuery({
     queryKey: ['inventory', 'released-product-lookups', currentCompany],
     queryFn: ({ signal }) => releasedProductApi.lookups(signal),
@@ -276,7 +280,19 @@ export function EcoResProductDetailsPage(): React.ReactElement {
           setValue: (product) => product,
         },
       ],
-      sections: ({ record: _record }) => {
+      sections: ({ record }) => {
+        const choice = (x: { code: string; name: string }) => ({
+          value: x.code,
+          label: x.name ? `${x.code} - ${x.name}` : x.code,
+        });
+        const siteOf = (key: string) =>
+          (record as unknown as Record<string, unknown> | undefined)?.[key];
+        const siteChoices = (siteWarehouse.data?.sites ?? []).map(choice);
+        // As on the sales order: only the chosen site's warehouses.
+        const warehouseChoices = (siteId: unknown) =>
+          (siteWarehouse.data?.warehouses ?? [])
+            .filter((x) => !siteId || x.siteId === siteId)
+            .map(choice);
         const formatPrice = (value: number) =>
           value.toLocaleString(currentLanguage.code, {
             minimumFractionDigits: 2,
@@ -333,6 +349,7 @@ export function EcoResProductDetailsPage(): React.ReactElement {
                   name: 'modelGroupId',
                   label: t('releasedProduct.fields.modelGroup', 'Item model group'),
                   type: 'select',
+                  masterRoute: INVENTORY_ROUTE_PATHS.MODEL_GROUPS,
                   options: lookups.data?.modelGroups ?? [],
                 },
               ],
@@ -353,6 +370,7 @@ export function EcoResProductDetailsPage(): React.ReactElement {
                   name: 'purchaseUnit',
                   label: t('releasedProduct.fields.purchaseUnit', 'Purchase unit'),
                   type: 'select',
+                  masterRoute: INVENTORY_ROUTE_PATHS.UNITS_OF_MEASURE,
                   options: lookups.data?.units ?? [],
                 },
                 {
@@ -407,6 +425,7 @@ export function EcoResProductDetailsPage(): React.ReactElement {
                   name: 'salesUnit',
                   label: t('releasedProduct.fields.salesUnit', 'Sales unit'),
                   type: 'select',
+                  masterRoute: INVENTORY_ROUTE_PATHS.UNITS_OF_MEASURE,
                   options: lookups.data?.units ?? [],
                 },
                 {
@@ -450,7 +469,10 @@ export function EcoResProductDetailsPage(): React.ReactElement {
                 },
                 {
                   name: 'salesMultilineDiscountGroup',
-                  label: t('releasedProduct.fields.multilineDiscountGroup', 'Multiline discount group'),
+                  label: t(
+                    'releasedProduct.fields.multilineDiscountGroup',
+                    'Multiline discount group'
+                  ),
                   type: 'text',
                 },
                 {
@@ -486,6 +508,7 @@ export function EcoResProductDetailsPage(): React.ReactElement {
                   name: 'inventoryUnit',
                   label: t('releasedProduct.fields.inventoryUnit', 'Inventory unit'),
                   type: 'select',
+                  masterRoute: INVENTORY_ROUTE_PATHS.UNITS_OF_MEASURE,
                   options: lookups.data?.units ?? [],
                 },
               ],
@@ -518,6 +541,7 @@ export function EcoResProductDetailsPage(): React.ReactElement {
                   name: 'itemGroupId',
                   label: t('releasedProduct.fields.itemGroup', 'Item group'),
                   type: 'select',
+                  masterRoute: INVENTORY_ROUTE_PATHS.ITEM_GROUPS,
                   options: lookups.data?.itemGroups ?? [],
                 },
               ],
@@ -530,12 +554,14 @@ export function EcoResProductDetailsPage(): React.ReactElement {
                   name: 'storageDimensionGroupId',
                   label: t('releasedProduct.fields.storageGroup', 'Storage dimension group'),
                   type: 'select',
+                  masterRoute: INVENTORY_ROUTE_PATHS.STORAGE_DIMENSION_GROUPS,
                   options: lookups.data?.storageDimensionGroups ?? [],
                 },
                 {
                   name: 'trackingDimensionGroupId',
                   label: t('releasedProduct.fields.trackingGroup', 'Tracking dimension group'),
                   type: 'select',
+                  masterRoute: INVENTORY_ROUTE_PATHS.TRACKING_DIMENSION_GROUPS,
                   options: lookups.data?.trackingDimensionGroups ?? [],
                 },
               ],
@@ -572,13 +598,15 @@ export function EcoResProductDetailsPage(): React.ReactElement {
                   name: 'purchaseDefaultSiteId',
                   label: t('releasedProduct.fields.defaultSite', 'Default site'),
                   type: 'select',
-                  options: lookups.data?.sites ?? [],
+                  masterRoute: INVENTORY_ROUTE_PATHS.SITES,
+                  options: siteChoices,
                 },
                 {
                   name: 'purchaseDefaultWarehouseId',
                   label: t('releasedProduct.fields.defaultWarehouse', 'Default warehouse'),
                   type: 'select',
-                  options: lookups.data?.warehouses ?? [],
+                  masterRoute: INVENTORY_ROUTE_PATHS.WAREHOUSES,
+                  options: warehouseChoices(siteOf('purchaseDefaultSiteId')),
                 },
                 {
                   name: 'purchaseMinimumQuantity',
@@ -620,13 +648,15 @@ export function EcoResProductDetailsPage(): React.ReactElement {
                   name: 'salesDefaultSiteId',
                   label: t('releasedProduct.fields.defaultSite', 'Default site'),
                   type: 'select',
-                  options: lookups.data?.sites ?? [],
+                  masterRoute: INVENTORY_ROUTE_PATHS.SITES,
+                  options: siteChoices,
                 },
                 {
                   name: 'salesDefaultWarehouseId',
                   label: t('releasedProduct.fields.defaultWarehouse', 'Default warehouse'),
                   type: 'select',
-                  options: lookups.data?.warehouses ?? [],
+                  masterRoute: INVENTORY_ROUTE_PATHS.WAREHOUSES,
+                  options: warehouseChoices(siteOf('salesDefaultSiteId')),
                 },
                 {
                   name: 'salesMinimumQuantity',
@@ -678,13 +708,15 @@ export function EcoResProductDetailsPage(): React.ReactElement {
                   name: 'inventoryDefaultSiteId',
                   label: t('releasedProduct.fields.defaultSite', 'Default site'),
                   type: 'select',
-                  options: lookups.data?.sites ?? [],
+                  masterRoute: INVENTORY_ROUTE_PATHS.SITES,
+                  options: siteChoices,
                 },
                 {
                   name: 'inventoryDefaultWarehouseId',
                   label: t('releasedProduct.fields.defaultWarehouse', 'Default warehouse'),
                   type: 'select',
-                  options: lookups.data?.warehouses ?? [],
+                  masterRoute: INVENTORY_ROUTE_PATHS.WAREHOUSES,
+                  options: warehouseChoices(siteOf('inventoryDefaultSiteId')),
                 },
                 {
                   name: 'inventoryMinimumQuantity',

@@ -17,6 +17,8 @@ import type {
 import { wfCategoryApi, type WfCategoryRecord } from '../api/wfCategoryApi';
 import { wfProcessApi } from '../api/wfProcessApi';
 import { WORKFLOW_ROUTE_PATHS } from '../routes/workflowRoutePaths';
+import { todayIsoDate } from '@core/utilities/dateUtils';
+import { errorMessage } from '@core/errors/errorMessage';
 
 const emptyCategory = (): WfCategoryRecord => ({
   id: 'empty-category',
@@ -66,7 +68,7 @@ function CategoryRequestForm({ category }: { category: WfCategoryRecord }) {
               </Button>
             }
           >
-            {processes.error instanceof Error ? processes.error.message : t('errors.generic')}
+            {errorMessage(processes.error, t('errors.generic'))}
           </Alert>
         ) : (
           <Box
@@ -141,7 +143,7 @@ export function RequestSubmissionPage(): React.ReactElement {
     () => [...(categories.data ?? [])].sort((left, right) => left.sortOrder - right.sortOrder),
     [categories.data]
   );
-  const requestDate = React.useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const requestDate = React.useMemo(() => todayIsoDate(), []);
 
   const config: EnterpriseListDetailsConfig<WfCategoryRecord> = {
     readOnly: true,

@@ -1,5 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Box, Typography } from '@mui/material';
+import { useInventTransferOrderDocument } from './useInventTransferOrderDocument';
+import {
+  buildInventTransferOrderHeaderSections,
+  HEADER_FIELDS,
+} from './InventTransferOrderHeaderSections';
+import { buildInventTransferOrderLineColumns } from '../lines/InventTransferOrderLineColumns';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Box } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
 import { useQuery } from '@tanstack/react-query';
@@ -11,24 +17,24 @@ import {
   MasterDetailLines,
   MasterDetailLinesGrid,
   MasterDetailPage,
-  useMasterDetailDocument,
 } from '@patterns/master-detail';
 import type { DetailSectionConfig, DetailValue } from '@patterns/list-details/types';
-import type { ColumnDef } from '@shared/components/data-grid/types';
 import { CommitAwareCrudActions } from '@shared/components/action-pane/CommitAwareCrudActions';
 import { ActionPaneBackButton } from '@shared/components/action-pane/ActionPaneBackButton';
 import { useNotifications } from '@shared/hooks/useNotifications';
+import { ConfirmationDialog } from '@shared/components/dialogs/ConfirmationDialog';
+import { recordTableId } from '@shared/components/documents/recordTableIds';
 import { inventJournalApi } from '../../journal/api/inventJournalApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
 import {
   inventTransferOrderApi,
-  inventTransferOrderSource,
   newTransferLine,
   TRANSFER_STATUS,
-  type InventTransferOrderDocument,
   type InventTransferOrderLine,
 } from '../api/inventTransferOrderApi';
+import { useSiteWarehouseOptions } from '@modules/Shared/components/site-warehouse-lookup';
 import { useTransferStatusLabel } from '../components/useTransferStatusLabel';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export interface InventTransferOrderDetailsProps {
   company: string;
@@ -40,11 +46,6 @@ export interface InventTransferOrderDetailsProps {
   /** A new order was saved and has its number now. */
   onCreated: (id: string) => void;
 }
-
-type Option = { code: string; description: string };
-const options = (rows: Option[] | undefined) =>
-  (rows ?? []).map((x) => ({ value: x.code, label: x.code }));
-const HEADER_FIELDS = ['inventLocationIdFrom', 'inventLocationIdTo', 'shipDate', 'receiveDate'];
 
 /**
  * D365 transfer order: Lines view (header summary, transfer order lines, line details) and
@@ -75,10 +76,9 @@ export function InventTransferOrderDetails(
     save,
     cancel,
     refresh,
-  } = useMasterDetailDocument<InventTransferOrderLine, InventTransferOrderDocument>({
+  } = useInventTransferOrderDocument({
     company: props.company,
     documentId: props.documentId,
-    source: inventTransferOrderSource,
     canEdit: props.canEdit,
   });
   const label = (key: string, fallback: string) => t(`inventTransferOrder.fields.${key}`, fallback);
@@ -87,7 +87,9 @@ export function InventTransferOrderDetails(
   const [selectedLineId, setSelectedLineId] = useState<string>();
   const [lineTab, setLineTab] = useState('general');
   const [working, setWorking] = useState(false);
+  const actionPending = useRef(false);
   const busy = saving || working;
+  const siteWarehouses = useSiteWarehouseOptions();
   const lookups = useQuery({
     queryKey: ['inventory', 'journal', props.company, 'lookups'],
     queryFn: ({ signal }) => inventJournalApi.lookups(signal),
@@ -96,10 +98,13 @@ export function InventTransferOrderDetails(
   const remainLabel = (value: number) => (value ? statusLabel(value) : '');
   const isNew = document?.isNew ?? false;
   const status = document?.transferStatus ?? TRANSFER_STATUS.Created;
+  // D365: a transfer order can be changed or deleted while it is Created and nothing has shipped.
+  const editable =
+    isNew ||
+    (status === TRANSFER_STATUS.Created && (document?.lines ?? []).every((x) => !x.qtyShipped));
+  const [deleting, setDeleting] = useState(false);
   const lines = document?.lines ?? [];
   const selectedLine = lines.find((line) => line.id === selectedLineId);
-  const productName = (itemId: string) =>
-    lookups.data?.items.find((x) => x.code === itemId)?.description ?? '';
 
   // A new order opens in edit mode, and moves to its number once it is created.
   useEffect(() => {
@@ -111,15 +116,18 @@ export function InventTransferOrderDetails(
   }, [document, documentId, onCreated]);
 
   const run = async (action: () => Promise<unknown>, done: string) => {
+    if (actionPending.current || saving || !props.canEdit) return;
+    actionPending.current = true;
     setWorking(true);
     try {
       await action();
+      await refresh();
       notifySuccess(done);
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     } finally {
       setWorking(false);
-      refresh();
+      actionPending.current = false;
     }
   };
   const ship = (action: 'ship' | 'receive') =>
@@ -136,71 +144,9 @@ export function InventTransferOrderDetails(
           })
     );
 
-  const columns = useMemo<ColumnDef<InventTransferOrderLine>[]>(
-    () => [
-      {
-        field: 'itemId',
-        headerName: 'inventTransferOrder.fields.itemNumber',
-        width: 130,
-        editable: true,
-        type: 'singleSelect',
-        valueOptions: options(lookups.data?.items),
-        getDetailHref: (row) =>
-          row.itemId ? INVENTORY_ROUTE_PATHS.releasedProductDetails(row.itemId) : undefined,
-      },
-      {
-        field: 'qtyTransfer',
-        headerName: 'inventTransferOrder.fields.transferQuantity',
-        width: 110,
-        type: 'number',
-        align: 'right',
-        editable: true,
-      },
-      {
-        field: 'shipDate' as keyof InventTransferOrderLine & string,
-        headerName: 'inventTransferOrder.fields.shipDate',
-        width: 110,
-        valueGetter: () => document?.shipDate ?? '',
-      },
-      {
-        field: 'receiveDate' as keyof InventTransferOrderLine & string,
-        headerName: 'inventTransferOrder.fields.receiptDate',
-        width: 110,
-        valueGetter: () => document?.receiveDate ?? '',
-      },
-      {
-        field: 'productName' as keyof InventTransferOrderLine & string,
-        headerName: 'inventTransferOrder.fields.productName',
-        minWidth: 200,
-        flex: 1,
-        valueGetter: ({ row }) => productName(row.itemId),
-      },
-      {
-        field: 'unitId',
-        headerName: 'inventTransferOrder.fields.unit',
-        width: 80,
-        editable: true,
-        type: 'singleSelect',
-        valueOptions: options(lookups.data?.units),
-      },
-      {
-        field: 'qtyShipped',
-        headerName: 'inventTransferOrder.fields.shippedQuantity',
-        width: 110,
-        type: 'number',
-        align: 'right',
-      },
-      {
-        field: 'qtyReceived',
-        headerName: 'inventTransferOrder.fields.receivedQuantity',
-        width: 110,
-        type: 'number',
-        align: 'right',
-      },
-    ],
-    // productName reads the same lookups.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [document?.receiveDate, document?.shipDate, lookups.data]
+  const columns = useMemo(
+    () => buildInventTransferOrderLineColumns(document, lookups.data),
+    [document, lookups.data]
   );
 
   const addLine = async () => {
@@ -221,104 +167,43 @@ export function InventTransferOrderDetails(
     setSelectedLineId(undefined);
   };
 
-  const warehouseOptions = (lookups.data?.warehouses ?? []).map((x) => ({
-    value: x.code,
-    label: x.description ? `${x.code} - ${x.description}` : x.code,
-  }));
-  const values = {
-    transferId: document?.transferId ?? '',
-    transferStatus: statusLabel(status),
-    inventLocationIdFrom: document?.inventLocationIdFrom ?? '',
-    inventLocationIdTransit: document?.inventLocationIdTransit ?? '',
-    inventLocationIdTo: document?.inventLocationIdTo ?? '',
-    shipDate: document?.shipDate ?? '',
-    receiveDate: document?.receiveDate ?? '',
-  };
-  const fieldSection = (
-    id: string,
-    title: string,
-    groups: DetailSectionConfig['groups']
-  ): DetailSectionConfig => ({
+  const unavailable = (id: string, fallback: string) => ({
     id,
-    title,
-    visualVariant: 'legalEntity',
-    gridTemplateColumns: 'repeat(5, minmax(150px, 1fr))',
-    groups,
+    label: t(`inventTransferOrder.ribbon.${id}`, fallback),
+    disabled: true,
+    tooltip: t('common.notAvailableYet', 'Not available yet'),
   });
-  const fromField = {
-    name: 'inventLocationIdFrom',
-    label: label('fromWarehouse', 'From warehouse'),
-    type: 'select' as const,
-    options: warehouseOptions,
-    masterRoute: INVENTORY_ROUTE_PATHS.WAREHOUSES,
+  const removeOrder = async () => {
+    if (!document || actionPending.current) return;
+    actionPending.current = true;
+    setWorking(true);
+    try {
+      await inventTransferOrderApi.delete(document.transferId);
+      notifySuccess(
+        t('inventTransferOrder.messages.deleted', {
+          defaultValue: 'Transfer order {{transfer}} deleted.',
+          transfer: document.transferId,
+        })
+      );
+      setDeleting(false);
+      props.onBack();
+    } catch (error) {
+      notifyError(errorMessage(error));
+    } finally {
+      actionPending.current = false;
+      setWorking(false);
+    }
   };
-  const toField = {
-    ...fromField,
-    name: 'inventLocationIdTo',
-    label: label('toWarehouse', 'To warehouse'),
-  };
-  const statusField = {
-    name: 'transferStatus',
-    label: label('transferStatus', 'Transfer status'),
-    type: 'display' as const,
-  };
-  const dateFields = [
-    { name: 'shipDate', label: label('shipDate', 'Ship date'), type: 'date' as const },
-    { name: 'receiveDate', label: label('receiptDate', 'Receipt date'), type: 'date' as const },
-  ];
 
-  const headerSummary = fieldSection(
-    'transfer-order-header',
-    heading('transferOrderHeader', 'Transfer order header'),
-    [
-      {
-        id: 'overview',
-        title: heading('overview', 'Overview'),
-        fields: [
-          {
-            name: 'transferId',
-            label: label('transferNumber', 'Transfer number'),
-            type: 'display',
-          },
-        ],
-      },
-      { id: 'from', fields: [fromField] },
-      { id: 'to', fields: [toField] },
-      { id: 'dates', fields: dateFields },
-      { id: 'status', title: heading('status', 'Status'), fields: [statusField] },
-    ]
+  const { values, headerSummary, headerSections } = buildInventTransferOrderHeaderSections(
+    document,
+    lookups.data,
+    status,
+    statusLabel,
+    label,
+    heading,
+    siteWarehouses.data?.warehouses
   );
-  const headerSections: DetailSectionConfig[] = [
-    fieldSection('general', heading('general', 'General'), [
-      { id: 'status', title: heading('status', 'Status'), fields: [statusField] },
-      {
-        id: 'transferOrder',
-        title: heading('transferOrder', 'Transfer order'),
-        fields: [
-          {
-            name: 'transferId',
-            label: label('transferNumber', 'Transfer number'),
-            type: 'display',
-          },
-        ],
-      },
-      { id: 'from', fields: [fromField] },
-      {
-        id: 'transit',
-        fields: [
-          {
-            name: 'inventLocationIdTransit',
-            label: label('transitWarehouse', 'Transit warehouse'),
-            type: 'display',
-          },
-        ],
-      },
-      { id: 'to', fields: [toField] },
-    ]),
-    fieldSection('delivery', heading('delivery', 'Delivery'), [
-      { id: 'dates', title: heading('delivery', 'Delivery'), fields: dateFields },
-    ]),
-  ];
 
   const fastTab = (id: string, title: string, content: React.ReactNode): DetailSectionConfig => ({
     id,
@@ -337,14 +222,14 @@ export function InventTransferOrderDetails(
           id: 'add',
           label: t('actions.add', 'Add'),
           icon: <AddIcon />,
-          disabled: !isNew || !editing || busy,
+          disabled: !editable || !editing || busy,
           onClick: () => void addLine(),
         },
         {
           id: 'remove',
           label: t('actions.remove', 'Remove'),
           icon: <DeleteOutlineIcon />,
-          disabled: !isNew || !editing || busy || !selectedLine,
+          disabled: !editable || !editing || busy || !selectedLine,
           onClick: removeLine,
         },
       ]}
@@ -356,7 +241,7 @@ export function InventTransferOrderDetails(
           storageKey="inventory.transfer-order.lines"
           editing={editing}
           busy={busy}
-          canEdit={props.canEdit && isNew}
+          canEdit={props.canEdit && editable}
           onEdit={beginEdit}
           hideFilterRow={!filterVisible}
           selectionMode="single"
@@ -471,20 +356,6 @@ export function InventTransferOrderDetails(
 
   const sections: DetailSectionConfig[] = [
     ...(saveError ? [fastTab('save-error', '', <Alert severity="error">{saveError}</Alert>)] : []),
-    ...(!isNew && document
-      ? [
-          fastTab(
-            'read-only',
-            '',
-            <Typography variant="body2" color="text.secondary">
-              {t(
-                'inventTransferOrder.createdReadOnly',
-                'A created transfer order changes by shipping and receiving.'
-              )}
-            </Typography>
-          ),
-        ]
-      : []),
     ...(tab === 'header' ? headerSections : [headerSummary, linesSection, lineDetails]),
   ];
 
@@ -535,14 +406,14 @@ export function InventTransferOrderDetails(
           newPermission={PERMISSIONS.INVENTORY_TRANSACTION_CREATE}
           deletePermission={PERMISSIONS.INVENTORY_TRANSACTION_DELETE}
           savePermission={PERMISSIONS.INVENTORY_TRANSACTION_EDIT}
-          canEdit={isNew && !busy}
+          canEdit={editable && !busy}
           canNew={!busy && !isNew}
-          canDelete={false}
+          canDelete={!isNew && editable && !busy}
           editing={editing}
           saving={busy}
           onEdit={beginEdit}
           onNew={props.onNew}
-          onDelete={() => undefined}
+          onDelete={() => setDeleting(true)}
           onSave={() => save()}
           onCancel={() => {
             cancel();
@@ -555,13 +426,15 @@ export function InventTransferOrderDetails(
         {
           id: 'ship',
           label: t('inventTransferOrder.commands.ship', 'Ship'),
-          disabled: !document || isNew || status !== TRANSFER_STATUS.Created || busy,
+          disabled:
+            !props.canEdit || !document || isNew || status !== TRANSFER_STATUS.Created || busy,
           onClick: () => ship('ship'),
         },
         {
           id: 'receive',
           label: t('inventTransferOrder.commands.receive', 'Receive'),
-          disabled: !document || isNew || status !== TRANSFER_STATUS.Shipped || busy,
+          disabled:
+            !props.canEdit || !document || isNew || status !== TRANSFER_STATUS.Shipped || busy,
           onClick: () => ship('receive'),
         },
         {
@@ -573,7 +446,7 @@ export function InventTransferOrderDetails(
       viewTabs={{ value: tab, onChange: (value) => void switchTab(value) }}
       onSearch={() => void onSearch()}
       values={values}
-      canEditField={(name) => isNew && editing && HEADER_FIELDS.includes(name)}
+      canEditField={(name) => editable && editing && HEADER_FIELDS.includes(name)}
       onFieldChange={(name: string, value: DetailValue) => {
         const text = String(value ?? '');
         update((current) => ({
@@ -583,6 +456,95 @@ export function InventTransferOrderDetails(
       }}
       sections={sections}
       recordTableName="InventTransferTable"
-    />
+      getAuditRecordId={() => document?.recId ?? 0}
+      attachments={
+        document?.recId && !editing
+          ? { refTableId: recordTableId('InventTransferTable'), refRecId: document.recId }
+          : undefined
+      }
+      ribbons={[
+        {
+          id: 'transfer-order',
+          label: t('inventTransferOrder.ribbon.transferOrder', 'Transfer order'),
+          groups: [
+            {
+              id: 'print',
+              label: t('inventTransferOrder.ribbon.print', 'Print'),
+              actions: [unavailable('transferOverview', 'Transfer overview')],
+            },
+            {
+              id: 'view',
+              label: t('inventTransferOrder.ribbon.view', 'View'),
+              actions: [
+                unavailable('history', 'Transfer order history'),
+                unavailable('qualityOrders', 'Quality orders'),
+                unavailable('nonConformances', 'Non conformances'),
+              ],
+            },
+            {
+              id: 'clean-up',
+              label: t('inventTransferOrder.ribbon.cleanUp', 'Clean up'),
+              actions: [unavailable('manualCorrection', 'Transfer order manual correction')],
+            },
+          ],
+        },
+      ]}
+      advancedFilter={{
+        title: t('filters.title', 'Filter'),
+        fields: [
+          {
+            id: 'transferId',
+            label: label('transferNumber', 'Transfer number'),
+            getValue: (record) => record.transferId,
+          },
+          {
+            id: 'from',
+            label: label('fromWarehouse', 'From warehouse'),
+            getValue: (record) => record.inventLocationIdFrom,
+          },
+          {
+            id: 'to',
+            label: label('toWarehouse', 'To warehouse'),
+            getValue: (record) => record.inventLocationIdTo,
+          },
+          {
+            id: 'status',
+            label: label('transferStatus', 'Transfer status'),
+            getValue: (record) => statusLabel(record.transferStatus),
+          },
+        ],
+      }}
+      relatedInformation={{
+        sections: [
+          {
+            id: 'transfer',
+            label: t('inventTransferOrder.title', 'Transfer order'),
+            defaultExpanded: true,
+            content: document ? (
+              <Box sx={{ fontSize: 12, display: 'grid', gap: 0.5 }}>
+                <span>{`${label('fromWarehouse', 'From warehouse')}: ${document.inventLocationIdFrom}`}</span>
+                <span>{`${label('toWarehouse', 'To warehouse')}: ${document.inventLocationIdTo}`}</span>
+                <span>{`${label('shipDate', 'Ship date')}: ${document.shipDate}`}</span>
+                <span>{`${label('receiptDate', 'Receipt date')}: ${document.receiveDate}`}</span>
+                <span>{`${heading('transferOrderLines', 'Transfer order lines')}: ${document.lines.length}`}</span>
+              </Box>
+            ) : null,
+          },
+        ],
+      }}
+    >
+      <ConfirmationDialog
+        open={deleting}
+        loading={working}
+        onClose={() => setDeleting(false)}
+        onConfirm={() => void removeOrder()}
+        message={t('inventTransferOrder.confirmDelete', {
+          defaultValue:
+            'Delete transfer order {{transfer}}? Its planned inventory transactions are removed.',
+          transfer: document?.transferId ?? '',
+        })}
+        confirmLabel={t('actions.delete', 'Delete')}
+      />
+    </MasterDetailPage>
   );
 }

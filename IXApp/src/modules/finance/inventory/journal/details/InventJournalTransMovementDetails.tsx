@@ -33,10 +33,13 @@ import {
 } from '../lines/InventJournalTransMovementLineColumns';
 import { COUNTING_JOURNAL_KIND, type InventJournalKind } from '../components/inventJournalKinds';
 import { CountingCreateLinesDialog } from '../components/CountingCreateLinesDialog';
+import { recordTableId } from '@shared/components/documents/recordTableIds';
+import { useSiteWarehouseOptions, warehouseInSite } from '@modules/Shared/components/site-warehouse-lookup';
 import {
   newMovementLine,
   type InventJournalTransMovementLine,
 } from './inventJournalTransMovementModel';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export interface InventJournalTransMovementDetailsProps extends InventJournalTransMovementDocumentOptions {
   kind: InventJournalKind;
@@ -85,6 +88,22 @@ export function InventJournalTransMovementDetails(
   const busy = saving || working;
   const counting = props.kind.journalType === COUNTING_JOURNAL_KIND.journalType;
   const listTitle = t(`${props.kind.listKey}.title`, props.kind.title);
+  const siteWarehouseOptions = useSiteWarehouseOptions();
+  const siteWarehouse = (
+    line: InventJournalTransMovementLine,
+    row: Partial<InventJournalTransMovementLine>
+  ): Partial<InventJournalTransMovementLine> => {
+    const warehouse = String(row.inventLocationId ?? line.inventLocationId ?? '');
+    if (warehouse && warehouse !== line.inventLocationId) {
+      const site = siteWarehouseOptions.data?.warehouses.find((x) => x.id === warehouse)?.siteId;
+      return site ? { inventSiteId: site } : {};
+    }
+    const site = String(row.inventSiteId ?? line.inventSiteId ?? '');
+    return site !== line.inventSiteId &&
+      !warehouseInSite(siteWarehouseOptions.data, warehouse, site)
+      ? { inventLocationId: '' }
+      : {};
+  };
   const lookups = useQuery({
     queryKey: ['inventory', 'movement-journal', props.company, 'lookups'],
     queryFn: ({ signal }) => inventJournalApi.lookups(signal),
@@ -109,15 +128,14 @@ export function InventJournalTransMovementDetails(
   const columns = useMemo(
     () =>
       counting
-        ? buildInventJournalTransCountLineColumns({ lookups: lookups.data })
+        ? buildInventJournalTransCountLineColumns({ lookups: lookups.data, t })
         : buildInventJournalTransMovementLineColumns({
             t,
             lookups: lookups.data,
-            company: props.company,
             offsetText: (id) => (!id ? '' : (offsetLabels[id] ?? String(id))),
             onOffsetLabel: (id, text) => setOffsetLabels((current) => ({ ...current, [id]: text })),
           }),
-    [counting, lookups.data, offsetLabels, props.company, t]
+    [counting, lookups.data, offsetLabels, t]
   );
 
   const run = async (action: () => Promise<unknown>, done: string) => {
@@ -126,7 +144,7 @@ export function InventJournalTransMovementDetails(
       await action();
       notifySuccess(done);
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     } finally {
       setWorking(false);
       refresh();
@@ -218,6 +236,9 @@ export function InventJournalTransMovementDetails(
                       costPrice: Number(row.costPrice ?? line.costPrice),
                       ledgerDimension: Number(row.ledgerDimension ?? line.ledgerDimension),
                       transDate: String(row.transDate ?? line.transDate).slice(0, 10),
+                      // As on sales order lines: a warehouse sets its site; a site change clears
+                      // a warehouse of another site.
+                      ...siteWarehouse(line, row),
                     }
                   : line
               ),
@@ -536,6 +557,36 @@ export function InventJournalTransMovementDetails(
         sections={sections}
         recordTableName="InventJournalTable"
         getAuditRecordId={() => document?.recId ?? 0}
+        attachments={
+          document?.recId && !editing
+            ? { refTableId: recordTableId('InventJournalTable'), refRecId: document.recId }
+            : undefined
+        }
+        advancedFilter={{
+          title: t('filters.title', 'Filter'),
+          fields: [
+            {
+              id: 'journalId',
+              label: t('inventJournalMovement.fields.journal', 'Journal'),
+              getValue: (record) => record.journalId,
+            },
+            {
+              id: 'journalNameId',
+              label: t('inventJournalMovement.fields.name', 'Name'),
+              getValue: (record) => record.journalNameId,
+            },
+            {
+              id: 'description',
+              label: t('inventJournalMovement.fields.description', 'Description'),
+              getValue: (record) => record.description,
+            },
+            {
+              id: 'posted',
+              label: t('inventJournalMovement.fields.posted', 'Posted'),
+              getValue: (record) => (record.posted ? t('common.yes', 'Yes') : t('common.no', 'No')),
+            },
+          ],
+        }}
         relatedInformation={{
           title: t('relatedInformation.title', 'Related information'),
           sections: [

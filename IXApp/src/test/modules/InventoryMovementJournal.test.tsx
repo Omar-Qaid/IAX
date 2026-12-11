@@ -19,6 +19,14 @@ type Row = { id: string; journalId: string; posted: boolean; numOfLines: number 
 let listConfig: EnterpriseListConfig<Row>;
 let listRows: Row[];
 let dialogs: React.ReactNode;
+/** The create dialog's open state among the page's dialogs. */
+const createDialogOpen = () =>
+  React.Children.toArray(
+    React.isValidElement<{ children?: React.ReactNode }>(dialogs) ? dialogs.props.children : null
+  )
+    .filter(React.isValidElement)
+    .map((x) => (x.props as { open?: boolean }).open)
+    .find((open) => open !== undefined);
 vi.mock('@patterns/simple-list/SimpleListPage', () => ({
   SimpleListPage: (props: {
     enterpriseConfig: EnterpriseListConfig<Row>;
@@ -134,10 +142,10 @@ describe('Movement journal list (InventJournalTableMovement)', () => {
 
   it('New opens the create dialog', () => {
     render(<InventJournalTableMovementPage />);
-    expect(React.isValidElement(dialogs) && (dialogs.props as { open: boolean }).open).toBe(false);
+    expect(createDialogOpen()).toBe(false);
     act(() => listConfig.crud?.onNew?.());
     // The page re-renders with the dialog open.
-    expect((dialogs as React.ReactElement<{ open: boolean }>).props.open).toBe(true);
+    expect(createDialogOpen()).toBe(true);
   });
 
   it('Delete is refused for posted journals and deletes the unposted ones', async () => {

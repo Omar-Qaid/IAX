@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Button,
@@ -12,6 +12,7 @@ import {
 } from '@mui/material';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { inventJournalApi, type InventJournalLookups } from '../api/inventJournalApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 /**
  * D365 counting journal > Create lines > On-hand: one line per item with on-hand in the chosen
@@ -39,20 +40,23 @@ export function CountingCreateLinesDialog({
   const [warehouse, setWarehouse] = useState(warehouseId);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const pending = useRef(false);
   useEffect(() => {
     if (!open) return;
     setSite(siteId);
     setWarehouse(warehouseId);
     setError('');
-  }, [open, siteId, warehouseId]);
+  }, [open, journalId, siteId, warehouseId]);
 
   const label = (key: string, fallback: string) =>
     t(`inventJournalTransMovement.fields.${key}`, fallback);
   const create = async () => {
+    if (pending.current) return;
     if (!site || !warehouse) {
       setError(t('inventJournalCount.selectWarehouse', 'Select a site and a warehouse.'));
       return;
     }
+    pending.current = true;
     setSaving(true);
     setError('');
     try {
@@ -66,8 +70,9 @@ export function CountingCreateLinesDialog({
         ].join(' ')
       );
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
+      setError(errorMessage(cause));
     } finally {
+      pending.current = false;
       setSaving(false);
     }
   };
@@ -79,6 +84,7 @@ export function CountingCreateLinesDialog({
   ) => (
     <TextField
       select
+      disabled={saving}
       required
       size="small"
       fullWidth

@@ -89,6 +89,23 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.LedgerJournalTable
             return error == null ? NotFound() : UnprocessableEntity(new { error });
         }
 
+        /// <summary>D365 Voucher transactions &gt; Reverse transactions: what would be reversed.</summary>
+        [HttpGet("vouchers/reversal-preview")]
+        [DomainPermission("GeneralLedger", "Journals", "Edit")]
+        public async Task<IActionResult> VoucherReversalPreview([FromQuery] string voucher, [FromQuery] DateTime transDate, CancellationToken ct) =>
+            Ok(IAX.IXApi.Shared.Application.Contracts.APIResponse<LedgerVoucherReversalPreviewDto>.Ok(
+                await _reversalService.PreviewVoucherReversalAsync(voucher, transDate, ct)));
+
+        /// <summary>D365 Voucher transactions &gt; Reverse transactions: reverses one posted voucher.</summary>
+        [HttpPost("vouchers/reverse")]
+        [DomainPermission("GeneralLedger", "Journals", "Edit")]
+        public async Task<IActionResult> ReverseVoucher([FromBody] LedgerVoucherReversalRequest request, CancellationToken ct)
+        {
+            var (result, error) = await _reversalService.ReverseVoucherAsync(request, ct);
+            if (result != null) return Ok(result);
+            return UnprocessableEntity(new { error, message = error });
+        }
+
         public LedgerJournalTableController(
             ILedgerJournalTableService service,
             ILedgerJournalReversalService reversalService,

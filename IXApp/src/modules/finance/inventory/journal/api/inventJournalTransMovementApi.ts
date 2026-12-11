@@ -12,6 +12,7 @@ import {
   toMovementDocument,
   type InventJournalTransMovementDocument,
 } from '../details/inventJournalTransMovementModel';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export type InventJournalTransMovementApi =
   MasterDetailDocumentSource<InventJournalTransMovementDocument>;
@@ -43,14 +44,22 @@ export const createInventJournalDocumentSource = (
     );
     for (const line of original.lines)
       if (!kept.has(line.recId)) await inventJournalApi.deleteLine(document.journalId, line.recId);
-    for (const line of document.lines) {
-      if (isNewLine(line)) {
-        await inventJournalApi.addLine(document.journalId, toLineInput(line));
-        continue;
+    for (const [index, line] of document.lines.entries()) {
+      // Name the line a refusal belongs to: the journal saves several lines at once.
+      try {
+        if (isNewLine(line)) {
+          await inventJournalApi.addLine(document.journalId, toLineInput(line));
+          continue;
+        }
+        const before = original.lines.find((x) => x.recId === line.recId);
+        if (before && !same(toLineInput(before), toLineInput(line)))
+          await inventJournalApi.updateLine(document.journalId, line.recId, toLineInput(line));
+      } catch (error) {
+        throw new Error(
+          `Line ${index + 1}: ${errorMessage(error)}`,
+          { cause: error }
+        );
       }
-      const before = original.lines.find((x) => x.recId === line.recId);
-      if (before && !same(toLineInput(before), toLineInput(line)))
-        await inventJournalApi.updateLine(document.journalId, line.recId, toLineInput(line));
     }
     return toMovementDocument(await inventJournalApi.get(document.journalId));
   },

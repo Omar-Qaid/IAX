@@ -5,7 +5,7 @@ import { useCompanyStore } from '@core/company/useCompanyStore';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import type { InventJournalTransMovementApi } from '../api/inventJournalTransMovementApi';
 import { InventJournalTransMovementDetails } from '../details/InventJournalTransMovementDetails';
-import { InventJournalCreateDialog } from './InventJournalCreateDialog';
+import { InventJournalCreateForKind } from './InventJournalCreateForKind';
 import type { InventJournalKind } from './inventJournalKinds';
 
 /** Route entry of an inventory journal's lines page: `/inventory/<journal page>/:journalId`. */
@@ -35,7 +35,7 @@ export function InventJournalDetailsRoute({
         onBack={() => navigate(kind.listPath)}
         onNew={() => setCreating(true)}
       />
-      <InventJournalCreateDialog
+      <InventJournalCreateForKind
         kind={kind}
         open={creating}
         onClose={() => setCreating(false)}

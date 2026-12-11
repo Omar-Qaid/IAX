@@ -31,6 +31,7 @@ import TableChartOutlined from '@mui/icons-material/TableChartOutlined';
 import { useQuery } from '@tanstack/react-query';
 import { documentApi, type DocumentDto } from './documentApi';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
+import { errorMessage } from '@core/errors/errorMessage';
 
 interface AttachmentGalleryDialogProps {
   open: boolean;
@@ -212,7 +213,7 @@ function OfficePreview({ blob, item }: { blob: Blob; item: DocumentDto }): React
       } catch (reason) {
         if (active)
           setError(
-            reason instanceof Error ? reason.message : t('documents.previewMessages.renderFailed')
+            errorMessage(reason, t('documents.previewMessages.renderFailed'))
           );
       } finally {
         if (active) setLoading(false);

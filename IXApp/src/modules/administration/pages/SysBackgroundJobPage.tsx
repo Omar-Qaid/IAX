@@ -17,6 +17,8 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { sysBackgroundJobApi, type SysBackgroundJobRecord } from '../api/sysBackgroundJobApi';
 import { sysBackgroundJobGroupApi } from '../api/sysBackgroundJobGroupApi';
 import { batchJobActivePeriodApi } from '../api/batchJobActivePeriodApi';
+import { errorMessage } from '@core/errors/errorMessage';
+import { useConfirmation } from '@shared/components/dialogs/useConfirmation';
 
 const scheduleLabels = ['One time', 'Delayed', 'Recurring', 'Cron'];
 const jobStatusLabels = ['Waiting', 'Withhold', 'Canceled', 'Ended'];
@@ -124,6 +126,7 @@ export function SysBackgroundJobPage(): React.ReactElement {
   const { t, i18n } = useAppTranslation();
   const queryClient = useQueryClient();
   const batchCommands = useBatchJobCommands();
+  const { confirm, confirmationDialog } = useConfirmation();
   const [commandError, setCommandError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [taskLocked, setTaskLocked] = React.useState(false);
@@ -139,7 +142,7 @@ export function SysBackgroundJobPage(): React.ReactElement {
       await refresh();
       await queryClient.invalidateQueries({ queryKey: ['background-job-executions'] });
     } catch (reason) {
-      setCommandError(reason instanceof Error ? reason.message : String(reason));
+      setCommandError(errorMessage(reason));
     } finally {
       setBusy(false);
     }
@@ -515,13 +518,14 @@ export function SysBackgroundJobPage(): React.ReactElement {
         label: job?.lastStatus === 3 ? 'Retry (new run)' : 'Execute now',
         disabled: busy || !canRun || !job?.isEnabled || job.status !== 0,
         requiresSelection: true,
-        onClick: (record) => {
+        onClick: async (record) => {
           if (
             record &&
             (record.lastStatus !== 3 ||
-              window.confirm(
-                'Retry starts a new run from the beginning. Completed tasks may run again. Continue?'
-              ))
+              (await confirm({
+                message:
+                  'Retry starts a new run from the beginning. Completed tasks may run again. Continue?',
+              })))
           )
             void execute(() => sysBackgroundJobApi.trigger(record.recId));
         },
@@ -573,6 +577,7 @@ export function SysBackgroundJobPage(): React.ReactElement {
         config={config}
       />
       {batchCommands.dialog}
+      {confirmationDialog}
     </>
   );
 }

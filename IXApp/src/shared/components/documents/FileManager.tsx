@@ -33,6 +33,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNotifications } from '@shared/hooks/useNotifications';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { documentApi, type CreateDocumentInput, type DocumentDto } from './documentApi';
+import { errorMessage } from '@core/errors/errorMessage';
+import { useConfirmation } from '@shared/components/dialogs/useConfirmation';
 
 export interface FileManagerProps {
   open: boolean;
@@ -62,6 +64,7 @@ export function FileManager({
   refRecId,
   onClose,
 }: FileManagerProps): React.ReactElement {
+  const { confirm, confirmationDialog } = useConfirmation();
   const { t, currentLanguage } = useAppTranslation();
   const queryClient = useQueryClient();
   const { notifySuccess, notifyError } = useNotifications();
@@ -97,7 +100,7 @@ export function FileManager({
       void refresh();
     },
     onError: (reason) =>
-      notifyError(reason instanceof Error ? reason.message : t('documents.messages.attachFailed')),
+      notifyError(errorMessage(reason, t('documents.messages.attachFailed'))),
   });
   const update = useMutation({
     mutationFn: (item: DocumentDto) =>
@@ -114,7 +117,7 @@ export function FileManager({
       void refresh();
     },
     onError: (reason) =>
-      notifyError(reason instanceof Error ? reason.message : t('documents.messages.updateFailed')),
+      notifyError(errorMessage(reason, t('documents.messages.updateFailed'))),
   });
   const remove = useMutation({
     mutationFn: (item: DocumentDto) => documentApi.remove(item.id),
@@ -123,7 +126,7 @@ export function FileManager({
       void refresh();
     },
     onError: (reason) =>
-      notifyError(reason instanceof Error ? reason.message : t('documents.messages.deleteFailed')),
+      notifyError(errorMessage(reason, t('documents.messages.deleteFailed'))),
   });
   const openItem = async (item: DocumentDto) => {
     if (item.kind === 'Note') {
@@ -133,7 +136,7 @@ export function FileManager({
     try {
       await documentApi.preview(item);
     } catch (reason) {
-      notifyError(reason instanceof Error ? reason.message : t('documents.messages.openFailed'));
+      notifyError(errorMessage(reason, t('documents.messages.openFailed')));
     }
   };
   const canSave =
@@ -270,8 +273,13 @@ export function FileManager({
                           size="small"
                           color="error"
                           aria-label={t('documents.deleteNamed', { name: item.name })}
-                          onClick={() => {
-                            if (window.confirm(t('documents.confirmDelete', { name: item.name })))
+                          onClick={async () => {
+                            if (
+                              await confirm({
+                                message: t('documents.confirmDelete', { name: item.name }),
+                                severity: 'error',
+                              })
+                            )
                               remove.mutate(item);
                           }}
                         >
@@ -441,6 +449,7 @@ export function FileManager({
           <Button onClick={() => setNote(null)}>{t('actions.close')}</Button>
         </DialogActions>
       </Dialog>
+      {confirmationDialog}
     </>
   );
 }

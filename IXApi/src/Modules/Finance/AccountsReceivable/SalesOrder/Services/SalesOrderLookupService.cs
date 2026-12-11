@@ -29,22 +29,50 @@ public sealed class SalesOrderLookupService : ISalesOrderLookupService
         return (new { data, pageNumber, totalRecords, totalPages = (int)Math.Ceiling((double)totalRecords / pageSize) });
     }
 
-    public async Task<object> ItemsAsync(string? search = null, int pageNumber = 1, int pageSize = 25, CancellationToken cancellationToken = default)
+    public async Task<object> ItemsAsync(string? search = null, int pageNumber = 1, int pageSize = 25, CancellationToken cancellationToken = default,
+        string? sortBy = null, bool sortDescending = false)
     {
         pageNumber = Math.Max(1, pageNumber);
         pageSize = Math.Clamp(pageSize, 1, 100);
         var query = _unitOfWork.Context.Set<InventTable>().AsNoTracking();
         if (!string.IsNullOrWhiteSpace(search))
-            query = query.Where(item => item.ItemId.Contains(search) || item.NameAlias.Contains(search));
+            query = query.Where(item => item.ItemId.Contains(search) || item.NameAlias.Contains(search) || item.Name.Contains(search));
         var totalRecords = await query.CountAsync(cancellationToken);
-        var items = await query.OrderBy(item => item.ItemId).Skip((pageNumber - 1) * pageSize).Take(pageSize)
+        // The lookup column the user sorted by, on the server so every page follows the same order.
+        var groupArea = _company.GetDataAreaId();
+        IOrderedQueryable<InventTable> ordered = (sortBy ?? string.Empty).ToLowerInvariant() switch
+        {
+            "searchname" or "name" => sortDescending ? query.OrderByDescending(item => item.NameAlias) : query.OrderBy(item => item.NameAlias),
+            "productname" => sortDescending ? query.OrderByDescending(item => item.Name) : query.OrderBy(item => item.Name),
+            "itemtype" => sortDescending ? query.OrderByDescending(item => item.ItemType) : query.OrderBy(item => item.ItemType),
+            "itemgroup" => sortDescending
+                ? query.OrderByDescending(item => _unitOfWork.Context.Set<InventItemGroupItem>()
+                    .Where(row => row.DataAreaId == groupArea && row.ItemId == item.ItemId).Select(row => row.ItemGroupId).FirstOrDefault())
+                : query.OrderBy(item => _unitOfWork.Context.Set<InventItemGroupItem>()
+                    .Where(row => row.DataAreaId == groupArea && row.ItemId == item.ItemId).Select(row => row.ItemGroupId).FirstOrDefault()),
+            _ => sortDescending ? query.OrderByDescending(item => item.ItemId) : query.OrderBy(item => item.ItemId),
+        };
+        var items = await ordered.ThenBy(item => item.ItemId).Skip((pageNumber - 1) * pageSize).Take(pageSize)
             .ToListAsync(cancellationToken);
         var itemIds = items.Select(item => item.ItemId).ToList();
         var modules = await _unitOfWork.Context.Set<InventTableModule>().AsNoTracking()
             .Where(module => itemIds.Contains(module.ItemId) && module.ModuleType == ModuleInventPurchSales.Sales).ToListAsync(cancellationToken);
+        // D365 released products lookup columns: search name, product name and item group.
+        var area = _company.GetDataAreaId();
+        var productIds = items.Select(item => item.Product).Where(id => id > 0).Distinct().ToList();
+        var productNames = (await _unitOfWork.Context.Set<IAX.IXApi.Modules.Finance.Inventory.InventTable.EcoResProductTranslation>().AsNoTracking()
+                .Where(row => productIds.Contains(row.Product)).Select(row => new { row.Product, row.Name }).ToListAsync(cancellationToken))
+            .GroupBy(row => row.Product).ToDictionary(group => group.Key, group => group.First().Name);
+        var itemGroups = (await _unitOfWork.Context.Set<InventItemGroupItem>().AsNoTracking()
+                .Where(row => row.DataAreaId == area && itemIds.Contains(row.ItemId)).Select(row => new { row.ItemId, row.ItemGroupId })
+                .ToListAsync(cancellationToken))
+            .GroupBy(row => row.ItemId).ToDictionary(group => group.Key, group => group.First().ItemGroupId);
         var data = items.Select(item => {
             var module = modules.FirstOrDefault(row => row.ItemId == item.ItemId);
-            return new { itemNumber = item.ItemId, name = item.NameAlias, itemType = item.ItemType.ToString(),
+            return new { itemNumber = item.ItemId, name = item.NameAlias, searchName = item.NameAlias,
+                productName = !string.IsNullOrWhiteSpace(item.Name) ? item.Name : productNames.GetValueOrDefault(item.Product) ?? string.Empty,
+                itemGroup = itemGroups.GetValueOrDefault(item.ItemId) ?? string.Empty,
+                itemType = item.ItemType.ToString(),
                 unit = module?.UnitId ?? string.Empty, unitPrice = module == null ? 0 : module.Price / (module.PriceUnit > 0 ? module.PriceUnit : 1) };
         }).ToList();
         return (new { data, pageNumber, totalRecords, totalPages = (int)Math.Ceiling((double)totalRecords / pageSize) });

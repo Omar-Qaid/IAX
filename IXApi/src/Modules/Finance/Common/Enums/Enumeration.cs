@@ -1716,6 +1716,24 @@ namespace IAX.IXApi.Modules.Finance.Common
         SalesOrder = 22
     }
     /// <summary>D365 ReuseVoucher (VendParameters.CheckInvoice): reuse of a vendor invoice number.</summary>
+    /// <summary>D365 WeekMonth (PaymDayLine.WeekMonth): a payment day by day of week or by day of month.</summary>
+    public enum WeekMonth
+    {
+        Week = 0,
+        Month = 1
+    }
+    /// <summary>D365 WeekDays.</summary>
+    public enum WeekDays
+    {
+        None = 0,
+        Monday = 1,
+        Tuesday = 2,
+        Wednesday = 3,
+        Thursday = 4,
+        Friday = 5,
+        Saturday = 6,
+        Sunday = 7
+    }
     public enum ReuseVoucher
     {
         NoDuplicate = 0,

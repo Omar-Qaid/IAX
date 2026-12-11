@@ -1,11 +1,10 @@
 import { INVENTORY_ROUTE_PATHS as MASTER_INVENTORY_ROUTES } from '@modules/finance/inventory/routes/inventoryRoutePaths';
 import React, { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useSiteWarehouseOptions } from '@modules/Shared/components/site-warehouse-lookup';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
 import type { DetailValues, EnterpriseListDetailsConfig } from '@patterns/list-details/types';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { inventLocationApi } from '../api/inventLocationApi';
 import { wmsLocationApi, type WMSLocationRecord } from '../api/wmsLocationApi';
 
 const createLocation = (): WMSLocationRecord => ({
@@ -22,10 +21,8 @@ const createLocation = (): WMSLocationRecord => ({
 
 export function WMSLocationPage(): React.ReactElement {
   const { t } = useAppTranslation();
-  const warehouses = useQuery({
-    queryKey: ['inventory', 'warehouse-lookups'],
-    queryFn: ({ signal }) => inventLocationApi.lookups(signal),
-  });
+  // The sales order's site/warehouse source, so every page offers the same warehouses.
+  const warehouses = useSiteWarehouseOptions();
   const config = useMemo<EnterpriseListDetailsConfig<WMSLocationRecord>>(
     () => ({
       recordTableName: 'WMSLocation',
@@ -77,12 +74,13 @@ export function WMSLocationPage(): React.ReactElement {
             {
               id: 'location',
               fields: [
-                { masterRoute: MASTER_INVENTORY_ROUTES.WAREHOUSES, 
+                {
+                  masterRoute: MASTER_INVENTORY_ROUTES.WAREHOUSES,
                   name: 'inventLocationId',
                   label: t('wmsLocation.fields.warehouse', 'Warehouse'),
                   type: 'select',
                   options: (warehouses.data?.warehouses ?? []).map((x) => ({
-                    value: x.code,
+                    value: x.id,
                     label: `${x.code} - ${x.name}`,
                   })),
                 },

@@ -20,6 +20,7 @@ import {
   type TradeAgreementJournal,
   type TradeAgreementJournalName,
 } from '../api/priceDiscSetupApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 type SetupRecord = (TradeAgreementJournal | PriceDiscountGroup | TradeAgreementJournalName) & {
   journalNum?: string;
@@ -325,7 +326,7 @@ export function PriceDiscSetupListPage({ kind }: { kind: SetupKind }): React.Rea
           await queryClient.invalidateQueries({ queryKey });
           notifySuccess(t('messages.deletedSuccessfully'));
         } catch (error) {
-          notifyError(error instanceof Error ? error.message : t('errors.deleteFailed'));
+          notifyError(errorMessage(error, t('errors.deleteFailed')));
         }
       },
     },

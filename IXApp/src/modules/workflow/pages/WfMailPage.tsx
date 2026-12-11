@@ -42,6 +42,7 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import type { TFunction } from 'i18next';
 import { APP_FONT_FAMILY } from '@shared/constants/fontFamilies';
 import { localizedName } from '@shared/utilities/localizedName';
+import { errorMessage } from '@core/errors/errorMessage';
 
 type MailFolder = 'all' | 'inbox' | 'sent' | 'important';
 
@@ -361,7 +362,7 @@ function CurrentActivityControls({
       ))}
       {save.isError && (
         <Alert severity="error">
-          {save.error instanceof Error ? save.error.message : String(save.error)}
+          {errorMessage(save.error)}
         </Alert>
       )}
       {save.isSuccess && (

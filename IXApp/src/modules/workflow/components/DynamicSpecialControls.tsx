@@ -45,6 +45,7 @@ import VideoFileOutlined from '@mui/icons-material/VideoFileOutlined';
 import type { RenderableControl, RenderableValidation } from './dynamicControlTypes';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { readFileMetadata, type FileMetadata } from './dynamic-special-controls/fileMetadata';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export { readFileMetadata } from './dynamic-special-controls/fileMetadata';
 
@@ -1480,7 +1481,7 @@ export function LocationControl({
       if (nextResults.length === 0) setDialogError(t('workflowControls.location.noResults'));
     } catch (reason) {
       setDialogError(
-        reason instanceof Error ? reason.message : t('workflowControls.location.searchFailed')
+        errorMessage(reason, t('workflowControls.location.searchFailed'))
       );
     } finally {
       setBusy(false);

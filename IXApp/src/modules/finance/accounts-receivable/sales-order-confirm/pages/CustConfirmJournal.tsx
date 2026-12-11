@@ -96,6 +96,7 @@ const lineColumns: ColumnDef<GridRow>[] = [
     valueGetter: ({ row }) => row.line?.inventLocationId,
   },
   {
+    preview: { entity: 'wmsLocation', getKey: (row) => row.line?.wmsLocationId },
     field: 'wmsLocationId',
     headerName: 'custConfirmJournal.columns.wmsLocationId',
     width: 130,

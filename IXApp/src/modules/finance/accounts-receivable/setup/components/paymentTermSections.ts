@@ -1,3 +1,4 @@
+
 import type { TFunction } from 'i18next';
 import type { DetailSectionConfig, DetailValues } from '@patterns/list-details/types';
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../routes/accountsReceivableRoutePaths';
@@ -59,6 +60,7 @@ export function paymentTermSections(t: TFunction): DetailSectionConfig[] {
               name: 'paymMethod',
               label: label('paymentMethod'),
               type: 'select',
+              masterRoute: ACCOUNTS_RECEIVABLE_ROUTE_PATHS.CUSTOMER_PAYMENT_METHODS,
               width: 184,
               options: ['net', 'currentMonth', 'cod', 'cutOffDate'].map((key, value) => ({
                 value: String(value),
@@ -85,13 +87,13 @@ export function paymentTermSections(t: TFunction): DetailSectionConfig[] {
               width: 134,
               masterRoute: ACCOUNTS_RECEIVABLE_ROUTE_PATHS.PAYMENT_SCHEDULES,
             },
-            // There is no PaymDay master endpoint; preserve the existing value without inventing a lookup.
+            // D365 PaymDay: the due date moves to the next payment day; checked when invoicing.
             {
               name: 'paymDayId',
               label: label('paymentDay'),
               type: 'text',
               width: 134,
-              disabled: true,
+              masterRoute: ACCOUNTS_RECEIVABLE_ROUTE_PATHS.PAYMENT_DAYS,
             },
           ],
         },

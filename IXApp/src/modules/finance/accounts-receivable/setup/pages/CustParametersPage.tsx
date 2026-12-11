@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, Box, Button, CircularProgress } from '@mui/material';
+import { Alert, Box, Button } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SetupPage } from '@patterns/setup/SetupPage';
 import type { SetupFieldConfig, SetupSectionConfig } from '@patterns/setup/types';
@@ -10,30 +10,37 @@ import { PERMISSIONS } from '@core/permissions/permissions';
 import {
   customerParametersApi,
   parameterTextFields,
-  parameterBooleanFields,
   parameterValues,
+  CUSTOMER_PARAMETER_READ_ONLY_VALUES,
   type CustomerParametersRecord,
 } from '../api/customerParametersApi';
+import { salesParametersApi, type SalesParametersRecord } from '../api/salesParametersApi';
+import { errorMessage } from '@core/errors/errorMessage';
+import { LoadingState } from '@shared/components/feedback/LoadingState';
 
-/**
- * Fields that are not D365 CustParameters fields and that no operation reads: read-only, and the
- * API refuses a value (see the AR GAP-IMPLEMENTATION-SETTINGS.md).
- */
-const unsupportedFields = new Set<string>([
-  // Need D365 ReasonTableRef to store the reason.
-  'cancelPaymentReasonReq',
-  'transReversalReasonReq',
-  'creditNoteReasonReq',
-  'dlvReasonId',
-  'invoiceJournalName',
-  'packingSlipJournalName',
-  'custNumSeqGroup',
-  'priceDiscJournalNamePrice',
-  'priceDiscJournalNameLineDisc',
-  'priceDiscJournalNameMultilineDisc',
-  'priceDiscJournalNameTotalDisc',
-  'priceDiscMandatory',
-]);
+/** D365 Accounts receivable parameters: each navigation item is a tab holding FastTabs. */
+const tabs = [
+  'general',
+  'updates',
+  'project',
+  'summaryUpdate',
+  'shipments',
+  'ledgerAndSalesTax',
+  'settlement',
+  'directDebit',
+  'creditCard',
+  'creditManagement',
+  'collections',
+  'collectionsAutomation',
+  'deductions',
+  'prices',
+  'electronicDocuments',
+  'inventoryDimensions',
+  'rebateProgram',
+  'marginAlerts',
+  'numberSequences',
+  'warehouseManagement',
+] as const;
 
 export function CustParametersPage(): React.ReactElement {
   const company = useCompanyStore((state) => state.currentCompany);
@@ -42,183 +49,265 @@ export function CustParametersPage(): React.ReactElement {
 
 function CompanyParameters({ company }: { company: string }): React.ReactElement {
   const { t } = useAppTranslation();
-  const queryKey = ['accounts-receivable', 'customer-parameters', company] as const;
   const parameters = useQuery({
-    queryKey,
+    queryKey: ['accounts-receivable', 'customer-parameters', company] as const,
     queryFn: ({ signal }) => customerParametersApi.get(company, signal),
   });
-  if (parameters.isLoading)
+  const sales = useQuery({
+    queryKey: ['accounts-receivable', 'sales-parameters', company] as const,
+    queryFn: ({ signal }) => salesParametersApi.get(company, signal),
+  });
+  if (parameters.isLoading || sales.isLoading)
+    return <LoadingState />;
+  const error = parameters.error ?? sales.error;
+  if (error || !parameters.data)
     return (
       <Box sx={{ p: 2 }}>
-        <CircularProgress aria-label={t('common.loading', 'Loading')} />
-      </Box>
-    );
-  if (parameters.error || !parameters.data)
-    return (
-      <Box sx={{ p: 2 }}>
-        <Alert severity={parameters.error ? 'error' : 'info'}>
-          {parameters.error instanceof Error
-            ? parameters.error.message
-            : t('customerParameterSettings.notConfigured')}
-          <Button onClick={() => void parameters.refetch()}>
+        <Alert severity={error ? 'error' : 'info'}>
+          {errorMessage(error, t('customerParameterSettings.notConfigured'))}
+          <Button
+            onClick={() => {
+              void parameters.refetch();
+              void sales.refetch();
+            }}
+          >
             {t('actions.refresh', 'Refresh')}
           </Button>
         </Alert>
       </Box>
     );
-  return <ParametersForm key={parameters.data.recId} company={company} record={parameters.data} />;
+  return (
+    <ParametersForm
+      key={parameters.data.recId}
+      company={company}
+      record={parameters.data}
+      salesRecord={sales.data ?? null}
+    />
+  );
 }
 
 function ParametersForm({
   company,
   record,
+  salesRecord,
 }: {
   company: string;
   record: CustomerParametersRecord;
+  salesRecord: SalesParametersRecord | null;
 }): React.ReactElement {
   const { t } = useAppTranslation();
   const { hasPermission } = useAuth();
   const canEdit = hasPermission(PERMISSIONS.CUSTOMER_PARAMETERS_EDIT);
   const cache = useQueryClient();
   const latest = React.useRef(record);
+  const latestSales = React.useRef(salesRecord);
+  const label = React.useCallback(
+    (name: string) => t(`customerParameterSettings.fields.${name}`),
+    [t]
+  );
   const sections = React.useMemo<SetupSectionConfig[]>(() => {
-    const text = (names: readonly string[]) =>
-      names.map((name) => ({
-        name,
-        label: t(`customerParameterSettings.fields.${name}`),
-        type: 'text' as const,
-        disabled: unsupportedFields.has(name),
-      }));
-    const field = (
+    const field = (name: string, type: SetupFieldConfig['type']): SetupFieldConfig => ({
+      name,
+      label: label(name),
+      type,
+    });
+    /** A setting with no engine in this system: shown read-only with its effective value, never saved. */
+    const readOnly = (
       name: string,
       type: SetupFieldConfig['type'],
-      fallback?: string
+      options?: string[]
     ): SetupFieldConfig => ({
-      name,
-      label: t(`customerParameterSettings.fields.${name}`, fallback ?? name),
-      type,
-      disabled: unsupportedFields.has(name),
+      ...field(name, type),
+      ...(options
+        ? {
+            options: options.map((key) => ({
+              value: key,
+              label: key ? t(`customerParameterSettings.options.${key}`) : '',
+            })),
+          }
+        : {}),
+      disabled: true,
     });
-    const section = (
-      tab: string,
-      id: string,
-      title: string,
-      fields: SetupFieldConfig[]
-    ): SetupSectionConfig => ({
-      tab,
-      id,
-      title: t(`customerParameterSettings.sections.${id}`, title),
-      fields,
-    });
-    // D365 CustParameters: each navigation tab holds its FastTabs.
-    return [
-      section('general', 'customer', 'Customer', [
-        ...text(['paymTermId', 'paymMode', 'currencyCode']),
-        field('minRefund', 'number', 'Minimum reimbursement'),
-        field('mandatoryTaxGroup', 'boolean', 'Sales tax group mandatory'),
-      ]),
-      section(
-        'general',
-        'sales-defaults',
-        'Sales default values',
-        text(['dlvMode', 'dlvReasonId'])
-      ),
-      section(
-        'general',
-        'reasons',
-        'Reasons',
-        (
-          [
-            ['returnOrdersReasonReq', 'Reason code required for return orders'],
-            ['cancelPaymentReasonReq', 'Reason for payment cancellation required'],
-            ['transReversalReasonReq', 'Reason for transaction reversal required'],
-            ['creditNoteReasonReq', 'Reason for credit note required'],
-          ] as const
-        ).map(([name, fallback]) => field(name, 'boolean', fallback))
-      ),
-      section(
-        'updates',
-        'invoice',
-        'Invoice',
-        text(['invoiceJournalName', 'packingSlipJournalName'])
-      ),
-      section('ledger', 'ledger', 'Ledger', text(['postingProfile', 'prepaymentPostingProfile'])),
-      section('ledger', 'sales-tax', 'Sales tax', [
-        ...text(['taxGroup']),
-        field('taxOnPrepayment', 'boolean'),
-      ]),
-      section('settlement', 'settlement', 'Settlement', [
-        field('autoSettle', 'boolean', 'Automatic settlement'),
-      ]),
-      section('credit', 'credit-limits', 'Credit limits', [
-        { ...field('creditLimit', 'number'), disabled: true },
-      ]),
-      section('prices', 'trade-agreement-search', 'Trade agreement search', [
-        ...parameterBooleanFields.slice(1, 6).map((name) => field(name, 'boolean')),
-        ...text(parameterTextFields.slice(11)),
-      ]),
-      section(
-        'number-sequences',
-        'number-sequences',
-        'Number sequences',
-        text(['custNumSeqGroup'])
-      ),
+    const priceDateOptions = [
+      ...(salesRecord
+        ? []
+        : [{ value: '', label: t('customerParameterSettings.options.orderDate') }]),
+      { value: '0', label: t('customerParameterSettings.options.today') },
+      { value: '1', label: t('customerParameterSettings.options.deliveryDate') },
     ];
-  }, [t]);
-  /** The form's navigation tabs in D365's order; tabs without basic settings show the empty message. */
-  const navigationItems = [
-    ['general', 'General', 'Set up requirements for sales order approval and customer information'],
-    ['updates', 'Updates', 'Set up invoice and packing slip updates'],
-    ['ledger', 'Ledger and sales tax', 'Set up ledger and sales tax posting'],
-    ['settlement', 'Settlement', 'Set up settlement of customer transactions'],
-    ['credit', 'Credit management'],
-    ['collections', 'Collections'],
-    ['prices', 'Prices', 'Set up how prices and discounts are found'],
-    ['number-sequences', 'Number sequences'],
-  ].map(([id, label, description]) => ({
+    const note = (id: string, tab: (typeof tabs)[number], title: string, text: string) => ({
+      id,
+      tab,
+      title,
+      fields: [],
+      note: text,
+    });
+    return [
+      {
+        id: 'general-customer',
+        tab: 'general',
+        title: t('customerParameterSettings.sections.customer'),
+        fields: [
+          readOnly('invoiceTaxExemptNumberRequirement', 'select', ['none']),
+          readOnly('oneTimeCustomerAccount', 'select', ['']),
+          field('minRefund', 'number'),
+          readOnly('taxExemptNumberRequirement', 'select', ['none']),
+          field('mandatoryTaxGroup', 'boolean'),
+          readOnly('defaultCustTransFilter', 'select', ['all']),
+          readOnly('suppressPaymentScheduleDepreciation', 'boolean'),
+          readOnly('assignEmployeeResponsible', 'boolean'),
+          readOnly('preventCopyingRegistrationNumber', 'boolean'),
+        ],
+      },
+      {
+        id: 'general-sales-defaults',
+        tab: 'general',
+        title: t('customerParameterSettings.sections.salesDefaultValues'),
+        fields: [
+          readOnly('orderType', 'select', ['salesOrder']),
+          readOnly('salesOrderPool', 'select', ['']),
+          readOnly('salesOrigin', 'select', ['']),
+          readOnly('autoBatchReservation', 'boolean'),
+          readOnly('invoiceTimeZone', 'select', ['legalEntity']),
+          readOnly('freeTextInvoiceTimeZone', 'select', ['legalEntity']),
+          readOnly('periodOfValidity', 'number'),
+          readOnly('reservation', 'select', ['manual']),
+          readOnly('salesOriginEnterprisePortal', 'select', ['']),
+          readOnly('salesDocumentTimeZone', 'select', ['user']),
+          readOnly('packingSlipTimeZone', 'select', ['legalEntity']),
+          readOnly('deferDirectDeliveryChains', 'boolean'),
+        ],
+      },
+      {
+        id: 'general-sales-setup',
+        tab: 'general',
+        title: t('customerParameterSettings.sections.salesSetup'),
+        fields: [
+          readOnly('markOrderAsVoided', 'boolean'),
+          readOnly('promptQuantityOnPosting', 'boolean'),
+          readOnly('onHoldSalesStatus', 'select', ['']),
+          readOnly('promptForItemList', 'boolean'),
+          readOnly('promptForCustomerInformation', 'boolean'),
+          readOnly('useBillingClassifications', 'boolean'),
+          readOnly('maxSalesOrdersForPosting', 'number'),
+          readOnly('defaultNoteType', 'select', ['']),
+          readOnly('returnOrderValidityDays', 'number'),
+          readOnly('copyNotesToSalesOrder', 'boolean'),
+          field('returnOrdersReasonReq', 'boolean'),
+          // Need D365 ReasonTableRef to store the chosen reason: the API refuses Yes.
+          readOnly('cancelPaymentReasonReq', 'boolean'),
+          readOnly('transReversalReasonReq', 'boolean'),
+          readOnly('creditNoteReasonReq', 'boolean'),
+        ],
+      },
+      {
+        id: 'general-sales-quotations',
+        tab: 'general',
+        title: t('customerParameterSettings.sections.salesQuotations'),
+        fields: [
+          readOnly('quotationTypeCustomer', 'select', ['']),
+          readOnly('daysCampaignExpires', 'number'),
+          readOnly('daysBeforeFollowUp', 'number'),
+        ],
+      },
+      {
+        id: 'updates-packing-slip',
+        tab: 'updates',
+        title: t('customerParameterSettings.sections.packingSlip'),
+        fields: [field('postPackingSlip', 'boolean')],
+      },
+      {
+        id: 'ledger-posting',
+        tab: 'ledgerAndSalesTax',
+        title: t('customerParameterSettings.sections.posting'),
+        fields: [field('postingProfile', 'text')],
+      },
+      {
+        id: 'ledger-prepayment',
+        tab: 'ledgerAndSalesTax',
+        title: t('customerParameterSettings.sections.prepayment'),
+        fields: [field('taxOnPrepayment', 'boolean'), field('prepaymentPostingProfile', 'text')],
+      },
+      {
+        id: 'settlement-settlement',
+        tab: 'settlement',
+        title: t('customerParameterSettings.sections.settlement'),
+        fields: [field('autoSettle', 'boolean')],
+      },
+      note(
+        'credit-management',
+        'creditManagement',
+        t('customerParameterSettings.sections.creditLimits'),
+        t('customerParameterSettings.creditManagementNote')
+      ),
+      {
+        id: 'prices-trade-agreements',
+        tab: 'prices',
+        title: t('customerParameterSettings.sections.tradeAgreements'),
+        fields: [
+          { ...field('priceDateType', 'select'), options: priceDateOptions },
+          field('priceDiscSearchPrice', 'boolean'),
+          field('priceDiscSearchLineDisc', 'boolean'),
+          field('priceDiscSearchMultilineDisc', 'boolean'),
+          field('priceDiscSearchTotalDisc', 'boolean'),
+        ],
+      },
+    ];
+  }, [label, salesRecord, t]);
+  const navigationItems = tabs.map((id) => ({
     id,
-    label: t(`customerParameterSettings.tabs.${id}`, label),
-    description: description
-      ? t(`customerParameterSettings.tabDescriptions.${id}`, description)
-      : undefined,
+    label: t(`customerParameterSettings.tabs.${id}`),
+    description: t(`customerParameterSettings.tabDescriptions.${id}`),
   }));
+  const initialPriceDateType = salesRecord ? String(salesRecord.priceDateType ?? 0) : '';
   return (
     <SetupPage
       title={t('pages.customerParameters.title')}
       viewLabel={t('pages.customerParameters.standardView')}
       optionsLabel={t('customerCommands.options')}
       navigationItems={navigationItems}
-      emptyTabMessage={t(
-        'customerParameterSettings.emptyTab',
-        'These settings are outside the basic accounts receivable scope.'
-      )}
       sections={sections}
-      initialValues={parameterValues(record)}
+      initialValues={{
+        ...CUSTOMER_PARAMETER_READ_ONLY_VALUES,
+        ...parameterValues(record),
+        priceDateType: initialPriceDateType,
+      }}
       saveLabel={t('actions.save')}
       savedMessage={t('customerParameters.saved')}
       yesLabel={t('common.yes', 'Yes')}
       noLabel={t('common.no', 'No')}
       readOnly={!canEdit}
+      emptyTabMessage={t('customerParameterSettings.notAvailable')}
       headerContent={
         !canEdit && <Alert severity="info">{t('customerParameterSettings.readOnly')}</Alert>
       }
       onSave={async (values) => {
         if (!canEdit) throw new Error(t('customerParameterSettings.readOnly'));
-        for (const field of parameterTextFields) {
-          const max = field === 'currencyCode' ? 3 : 10;
-          if (String(values[field] ?? '').length > max)
+        for (const name of parameterTextFields) {
+          if (String(values[name] ?? '').length > 10)
             throw new Error(
-              t('customerParameterSettings.tooLong', {
-                field: t(`customerParameterSettings.fields.${field}`),
-                max,
-              })
+              t('customerParameterSettings.tooLong', { field: label(name), max: 10 })
             );
         }
-        if (!Number.isFinite(Number(values.creditLimit)))
-          throw new Error(t('customerParameterSettings.invalidCreditLimit'));
+        const minRefund = Number(values.minRefund);
+        if (!Number.isFinite(minRefund) || minRefund < 0)
+          throw new Error(t('customerParameterSettings.invalidMinRefund'));
         const saved = await customerParametersApi.save(latest.current, values);
         latest.current = saved;
         cache.setQueryData(['accounts-receivable', 'customer-parameters', company], saved);
+        const priceDateType = String(values.priceDateType ?? '');
+        const currentPriceDateType = latestSales.current
+          ? String(latestSales.current.priceDateType ?? 0)
+          : '';
+        if (priceDateType !== '' && priceDateType !== currentPriceDateType) {
+          const sales = await salesParametersApi.savePriceDateType(
+            company,
+            latestSales.current,
+            Number(priceDateType)
+          );
+          latestSales.current = sales;
+          cache.setQueryData(['accounts-receivable', 'sales-parameters', company], sales);
+        }
       }}
     />
   );

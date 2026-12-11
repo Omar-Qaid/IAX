@@ -10,4 +10,5 @@ public interface ICreditLimitService
     Task<IReadOnlyList<CreditAdjustmentLineRow>> AdjustmentLinesAsync(string journalId, CancellationToken ct);
     Task<IReadOnlyList<CreditGroupRow>> GroupsAsync(CancellationToken ct);
     Task<IReadOnlyList<CreditReasonRow>> ReasonsAsync(CancellationToken ct);
+    Task<CreditManagementSettingsDto> CreditManagementSettingsAsync(CancellationToken ct);
 }

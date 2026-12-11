@@ -4,6 +4,7 @@ import type {
   InventJournalLine,
   InventJournalLineInput,
 } from '../api/inventJournalApi';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 /** One InventJournalTrans line of a movement journal. New lines carry a `new-` id until saved. */
 export interface InventJournalTransMovementLine extends InventJournalLine {
@@ -58,7 +59,7 @@ export function newMovementLine(
     id: `new-${crypto.randomUUID()}`,
     recId: 0,
     lineNum: document.lines.length + 1,
-    transDate: new Date().toISOString().slice(0, 10),
+    transDate: todayIsoDate(),
     itemId: '',
     inventDimId: '',
     toInventDimId: '',

@@ -97,7 +97,8 @@ it('offers the same edit action for empty lookups and editable text, number, and
     expect(edit).toHaveBeenLastCalledWith(name);
   }
   expect(screen.queryByRole('button', { name: 'Edit Read only' })).toBeNull();
-  expect(screen.queryByRole('switch')).toBeNull();
+  // View mode shows a boolean as a disabled toggle with Yes/No, like D365; edit goes through the action.
+  expect(screen.getByRole('switch', { name: 'Active' })).toBeDisabled();
   expect(screen.queryByRole('textbox')).toBeNull();
 });
 

@@ -1,3 +1,8 @@
+import type { EnterpriseFilterCondition } from '@shared/components/data-grid/EnterpriseFilterPanel';
+import {
+  aggregateInventOnHandRows,
+  ON_HAND_DIMENSIONS,
+} from '../components/aggregateInventOnHandRows';
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -36,13 +41,14 @@ export function InventOnHandPage(): React.ReactElement {
     loadDimensionsDisplay(DIMENSIONS_STORAGE_KEY, DEFAULT_DISPLAY)
   );
   const [dimensionsOpen, setDimensionsOpen] = useState(false);
+  const [appliedFilters, setAppliedFilters] = useState<EnterpriseFilterCondition[]>([]);
   const query = useQuery({
-    queryKey: ['inventory', 'on-hand-list', company, display],
+    queryKey: ['inventory', 'on-hand-list', company],
     queryFn: ({ signal }) =>
       inventOnHandApi.onHandList(
         {
-          dimensions: display.dimensions,
-          closedTransactions: Boolean(display.closedTransactions),
+          dimensions: Object.keys(ON_HAND_DIMENSIONS),
+          closedTransactions: true,
         },
         signal
       ),
@@ -82,6 +88,7 @@ export function InventOnHandPage(): React.ReactElement {
     return [
       {
         field: 'itemNumber',
+        preview: { entity: 'releasedProduct' },
         headerName: t('inventTrans.fields.itemNumber', 'Item number'),
         width: 100,
         pinned: 'left',
@@ -139,6 +146,10 @@ export function InventOnHandPage(): React.ReactElement {
   ];
   const config: EnterpriseListConfig<InventOnHandListRow> = {
     readOnly: true,
+    titleIsView: true,
+    initialSelection: 'none',
+    onAdvancedFiltersChange: setAppliedFilters,
+    transformFilteredRows: (rows) => aggregateInventOnHandRows(rows, display),
     showSearchCommand: true,
     contextLabel: label('listTitle', 'On-hand'),
     locale: currentLanguage.code,
@@ -156,7 +167,19 @@ export function InventOnHandPage(): React.ReactElement {
         onClick: () =>
           row &&
           navigate(
-            `${INVENTORY_ROUTE_PATHS.TRANSACTIONS}?itemId=${encodeURIComponent(row.itemNumber)}`
+            `${INVENTORY_ROUTE_PATHS.TRANSACTIONS}?${new URLSearchParams({
+              itemId: row.itemNumber,
+              inventoryFilters: JSON.stringify(
+                appliedFilters.filter((condition) =>
+                  ['site', 'warehouse', 'batchNumber', 'serialNumber'].includes(condition.field)
+                )
+              ),
+              ...Object.fromEntries(
+                ['site', 'warehouse', 'batchNumber', 'serialNumber']
+                  .filter((field) => row[field as keyof InventOnHandListRow])
+                  .map((field) => [field, String(row[field as keyof InventOnHandListRow])])
+              ),
+            })}`
           ),
       },
       {
@@ -204,7 +227,7 @@ export function InventOnHandPage(): React.ReactElement {
     <SimpleListPage
       title={label('listTitle', 'On-hand')}
       enterpriseConfig={config}
-      dataSource={{ type: 'controlled', rows }}
+      dataSource={{ type: 'controlled', rows, refresh: () => void query.refetch() }}
       columns={columns}
       loading={query.isLoading}
       error={query.error instanceof Error ? query.error.message : null}

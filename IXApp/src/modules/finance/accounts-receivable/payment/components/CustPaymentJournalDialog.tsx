@@ -23,6 +23,7 @@ import { custPaymentApi } from '../api/custPaymentApi';
 import { customerParametersApi } from '../../setup/api/customerParametersApi';
 import { custOpenTransApi, type CustOpenTransRow } from '../../settlement/api/custOpenTransApi';
 import { customerPaymentQueryKeys } from '../../queries/accountsReceivableQueryKeys';
+import { errorMessage } from '@core/errors/errorMessage';
 
 interface Props {
   open: boolean;
@@ -162,7 +163,7 @@ export function CustPaymentJournalDialog({
       ]);
       setRequestId(undefined);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('customerPayment.postFailed'));
+      setError(errorMessage(cause, t('customerPayment.postFailed')));
     } finally {
       setPosting(false);
     }

@@ -1,3 +1,4 @@
+import { GENERAL_LEDGER_ROUTE_PATHS } from '@modules/finance/general-ledger/routes/generalLedgerRoutePaths';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useMediaQuery, useTheme } from '@mui/material';
@@ -110,6 +111,7 @@ export function CashDiscountPage(): React.ReactElement {
                 name: 'cashDiscLedgerDimension',
                 label: field('account'),
                 type: 'select',
+                masterRoute: GENERAL_LEDGER_ROUTE_PATHS.MAIN_ACCOUNTS,
                 width: 184,
                 options: [
                   { value: '', label: t('common.none', 'None') },

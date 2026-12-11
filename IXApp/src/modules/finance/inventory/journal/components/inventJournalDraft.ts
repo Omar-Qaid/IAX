@@ -1,8 +1,9 @@
 import type { InventJournal, InventJournalLineInput } from '../api/inventJournalApi';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 export function createJournalLineDraft(journal?: InventJournal): InventJournalLineInput {
   return {
-    transDate: new Date().toISOString().slice(0, 10),
+    transDate: todayIsoDate(),
     itemId: '',
     inventSiteId: journal?.inventSiteId ?? '',
     inventLocationId: journal?.inventLocationId ?? '',

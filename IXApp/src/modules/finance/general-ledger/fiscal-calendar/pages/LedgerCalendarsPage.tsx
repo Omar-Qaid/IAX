@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { MenuItem, Stack, TextField } from '@mui/material';
 import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
@@ -11,7 +11,7 @@ import { useAuth } from '@core/auth/useAuth';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useCompanyStore } from '@core/company/useCompanyStore';
-import { formatDate } from '@core/utilities/dateUtils';
+import { formatDate, todayIsoDate } from '@core/utilities/dateUtils';
 import { ledgerApi } from '../../ledger/api/ledgerApi';
 import {
   fiscalCalendarApi,
@@ -30,6 +30,7 @@ import {
   comparePeriods,
   useFiscalCalendarData,
 } from '../components/fiscalCalendarShared';
+import { errorMessage } from '@core/errors/errorMessage';
 
 type PeriodRow = FiscalCalendarPeriodRecord & { id: string };
 
@@ -63,10 +64,14 @@ interface LegalEntityRow {
  * reopens; module access only narrows posting in an open period.
  */
 export function LedgerCalendarsPage(): React.ReactElement {
+  const company = useCompanyStore((state) => state.currentCompany);
+  return <CompanyLedgerCalendars key={company} company={company} />;
+}
+
+function CompanyLedgerCalendars({ company }: { company: string }): React.ReactElement {
   const { t } = useAppTranslation();
   const { hasPermission } = useAuth();
   const { notifyError } = useNotifications();
-  const company = useCompanyStore((state) => state.currentCompany);
   const { calendars, years, periods } = useFiscalCalendarData();
   const ledger = useQuery({
     queryKey: ['general-ledger', 'ledger', company],
@@ -88,6 +93,8 @@ export function LedgerCalendarsPage(): React.ReactElement {
     level: LedgerPeriodAccessLevel;
   } | null>(null);
   const canEdit = hasPermission(PERMISSIONS.FISCAL_CALENDAR_EDIT);
+  const savingRef = useRef(false);
+  const [saving, setSaving] = useState(false);
 
   // Defaults to the ledger's own calendar and the year that contains today.
   useEffect(() => {
@@ -103,7 +110,7 @@ export function LedgerCalendarsPage(): React.ReactElement {
   );
   useEffect(() => {
     if (calendarYears.some((y) => y.recId === yearId) || !calendarYears.length) return;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayIsoDate();
     setYearId(
       (
         calendarYears.find(
@@ -136,18 +143,27 @@ export function LedgerCalendarsPage(): React.ReactElement {
     : null;
 
   const setStatus = async (status: FiscalPeriodStatus) => {
-    if (!current) return;
+    if (!current || !canEdit || current.status >= 2 || savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
     try {
       await fiscalCalendarApi.setPeriodStatus(current.recId, status);
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     } finally {
-      await ledgerPeriods.refetch();
+      try {
+        await ledgerPeriods.refetch();
+      } finally {
+        savingRef.current = false;
+        setSaving(false);
+      }
     }
   };
 
   const saveAccess = async () => {
-    if (!current || !accessDialog) return;
+    if (!current || !accessDialog || !canEdit || current.status >= 2 || savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
     const base: LedgerPeriodModuleAccessRecord = currentAccess ?? {
       recId: 0,
       ledgerFiscalCalendarPeriod: current.recId,
@@ -173,9 +189,14 @@ export function LedgerCalendarsPage(): React.ReactElement {
       await fiscalCalendarApi.saveModuleAccess(next);
       setAccessDialog(null);
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     } finally {
-      await moduleAccess.refetch();
+      try {
+        await moduleAccess.refetch();
+      } finally {
+        savingRef.current = false;
+        setSaving(false);
+      }
     }
   };
 
@@ -213,6 +234,7 @@ export function LedgerCalendarsPage(): React.ReactElement {
       recordTableName: 'LedgerFiscalCalendarPeriod',
       filterStorageKey: 'ledger-calendars',
       readOnly: true,
+      interactionLocked: saving,
       dataSource: { type: 'controlled', records, onRecordsChange: () => undefined },
       createRecord: () => records[0],
       onSelectionChange: setSelectedPeriod,
@@ -294,18 +316,18 @@ export function LedgerCalendarsPage(): React.ReactElement {
               {
                 id: 'update-status',
                 label: t('ledgerCalendars.commands.updateStatus', 'Update period status'),
-                disabled: !canEdit || closed,
+                disabled: !canEdit || closed || saving,
                 items: SETTABLE_STATUSES.map((status) => ({
                   id: `status-${status}`,
                   label: t(`ledgerCalendars.statuses.${status}`, PERIOD_STATUS_LABELS[status]),
-                  disabled: status === ledgerPeriod?.status,
+                  disabled: saving || !canEdit || closed || status === ledgerPeriod?.status,
                   onClick: () => void setStatus(status),
                 })),
               },
               {
                 id: 'update-access',
                 label: t('ledgerCalendars.commands.updateAccess', 'Update module access'),
-                disabled: !canEdit || closed,
+                disabled: !canEdit || closed || saving,
                 onClick: () => setAccessDialog({ module: 'all', level: 0 }),
               },
             ],
@@ -313,7 +335,9 @@ export function LedgerCalendarsPage(): React.ReactElement {
               <DataGrid
                 rows={rows}
                 columns={entityColumns}
-                height={200}
+                height={490}
+                showCellBorders={false}
+                showColumnBorders={false}
                 hideToolbar
                 hideSidebar
                 hideFooter
@@ -354,6 +378,8 @@ export function LedgerCalendarsPage(): React.ReactElement {
       ledgerPeriods.data,
       moduleAccess.data,
       records,
+      selectedPeriod,
+      saving,
       t,
       year,
       yearId,
@@ -369,7 +395,9 @@ export function LedgerCalendarsPage(): React.ReactElement {
       />
       <FormDialog
         open={Boolean(accessDialog)}
-        onClose={() => setAccessDialog(null)}
+        onClose={() => !saving && setAccessDialog(null)}
+        submitting={saving}
+        submitDisabled={!canEdit || !current || current.status >= 2}
         title={t('ledgerCalendars.commands.updateAccess', 'Update module access')}
         onSubmit={() => void saveAccess()}
         submitLabel={t('common.ok', 'OK')}
@@ -379,6 +407,7 @@ export function LedgerCalendarsPage(): React.ReactElement {
       >
         <Stack spacing={2} sx={{ pt: 1 }}>
           <TextField
+            disabled={saving}
             select
             size="small"
             label={t('ledgerCalendars.module', 'Module')}
@@ -399,6 +428,7 @@ export function LedgerCalendarsPage(): React.ReactElement {
             ))}
           </TextField>
           <TextField
+            disabled={saving}
             select
             size="small"
             label={t('ledgerCalendars.accessLevel', 'Access level')}

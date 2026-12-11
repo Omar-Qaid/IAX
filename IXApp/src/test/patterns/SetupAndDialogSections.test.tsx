@@ -165,4 +165,28 @@ describe('Setup and dialog shared sections', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Create' }));
     await waitFor(() => expect(submit).toHaveBeenCalledWith({ name: 'Example' }, 'save'));
   });
+
+  it('shows a load error and lets the user retry without losing the draft', () => {
+    const retry = vi.fn();
+    render(
+      <FastTabsDialog
+        open
+        title="Create record"
+        viewLabel="Standard"
+        saveLabel="Create"
+        cancelLabel="Cancel"
+        onCancel={() => {}}
+        initialValues={() => ({ name: 'Draft' })}
+        onSubmit={() => {}}
+        loadError="Lookup unavailable"
+        onLoadRetry={retry}
+        retryLabel="Try again"
+        sections={[{ id: 'general', title: 'General', fields: [{ name: 'name', label: 'Name' }] }]}
+      />
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Lookup unavailable');
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(retry).toHaveBeenCalledOnce();
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Draft');
+  });
 });

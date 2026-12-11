@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppProviders } from '@app/providers/AppProviders';
+import { d365 } from '@shared/constants/enterpriseUiTokens';
 import { DocumentFieldLabel } from '@shared/components/fields/DocumentFieldLabel';
 import {
   MasterDetailField,
@@ -85,9 +86,9 @@ describe('MasterDetailPage', () => {
   it('uses sales-order heading and status typography', () => {
     renderPage();
     expect(screen.getByRole('heading', { name: 'SO-001 : Consulting' })).toHaveStyle({
-      'font-size': '16px',
+      'font-size': `${d365.titleFontSize}px`,
       'font-weight': '600',
-      'line-height': '1.4',
+      'line-height': '1.3',
     });
     expect(screen.getByText('Backorder')).toHaveStyle({ 'font-size': '12px' });
   });
@@ -100,12 +101,12 @@ describe('MasterDetailPage', () => {
       </AppProviders>
     );
     expect(screen.getByText('Plain label')).toHaveStyle({
-      'font-size': '11px',
+      'font-size': `${d365.labelFontSize}px`,
       'line-height': '1.2',
     });
     expect(screen.getByText('Lookup label')).toHaveStyle({
-      'font-size': '10px',
-      'margin-bottom': '6px',
+      'font-size': `${d365.labelFontSize}px`,
+      'margin-bottom': '3px',
     });
   });
 

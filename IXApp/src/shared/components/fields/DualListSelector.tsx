@@ -64,12 +64,11 @@ export function DualListSelector({
   const available = items.filter((x) => !value.includes(x));
   const index = current?.side === 'selected' ? value.indexOf(current.item) : -1;
   const removable = (item: string) => !locked.includes(item);
+  const canAdd = current?.side === 'available' && available.includes(current.item);
+  const canRemove = current?.side === 'selected' && index >= 0 && removable(current.item);
 
-  const add = () => current?.side === 'available' && onChange([...value, current.item]);
-  const remove = () =>
-    current?.side === 'selected' &&
-    removable(current.item) &&
-    onChange(value.filter((x) => x !== current.item));
+  const add = () => canAdd && current && onChange([...value, current.item]);
+  const remove = () => canRemove && current && onChange(value.filter((x) => x !== current.item));
   const move = (delta: number) => {
     const target = index + delta;
     if (index < 0 || target < 0 || target >= value.length) return;
@@ -130,18 +129,8 @@ export function DualListSelector({
     <Stack direction="row" spacing={2} sx={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
       {list('available', available)}
       <Stack spacing={1.5} sx={{ pt: 4 }}>
-        {button(
-          labels.add ?? 'Add',
-          <ArrowForwardIcon fontSize="small" />,
-          add,
-          current?.side !== 'available'
-        )}
-        {button(
-          labels.remove ?? 'Remove',
-          <ArrowBackIcon fontSize="small" />,
-          remove,
-          current?.side !== 'selected' || !removable(current.item)
-        )}
+        {button(labels.add ?? 'Add', <ArrowForwardIcon fontSize="small" />, add, !canAdd)}
+        {button(labels.remove ?? 'Remove', <ArrowBackIcon fontSize="small" />, remove, !canRemove)}
         {button(
           labels.addAll ?? 'Add all',
           <KeyboardDoubleArrowRightIcon fontSize="small" />,

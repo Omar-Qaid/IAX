@@ -1,5 +1,4 @@
 import React from 'react';
-import { Alert, Box, CircularProgress } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SetupPage } from '@patterns/setup/SetupPage';
 import type { SetupSectionConfig } from '@patterns/setup/types';
@@ -8,6 +7,9 @@ import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAuth } from '@core/auth/useAuth';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { taxParametersApi, type TaxParameters } from '../api/taxParametersApi';
+import { errorMessage } from '@core/errors/errorMessage';
+import { LoadingState } from '@shared/components/feedback/LoadingState';
+import { ErrorState } from '@shared/components/feedback/ErrorState';
 
 const flags = [
   'checkIntersection',
@@ -88,18 +90,13 @@ function CompanyTaxParameters({ company }: { company: string }): React.ReactElem
     },
   ];
   if (query.isLoading)
-    return (
-      <Box sx={{ p: 2 }}>
-        <CircularProgress aria-label={t('common.loading', 'Loading')} />
-      </Box>
-    );
+    return <LoadingState />;
   if (query.error || !query.data)
     return (
-      <Box sx={{ p: 2 }}>
-        <Alert severity="error">
-          {query.error instanceof Error ? query.error.message : t('errors.generic')}
-        </Alert>
-      </Box>
+      <ErrorState
+        message={errorMessage(query.error, t('errors.generic'))}
+        onRetry={() => void query.refetch()}
+      />
     );
   const data = query.data;
   return (

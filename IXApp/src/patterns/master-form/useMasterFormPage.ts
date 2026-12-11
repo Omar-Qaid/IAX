@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useUnsavedChanges } from '@shared/hooks/useUnsavedChanges';
-import { deepEqual } from '@shared/utils/deepEqual';
+import { deepEqual } from '@core/utilities/deepEqual';
 
 export type MasterFormMode = 'view' | 'edit' | 'create';
 export function useMasterFormPage<T extends object>(initialRecord: T) {

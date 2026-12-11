@@ -4,37 +4,63 @@ import type { ApiResponse } from '@core/api/apiResponse';
 import { requireApiData } from '@core/api/apiResponseData';
 type ParameterValues = Record<string, string | number | boolean>;
 
-export const parameterTextFields = [
-  'postingProfile',
-  'prepaymentPostingProfile',
-  'paymTermId',
-  'paymMode',
-  'dlvMode',
-  'dlvReasonId',
-  'currencyCode',
-  'taxGroup',
-  'invoiceJournalName',
-  'packingSlipJournalName',
-  'custNumSeqGroup',
-  'priceDiscJournalNamePrice',
-  'priceDiscJournalNameLineDisc',
-  'priceDiscJournalNameMultilineDisc',
-  'priceDiscJournalNameTotalDisc',
-] as const;
+/** Settings this page saves: each one is read by an operation in this system. */
+export const parameterTextFields = ['postingProfile', 'prepaymentPostingProfile'] as const;
 export const parameterBooleanFields = [
   'taxOnPrepayment',
   'priceDiscSearchPrice',
   'priceDiscSearchLineDisc',
   'priceDiscSearchMultilineDisc',
   'priceDiscSearchTotalDisc',
-  'priceDiscMandatory',
   'mandatoryTaxGroup',
   'autoSettle',
   'returnOrdersReasonReq',
+  'postPackingSlip',
+] as const;
+/** Stored D365 fields the API refuses until their engine exists: shown with their value, never sent. */
+export const parameterLockedBooleanFields = [
   'cancelPaymentReasonReq',
   'transReversalReasonReq',
   'creditNoteReasonReq',
 ] as const;
+/**
+ * D365 Accounts receivable parameters settings with no engine in this system: shown read-only
+ * with the value the system behaves as, never sent to the server.
+ */
+export const CUSTOMER_PARAMETER_READ_ONLY_VALUES: ParameterValues = {
+  invoiceTaxExemptNumberRequirement: 'none',
+  oneTimeCustomerAccount: '',
+  taxExemptNumberRequirement: 'none',
+  defaultCustTransFilter: 'all',
+  suppressPaymentScheduleDepreciation: false,
+  assignEmployeeResponsible: false,
+  preventCopyingRegistrationNumber: false,
+  orderType: 'salesOrder',
+  periodOfValidity: 0,
+  salesOrderPool: '',
+  salesOrigin: '',
+  autoBatchReservation: false,
+  invoiceTimeZone: 'legalEntity',
+  freeTextInvoiceTimeZone: 'legalEntity',
+  reservation: 'manual',
+  salesOriginEnterprisePortal: '',
+  salesDocumentTimeZone: 'user',
+  packingSlipTimeZone: 'legalEntity',
+  deferDirectDeliveryChains: false,
+  markOrderAsVoided: false,
+  promptQuantityOnPosting: false,
+  onHoldSalesStatus: '',
+  promptForItemList: false,
+  promptForCustomerInformation: false,
+  useBillingClassifications: false,
+  maxSalesOrdersForPosting: 0,
+  defaultNoteType: '',
+  returnOrderValidityDays: 0,
+  copyNotesToSalesOrder: false,
+  quotationTypeCustomer: '',
+  daysCampaignExpires: 0,
+  daysBeforeFollowUp: 0,
+};
 export interface CustomerParametersRecord extends Record<string, unknown> {
   recId: number;
   key: number;
@@ -43,16 +69,23 @@ export interface CustomerParametersRecord extends Record<string, unknown> {
   recVersion: number;
 }
 const endpoint = '/v1/CustParameters';
+/** A missing PostPackingSlip (older API) behaves as Yes, like the server default. */
+function isYes(value: unknown, missingMeansYes: boolean): boolean {
+  if (value === undefined || value === null) return missingMeansYes;
+  return value === 1 || value === 'Yes' || value === true;
+}
 export function parameterValues(record: CustomerParametersRecord): ParameterValues {
   return {
     ...Object.fromEntries(parameterTextFields.map((field) => [field, String(record[field] ?? '')])),
     ...Object.fromEntries(
       parameterBooleanFields.map((field) => [
         field,
-        record[field] === 1 || record[field] === 'Yes' || record[field] === true,
+        isYes(record[field], field === 'postPackingSlip'),
       ])
     ),
-    creditLimit: Number(record.creditLimit ?? 0),
+    ...Object.fromEntries(
+      parameterLockedBooleanFields.map((field) => [field, isYes(record[field], false)])
+    ),
     minRefund: Number(record.minRefund ?? 0),
   };
 }
@@ -82,7 +115,6 @@ export const customerParametersApi = {
     const payload = { ...record };
     for (const field of parameterTextFields) payload[field] = String(values[field] ?? '');
     for (const field of parameterBooleanFields) payload[field] = values[field] ? 1 : 0;
-    payload.creditLimit = Number(values.creditLimit);
     payload.minRefund = Number(values.minRefund ?? 0);
     const response = await apiClient.put<ApiResponse<CustomerParametersRecord>>(
       `${endpoint}/${record.recId}`,

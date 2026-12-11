@@ -43,7 +43,7 @@ it('uses cached units for parent options without a fetch and excludes self and d
   queryClient.setQueryDefaults(key, { staleTime: Infinity });
   queryClient.setQueryData(key, records);
   const load = vi.spyOn(api, 'units');
-  render(<OrganizationUnitsPage />);
+  render(<OrganizationUnitsPage />, { queryClient });
   const config = capture.mock.calls.at(-1)![0].config;
   const sections = config.sections({ record: records[1] });
   const field = sections

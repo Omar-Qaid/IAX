@@ -30,6 +30,10 @@ public sealed class CreditLimitController(ICreditLimitService service) : Control
         var (result, error) = await service.CustomersAsync(ct);
         return result != null ? Ok(result) : UnprocessableEntity(new { error });
     }
+    /// <summary>D365 credit management settings outside basic scope: read only, no write endpoint.</summary>
+    [HttpGet("credit-management")]
+    public async Task<IActionResult> CreditManagement(CancellationToken ct) => Ok(await service.CreditManagementSettingsAsync(ct));
+
     [HttpGet("holds")]
     public async Task<IActionResult> Holds(CancellationToken ct) => Ok(await service.HoldsAsync(ct));
 

@@ -5,7 +5,7 @@ import { type SalesOrderDeliveryAddressOption } from '../api/salesOrderLinesApi'
 import {
   POSTAL_ADDRESS_RECORD_PREVIEW,
   type PostalAddressPreview,
-} from '@shared/components/logistics/postalAddressRecordPreview';
+} from '@modules/Shared/components/logistics/postalAddressRecordPreview';
 import { RecordPreview } from '@shared/components/record-preview';
 import { type SalesOrderHeaderInput, type SalesOrderListRecord } from '../api/salesOrderListApi';
 import { LookupField } from '@shared/components/lookups/LookupField';

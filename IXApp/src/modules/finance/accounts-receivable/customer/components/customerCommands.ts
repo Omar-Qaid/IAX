@@ -136,6 +136,12 @@ export function buildCustomerCommands(
                 navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.customerSalesOrders(record.accountNumber));
             }
           : undefined,
+        onBackorderLines: hasPermission(PERMISSIONS.SALES_ORDER_VIEW)
+          ? () => {
+              if (saved && record)
+                navigate(ACCOUNTS_RECEIVABLE_ROUTE_PATHS.backorderLines(record.accountNumber));
+            }
+          : undefined,
         onOrderLines: hasPermission(PERMISSIONS.SALES_ORDER_VIEW)
           ? () => {
               if (saved && record)

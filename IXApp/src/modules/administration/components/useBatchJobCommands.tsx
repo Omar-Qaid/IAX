@@ -20,6 +20,7 @@ import {
   sysBackgroundJobApi as api,
   type SysBackgroundJobRecord as Job,
 } from '../api/sysBackgroundJobApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 type Action =
   'Batch job history' | 'Recurrence' | 'Change status' | 'Remove recurrence' | 'Copy batch job';
@@ -161,7 +162,7 @@ export function useBatchJobCommands() {
       await client.invalidateQueries({ queryKey: ['background-job-executions'] });
       setAction(null);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorMessage(reason));
       await client.invalidateQueries({ queryKey: ['list-details', 'background-jobs'] });
     } finally {
       setBusy(false);

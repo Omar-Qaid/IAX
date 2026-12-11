@@ -15,6 +15,13 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.LedgerAccount
             if (string.IsNullOrWhiteSpace(area)) throw new InvalidOperationException("A company must be selected.");
             entity.DataAreaId = area;
             await ValidateAsync(entity, ct);
+            // D365 applies the chart's main account mask when a main account is created.
+            var mask = await _unitOfWork.Context.Set<LedgerChartOfAccounts>().AsNoTracking()
+                .Where(x => x.RecId == entity.LedgerChartOfAccounts)
+                .Select(x => x.MainAccountFormatMask)
+                .FirstOrDefaultAsync(ct);
+            if (!LedgerChartOfAccountsService.MatchesMask(entity.MainAccountId, mask))
+                throw new InvalidOperationException($"Main account '{entity.MainAccountId}' does not match the main account mask '{mask}' of the chart of accounts.");
             await MainAccountCategoryService.EnsureAssignableAsync(_unitOfWork.Context, entity.AccountCategoryRef, 0, ct);
             if (await _unitOfWork.Context.Set<MainAccount>().IgnoreQueryFilters().AsNoTracking()
                 .AnyAsync(x => x.DataAreaId == area && x.LedgerChartOfAccounts == entity.LedgerChartOfAccounts

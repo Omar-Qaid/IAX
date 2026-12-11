@@ -23,7 +23,6 @@ import { usePermission } from '@core/permissions/usePermission';
 import { PatternDataGrid } from '@shared/components/data-grid/PatternDataGrid';
 import type { ColumnDef, DataGridHandle } from '@shared/components/data-grid/types';
 import { ErrorState } from '@shared/components/feedback/ErrorState';
-import { LookupGridField } from '@shared/components/lookups/LookupGridField';
 import { DataGridLookupField } from '@shared/components/lookups/DataGridLookupField';
 import { CellEditHost } from '@shared/components/data-grid/body/CellEditHost';
 import { BufferedValueField } from '@shared/components/fields/BufferedValueField';
@@ -42,7 +41,15 @@ import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../routes/accountsReceivable
 import { salesLineNetAmount, synchronizeSalesLineDiscount } from './salesLineDiscount';
 import { salesOrderQueryKeys } from '../../queries/accountsReceivableQueryKeys';
 import { useCompanyStore } from '@core/company/useCompanyStore';
+import { ReleasedProductLookupField } from '@modules/Shared/components/released-product-lookup';
+import {
+  SiteLookupField,
+  WarehouseLookupField,
+  warehouseInSite,
+} from '@modules/Shared/components/site-warehouse-lookup';
 import { enterpriseSurfaces } from '@shared/constants/enterpriseSurfaces';
+import { UnitLookupField } from '@modules/Shared/components/unit-lookup';
+import { errorMessage } from '@core/errors/errorMessage';
 
 type DetailLine = SalesOrderLineRecord;
 const { Cell: LineCell, Provider: LineCellProvider } = createCellRenderer<DetailLine>();
@@ -522,85 +529,59 @@ export function SalesOrderLinesGrid({
     }
     if (column.field === 'itemNumber' && !row.itemNumber)
       return (
-        <LookupGridField<SalesItem>
-          name="itemNumber"
-          gridCell
+        <ReleasedProductLookupField
           label={t('salesOrder.itemNumber', 'Item number')}
           value={null}
-          valueField="itemNumber"
-          labelField="itemNumber"
-          queryKey={salesOrderQueryKeys.lookup(company, 'items')}
-          fetchPage={salesOrderLinesApi.items}
-          columns={[
-            { field: 'itemNumber', header: t('salesOrder.itemNumber', 'Item number') },
-            { field: 'name', header: t('fields.name', 'Name') },
-            { field: 'unit', header: t('salesOrder.unit', 'Unit') },
-          ]}
-          onChange={handleItemChange}
+          onChange={(_, item) => handleItemChange(null, item)}
         />
       );
     if (column.field === 'unit')
       return (
-        <Box sx={{ width: '100%', minWidth: 0, height: 28, display: 'flex', alignItems: 'center' }}>
-          <DataGridLookupField
-            name="unit"
-            label={t('salesOrder.unit', 'Unit')}
-            value={row.unit || null}
-            required
-            autoFocus
-            queryKey={salesOrderQueryKeys.lookup(company, 'unit-lookup')}
-            fetchPage={fetchSalesOrderUnitOptions}
-            disabled={savingLine}
-            onChange={(nextValue) =>
-              handleUnitChange(null, nextValue == null ? null : String(nextValue))
-            }
-          />
-        </Box>
+        <UnitLookupField
+          label={t('salesOrder.unit', 'Unit')}
+          value={row.unit || null}
+          required
+          autoFocus
+          disabled={savingLine}
+          onChange={(unit) => handleUnitChange(null, unit || null)}
+        />
       );
-    if (column.field === 'site' || column.field === 'warehouse') {
-      const isSite = column.field === 'site';
-      const options = isSite
-        ? (dimensionsQuery.data?.sites ?? [])
-        : (dimensionsQuery.data?.warehouses ?? []).filter(
-            (warehouse) => !row.site || warehouse.siteId === row.site
-          );
+    // Shared D365 site/warehouse editors (@modules/Shared/components/site-warehouse-lookup).
+    if (column.field === 'site')
       return (
-        <Box sx={{ width: '100%', minWidth: 0, height: 28, display: 'flex', alignItems: 'center' }}>
-          <DataGridLookupField
-            name={column.field}
-            label={t(column.headerName)}
-            value={String(value ?? '')}
-            options={options}
-            searchable
-            lazyLoading={false}
-            disabled={savingLine || dimensionsQuery.isLoading}
-            onChange={(nextValue) => {
-              const next = {
-                ...row,
-                [column.field]: String(nextValue ?? ''),
-                ...(!isSite && nextValue
-                  ? {
-                      site:
-                        dimensionsQuery.data?.warehouses.find(
-                          (warehouse) => warehouse.id === String(nextValue)
-                        )?.siteId || row.site,
-                    }
-                  : {}),
-                ...(isSite &&
-                row.warehouse &&
-                !dimensionsQuery.data?.warehouses.some(
-                  (warehouse) =>
-                    warehouse.id === row.warehouse && warehouse.siteId === String(nextValue ?? '')
-                )
-                  ? { warehouse: '' }
-                  : {}),
-              };
-              setDraftLine({ ...next, orderId: order.id });
-            }}
-          />
-        </Box>
+        <SiteLookupField
+          label={t(column.headerName)}
+          value={String(value ?? '')}
+          disabled={savingLine}
+          onChange={(site) =>
+            setDraftLine({
+              ...row,
+              site,
+              ...(warehouseInSite(dimensionsQuery.data, row.warehouse, site)
+                ? {}
+                : { warehouse: '' }),
+              orderId: order.id,
+            })
+          }
+        />
       );
-    }
+    if (column.field === 'warehouse')
+      return (
+        <WarehouseLookupField
+          label={t(column.headerName)}
+          value={String(value ?? '')}
+          siteId={row.site}
+          disabled={savingLine}
+          onChange={(warehouse, warehouseSite) =>
+            setDraftLine({
+              ...row,
+              warehouse,
+              ...(warehouse ? { site: warehouseSite || row.site } : {}),
+              orderId: order.id,
+            })
+          }
+        />
+      );
     if (column.field === 'lineType' || column.field === 'deliveryType') {
       const options = column.field === 'lineType' ? LINE_TYPE_OPTIONS : DELIVERY_TYPE_OPTIONS;
       return (
@@ -795,7 +776,7 @@ export function SalesOrderLinesGrid({
       scheduleTotalsRefresh();
       return true;
     } catch (error) {
-      setLineError(error instanceof Error ? error.message : t('errors.generic'));
+      setLineError(errorMessage(error, t('errors.generic')));
       return false;
     } finally {
       savingLineRef.current = false;
@@ -826,7 +807,7 @@ export function SalesOrderLinesGrid({
       );
       scheduleTotalsRefresh();
     } catch (error) {
-      setLineError(error instanceof Error ? error.message : t('errors.generic'));
+      setLineError(errorMessage(error, t('errors.generic')));
     } finally {
       savingLineRef.current = false;
       setSavingLine(false);

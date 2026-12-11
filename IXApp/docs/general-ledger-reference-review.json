@@ -1,0 +1,213 @@
+{
+  "reviewDate": "2026-12-07",
+  "scope": "General Ledger frontend, existing basic D365 parity and API contracts",
+  "referenceDirectory": "src/ImageUiRefernece",
+  "method": {
+    "referenceInspection": "Native images and contact sheets; compare page composition, command order, heading hierarchy, columns, panels and spacing before changes.",
+    "browserCanvas": "1873 x 837 main content; Arabic representative pages at 1024 x 900 viewport",
+    "data": "Isolated Playwright fixtures; no live business data was changed by the browser tests.",
+    "pixelIdentical": false,
+    "reason": "Reference companies, records and supported features differ. Screenshots are review evidence, not a zero-pixel-difference assertion. Existing shared theme and API scope remain authoritative."
+  },
+  "patterns": {
+    "inquiriesAndCategories": "SimpleListPage / shared DataGrid / EnterpriseListHeader",
+    "setupAndCalendars": "ListDetailsPage / FastTab / existing detail field renderer",
+    "accountStructures": "SimpleListPage overview and ListDetailsPage detail; existing saved structures remain read-only because the API has no update operation",
+    "journals": "Existing shared journal list and line components for Daily, customer and vendor journals",
+    "reasons": "ReasonAreaPage reused by General Ledger, customer and vendor routes",
+    "dimensionSelection": "Shared DualListSelector; stale Add/Remove selection guarded"
+  },
+  "references": [
+    {
+      "file": "AccountingSourceExplorer.png",
+      "page": "/general-ledger/AccountingSourceExplorer",
+      "review": "Inquiry heading, read-only grid, totals; direct entry loads posted lines and scoped selection follows company/filter."
+    },
+    {
+      "file": "DimensionConfigureAccountStructureDetailsPage.png",
+      "page": "/general-ledger/account-structures?record=1",
+      "review": "Separate detail page, segments and allowed values, activation errors and repeated clicks guarded."
+    },
+    {
+      "file": "DimensionConfigureAccountStructureListPage.png",
+      "page": "/general-ledger/account-structures",
+      "review": "Full-width overview grid replaces combined list/detail entry; New and View details use existing routes."
+    },
+    {
+      "file": "DimensionDetails.png",
+      "page": "/general-ledger/financial-dimensions",
+      "review": "Existing setup pattern, dimension type/name/status and related dimension value/set commands."
+    },
+    {
+      "file": "DimensionFocusTable.png",
+      "page": "/general-ledger/financial-dimension-sets",
+      "review": "Ordered dual lists and move controls; add/order/save browser scenario."
+    },
+    {
+      "file": "DimensionValueDetails.png",
+      "page": "/general-ledger/financial-dimensions/1/values",
+      "review": "Existing list/detail fields and date validation; unknown or entity-backed owner stays read-only."
+    },
+    {
+      "file": "FiscalCalendars.png",
+      "page": "/general-ledger/fiscal-calendars",
+      "review": "Calendar/year navigation, fiscal year section and period grid; company change resets local state; reduced grid borders."
+    },
+    {
+      "file": "Ledger.png",
+      "page": "/general-ledger/ledger",
+      "review": "Existing ledger setup sections, currencies, account structures and calendar navigation."
+    },
+    {
+      "file": "LedgerCalendars.png",
+      "page": "/general-ledger/ledger-calendars",
+      "review": "Period list and legal entity grid; current selection captured correctly; duplicate status/access writes blocked; closed periods and permissions guarded."
+    },
+    {
+      "file": "LedgerChartOfAccounts.png",
+      "page": "/general-ledger/charts-of-accounts",
+      "review": "Existing chart header and main-account grid; existing creation/navigation tests retained."
+    },
+    {
+      "file": "LedgerCoverage.png",
+      "page": null,
+      "review": "Cash-flow setup is excluded from the basic General Ledger skill scope; no placeholder page created."
+    },
+    {
+      "file": "LedgerJournalTable.png",
+      "page": "/general-ledger/LedgerJournalListDaily",
+      "review": "Existing shared journal list, tabs, posted filter and posting commands; Daily/vendor/customer action regression suites."
+    },
+    {
+      "file": "LedgerJournalTransCustPaym.png",
+      "page": "/general-ledger/LedgerJournalTransDaily/1",
+      "review": "Shared journal line pattern reused; customer/vendor-specific controls follow journal type rather than being copied into Daily."
+    },
+    {
+      "file": "LedgerParameters.png",
+      "page": "/general-ledger/parameters",
+      "review": "Existing parameter navigation and FastTabs; advanced options remain outside basic scope."
+    },
+    {
+      "file": "LedgerReasons.png",
+      "page": "/general-ledger/ledger-reasons",
+      "review": "Shared reasons grid with inquiry heading and border styling."
+    },
+    {
+      "file": "LedgerTransAccount.png",
+      "page": "/general-ledger/LedgerTransAccount?mainAccount=110100",
+      "review": "Inquiry tabs and spacing; date range preserved from trial balance; company/filter selection isolated."
+    },
+    {
+      "file": "LedgerTransBase.png",
+      "page": "/general-ledger/LedgerTransBase?voucher=GL-001",
+      "review": "Existing transaction-origin inquiry; voucher/date drilldown verified."
+    },
+    {
+      "file": "LedgerTransVoucher1_1.png",
+      "page": "/general-ledger/LedgerTransVoucher?voucher=GL-001",
+      "review": "General tab and selected voucher details verified through the shared inquiry page."
+    },
+    {
+      "file": "LedgerTransVoucher1.png",
+      "page": "/general-ledger/LedgerTransVoucher?voucher=GL-001",
+      "review": "Overview heading, tab spacing and reference column widths; Transactions opens the actual main account rather than an unrelated AR invoice journal."
+    },
+    {
+      "file": "LedgerTrialBalanceListPage.png",
+      "page": "/general-ledger/trial-balance",
+      "review": "Parameters and Totals sections, date and posting-layer fields, numeric amount sorting and guarded Calculate/Refresh."
+    },
+    {
+      "file": "LedgerTrialBalanceListPage1.png",
+      "page": "/general-ledger/trial-balance",
+      "review": "Calculated rows and Period drilldown verified; Arabic labels and representative layout checked."
+    },
+    {
+      "file": "MainAccountCategory.png",
+      "page": "/general-ledger/main-account-categories",
+      "review": "Full-width editable grid with display order/category/description/type/closed columns; linked-account action and close-warning lookup failure tested."
+    },
+    {
+      "file": "MainAccountDetails",
+      "page": "/general-ledger/main-accounts",
+      "review": "Existing shared account setup sections inspected with populated main-account fixture; API mapping tests retained."
+    },
+    {
+      "file": "Originaldocuments.png",
+      "page": "/general-ledger/OriginalDocuments?voucher=GL-001",
+      "review": "Existing customer invoice source lookup; company/voucher changes reset selection. Generic GL/AP source resolution is not available here."
+    },
+    {
+      "file": "Reasons.png",
+      "page": "/accounts-receivable/customer-reasons",
+      "review": "Customer reasons uses the same shared grid as Ledger and vendor reasons; not the separate Financial reasons setup form."
+    },
+    {
+      "file": "TaxTrans.png",
+      "page": "/tax/TaxTrans?voucher=GL-001",
+      "review": "Existing posted sales tax inquiry reached from a voucher; no tax backend changes."
+    },
+    {
+      "file": "TransactionLog.png",
+      "page": "/general-ledger/TransactionLog?voucher=GL-001",
+      "review": "Existing audit trail inquiry with consistent view heading and voucher/date navigation."
+    }
+  ],
+  "additionalPages": [
+    "/general-ledger/LedgerJournalSetup",
+    "/general-ledger/financial-reasons",
+    "/accounts-payable/vendor-reasons"
+  ],
+  "verificationResults": {
+    "browser": "35 passed: 27 page render cases and 8 action/layout scenarios",
+    "unitRuns": "38 passed in the first focused group; 43 passed in the additional group; 4 calendar action tests passed; final regression group 10 passed. Groups overlap and are not a unique-test total.",
+    "productionBuild": "Passed, with existing large-chunk warnings",
+    "architecture": "Passed; zero forbidden layer or cross-module edges",
+    "encoding": "Passed",
+    "generatorChecks": "5 passed",
+    "globalStaticAudit": "Fails at audit:master-detail for existing inventory/transfer-orders structure: missing standard model/controller/header/line-column/README files. No General Ledger finding in that audit."
+  },
+  "automatedEvidence": {
+    "browserSuites": ["e2e/general-ledger-reference.pw.ts", "e2e/general-ledger-actions.pw.ts"],
+    "targetedUnitSuites": [
+      "MainAccountCategory",
+      "AccountStructureActions",
+      "TrialBalancePage",
+      "ReverseVoucherFlyout",
+      "LedgerCalendarsActions",
+      "LedgerTransVoucher",
+      "LedgerTransAccount",
+      "MainAccountApi",
+      "LedgerChartOfAccounts",
+      "LedgerJournalVendPaymDaily",
+      "LedgerJournalTransCustPaymActions",
+      "LedgerJournalListCustPaymActions",
+      "LedgerJournalCustPaym",
+      "DualListSelector",
+      "useScopedRecordSelection",
+      "SimpleListHeader",
+      "ListDetailsEditSession"
+    ],
+    "localArtifacts": "../.artifacts/general-ledger-2026-12-07",
+    "liveApiVerified": false,
+    "everyButtonIndividuallyVerified": false
+  },
+  "remainingLimits": [
+    "Screenshots and focused functional tests do not prove every action in every state or live database persistence.",
+    "Original document currently resolves customer invoice sources only; generic GL/AP original documents, source document opening and print preview remain unsupported.",
+    "Advanced balance caches, dimensional trial-balance aggregation, cash flow, reversal tracing, Zakat editing and other disabled advanced commands were not implemented beyond the existing API/skill scope.",
+    "Saved account structure editing is disabled because there is no update API; create and activate remain supported.",
+    "The visual review preserves shared theme conventions; exact pixel parity across all reference images is not certified."
+  ],
+  "sources": [
+    "https://learn.microsoft.com/en-us/dynamics365/finance/general-ledger/general-ledger-account-balances",
+    "https://learn.microsoft.com/en-us/dynamics365/finance/general-ledger/financial-dimension-sets",
+    "https://learn.microsoft.com/en-us/dynamics365/finance/general-ledger/configure-account-structures",
+    "https://learn.microsoft.com/en-us/dynamics365/finance/general-ledger/reverse-journal-posting",
+    "https://learn.microsoft.com/en-us/dynamics365/finance/general-ledger/tasks/view-journal-entries-or-transactions",
+    "https://learn.microsoft.com/en-us/dynamics365/finance/accounts-payable/accounting-source-explorer",
+    "https://learn.microsoft.com/en-us/dynamics365/finance/general-ledger/tasks/mass-financial-period-close",
+    "https://learn.microsoft.com/en-us/dynamics365/finance/general-ledger/configure-ledger"
+  ]
+}

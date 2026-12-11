@@ -8,7 +8,7 @@ import { localizedName } from '@shared/utilities/localizedName';
 import {
   PartyElectronicAddressPanel,
   PartyPostalAddressPanel,
-} from '@shared/components/logistics/PartyLogisticsPanels';
+} from '@modules/Shared/components/logistics/PartyLogisticsPanels';
 import { HcmShowroomAssignmentsPanel } from '../components/HcmShowroomAssignmentsPanel';
 import { hcmShowroomApi, type HcmShowroomRecord } from '../api/hcmShowroomApi';
 

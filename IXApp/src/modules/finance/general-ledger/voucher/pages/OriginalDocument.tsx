@@ -28,6 +28,12 @@ interface OriginalDocumentRow {
  */
 export function OriginalDocument(): React.ReactElement {
   const company = useCompanyStore((state) => state.currentCompany);
+  const [params] = useSearchParams();
+  return <CompanyOriginalDocument key={`${company}:${params.get('voucher') ?? ''}`} />;
+}
+
+function CompanyOriginalDocument(): React.ReactElement {
+  const company = useCompanyStore((state) => state.currentCompany);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const voucher = searchParams.get('voucher') ?? '';
@@ -124,7 +130,11 @@ export function OriginalDocument(): React.ReactElement {
           />
         </>
       }
-      enterpriseConfig={{ readOnly: true, contextLabel: t('originalDocument.title') }}
+      enterpriseConfig={{
+        titleIsView: true,
+        readOnly: true,
+        contextLabel: t('originalDocument.title'),
+      }}
       columns={columns}
       dataSource={{ type: 'controlled', rows, refresh: () => void query.refetch() }}
       loading={query.isFetching}
@@ -133,6 +143,8 @@ export function OriginalDocument(): React.ReactElement {
       }
       onRetry={() => void query.refetch()}
       dataGridProps={{
+        showCellBorders: false,
+        showColumnBorders: false,
         storageKey: 'general-ledger.original-document',
         selectionMode: 'single',
         selectedIds: selected ? [selected.id] : [],

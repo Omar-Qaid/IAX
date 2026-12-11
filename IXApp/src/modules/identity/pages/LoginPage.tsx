@@ -3,6 +3,7 @@ import { Alert, Button, Stack, TextField, Typography } from '@mui/material';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useAuth } from '@core/auth/useAuth';
 import { environment } from '@core/configuration/environment';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export interface LoginPageProps {
   onLoginSuccess?: () => void;
@@ -26,7 +27,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps): React.ReactElemen
       await login(username.trim(), password);
       onLoginSuccess?.();
     } catch (loginError) {
-      setError(loginError instanceof Error ? loginError.message : t('errors.generic'));
+      setError(errorMessage(loginError, t('errors.generic')));
     }
   };
 

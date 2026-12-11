@@ -49,6 +49,8 @@ export interface ColumnDef<T> {
   align?: 'left' | 'center' | 'right';
   headerAlign?: 'left' | 'center' | 'right';
   type?: 'text' | 'number' | 'date' | 'boolean' | 'singleSelect';
+  /** D365 grid total: the footer shows this column's sum over the rows shown. */
+  aggregate?: 'sum';
   valueOptions?: readonly (unknown | { value: unknown; label: React.ReactNode })[];
   /** When masterForm=true, cells in this column render as inputs while a row is being edited. */
   editable?: boolean;

@@ -24,6 +24,8 @@ import {
 import { salesOrderQueryKeys } from '../../queries/accountsReceivableQueryKeys';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
+import { todayIsoDate } from '@core/utilities/dateUtils';
+import { errorMessage } from '@core/errors/errorMessage';
 
 interface Props {
   open: boolean;
@@ -108,7 +110,7 @@ export function SalesOrderConfirmationDialog({
   const company = useCompanyStore((state) => state.currentCompany);
   const queryClient = useQueryClient();
   const [confirmationDate, setConfirmationDate] = useState(() =>
-    new Date().toISOString().slice(0, 10)
+    todayIsoDate()
   );
   const [posting, setPosting] = useState(false);
   const [pendingRequestId, setPendingRequestId] = useState<string>();
@@ -167,7 +169,12 @@ export function SalesOrderConfirmationDialog({
         headerName: 'salesOrder.ui.warehouse',
         width: 140,
       },
-      { field: 'wmsLocationId', headerName: 'salesOrder.ui.location', width: 130 },
+      {
+        preview: { entity: 'wmsLocation' },
+        field: 'wmsLocationId',
+        headerName: 'salesOrder.ui.location',
+        width: 130,
+      },
       {
         field: 'qty',
         headerName: 'salesOrder.ui.update',
@@ -218,7 +225,7 @@ export function SalesOrderConfirmationDialog({
       setPendingRequestId(undefined);
       onClose();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'The sales order could not be confirmed.');
+      setError(errorMessage(cause, 'The sales order could not be confirmed.'));
     } finally {
       setPosting(false);
     }

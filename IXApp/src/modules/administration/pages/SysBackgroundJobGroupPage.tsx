@@ -9,6 +9,7 @@ import {
   sysBackgroundJobGroupApi,
   type SysBackgroundJobGroupRecord,
 } from '../api/sysBackgroundJobGroupApi';
+import { errorMessage } from '@core/errors/errorMessage';
 
 const queryKey = ['simple-list', 'batch-groups'] as const;
 
@@ -76,7 +77,7 @@ export function SysBackgroundJobGroupPage(): React.ReactElement {
           await refresh();
           notifySuccess(t('messages.deletedSuccessfully'));
         } catch (error) {
-          notifyError(error instanceof Error ? error.message : t('errors.deleteFailed'));
+          notifyError(errorMessage(error, t('errors.deleteFailed')));
         }
       },
     },

@@ -23,6 +23,7 @@ import {
   comparePeriods,
   useFiscalCalendarData,
 } from '../components/fiscalCalendarShared';
+import { errorMessage } from '@core/errors/errorMessage';
 
 interface YearRow extends FiscalCalendarYearRecord {
   id: string;
@@ -53,8 +54,12 @@ const dateOnly = (value: string) => (value ? value.slice(0, 10) : '');
  * A year with posted entries cannot be deleted.
  */
 export function FiscalCalendarsPage(): React.ReactElement {
-  const { t } = useAppTranslation();
   const company = useCompanyStore((state) => state.currentCompany);
+  return <CompanyFiscalCalendars key={company} company={company} />;
+}
+
+function CompanyFiscalCalendars({ company }: { company: string }): React.ReactElement {
+  const { t } = useAppTranslation();
   const queryClient = useQueryClient();
   const { notifyError, notifySuccess } = useNotifications();
   const { calendars, years, periods, refresh } = useFiscalCalendarData();
@@ -275,6 +280,8 @@ export function FiscalCalendarsPage(): React.ReactElement {
                 rows={rows}
                 columns={periodColumns}
                 height={460}
+                showCellBorders={false}
+                showColumnBorders={false}
                 hideToolbar
                 hideSidebar
                 hideFooter
@@ -361,7 +368,7 @@ export function FiscalCalendarsPage(): React.ReactElement {
       setCalendarId(created.recId);
       notifySuccess(t('fiscalCalendars.calendarCreated', 'The calendar was created.'));
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     }
   };
 
@@ -374,7 +381,7 @@ export function FiscalCalendarsPage(): React.ReactElement {
       await reload();
     } catch (error) {
       setDeleting(false);
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     }
   };
 

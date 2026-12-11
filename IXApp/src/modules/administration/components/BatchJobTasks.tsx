@@ -159,6 +159,7 @@ export function BatchJobTasks({
             editable: true,
           },
           {
+            preview: { entity: 'batchService' },
             field: 'serviceKey',
             headerName: 'batchJob.fields.serviceKey',
             width: 220,

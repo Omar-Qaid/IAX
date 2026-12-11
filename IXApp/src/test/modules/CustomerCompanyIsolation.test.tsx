@@ -7,7 +7,7 @@ import { useCompanyStore } from '@core/company/useCompanyStore';
 import { customerQuickCreateApi } from '@modules/finance/accounts-receivable/customer/api/customerQuickCreateApi';
 import { CustTablePage } from '@modules/finance/accounts-receivable/customer/pages/CustTablePage';
 vi.mock('@core/auth/useAuth', () => ({ useAuth: () => ({ hasPermission: () => true }) }));
-vi.mock('@shared/components/logistics/PartyLogisticsPanels', () => ({
+vi.mock('@modules/Shared/components/logistics/PartyLogisticsPanels', () => ({
   PartyPostalAddressPanel: () => null,
   PartyElectronicAddressPanel: () => null,
 }));

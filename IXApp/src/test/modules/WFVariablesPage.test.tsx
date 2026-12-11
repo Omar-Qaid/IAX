@@ -1,6 +1,6 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render as testingLibraryRender } from '@testing-library/react';
+import { render as testingLibraryRender, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { render, screen } from '@test/testUtils';
 import { AppProviders } from '@app/providers/AppProviders';
@@ -74,7 +74,9 @@ describe('WFVariablesPage', () => {
     expect(screen.getByRole('button', { name: 'New' })).toBeDefined();
     expect(screen.getByText('Variable configuration')).toBeDefined();
     expect(screen.getByText('Variable code')).toBeDefined();
-    expect(screen.getByText('No records found')).toBeDefined();
+    // The record list starts hidden (list-details default); open it to see the empty state.
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle record list' }));
+    expect(await screen.findByText('No records found')).toBeDefined();
     expect(screen.getByText('There are no records to display.')).toBeDefined();
   });
 });

@@ -27,6 +27,8 @@ import type { ColumnDef } from '@shared/components/data-grid/types';
 import { LoadingState } from '@shared/components/feedback/LoadingState';
 import { ErrorState } from '@shared/components/feedback/ErrorState';
 import { custOpenTransApi, type CustOpenTransRow } from '../api/custOpenTransApi';
+import { todayIsoDate } from '@core/utilities/dateUtils';
+import { errorMessage } from '@core/errors/errorMessage';
 
 type Row = CustOpenTransRow & { id: string };
 const tabs = [
@@ -47,10 +49,6 @@ const detailFields: Record<Exclude<TabId, 'overview'>, (keyof CustOpenTransRow)[
 };
 const dateValue = (value: string) =>
   value && !value.startsWith('0001-') ? value.slice(0, 10) : '';
-const today = () => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-};
 export interface CustOpenTransProps {
   open: boolean;
   accountNum: string;
@@ -78,7 +76,7 @@ function SettlementDialog({
   const [marked, setMarked] = useState<number[]>([]);
   const [show, setShow] = useState<'all' | 'marked' | 'unmarked'>('all');
   const [dateMode, setDateMode] = useState<'latest' | 'today' | 'selected'>('latest');
-  const [userDate, setUserDate] = useState(today);
+  const [userDate, setUserDate] = useState(todayIsoDate);
   const [posting, setPosting] = useState(false);
   const postingLock = useRef(false);
   const [postError, setPostError] = useState('');
@@ -106,7 +104,7 @@ function SettlementDialog({
       [value, dateValue(row.transDate), dateValue(row.lastSettleDate)].sort().at(-1) ?? '',
     ''
   );
-  const settleDate = dateMode === 'latest' ? latest : dateMode === 'today' ? today() : userDate;
+  const settleDate = dateMode === 'latest' ? latest : dateMode === 'today' ? todayIsoDate() : userDate;
   const currencySet = new Set(chosen.map((row) => row.currencyCode));
   const rates = new Set(
     chosen
@@ -229,7 +227,7 @@ function SettlementDialog({
           ].includes(String(entry.queryKey[0])) && entry.queryKey.includes(company),
       });
     } catch (error) {
-      setPostError(error instanceof Error ? error.message : tr('postFailed'));
+      setPostError(errorMessage(error, tr('postFailed')));
       // Re-read balances before another attempt, including after a lost response.
       await refresh();
     } finally {

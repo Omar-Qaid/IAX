@@ -3,7 +3,6 @@ import CheckIcon from '@mui/icons-material/Check';
 import { Alert, Box, Button, Stack, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../../accounts-receivable/routes/accountsReceivableRoutePaths';
 import { useAuth } from '@core/auth/useAuth';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
@@ -16,6 +15,8 @@ import type { ColumnDef } from '@shared/components/data-grid/types';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../routes/generalLedgerRoutePaths';
 import { TAX_ROUTE_PATHS } from '../../../tax/routes/taxRoutePaths';
 import { ledgerTransVoucherApi, type LedgerTransVoucherRecord } from '../api/ledgerTransVoucherApi';
+import { ReverseVoucherFlyout } from '../components/ReverseVoucherFlyout';
+import { useScopedRecordSelection } from '@shared/hooks/useScopedRecordSelection';
 
 type Row = LedgerTransVoucherRecord & { id: string };
 type VoucherTab = 'overview' | 'general';
@@ -48,12 +49,17 @@ export function LedgerTransVoucher(): React.ReactElement {
   const permitted = hasPermission(PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW);
   const { t, isRtl } = useAppTranslation();
   const [tab, setTab] = React.useState<VoucherTab>('overview');
-  const [selected, setSelected] = React.useState<Row | null>(null);
+  const [notice, setNotice] = React.useState('');
   const query = useQuery({
     queryKey: ['ledger-trans-voucher', company, voucher],
     queryFn: ({ signal }) => ledgerTransVoucherApi.load({ voucher }, signal),
     enabled: permitted && Boolean(company),
   });
+  const [selected, setSelected] = useScopedRecordSelection(
+    JSON.stringify([company, voucher]),
+    query.data ?? [],
+    (row) => String(row.recId)
+  );
   if (!permitted) return <Alert severity="warning">{t('partyBalance.accessDenied')}</Alert>;
 
   const number = new Intl.NumberFormat(isRtl ? 'ar-SA' : 'en-US', {
@@ -61,23 +67,23 @@ export function LedgerTransVoucher(): React.ReactElement {
     maximumFractionDigits: 2,
   });
   const columns: ColumnDef<Row>[] = [
-    { field: 'journalNumber', headerName: t('ledgerTransVoucher.journalNumber'), width: 150 },
-    { field: 'voucher', headerName: t('ledgerTransVoucher.voucher'), width: 180 },
+    { field: 'journalNumber', headerName: t('ledgerTransVoucher.journalNumber'), width: 194 },
+    { field: 'voucher', headerName: t('ledgerTransVoucher.voucher'), width: 237 },
     {
       field: 'transDate',
       headerName: t('ledgerTransVoucher.date'),
-      width: 120,
+      width: 150,
       valueGetter: ({ row }) => row.transDate.slice(0, 10),
     },
     {
       field: 'yearClosed',
       headerName: t('ledgerTransVoucher.yearClosed'),
-      width: 110,
+      width: 97,
       align: 'center',
       renderCell: ({ row }) => (row.yearClosed ? <CheckIcon sx={{ fontSize: 16 }} /> : null),
     },
-    { field: 'ledgerAccount', headerName: t('ledgerTransVoucher.ledgerAccount'), width: 300 },
-    { field: 'accountName', headerName: t('ledgerTransVoucher.accountName'), width: 260 },
+    { field: 'ledgerAccount', headerName: t('ledgerTransVoucher.ledgerAccount'), width: 354 },
+    { field: 'accountName', headerName: t('ledgerTransVoucher.accountName'), width: 304 },
     { field: 'description', headerName: t('ledgerTransVoucher.description'), width: 260 },
     { field: 'currencyCode', headerName: t('ledgerTransVoucher.currency'), width: 100 },
     {
@@ -133,11 +139,9 @@ export function LedgerTransVoucher(): React.ReactElement {
       />
       <ActionPaneButton
         label={t('ledgerTransVoucher.actions.transactions')}
-        disabled={!selected}
+        disabled={!selected?.mainAccountId}
         onClick={() =>
-          navigate(
-            `${ACCOUNTS_RECEIVABLE_ROUTE_PATHS.CUST_INVOICE_JOURNAL}?voucher=${encodeURIComponent(selected?.voucher ?? '')}`
-          )
+          navigate(GENERAL_LEDGER_ROUTE_PATHS.ledgerTransAccount(selected?.mainAccountId ?? ''))
         }
       />
       <ActionPaneButton
@@ -182,7 +186,12 @@ export function LedgerTransVoucher(): React.ReactElement {
           )
         }
       />
-      {menu('reverseTransactions', ['reverse', 'reverseAndTrace'])}
+      <ReverseVoucherFlyout
+        key={`${company}:${selected?.voucher}:${selected?.transDate}`}
+        voucher={selected}
+        canReverse={hasPermission(PERMISSIONS.LEDGER_JOURNAL_EDIT)}
+        onReversed={(journalNum) => setNotice(journalNum)}
+      />
       {unavailable('reversedTracing')}
       {unavailable('relatedVouchers')}
       {unavailable('allRelatedVouchers')}
@@ -217,6 +226,7 @@ export function LedgerTransVoucher(): React.ReactElement {
       recordTableName="GeneralJournalAccountEntry"
       actionPane={actionPane}
       enterpriseConfig={{
+        titleIsView: true,
         readOnly: true,
         contextLabel,
         getAuditRecordId: (row) => row.recId,
@@ -258,14 +268,25 @@ export function LedgerTransVoucher(): React.ReactElement {
       error={query.isError ? query.error.message : null}
       onRetry={() => void query.refetch()}
       dataGridProps={{
+        hideToolbar: true,
+        showCellBorders: false,
+        showColumnBorders: false,
         storageKey: 'general-ledger.ledger-trans-voucher',
         selectionMode: 'single',
-        selectedIds: selected ? [selected.id] : [],
+        selectedIds: selected ? [String(selected.recId)] : [],
         onSelectionChange: (ids) =>
           setSelected(rows.find((row) => row.id === String(ids[0])) ?? null),
       }}
       filterBar={
-        <Box sx={{ mx: { xs: 1, sm: 2.5 } }}>
+        <Box sx={{ mx: { xs: 1, sm: 2.5 }, mt: 4 }}>
+          {notice && (
+            <Alert severity="success" onClose={() => setNotice('')} sx={{ mb: 1 }}>
+              {t('ledgerTransVoucher.reverse.done', {
+                defaultValue: 'The voucher was reversed by journal {{journal}}.',
+                journal: notice,
+              })}
+            </Alert>
+          )}
           <Tabs value={tab} onChange={(_, value: VoucherTab) => setTab(value)}>
             <Tab value="overview" label={t('ledgerTransVoucher.overview')} />
             <Tab value="general" label={t('ledgerTransVoucher.general')} />

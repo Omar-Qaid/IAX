@@ -10,6 +10,9 @@ export interface UseLookupGridFieldParams<T> {
   pageSize?: number;
   search?: string;
   debounceMs?: number;
+  /** Server sort: the column field and its direction. */
+  sortBy?: string;
+  sortDescending?: boolean;
 }
 
 export function useLookupGridField<T extends object>({
@@ -19,12 +22,14 @@ export function useLookupGridField<T extends object>({
   pageSize = 50,
   search = '',
   debounceMs = 300,
+  sortBy,
+  sortDescending = false,
 }: UseLookupGridFieldParams<T>) {
   const debouncedSearch = useDebounce(search, debounceMs);
 
   const fullQueryKey = useMemo(
-    () => [...queryKey, 'grid-lookup', debouncedSearch, pageSize],
-    [queryKey, debouncedSearch, pageSize]
+    () => [...queryKey, 'grid-lookup', debouncedSearch, pageSize, sortBy ?? '', sortDescending],
+    [queryKey, debouncedSearch, pageSize, sortBy, sortDescending]
   );
 
   const query = useInfiniteQuery({
@@ -34,6 +39,7 @@ export function useLookupGridField<T extends object>({
         pageNumber: pageParam as number,
         pageSize,
         search: debouncedSearch,
+        ...(sortBy ? { sortBy, sortDescending } : {}),
         signal,
       }),
     initialPageParam: 1,

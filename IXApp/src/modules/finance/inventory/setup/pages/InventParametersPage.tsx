@@ -1,6 +1,10 @@
+import { INVENTORY_ROUTE_PATHS } from '@modules/finance/inventory/routes/inventoryRoutePaths';
+import { useSiteWarehouseOptions } from '@modules/Shared/components/site-warehouse-lookup';
 import { INVENTORY_ROUTE_PATHS as MASTER_INVENTORY_ROUTES } from '@modules/finance/inventory/routes/inventoryRoutePaths';
 import React, { useMemo } from 'react';
-import { Alert, Box, CircularProgress } from '@mui/material';
+import { errorMessage } from '@core/errors/errorMessage';
+import { ErrorState } from '@shared/components/feedback/ErrorState';
+import { LoadingState } from '@shared/components/feedback/LoadingState';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SetupPage } from '@patterns/setup/SetupPage';
 import type { SetupNavigationItem, SetupSectionConfig, SetupValues } from '@patterns/setup/types';
@@ -19,6 +23,8 @@ export function InventParametersPage(): React.ReactElement {
     queryKey,
     queryFn: ({ signal }) => inventParametersApi.get(signal),
   });
+  // Sites and warehouses come from the sales order's shared source.
+  const siteWarehouses = useSiteWarehouseOptions();
   const lookups = useQuery({
     queryKey: ['inventory', 'parameters', 'lookups', company],
     queryFn: ({ signal }) => inventParametersApi.lookups(signal),
@@ -52,12 +58,14 @@ export function InventParametersPage(): React.ReactElement {
             name: 'defaultUnitId',
             label: t('inventParameters.fields.defaultUnit', 'Default unit'),
             type: 'select',
+            masterRoute: INVENTORY_ROUTE_PATHS.UNITS_OF_MEASURE,
             options: [
               { value: '', label: '' },
               ...(lookups.data?.units.map((x) => option(x.id, x.name)) ?? []),
             ],
           },
-          { masterRoute: MASTER_INVENTORY_ROUTES.SITES, 
+          {
+            masterRoute: MASTER_INVENTORY_ROUTES.SITES,
             name: 'multiSiteDefaultInventSiteId',
             label: t('inventParameters.fields.defaultSite', 'Default site'),
             type: 'select',
@@ -65,18 +73,20 @@ export function InventParametersPage(): React.ReactElement {
             disabled: true,
             options: [
               { value: '', label: '' },
-              ...(lookups.data?.sites.map((x) => option(x.id, x.name)) ?? []),
+              ...(siteWarehouses.data?.sites.map((x) => option(x.id, x.name)) ?? []),
             ],
           },
-          { masterRoute: MASTER_INVENTORY_ROUTES.WAREHOUSES, 
+          {
+            masterRoute: MASTER_INVENTORY_ROUTES.WAREHOUSES,
             name: 'multiSiteDefaultInventLocationId',
             label: t('inventParameters.fields.defaultWarehouse', 'Default warehouse'),
             type: 'select',
             disabled: true,
             options: [
               { value: '', label: '' },
-              ...(lookups.data?.warehouses.map((x) => option(x.id, x.name, ` (${x.siteId})`)) ??
-                []),
+              ...(siteWarehouses.data?.warehouses.map((x) =>
+                option(x.id, x.name, ` (${x.siteId})`)
+              ) ?? []),
             ],
           },
           {
@@ -108,47 +118,46 @@ export function InventParametersPage(): React.ReactElement {
             name: 'movementJournalNameId',
             label: t('inventParameters.fields.movementJournal', 'Movement'),
             type: 'select',
+            masterRoute: INVENTORY_ROUTE_PATHS.JOURNAL_NAMES,
             options: journalOptions(journalTypes.movement),
           },
           {
             name: 'lossProfitJournalNameId',
             label: t('inventParameters.fields.adjustmentJournal', 'Inventory adjustment'),
             type: 'select',
+            masterRoute: INVENTORY_ROUTE_PATHS.JOURNAL_NAMES,
             options: journalOptions(journalTypes.adjustment),
           },
           {
             name: 'transferJournalNameId',
             label: t('inventParameters.fields.transferJournal', 'Transfer'),
             type: 'select',
+            masterRoute: INVENTORY_ROUTE_PATHS.JOURNAL_NAMES,
             options: journalOptions(journalTypes.transfer),
           },
           {
             name: 'countJournalNameId',
             label: t('inventParameters.fields.countingJournal', 'Counting'),
             type: 'select',
+            masterRoute: INVENTORY_ROUTE_PATHS.JOURNAL_NAMES,
             options: journalOptions(journalTypes.counting),
           },
         ],
       },
     ];
-  }, [lookups.data, t]);
+  }, [lookups.data, siteWarehouses.data, t]);
 
-  if (parameters.isLoading || lookups.isLoading)
-    return (
-      <Box sx={{ height: '100%', display: 'grid', placeItems: 'center' }}>
-        <CircularProgress size={28} />
-      </Box>
-    );
+  if (parameters.isLoading || lookups.isLoading) return <LoadingState />;
   const error = parameters.error ?? lookups.error;
   if (error || !parameters.data || !lookups.data)
     return (
-      <Box sx={{ p: 2 }}>
-        <Alert severity="error">
-          {error instanceof Error
-            ? error.message
-            : t('errors.generic', 'Unable to load inventory parameters.')}
-        </Alert>
-      </Box>
+      <ErrorState
+        message={errorMessage(error, t('errors.generic', 'Unable to load inventory parameters.'))}
+        onRetry={() => {
+          void parameters.refetch();
+          void lookups.refetch();
+        }}
+      />
     );
 
   const initialValues: SetupValues = { ...parameters.data };
@@ -172,7 +181,9 @@ export function InventParametersPage(): React.ReactElement {
           throw new Error('Reservation against ordered supply is disabled in basic inventory.');
         if (
           warehouseId &&
-          !lookups.data.warehouses.some((x) => x.id === warehouseId && x.siteId === siteId)
+          !(siteWarehouses.data?.warehouses ?? []).some(
+            (x) => x.id === warehouseId && x.siteId === siteId
+          )
         )
           throw new Error('The default warehouse must belong to the selected default site.');
         const saved = await inventParametersApi.save(values as unknown as InventParametersRecord);

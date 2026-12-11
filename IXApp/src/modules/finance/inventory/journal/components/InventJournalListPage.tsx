@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { SimpleListPage, type EnterpriseListConfig } from '@patterns/simple-list/SimpleListPage';
@@ -11,8 +11,11 @@ import { useNotifications } from '@shared/hooks/useNotifications';
 import { inventJournalApi, type InventJournal } from '../api/inventJournalApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
 import { canPostJournal } from './inventJournalDraft';
-import { InventJournalCreateDialog } from './InventJournalCreateDialog';
+import { InventJournalCreateForKind } from './InventJournalCreateForKind';
+import { COUNTING_JOURNAL_KIND } from './inventJournalKinds';
+import { CountingCreateLinesDialog } from './CountingCreateLinesDialog';
 import type { InventJournalKind } from './inventJournalKinds';
+import { errorMessage } from '@core/errors/errorMessage';
 
 interface InventJournalRow {
   id: string;
@@ -37,9 +40,18 @@ export function InventJournalListPage({ kind }: { kind: InventJournalKind }): Re
   const { t } = useAppTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const pending = useRef(false);
+  const [working, setWorking] = useState(false);
   const company = useCompanyStore((state) => state.currentCompany);
   const { notifySuccess, notifyError } = useNotifications();
   const [creating, setCreating] = useState(false);
+  const [creatingLines, setCreatingLines] = useState<InventJournalRow | null>(null);
+  const isCounting = kind.journalType === COUNTING_JOURNAL_KIND.journalType;
+  const lookups = useQuery({
+    queryKey: ['inventory', 'movement-journal', company, 'lookups'],
+    queryFn: ({ signal }) => inventJournalApi.lookups(signal),
+    enabled: isCounting,
+  });
   const queryKey = ['inventory-journals', kind.journalType, company];
   const journals = useQuery({
     queryKey,
@@ -79,6 +91,7 @@ export function InventJournalListPage({ kind }: { kind: InventJournalKind }): Re
         getDetailHref: (row) => kind.detailPath(row.journalId),
       },
       {
+        preview: { entity: 'inventJournalName' },
         field: 'journalNameId',
         headerName: 'inventJournalMovement.fields.name',
         width: 150,
@@ -104,18 +117,27 @@ export function InventJournalListPage({ kind }: { kind: InventJournalKind }): Re
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['inventory-journals'] });
   const run = async (action: () => Promise<unknown>, done: string) => {
+    if (pending.current) return;
+    pending.current = true;
+    setWorking(true);
     try {
       await action();
       notifySuccess(done);
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : String(error));
+      notifyError(errorMessage(error));
     } finally {
-      await refresh();
+      try {
+        await refresh();
+      } finally {
+        pending.current = false;
+        setWorking(false);
+      }
     }
   };
 
   const title = t(`${kind.listKey}.title`, kind.title);
   const config: EnterpriseListConfig<InventJournalRow> = {
+    titleIsView: true,
     showSearchCommand: true,
     recordTableName: 'InventJournalTable',
     getAuditRecordId: (row) => row.recId,
@@ -150,7 +172,7 @@ export function InventJournalListPage({ kind }: { kind: InventJournalKind }): Re
         label: t('inventJournalMovement.commands.post', 'Post'),
         permission: PERMISSIONS.INVENTORY_TRANSACTION_EDIT,
         requiresSelection: true,
-        disabled: !row || !row.canPost || row.numOfLines === 0,
+        disabled: working || !row || !row.canPost || row.numOfLines === 0,
         onClick: () =>
           row &&
           void run(
@@ -160,6 +182,19 @@ export function InventJournalListPage({ kind }: { kind: InventJournalKind }): Re
             })
           ),
       },
+      // D365 Counting > Create lines > On-hand (counting journals only).
+      ...(isCounting
+        ? [
+            {
+              id: 'createLines',
+              label: t('inventJournalCount.commands.createLines', 'Create lines: on-hand'),
+              permission: PERMISSIONS.INVENTORY_TRANSACTION_EDIT,
+              requiresSelection: true,
+              disabled: !row || row.posted,
+              onClick: () => row && setCreatingLines(row),
+            },
+          ]
+        : []),
       {
         id: 'functions',
         label: t('inventJournalMovement.commands.functions', 'Functions'),
@@ -243,16 +278,33 @@ export function InventJournalListPage({ kind }: { kind: InventJournalKind }): Re
         selectionMode: 'multiple',
       }}
       dialogs={
-        <InventJournalCreateDialog
-          kind={kind}
-          open={creating}
-          onClose={() => setCreating(false)}
-          onCreated={(journal) => {
-            setCreating(false);
-            void refresh();
-            navigate(kind.detailPath(journal.journalId));
-          }}
-        />
+        <>
+          {creatingLines && (
+            <CountingCreateLinesDialog
+              open
+              journalId={creatingLines.journalId}
+              siteId={creatingLines.inventSiteId}
+              warehouseId={creatingLines.inventLocationId}
+              lookups={lookups.data}
+              onClose={() => setCreatingLines(null)}
+              onCreated={(message) => {
+                setCreatingLines(null);
+                notifySuccess(message);
+                void refresh();
+              }}
+            />
+          )}
+          <InventJournalCreateForKind
+            kind={kind}
+            open={creating}
+            onClose={() => setCreating(false)}
+            onCreated={(journal) => {
+              setCreating(false);
+              void refresh();
+              navigate(kind.detailPath(journal.journalId));
+            }}
+          />
+        </>
       }
     />
   );

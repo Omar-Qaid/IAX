@@ -136,7 +136,7 @@ public sealed class FreeTextInvoiceService(
                 var term = await Db.Set<PaymTerm>().AsNoTracking()
                     .FirstOrDefaultAsync(x => x.DataAreaId == area && x.PaymTermId == paymentTerms, ct)
                     ?? throw new FreeTextInvoiceInputException("The payment terms were not found in the selected company.");
-                try { dueDate = Foundation.PaymentTerms.PaymentDueDateCalculator.Calculate(date, term); }
+                try { dueDate = await Foundation.PaymentTerms.PaymentDueDateCalculator.CalculateAsync(Db, area, date, term, ct); }
                 catch (InvalidOperationException exception) { throw new FreeTextInvoiceInputException(exception.Message); }
             }
             var paymentMethod = Normalize(input.PaymentMethod, customer.PaymModeId);

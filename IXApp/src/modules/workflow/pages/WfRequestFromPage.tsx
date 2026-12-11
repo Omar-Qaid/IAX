@@ -36,6 +36,7 @@ import {
   toReportCompany,
 } from '@shared/components/report-viewer/reportCompany';
 import { useCompanyStore } from '@core/company/useCompanyStore';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 type RequestDisplayMode = 'normal' | 'printTemplate';
 
@@ -125,7 +126,7 @@ function CompanyRequestFromPage(): React.ReactElement {
     if (effectiveProcessId > 0 && selectedProcessId == null)
       setSelectedProcessId(effectiveProcessId);
   }, [effectiveProcessId, selectedProcessId]);
-  const requestDate = React.useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const requestDate = React.useMemo(() => todayIsoDate(), []);
   const requestDateLabel = React.useMemo(
     () =>
       new Intl.DateTimeFormat(currentLanguage.code, {

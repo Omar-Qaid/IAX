@@ -44,7 +44,8 @@ public sealed record InventTransferOrderDto(
     string InventLocationIdTo,
     DateTime ShipDate,
     DateTime ReceiveDate,
-    IReadOnlyList<InventTransferLineDto> Lines);
+    IReadOnlyList<InventTransferLineDto> Lines,
+    long RecId = 0);
 
 /// <summary>One row of the D365 Transfer orders list page.</summary>
 public sealed record InventTransferOrderListDto(

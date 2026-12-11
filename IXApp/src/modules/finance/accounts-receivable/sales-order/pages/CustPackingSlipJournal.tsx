@@ -145,6 +145,7 @@ const buildLineColumns = (): ColumnDef<GridRow>[] => [
     valueGetter: ({ row }) => row.line?.siteId,
   },
   {
+    preview: { entity: 'inventLocation', getKey: (row) => row.line?.warehouseId },
     field: 'warehouseId',
     headerName: 'custPackingSlipJournal.columns.warehouseId',
     width: 140,
@@ -223,6 +224,7 @@ const buildOrderTrackingColumns = (t: Translate): ColumnDef<GridRow>[] => [
     valueGetter: ({ row }) => row.line?.siteId,
   },
   {
+    preview: { entity: 'inventLocation', getKey: (row) => row.line?.warehouseId },
     field: 'warehouseId',
     headerName: 'custPackingSlipJournal.columns.warehouseId',
     width: 145,

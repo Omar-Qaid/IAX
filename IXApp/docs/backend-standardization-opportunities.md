@@ -1,0 +1,10 @@
+# Backend standardization opportunities (next phase)
+
+These came up during the frontend refactoring. The frontend works with the current API as it is, so none of them blocks anything. The counts were taken on 2026-12-10 from `IXApi/src`.
+
+1. **One response envelope.** 121 of 219 controllers return `APIResponse<T>`. The rest return the bare object. The frontend handles both, with `requireApiData` in 10 modules and raw `data` elsewhere (for example the transfer orders). Pick `APIResponse<T>` for every endpoint, version the bare ones, and then remove the frontend's per-module unwrapping.
+2. **One refusal shape.** 19 files answer refusals with `new { error = ... }`. Others use `{ message }`, and one uses ProblemDetails. The frontend interceptor reads all three. Standardize on ProblemDetails (`title`, `detail`, `errors`), with business refusals as 422, and keep `{ error }` only until the frontend reads ProblemDetails alone.
+3. **Default includes on every read.** `BaseController.GetDefaultIncludes()` was applied to the list but not to `GetById`, so the vendor read needed its own override to return the name. Make the base `GetById` load the default includes, so every entity read carries the same related data as the list.
+4. **Lookup endpoints.** Sites/warehouses, units, released products and ledger accounts each have their own lookup endpoint, and their paging and search parameters differ. One lookup contract (`search`, `pageNumber`, `pageSize`, `sort`, plus the response with `code`, `name` and paging metadata) would let one frontend lookup adapter serve them all.
+5. **Company scoping in the request.** Some endpoints take the company as a parameter (`salesParametersApi.get(company)`), and others read it from the request context. Pick one, the header or context, for every company-scoped endpoint.
+6. **Date-only fields.** Date-only values sometimes come back as `yyyy-MM-ddT00:00:00`, and the frontend cuts them back with `.slice(0, 10)` or `formatDate`. Serialize `DateOnly` (or date-only `DateTime`) as `yyyy-MM-dd`.

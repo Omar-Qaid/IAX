@@ -1,3 +1,4 @@
+
 import { TAX_ROUTE_PATHS } from '@modules/finance/tax/routes/taxRoutePaths';
 import {
   listRecordLoader,
@@ -6,6 +7,8 @@ import {
 } from '@shared/components/record-preview';
 import { markupTransApi } from '../charges/api/markupTransApi';
 import { FOUNDATION_ROUTE_PATHS } from '../routes/foundationRoutePaths';
+import { exchangeRateTypeApi } from '../exchange-rate/api/exchangeRateTypeApi';
+import { markupGroupApi } from '../charges/api/markupGroupApi';
 
 /** Record preview entities (D365 hover cards) owned by Foundation. */
 export const FOUNDATION_RECORD_PREVIEWS = {
@@ -208,5 +211,36 @@ registerRecordPreview<DeliveryCodePreview>(FOUNDATION_RECORD_PREVIEWS.DELIVERY_T
       lookup: true,
     },
     { labelKey: 'fields.description', defaultLabel: 'Description', value: 'txt' },
+  ],
+});
+
+registerRecordPreview('exchangeRateType', {
+  masterRoute: FOUNDATION_ROUTE_PATHS.EXCHANGE_RATE_TYPES,
+  load: listRecordLoader(exchangeRateTypeApi.list, (record) => String(record.recId)),
+  fields: [
+    {
+      labelKey: 'fields.exchangeRateType',
+      defaultLabel: 'Exchange rate type',
+      value: 'type',
+      lookup: true,
+    },
+    { labelKey: 'fields.description', defaultLabel: 'Description', value: 'name' },
+  ],
+});
+
+registerRecordPreview('markupGroup', {
+  load: listRecordLoader(markupGroupApi.list, (record) => record.groupId),
+  fields: [
+    {
+      labelKey: 'fields.chargesGroup',
+      defaultLabel: 'Charges group',
+      value: 'groupId',
+      lookup: true,
+    },
+    {
+      labelKey: 'fields.description',
+      defaultLabel: 'Description',
+      value: 'txt',
+    },
   ],
 });

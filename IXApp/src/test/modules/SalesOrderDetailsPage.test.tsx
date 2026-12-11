@@ -43,6 +43,27 @@ async function mockOrders() {
   ];
 }
 
+// Line items come from the shared released-product lookup.
+vi.mock('@modules/Shared/components/released-product-lookup/releasedProductLookupApi', () => ({
+  fetchReleasedProductLookupPage: vi.fn().mockResolvedValue({
+    data: [{ itemNumber: 'ITEM-1', name: 'Test item' }],
+    pageNumber: 1,
+    totalPages: 1,
+    totalRecords: 1,
+  }),
+}));
+// Line units come from the shared unit lookup.
+vi.mock('@modules/Shared/components/unit-lookup/unitLookupApi', () => ({
+  fetchUnitLookupPage: vi.fn().mockResolvedValue({
+    data: [
+      { id: 'Pcs', code: 'Pcs', name: 'Pcs' },
+      { id: 'BOX', code: 'BOX', name: 'BOX' },
+    ],
+    pageNumber: 1,
+    totalPages: 1,
+    totalRecords: 2,
+  }),
+}));
 vi.mock('@modules/finance/accounts-receivable/sales-order/api/salesOrderLinesApi', () => ({
   salesOrderLinesApi: {
     list: vi.fn().mockResolvedValue([]),
@@ -189,7 +210,6 @@ it('opens CustConfirmJour from Sell > Sales order confirmations', async () => {
 });
 
 it('guards order cancellation while header edits are unsaved or cancellation is in flight', async () => {
-  const confirmation = vi.spyOn(window, 'confirm').mockReturnValue(true);
   let rejectCancellation!: (reason: Error) => void;
   vi.mocked(salesOrderListApi.cancel).mockImplementationOnce(
     () =>
@@ -197,32 +217,36 @@ it('guards order cancellation while header edits are unsaved or cancellation is 
         rejectCancellation = reject;
       })
   );
-  try {
-    openOrder('1');
-    await screen.findByText('SO-LIVE-001 : Live customer');
+  openOrder('1');
+  await screen.findByText('SO-LIVE-001 : Live customer');
 
-    // Order cancellation lives in the Maintain group of the Sales order ribbon. Unsaved header
-    // edits disable that ribbon, so the action cannot be reached at all while editing.
-    fireEvent.click(screen.getByLabelText('Edit', { selector: 'button' }));
-    expect(screen.getByRole('button', { name: 'Sales order' })).toBeDisabled();
-    expect(salesOrderListApi.cancel).not.toHaveBeenCalled();
-    // Discard the header edits; this Cancel is the edit-mode one beside Save.
-    fireEvent.click(screen.getByLabelText('Cancel', { selector: 'button' }));
+  // Order cancellation lives in the Maintain group of the Sales order ribbon. Unsaved header
+  // edits disable that ribbon, so the action cannot be reached at all while editing.
+  fireEvent.click(screen.getByLabelText('Edit', { selector: 'button' }));
+  expect(screen.getByRole('button', { name: 'Sales order' })).toBeDisabled();
+  expect(salesOrderListApi.cancel).not.toHaveBeenCalled();
+  // Discard the header edits; this Cancel is the edit-mode one beside Save.
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
+  fireEvent.click(screen.getByRole('button', { name: 'Sales order' }));
+  const cancelOrder = () => screen.getByRole('button', { name: 'Cancel' });
+  fireEvent.click(cancelOrder());
+  // The shared confirmation dialog asks first; its last button confirms.
+  const dialog = await screen.findByRole('dialog');
+  const dialogButtons = Array.from(dialog.querySelectorAll('button'));
+  await act(async () => dialogButtons[dialogButtons.length - 1]!.click());
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  // The dialog took focus and closed the ribbon group; reopen it to retry while in flight.
+  if (!screen.queryByRole('button', { name: 'Cancel' }))
     fireEvent.click(screen.getByRole('button', { name: 'Sales order' }));
-    const cancelOrder = () => screen.getByLabelText('Cancel', { selector: 'button' });
-    fireEvent.click(cancelOrder());
-    fireEvent.click(cancelOrder());
-    fireEvent.click(cancelOrder());
-    expect(salesOrderListApi.cancel).toHaveBeenCalledExactlyOnceWith('1');
-    expect(cancelOrder()).toBeDisabled();
+  fireEvent.click(cancelOrder());
+  fireEvent.click(cancelOrder());
+  expect(salesOrderListApi.cancel).toHaveBeenCalledExactlyOnceWith('1');
+  expect(cancelOrder()).toBeDisabled();
 
-    rejectCancellation(new Error('Order cancellation failed'));
-    expect(await screen.findByText('Order cancellation failed')).toBeInTheDocument();
-    expect(cancelOrder()).toBeEnabled();
-  } finally {
-    confirmation.mockRestore();
-  }
+  rejectCancellation(new Error('Order cancellation failed'));
+  expect(await screen.findByText('Order cancellation failed')).toBeInTheDocument();
+  await waitFor(() => expect(cancelOrder()).toBeEnabled());
 });
 
 it('previews pro forma without posting', async () => {
@@ -388,7 +412,7 @@ it('saves a new line with Ctrl+S and locks item identity and names', async () =>
   expect(grid.queryByRole('textbox', { name: 'Product name' })).toBeNull();
   expect(grid.queryByRole('textbox', { name: 'Arabic name' })).toBeNull();
   expect(screen.getByLabelText('Save', { selector: 'button' })).toBeEnabled();
-  expect(screen.getByLabelText('Cancel', { selector: 'button' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
   const quantity = grid.getByRole('spinbutton', { name: 'Quantity' });
   fireEvent.change(quantity, { target: { value: '3' } });
   expect(salesOrderLinesApi.add).not.toHaveBeenCalled();
@@ -404,6 +428,7 @@ it('saves a new line with Ctrl+S and locks item identity and names', async () =>
 });
 
 it('updates a saved line with Ctrl+S, changes its unit and removes it', async () => {
+  queryClient.removeQueries({ queryKey: salesOrderQueryKeys.all });
   vi.mocked(salesOrderLinesApi.list).mockResolvedValueOnce([
     {
       id: '10',
@@ -419,7 +444,7 @@ it('updates a saved line with Ctrl+S, changes its unit and removes it', async ()
   ]);
   openOrder('1');
   await screen.findAllByText('ITEM-1');
-  fireEvent.click(screen.getByLabelText('Edit', { selector: 'button' }));
+  // Header editing locks the lines; a line is edited from view mode with its cell pencil.
   const toolbar = within(screen.getByRole('toolbar', { name: 'Sales order line actions' }));
   const grid = within(screen.getByRole('grid'));
   fireEvent.click(grid.getByRole('button', { name: 'Edit Quantity' }));
@@ -462,7 +487,7 @@ it('edits the header and saves only from the action pane', async () => {
   expect(screen.queryByLabelText('Save', { selector: 'button' })).toBeNull();
   fireEvent.click(screen.getByLabelText('Edit', { selector: 'button' }));
   expect(screen.queryByLabelText('Edit', { selector: 'button' })).toBeNull();
-  expect(screen.getByLabelText('Cancel', { selector: 'button' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
   fireEvent.change(screen.getByLabelText('Customer reference', { selector: 'input' }), {
     target: { value: 'PO-UPDATED' },
   });
@@ -479,7 +504,8 @@ it('edits the header and saves only from the action pane', async () => {
     )
   );
   await waitFor(() => expect(screen.queryByLabelText('Save', { selector: 'button' })).toBeNull());
-});
+  // Slow when the whole suite runs in parallel; passes well under 60s on its own.
+}, 180_000);
 
 it('keeps header changes available after a failed save and supports cancel', async () => {
   vi.mocked(salesOrderListApi.updateHeader).mockRejectedValueOnce(new Error('Header save failed'));
@@ -487,14 +513,14 @@ it('keeps header changes available after a failed save and supports cancel', asy
   await screen.findByText('SO-LIVE-001 : Live customer');
   fireEvent.click(screen.getByLabelText('Edit', { selector: 'button' }));
   expect(screen.queryByLabelText('Edit', { selector: 'button' })).toBeNull();
-  expect(screen.getByLabelText('Cancel', { selector: 'button' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
   fireEvent.change(screen.getByLabelText('Customer reference'), {
     target: { value: 'RETRY' },
   });
   fireEvent.click(screen.getByLabelText('Save', { selector: 'button' }));
   expect(await screen.findByText('Header save failed')).toBeDefined();
   expect(screen.getByLabelText('Customer reference')).toHaveValue('RETRY');
-  fireEvent.click(screen.getByLabelText('Cancel', { selector: 'button' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(screen.getByLabelText('Edit', { selector: 'button' })).toBeEnabled();
   expect(screen.queryByLabelText('Save', { selector: 'button' })).toBeNull();
   expect(screen.queryByLabelText('Cancel', { selector: 'button' })).toBeNull();
@@ -524,7 +550,7 @@ it('keeps page and line in edit mode on invalid Save, then closes both after a v
   fireEvent.change(quantity, { target: { value: '0' } });
   fireEvent.click(screen.getByLabelText('Save', { selector: 'button' }));
   await waitFor(() => expect(quantity).toHaveAttribute('aria-invalid', 'true'));
-  expect(screen.getByLabelText('Cancel', { selector: 'button' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
   expect(salesOrderListApi.updateHeader).not.toHaveBeenCalled();
   fireEvent.change(quantity, { target: { value: '3' } });
   fireEvent.click(screen.getByLabelText('Save', { selector: 'button' }));
@@ -690,6 +716,6 @@ it('renders sales order in the master-details pattern', async () => {
   expect(screen.getByRole('tabpanel', { name: 'Setup' })).toBeInTheDocument();
   fireEvent.click(screen.getByLabelText('Edit', { selector: 'button' }));
   expect(await screen.findByLabelText('Cancel', { selector: 'button' })).toBeDefined();
-  fireEvent.click(screen.getByLabelText('Cancel', { selector: 'button' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(await screen.findByLabelText('Edit', { selector: 'button' })).toBeDefined();
 });

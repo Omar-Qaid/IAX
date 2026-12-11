@@ -20,6 +20,18 @@ const config: EnterpriseListDetailsConfig<Record> = {
   sections: [],
 };
 
+it('keeps a record without an update operation in view mode while allowing new records', async () => {
+  const { result } = renderHook(
+    () => useListDetailsPage({ ...config, initialMode: 'view', canEditRecord: () => false }),
+    { wrapper: AppProviders }
+  );
+  act(() => result.current.startEdit());
+  expect(result.current.editing).toBe(false);
+  await act(async () => result.current.startNew());
+  expect(result.current.isNew).toBe(true);
+  expect(result.current.editing).toBe(true);
+});
+
 function Page({ initiallyEditing = true }: { initiallyEditing?: boolean }) {
   const state = useListDetailsPage({
     ...config,

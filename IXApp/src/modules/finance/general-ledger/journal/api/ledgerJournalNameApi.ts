@@ -72,6 +72,19 @@ const payload = (x: LedgerJournalNameRecord): LedgerJournalNameDto => ({
 });
 
 export const ledgerJournalNameApi = {
+  /** Read-only voucher-series lookup; journal setup does not own sequence maintenance. */
+  async numberSequences(
+    signal?: AbortSignal
+  ): Promise<{ recId: number; numberSequence: string }[]> {
+    return requireData(
+      (
+        await apiClient.get<ApiResponse<{ recId: number; numberSequence: string }[]>>(
+          '/v1/SysNumberSequence',
+          { signal }
+        )
+      ).data
+    );
+  },
   async list(signal?: AbortSignal): Promise<LedgerJournalNameRecord[]> {
     return requireData(
       (await apiClient.get<ApiResponse<LedgerJournalNameDto[]>>(endpoint, { signal })).data

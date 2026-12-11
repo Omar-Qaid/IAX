@@ -1,87 +1,32 @@
-import { isAxiosError } from 'axios';
+import {
+  NEW_TRANSFER_ID,
+  newTransferDocument,
+  toTransferDocument,
+  type InventTransferOrder,
+  type InventTransferOrderListRow,
+  type InventTransferOrderDocument,
+} from '../details/inventTransferOrderModel';
+export * from '../details/inventTransferOrderModel';
 import { apiClient } from '@core/api/apiClient';
-import { ApiError } from '@core/api/apiError';
-import type {
-  MasterDetailDocumentRecord,
-  MasterDetailDocumentSource,
-} from '@patterns/master-detail';
-
-/** D365 InventTransferStatus. */
-export const TRANSFER_STATUS = { Created: 0, Shipped: 1, Received: 2, Cancelled: 3 } as const;
-
-export interface InventTransferLine {
-  lineNum: number;
-  itemId: string;
-  unitId: string;
-  qtyTransfer: number;
-  qtyShipped: number;
-  qtyRemainShip: number;
-  qtyReceived: number;
-  qtyRemainReceive: number;
-  remainStatus: number;
-  inventTransId: string;
-  inventTransIdTransitTo: string;
-  inventTransIdTransitFrom: string;
-  inventTransIdReceive: string;
-}
-
-export interface InventTransferOrder {
-  transferId: string;
-  transferStatus: number;
-  inventLocationIdFrom: string;
-  inventLocationIdTransit: string;
-  inventLocationIdTo: string;
-  shipDate: string;
-  receiveDate: string;
-  lines: InventTransferLine[];
-}
-
-export interface InventTransferOrderListRow {
-  transferId: string;
-  transferStatus: number;
-  inventLocationIdFrom: string;
-  inventLocationIdTransit: string;
-  inventLocationIdTo: string;
-  shipDate: string;
-  receiveDate: string;
-  lineCount: number;
-}
-
-/** A transfer order line in the page. New lines carry a `new-` id until the order is saved. */
-export interface InventTransferOrderLine extends InventTransferLine {
-  id: string;
-}
-
-/** InventTransferTable with its lines, as the transfer order page edits it. */
-export interface InventTransferOrderDocument extends MasterDetailDocumentRecord<InventTransferOrderLine> {
-  transferId: string;
-  transferStatus: number;
-  inventLocationIdFrom: string;
-  inventLocationIdTransit: string;
-  inventLocationIdTo: string;
-  shipDate: string;
-  receiveDate: string;
-  /** Not yet created: the page composes header and lines, Save creates the order. */
-  isNew: boolean;
-}
-
-/** The route id of a transfer order being created. */
-export const NEW_TRANSFER_ID = 'new';
+import type { MasterDetailDocumentSource } from '@patterns/master-detail';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 const endpoint = '/v1/InventTransferOrder';
-const today = () => new Date().toISOString().slice(0, 10);
 
-/** The transfer order endpoints answer the object itself, or `{ error }` when refused. */
+/** Unwraps the response. A refusal ({ error }, HTTP 422) is already an ApiError from the shared client. */
 async function call<T>(request: () => Promise<{ data: T }>): Promise<T> {
-  try {
-    return (await request()).data;
-  } catch (cause) {
-    if (isAxiosError(cause)) {
-      const body = cause.response?.data as { error?: string } | undefined;
-      throw new ApiError(body?.error || cause.message, cause.response?.status ?? 500);
-    }
-    throw cause;
-  }
+  return (await request()).data;
+}
+
+export interface InventTransferOrderInput {
+  transferId: string;
+  inventSiteId: string;
+  inventLocationIdFrom: string;
+  inventLocationIdTransit: string;
+  inventLocationIdTo: string;
+  shipDate: string;
+  receiveDate: string;
+  lines: Array<{ itemId: string; unitId: string; qtyTransfer: number }>;
 }
 
 export const inventTransferOrderApi = {
@@ -93,16 +38,15 @@ export const inventTransferOrderApi = {
         signal,
       })
     ),
-  create: (input: {
-    transferId: string;
-    inventSiteId: string;
-    inventLocationIdFrom: string;
-    inventLocationIdTransit: string;
-    inventLocationIdTo: string;
-    shipDate: string;
-    receiveDate: string;
-    lines: Array<{ itemId: string; unitId: string; qtyTransfer: number }>;
-  }) => call(() => apiClient.post<InventTransferOrder>(endpoint, input)),
+  create: (input: InventTransferOrderInput) => call(() => apiClient.post<InventTransferOrder>(endpoint, input)),
+  /** Replaces a Created (nothing shipped) order's header and lines, keeping its number. */
+  update: (transferId: string, input: InventTransferOrderInput) =>
+    call(() =>
+      apiClient.put<InventTransferOrder>(`${endpoint}/${encodeURIComponent(transferId)}`, input)
+    ),
+  /** Deletes a Created (nothing shipped) order. */
+  delete: (transferId: string) =>
+    call(() => apiClient.delete<unknown>(`${endpoint}/${encodeURIComponent(transferId)}`)),
   /** Ships or receives every remaining quantity of the order (D365 quantity "All"). */
   post: (order: InventTransferOrder, action: 'ship' | 'receive') =>
     call(() =>
@@ -110,7 +54,7 @@ export const inventTransferOrderApi = {
         `${endpoint}/${encodeURIComponent(order.transferId)}/${action}`,
         {
           requestId: crypto.randomUUID(),
-          transDate: today(),
+          transDate: todayIsoDate(),
           quantities: Object.fromEntries(
             order.lines
               .map((line) => [
@@ -124,62 +68,10 @@ export const inventTransferOrderApi = {
     ),
 };
 
-export function toTransferDocument(order: InventTransferOrder): InventTransferOrderDocument {
-  return {
-    id: order.transferId,
-    title: order.transferId,
-    subtitle: `${order.inventLocationIdFrom} → ${order.inventLocationIdTo}`,
-    transferId: order.transferId,
-    transferStatus: order.transferStatus,
-    inventLocationIdFrom: order.inventLocationIdFrom,
-    inventLocationIdTransit: order.inventLocationIdTransit,
-    inventLocationIdTo: order.inventLocationIdTo,
-    shipDate: order.shipDate.slice(0, 10),
-    receiveDate: order.receiveDate.slice(0, 10),
-    isNew: false,
-    lines: order.lines.map((line) => ({ ...line, id: String(line.lineNum) })),
-  };
-}
-
-export function newTransferDocument(): InventTransferOrderDocument {
-  return {
-    id: NEW_TRANSFER_ID,
-    title: '',
-    transferId: '',
-    transferStatus: TRANSFER_STATUS.Created,
-    inventLocationIdFrom: '',
-    inventLocationIdTransit: '',
-    inventLocationIdTo: '',
-    shipDate: today(),
-    receiveDate: today(),
-    isNew: true,
-    lines: [],
-  };
-}
-
-export function newTransferLine(document: InventTransferOrderDocument): InventTransferOrderLine {
-  return {
-    id: `new-${crypto.randomUUID()}`,
-    lineNum: document.lines.length + 1,
-    itemId: '',
-    unitId: '',
-    qtyTransfer: 0,
-    qtyShipped: 0,
-    qtyRemainShip: 0,
-    qtyReceived: 0,
-    qtyRemainReceive: 0,
-    remainStatus: 0,
-    inventTransId: '',
-    inventTransIdTransitTo: '',
-    inventTransIdTransitFrom: '',
-    inventTransIdReceive: '',
-  };
-}
-
 /**
  * Transfer order document source. A transfer order is created with its lines in one call (the
- * number comes from the transfer order number sequence); after that the order changes only by
- * shipping and receiving.
+ * number comes from the transfer order number sequence). While it is Created and nothing has
+ * shipped it can still be changed (saved as a replacement) or deleted, as in D365.
  */
 export const inventTransferOrderSource: MasterDetailDocumentSource<InventTransferOrderDocument> = {
   queryKey: ['inventory', 'transfer-orders'],
@@ -205,23 +97,24 @@ export const inventTransferOrderSource: MasterDetailDocumentSource<InventTransfe
       : toTransferDocument(await inventTransferOrderApi.get(id, signal));
   },
   async save(_company, document) {
-    if (!document.isNew)
-      throw new Error('A created transfer order changes by shipping and receiving.');
+    const input = {
+      transferId: document.isNew ? '' : document.transferId,
+      inventSiteId: '',
+      inventLocationIdFrom: document.inventLocationIdFrom,
+      inventLocationIdTransit: document.inventLocationIdTransit,
+      inventLocationIdTo: document.inventLocationIdTo,
+      shipDate: document.shipDate,
+      receiveDate: document.receiveDate,
+      lines: document.lines.map((line) => ({
+        itemId: line.itemId,
+        unitId: line.unitId,
+        qtyTransfer: Number(line.qtyTransfer),
+      })),
+    };
     return toTransferDocument(
-      await inventTransferOrderApi.create({
-        transferId: '',
-        inventSiteId: '',
-        inventLocationIdFrom: document.inventLocationIdFrom,
-        inventLocationIdTransit: document.inventLocationIdTransit,
-        inventLocationIdTo: document.inventLocationIdTo,
-        shipDate: document.shipDate,
-        receiveDate: document.receiveDate,
-        lines: document.lines.map((line) => ({
-          itemId: line.itemId,
-          unitId: line.unitId,
-          qtyTransfer: Number(line.qtyTransfer),
-        })),
-      })
+      document.isNew
+        ? await inventTransferOrderApi.create(input)
+        : await inventTransferOrderApi.update(document.transferId, input)
     );
   },
   validate(document) {

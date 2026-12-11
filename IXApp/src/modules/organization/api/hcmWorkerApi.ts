@@ -2,31 +2,13 @@ import { ApiError } from '@core/api/apiError';
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
 
-export interface HcmWorkerDto {
-  recId: number;
-  personnelNumber: string;
-  person: number;
-  name?: string | null;
-  nameAlias?: string | null;
-  occupationId: number;
-  occupationName?: string | null;
-  managerWorkerId?: number | null;
-  departmentId?: number | null;
-  showroomId?: number | null;
-  genderId: number;
-  genderName?: string | null;
-  nationalityId: number;
-  nationalityName?: string | null;
-  hireDate: string | null;
-  birthDate: string | null;
-  userId?: string | null;
-  isActive: boolean;
-}
-
-export interface HcmWorkerRecord extends Omit<HcmWorkerDto, 'recId'> {
-  id: string;
-  recordId: number;
-}
+export type { HcmWorkerDto, HcmWorkerRecord } from '@modules/Shared/services/hcmWorkers';
+import {
+  listHcmWorkers,
+  toHcmWorkerRecord as toRecord,
+  type HcmWorkerDto,
+  type HcmWorkerRecord,
+} from '@modules/Shared/services/hcmWorkers';
 
 export interface HcmLookupOption {
   id: number;
@@ -127,17 +109,6 @@ const requireData = <T>(response: ApiResponse<T>): T => {
   return response.data;
 };
 
-const toRecord = ({ recId, ...dto }: HcmWorkerDto): HcmWorkerRecord => {
-  if (!Number.isSafeInteger(recId) || recId <= 0) {
-    throw new ApiError('The worker response contained an invalid record identifier.', 500);
-  }
-
-  return {
-    ...dto,
-    id: String(recId),
-    recordId: recId,
-  };
-};
 const toDto = ({ id: _id, recordId, ...record }: HcmWorkerRecord): HcmWorkerDto => ({
   ...record,
   recId: recordId,
@@ -145,8 +116,7 @@ const toDto = ({ id: _id, recordId, ...record }: HcmWorkerRecord): HcmWorkerDto 
 
 export const hcmWorkerApi = {
   async list(signal?: AbortSignal): Promise<HcmWorkerRecord[]> {
-    const response = await apiClient.get<ApiResponse<HcmWorkerDto[]>>('/v1/HcmWorker', { signal });
-    return requireData(response.data).map(toRecord);
+    return listHcmWorkers(signal);
   },
   async managerLookup(params: {
     pageNumber: number;

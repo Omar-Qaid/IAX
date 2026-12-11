@@ -19,6 +19,7 @@ import { PERMISSIONS } from '@core/permissions/permissions';
 import { useNotifications } from '@shared/hooks/useNotifications';
 import { FOUNDATION_RECORD_PREVIEWS } from '../../../foundation/previews/foundationRecordPreviews';
 import { ACCOUNTS_RECEIVABLE_RECORD_PREVIEWS } from '../../previews/accountsReceivableRecordPreviews';
+import { errorMessage } from '@core/errors/errorMessage';
 
 export function CustomerListPage(): React.ReactElement {
   const company = useCompanyStore((state) => state.currentCompany);
@@ -140,7 +141,7 @@ export function CustomerListPage(): React.ReactElement {
           await queryClient.invalidateQueries({ queryKey: ['accounts-receivable', 'customers'] });
           notifySuccess(t('messages.deletedSuccessfully'));
         } catch (error) {
-          notifyError(error instanceof Error ? error.message : t('errors.deleteFailed'));
+          notifyError(errorMessage(error, t('errors.deleteFailed')));
         }
       },
     },

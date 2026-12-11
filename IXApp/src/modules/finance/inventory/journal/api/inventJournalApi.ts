@@ -108,6 +108,8 @@ export const inventJournalApi = {
     description: string;
     inventSiteId: string;
     inventLocationId: string;
+    /** HcmWorker RecId of the responsible employee; 0 for none. */
+    worker?: number;
   }): Promise<InventJournal> {
     return data((await apiClient.post<ApiResponse<InventJournal>>(endpoint, input)).data);
   },

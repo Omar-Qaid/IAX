@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FastTabsDrawer } from '@patterns/drawer-fast-tabs';
 import type { FastTabSection, FastTabValue } from '@patterns/dialog-fast-tabs/FastTabsDialog';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { useCities, useCountryRegions, useStates } from '@shared/hooks/useLogisticsAddress';
+import { useCities, useCountryRegions, useStates } from '@modules/Shared/hooks/useLogisticsAddress';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import {
   customerQuickCreateApi,
@@ -17,6 +17,7 @@ import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../../routes/accountsReceivable
 import { FOUNDATION_ROUTE_PATHS } from '@modules/finance/foundation/routes/foundationRoutePaths';
 import { INVENTORY_ROUTE_PATHS } from '@modules/finance/inventory/routes/inventoryRoutePaths';
 import { salesOrderQueryKeys } from '../../queries/accountsReceivableQueryKeys';
+import { todayIsoDate } from '@core/utilities/dateUtils';
 
 interface SalesOrderQuickCreateProps {
   open: boolean;
@@ -55,8 +56,8 @@ const initialValues = (): Record<string, FastTabValue> => ({
   customerRequisitionNumber: '',
   intercompany: 'false',
   intercompanyCompanyId: '',
-  requestedReceiptDate: new Date().toISOString().slice(0, 10),
-  requestedShipDate: new Date().toISOString().slice(0, 10),
+  requestedReceiptDate: todayIsoDate(),
+  requestedShipDate: todayIsoDate(),
   deliveryDateControlType: '0',
   confirmDates: 'false',
   deliveryMode: '',
@@ -134,7 +135,8 @@ export function SalesOrderQuickCreate({
   const selectedAddressFor = React.useCallback(
     (values: Record<string, FastTabValue>) =>
       customerAddresses.find(
-        (address) => address.id === String(values.deliveryAddress || primaryDeliveryAddress?.id || '')
+        (address) =>
+          address.id === String(values.deliveryAddress || primaryDeliveryAddress?.id || '')
       ) ?? primaryDeliveryAddress,
     [customerAddresses, primaryDeliveryAddress]
   );
@@ -495,6 +497,13 @@ export function SalesOrderQuickCreate({
                 ? customerDefaultsQuery.error.message
                 : null
       }
+      onLoadRetry={() => {
+        if (customersQuery.isError) void customersQuery.refetch();
+        if (deliveryLookupsQuery.isError) void deliveryLookupsQuery.refetch();
+        if (dimensionsQuery.isError) void dimensionsQuery.refetch();
+        if (customerDefaultsQuery.isError) void customerDefaultsQuery.refetch();
+      }}
+      retryLabel={t('common.retry', 'Retry')}
       initialValues={(): Record<string, FastTabValue> => ({
         ...initialValues(),
         ...(initialCustomer

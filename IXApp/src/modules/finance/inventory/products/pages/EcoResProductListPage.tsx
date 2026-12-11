@@ -26,6 +26,7 @@ export function EcoResProductListPage(): React.ReactElement {
     () => [
       {
         field: 'itemNumber',
+        preview: { entity: 'releasedProduct' },
         headerName: 'releasedProduct.fields.itemNumber',
         width: 135,
         pinned: 'left',

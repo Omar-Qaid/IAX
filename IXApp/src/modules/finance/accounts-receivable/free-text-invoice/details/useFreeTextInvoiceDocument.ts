@@ -16,6 +16,7 @@ import { freeTextInvoiceApi, type FreeTextInvoiceInput } from '../api/freeTextIn
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS as paths } from '../../routes/accountsReceivableRoutePaths';
 import type { Invoice } from './freeTextInvoiceModel';
 import { isValidInvoiceLine } from '../lines/freeTextInvoiceLine';
+import { errorMessage } from '@core/errors/errorMessage';
 export interface FreeTextInvoiceDetailsProps {
   company: string;
   invoice: Invoice;
@@ -205,7 +206,7 @@ export function useFreeTextInvoiceDocument({
       setSelectedLineId(saved.lines[0] ? String(saved.lines[0].recId) : undefined);
       notifySuccess(t('messages.savedSuccessfully', 'Saved successfully.'));
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('errors.generic'));
+      setError(errorMessage(cause, t('errors.generic')));
     } finally {
       operationLock.current = false;
       setBusy(false);
@@ -239,7 +240,7 @@ export function useFreeTextInvoiceDocument({
       setConfirmation(null);
       await invalidate();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('errors.generic'));
+      setError(errorMessage(cause, t('errors.generic')));
       setConfirmation(null);
     } finally {
       operationLock.current = false;

@@ -11,6 +11,7 @@ import { ActionPaneButton } from '@shared/components/action-pane/ActionPaneButto
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../routes/generalLedgerRoutePaths';
 import { ledgerTransVoucherApi, type LedgerTransVoucherRecord } from '../api/ledgerTransVoucherApi';
+import { useScopedRecordSelection } from '@shared/hooks/useScopedRecordSelection';
 
 type Row = LedgerTransVoucherRecord & { id: string };
 
@@ -28,12 +29,16 @@ export function AccountingSourceExplorer(): React.ReactElement {
   const { hasPermission } = useAuth();
   const permitted = hasPermission(PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW);
   const { t, isRtl } = useAppTranslation();
-  const [selected, setSelected] = React.useState<Row | null>(null);
   const query = useQuery({
     queryKey: ['accounting-source-explorer', company, voucher, mainAccount],
     queryFn: ({ signal }) => ledgerTransVoucherApi.load({ voucher, mainAccount }, signal),
-    enabled: permitted && Boolean(company) && Boolean(voucher || mainAccount),
+    enabled: permitted && Boolean(company),
   });
+  const [selected, setSelected] = useScopedRecordSelection(
+    JSON.stringify([company, voucher, mainAccount]),
+    query.data ?? [],
+    (row) => String(row.recId)
+  );
   if (!permitted) return <Alert severity="warning">{t('partyBalance.accessDenied')}</Alert>;
 
   const number = new Intl.NumberFormat(isRtl ? 'ar-SA' : 'en-US', {
@@ -43,6 +48,7 @@ export function AccountingSourceExplorer(): React.ReactElement {
   const day = (value?: string | null) => (value ? value.slice(0, 10) : '');
   const columns: ColumnDef<Row>[] = [
     {
+      preview: { entity: 'mainAccount' },
       field: 'mainAccountId',
       headerName: t('accountingSourceExplorer.fields.mainAccount'),
       width: 140,
@@ -122,6 +128,7 @@ export function AccountingSourceExplorer(): React.ReactElement {
         </>
       }
       enterpriseConfig={{
+        titleIsView: true,
         readOnly: true,
         contextLabel: subject ? `${title} | ${subject}` : title,
         getAuditRecordId: (row) => row.recId,
@@ -129,18 +136,14 @@ export function AccountingSourceExplorer(): React.ReactElement {
       columns={columns}
       dataSource={{ type: 'controlled', rows, refresh: () => void query.refetch() }}
       loading={query.isFetching}
-      error={
-        !voucher && !mainAccount
-          ? t('accountingSourceExplorer.noFilter')
-          : query.isError
-            ? query.error.message
-            : null
-      }
+      error={query.isError ? query.error.message : null}
       onRetry={() => void query.refetch()}
       dataGridProps={{
+        showCellBorders: false,
+        showColumnBorders: false,
         storageKey: 'general-ledger.accounting-source-explorer',
         selectionMode: 'single',
-        selectedIds: selected ? [selected.id] : [],
+        selectedIds: selected ? [String(selected.recId)] : [],
         onSelectionChange: (ids) =>
           setSelected(rows.find((row) => row.id === String(ids[0])) ?? null),
       }}
