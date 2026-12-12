@@ -34,6 +34,7 @@ export interface LedgerTransVoucherRecord {
 
 export interface LedgerTransVoucherQuery {
   voucher?: string | null;
+  journalNumber?: string | null;
   mainAccount?: string | null;
   fromDate?: string | null;
   toDate?: string | null;
@@ -49,6 +50,7 @@ export const ledgerTransVoucherApi = {
       {
         params: {
           voucher: query.voucher || undefined,
+          journalNumber: query.journalNumber || undefined,
           mainAccount: query.mainAccount || undefined,
           fromDate: query.fromDate || undefined,
           toDate: query.toDate || undefined,

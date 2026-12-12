@@ -7,6 +7,12 @@ import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAuth } from '@core/auth/useAuth';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { ledgerParametersApi, type LedgerParameters } from '../ledgerParametersApi';
+import { taxParametersApi } from '../../../tax/api/taxParametersApi';
+import {
+  taxParameterInput,
+  taxParameterSections,
+  taxParameterValues,
+} from '../../../tax/config/taxParameterSections';
 import { errorMessage } from '@core/errors/errorMessage';
 import { LoadingState } from '@shared/components/feedback/LoadingState';
 import { ErrorState } from '@shared/components/feedback/ErrorState';
@@ -46,6 +52,22 @@ const unstoredDefaults: Record<string, string | number | boolean> = {
   uploadJournalName: '',
   projectAllowDimensionEdit: true,
   enableCashControl: false,
+  summaryAccountValues: 'sourceDocument',
+  usePostingDefinitions: false,
+  summarizeSettlementVoucher: false,
+  enableInterestDistribution: false,
+  fundingSources: '',
+  autoPostInterestDistribution: true,
+  enableBudgetAppropriation: false,
+  enableEncumbrance: false,
+  enablePreEncumbrance: false,
+  generalBudgetReservations: false,
+  ledgerStatementFormat: '',
+  enableReverseCharge: false,
+  reverseChargePurchTaxGroup: '',
+  reverseChargeSalesTaxGroup: '',
+  reverseChargeContactName: '',
+  reverseChargeContactPhone: '',
 };
 
 /** D365 General ledger > Ledger setup > General ledger parameters. */
@@ -58,9 +80,19 @@ function CompanyLedgerParameters({ company }: { company: string }): React.ReactE
   const { t } = useAppTranslation();
   const { hasPermission } = useAuth();
   const canEdit = hasPermission(PERMISSIONS.LEDGER_PARAMETERS_EDIT);
+  const canEditTax = hasPermission(PERMISSIONS.TAX_GROUP_EDIT);
   const cache = useQueryClient();
   const key = ['general-ledger', 'parameters', company] as const;
-  const query = useQuery({ queryKey: key, queryFn: ({ signal }) => ledgerParametersApi.get(signal) });
+  const query = useQuery({
+    queryKey: key,
+    queryFn: ({ signal }) => ledgerParametersApi.get(signal),
+  });
+  // The Sales tax tab edits TaxParameters, as in D365; the same data backs the sales tax parameters page.
+  const taxKey = ['tax', 'parameters', company] as const;
+  const taxQuery = useQuery({
+    queryKey: taxKey,
+    queryFn: ({ signal }) => taxParametersApi.get(signal),
+  });
   const field = (
     name: keyof LedgerParameters,
     fallback: string,
@@ -98,23 +130,45 @@ function CompanyLedgerParameters({ company }: { company: string }): React.ReactE
           group: t('ledgerParameters.groups.general', 'General'),
           options: [
             { value: '0', label: t('ledgerParameters.checkVoucher.notChecked', 'Not checked') },
-            { value: '1', label: t('ledgerParameters.checkVoucher.rejectDuplicate', 'Reject duplicate') },
+            {
+              value: '1',
+              label: t('ledgerParameters.checkVoucher.rejectDuplicate', 'Reject duplicate'),
+            },
           ],
         },
         { ...field('checkContinuous', 'Check for continuous numbers'), column: 'general' },
-        unstored('abortErrorAccountDisplay', 'Interrupt in case of error account', 'boolean', { column: 'penny' }),
-        { ...field('maxRoundingDifferenceMst', 'Maximum penny difference', 'number'), column: 'penny' },
-        unstored('maxPennyRoundingReporting', 'Maximum penny-rounding in the reporting currency', 'number', {
-          column: 'voucher',
+        unstored('abortErrorAccountDisplay', 'Interrupt in case of error account', 'boolean', {
+          column: 'penny',
         }),
         {
-          ...field('allowMultipleTransactionsWithinOneVoucher', 'Allow multiple transactions within one voucher'),
+          ...field('maxRoundingDifferenceMst', 'Maximum penny difference', 'number'),
+          column: 'penny',
+        },
+        unstored(
+          'maxPennyRoundingReporting',
+          'Maximum penny-rounding in the reporting currency',
+          'number',
+          {
+            column: 'voucher',
+          }
+        ),
+        {
+          ...field(
+            'allowMultipleTransactionsWithinOneVoucher',
+            'Allow multiple transactions within one voucher'
+          ),
           column: 'voucher',
         },
-        unstored('journalSortingDirection', 'Journal sorting direction', 'select', { column: 'voucher' }, [
-          { value: 'ascending', label: t('ledgerParameters.sorting.ascending', 'Ascending') },
-          { value: 'descending', label: t('ledgerParameters.sorting.descending', 'Descending') },
-        ]),
+        unstored(
+          'journalSortingDirection',
+          'Journal sorting direction',
+          'select',
+          { column: 'voucher' },
+          [
+            { value: 'ascending', label: t('ledgerParameters.sorting.ascending', 'Ascending') },
+            { value: 'descending', label: t('ledgerParameters.sorting.descending', 'Descending') },
+          ]
+        ),
         unstored('priorYearCorrection', 'Prior-year correction', 'boolean', {
           column: 'correction',
           group: t('ledgerParameters.groups.correction', 'Correction'),
@@ -131,10 +185,15 @@ function CompanyLedgerParameters({ company }: { company: string }): React.ReactE
           column: 'upload',
           group: t('ledgerParameters.groups.uploadJournal', 'Upload journal'),
         }),
-        unstored('projectAllowDimensionEdit', 'Allow the financial dimensions to be edited', 'boolean', {
-          column: 'upload',
-          group: t('ledgerParameters.groups.project', 'Project'),
-        }),
+        unstored(
+          'projectAllowDimensionEdit',
+          'Allow the financial dimensions to be edited',
+          'boolean',
+          {
+            column: 'upload',
+            group: t('ledgerParameters.groups.project', 'Project'),
+          }
+        ),
         unstored('enableCashControl', 'Enable cash control', 'boolean', {
           column: 'cash',
           group: t('ledgerParameters.groups.cashControl', 'Cash control validation'),
@@ -144,12 +203,69 @@ function CompanyLedgerParameters({ company }: { company: string }): React.ReactE
     {
       id: 'accounting-rules',
       tab: 'ledger',
-      defaultExpanded: false,
       title: t('ledgerParameters.sections.accountingRules', 'Accounting rules'),
       fields: [
-        field('transactionReversalCorrection', 'Transaction reversal as correction'),
-        field('reverseOppositeSignAmounts', 'Reverse entries with opposite sign'),
-        field('limitedOpenFiscalPeriods', 'Limited open fiscal periods'),
+        unstored(
+          'summaryAccountValues',
+          'Values used for summary account',
+          'select',
+          {
+            column: 'dimensions',
+            group: t('ledgerParameters.groups.financialDimensions', 'Financial dimensions'),
+          },
+          [
+            {
+              value: 'sourceDocument',
+              label: t('ledgerParameters.summaryAccount.sourceDocument', 'Source document'),
+            },
+          ]
+        ),
+        {
+          ...field('transactionReversalCorrection', 'Correction'),
+          column: 'dimensions',
+          group: t('ledgerParameters.groups.transactionReversal', 'Transaction reversal'),
+        },
+        {
+          ...field('reverseOppositeSignAmounts', 'Reverse entries with opposite sign'),
+          column: 'dimensions',
+        },
+        {
+          ...field('limitedOpenFiscalPeriods', 'Limited open fiscal periods'),
+          column: 'dimensions',
+        },
+        unstored('usePostingDefinitions', 'Use posting definitions', 'boolean', {
+          column: 'rules',
+          group: t('ledgerParameters.groups.accountingRulesToUse', 'Accounting rules to use'),
+        }),
+        unstored('summarizeSettlementVoucher', 'Summarize settlement voucher', 'boolean', {
+          column: 'rules',
+        }),
+        unstored('enableInterestDistribution', 'Enable interest distribution', 'boolean', {
+          column: 'interest',
+          group: t('ledgerParameters.groups.interestDistribution', 'Interest distribution posting'),
+        }),
+        unstored('fundingSources', 'Funding sources', 'text', { column: 'funding' }),
+        unstored(
+          'autoPostInterestDistribution',
+          'Automatically post interest distribution',
+          'boolean',
+          {
+            column: 'funding',
+          }
+        ),
+        unstored('enableBudgetAppropriation', 'Enable budget appropriation', 'boolean', {
+          column: 'commitment',
+          group: t('ledgerParameters.groups.commitmentAccounting', 'Commitment accounting'),
+        }),
+        unstored('enableEncumbrance', 'Enable encumbrance process', 'boolean', {
+          column: 'commitment',
+        }),
+        unstored('enablePreEncumbrance', 'Enable pre-encumbrance process', 'boolean', {
+          column: 'commitment',
+        }),
+        unstored('generalBudgetReservations', 'General budget reservations', 'boolean', {
+          column: 'commitment',
+        }),
       ],
     },
     {
@@ -173,7 +289,53 @@ function CompanyLedgerParameters({ company }: { company: string }): React.ReactE
         'ledgerParameters.notes.electronicReporting',
         'Electronic reporting formats are outside the basic ledger scope.'
       ),
-      fields: [],
+      fields: [
+        unstored(
+          'ledgerStatementFormat',
+          'General ledger statement by main account format mapping',
+          'select',
+          {
+            column: 'financialReporting',
+            group: t('ledgerParameters.groups.financialReporting', 'Financial reporting'),
+          }
+        ),
+      ],
+    },
+    ...taxParameterSections(t, 'sales-tax').map((section) => ({
+      ...section,
+      fields: section.fields.map((taxField) =>
+        canEditTax ? taxField : { ...taxField, disabled: true }
+      ),
+    })),
+    {
+      id: 'reverse-charge',
+      tab: 'reverse-charge',
+      title: t('ledgerParameters.tabs.reverse-charge', 'Reverse charge'),
+      note: t(
+        'ledgerParameters.notes.reverseCharge',
+        'Reverse charge is outside the basic sales tax scope.'
+      ),
+      fields: [
+        unstored('enableReverseCharge', 'Enable reverse charge', 'boolean', {
+          column: 'setup',
+          group: t('ledgerParameters.groups.setup', 'Setup'),
+        }),
+        unstored('reverseChargePurchTaxGroup', 'Purchase order sales tax group', 'select', {
+          column: 'taxGroup',
+          group: t(
+            'ledgerParameters.groups.reverseChargeTaxGroup',
+            'Reverse charge sales tax group'
+          ),
+        }),
+        unstored('reverseChargeSalesTaxGroup', 'Sales order sales tax group', 'select', {
+          column: 'taxGroup',
+        }),
+        unstored('reverseChargeContactName', 'Name', 'text', {
+          column: 'contact',
+          group: t('ledgerParameters.groups.contactDetails', 'Contact details'),
+        }),
+        unstored('reverseChargeContactPhone', 'Telephone number', 'text', { column: 'contact' }),
+      ],
     },
     {
       id: 'settlement',
@@ -188,10 +350,10 @@ function CompanyLedgerParameters({ company }: { company: string }): React.ReactE
   /** The form's navigation tabs, in D365's order; tabs without settings show the empty message. */
   const navigationItems = [
     ['ledger', 'Ledger', 'Set up general information for general ledger'],
-    ['sales-tax', 'Sales tax'],
+    ['sales-tax', 'Sales tax', 'Set up sales tax and sales tax group information'],
     ['withholding-tax', 'Withholding tax'],
     ['inventory-dimensions', 'Inventory dimensions'],
-    ['reverse-charge', 'Reverse charge'],
+    ['reverse-charge', 'Reverse charge', 'Set up reverse charge information'],
     ['number-sequences', 'Number sequences'],
     ['batch-transfer-rules', 'Batch transfer rules'],
     ['income-tax', 'Income tax'],
@@ -204,23 +366,24 @@ function CompanyLedgerParameters({ company }: { company: string }): React.ReactE
     label: t(`ledgerParameters.tabs.${id}`, label),
     description: description ? t(`ledgerParameters.tabDescriptions.${id}`, description) : undefined,
   }));
-  if (query.isLoading)
-    return <LoadingState />;
-  if (query.error || !query.data)
+  if (query.isLoading || taxQuery.isLoading) return <LoadingState />;
+  if (query.error || !query.data || taxQuery.error || !taxQuery.data)
     return (
       <ErrorState
-        message={errorMessage(query.error, t('errors.generic'))}
-        onRetry={() => void query.refetch()}
+        message={errorMessage(query.error ?? taxQuery.error, t('errors.generic'))}
+        onRetry={() => void Promise.all([query.refetch(), taxQuery.refetch()])}
       />
     );
   const data = query.data;
+  const taxValues = taxParameterValues(taxQuery.data);
   const flags = sections
     .flatMap((s) => s.fields.map((f) => f.name))
     .filter(
       (n) =>
         !numberFields.includes(n as never) &&
         !selectFields.includes(n as never) &&
-        !(n in unstoredDefaults)
+        !(n in unstoredDefaults) &&
+        !(n in taxValues)
     );
   return (
     <SetupPage
@@ -239,6 +402,7 @@ function CompanyLedgerParameters({ company }: { company: string }): React.ReactE
         checkVoucher: String(data.checkVoucher ?? 0),
         ...unstoredDefaults,
         abortErrorAccountDisplay: Boolean(data.abortErrorAccount),
+        ...taxValues,
       }}
       saveLabel={t('actions.save')}
       savedMessage={t('ledgerParameters.saved', 'General ledger parameters saved.')}
@@ -254,6 +418,8 @@ function CompanyLedgerParameters({ company }: { company: string }): React.ReactE
           checkVoucher: Number(values.checkVoucher ?? 0),
         } as LedgerParameters;
         cache.setQueryData(key, await ledgerParametersApi.save(input));
+        if (canEditTax)
+          cache.setQueryData(taxKey, await taxParametersApi.save(taxParameterInput(values)));
       }}
     />
   );

@@ -4926,6 +4926,10 @@
       "reason": "Reason",
       "reasonCode": "Reason code",
       "reasonComment": "Reason comment"
+    },
+    "query": {
+      "generalJournalEntry": "General journal entry",
+      "mainAccount": "Main account"
     }
   },
   "ledgerJournalSetup": {
@@ -6213,5 +6217,21 @@
       "name": "Name",
       "table": "Table"
     }
+  },
+  "inquiryQuery": {
+    "title": "Inquiry",
+    "selectQuery": "Select query",
+    "previouslyUsedQuery": "Previously used query",
+    "modify": "Modify...",
+    "range": "Range",
+    "sorting": "Sorting",
+    "joins": "Joins",
+    "add": "Add",
+    "table": "Table",
+    "derivedTable": "Derived table",
+    "field": "Field",
+    "criteria": "Criteria",
+    "reset": "Reset",
+    "replaceCriteriaOnLookup": "Replace the criteria value on lookup"
   }
 }

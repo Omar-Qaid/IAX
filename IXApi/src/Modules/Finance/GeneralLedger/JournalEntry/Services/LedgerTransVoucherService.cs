@@ -23,7 +23,8 @@ public sealed class LedgerTransVoucherService(IUnitOfWork unitOfWork, ICurrentUs
         GetAsync(voucher, null, fromDate, toDate, ct);
 
     public async Task<(IReadOnlyList<LedgerTransVoucherRow>? Rows, string? Error)> GetAsync(
-        string? voucher, string? mainAccount, DateTime? fromDate, DateTime? toDate, CancellationToken ct)
+        string? voucher, string? mainAccount, DateTime? fromDate, DateTime? toDate, CancellationToken ct,
+        string? journalNumber = null)
     {
         var area = currentUser.GetDataAreaId();
         if (string.IsNullOrWhiteSpace(area)) return (null, "A company must be selected.");
@@ -40,6 +41,7 @@ public sealed class LedgerTransVoucherService(IUnitOfWork unitOfWork, ICurrentUs
         var ledger = ledgers[0];
         var trimmedVoucher = voucher?.Trim();
         var trimmedAccount = mainAccount?.Trim();
+        var trimmedJournal = journalNumber?.Trim();
 
         var rows = await (from line in Db.Set<GeneralJournalAccountEntry>().AsNoTracking()
                           join entry in Db.Set<GeneralJournalEntry>().AsNoTracking()
@@ -52,6 +54,7 @@ public sealed class LedgerTransVoucherService(IUnitOfWork unitOfWork, ICurrentUs
                           from period in periods.DefaultIfEmpty()
                           where entry.Ledger == ledger.RecId
                               && (string.IsNullOrEmpty(trimmedVoucher) || entry.SubledgerVoucher == trimmedVoucher)
+                              && (string.IsNullOrEmpty(trimmedJournal) || entry.JournalNumber == trimmedJournal)
                               && (string.IsNullOrEmpty(trimmedAccount)
                                   || (account != null && account.MainAccountId == trimmedAccount))
                               && (start == null || entry.AccountingDate >= start)

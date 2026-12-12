@@ -4926,6 +4926,10 @@
       "reason": "السبب",
       "reasonCode": "رمز السبب",
       "reasonComment": "تعليق السبب"
+    },
+    "query": {
+      "generalJournalEntry": "إدخال دفتر اليومية العام",
+      "mainAccount": "الحساب الرئيسي"
     }
   },
   "ledgerJournalSetup": {
@@ -6213,5 +6217,21 @@
       "name": "الاسم",
       "table": "الجدول"
     }
+  },
+  "inquiryQuery": {
+    "title": "استعلام",
+    "selectQuery": "تحديد الاستعلام",
+    "previouslyUsedQuery": "الاستعلام المستخدم سابقاً",
+    "modify": "تعديل...",
+    "range": "النطاق",
+    "sorting": "الفرز",
+    "joins": "الربط",
+    "add": "إضافة",
+    "table": "الجدول",
+    "derivedTable": "الجدول المشتق",
+    "field": "الحقل",
+    "criteria": "المعايير",
+    "reset": "إعادة تعيين",
+    "replaceCriteriaOnLookup": "استبدال قيمة المعايير عند البحث"
   }
 }

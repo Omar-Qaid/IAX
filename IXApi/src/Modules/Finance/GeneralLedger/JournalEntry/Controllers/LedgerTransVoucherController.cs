@@ -13,9 +13,10 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.JournalEntry
         [HttpGet]
         public async Task<ActionResult<APIResponse<IReadOnlyList<LedgerTransVoucherRow>>>> Get(
             [FromQuery] string? voucher, [FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate,
-            [FromQuery] string? mainAccount = null, CancellationToken ct = default)
+            [FromQuery] string? mainAccount = null, [FromQuery] string? journalNumber = null,
+            CancellationToken ct = default)
         {
-            var (rows, error) = await service.GetAsync(voucher, mainAccount, fromDate, toDate, ct);
+            var (rows, error) = await service.GetAsync(voucher, mainAccount, fromDate, toDate, ct, journalNumber);
             return rows != null
                 ? Ok(APIResponse<IReadOnlyList<LedgerTransVoucherRow>>.Ok(rows))
                 : UnprocessableEntity(APIResponse<IReadOnlyList<LedgerTransVoucherRow>>.Fail(error!));

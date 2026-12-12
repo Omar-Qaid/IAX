@@ -17,6 +17,11 @@ import { ledgerTransVoucherApi, type LedgerTransVoucherRecord } from '../api/led
 import { ReverseVoucherFlyout } from '../components/ReverseVoucherFlyout';
 import { LedgerTransGeneralTab, useLedgerTransColumns } from '../components/LedgerTransGeneralTab';
 import { useScopedRecordSelection } from '@shared/hooks/useScopedRecordSelection';
+import {
+  InquiryQueryDialog,
+  splitRangeCriteria,
+  type InquiryQueryCriteria,
+} from '@shared/components/dialogs/InquiryQueryDialog';
 
 type Row = LedgerTransVoucherRecord & { id: string };
 type VoucherTab = 'overview' | 'general';
@@ -51,11 +56,34 @@ export function LedgerTransVoucher(): React.ReactElement {
   const [tab, setTab] = React.useState<VoucherTab>('overview');
   const ledgerColumns = useLedgerTransColumns();
   const [notice, setNotice] = React.useState('');
+  // Opened from the menu (no voucher), D365 asks for the inquiry criteria before loading.
+  const [criteria, setCriteria] = React.useState<InquiryQueryCriteria | null>(null);
+  const [queryOpen, setQueryOpen] = React.useState(!voucher);
+  const [fromDate, toDate] = splitRangeCriteria(criteria?.transDate);
+  const filter = voucher
+    ? { voucher }
+    : {
+        journalNumber: criteria?.journalNumber,
+        voucher: criteria?.voucher,
+        mainAccount: criteria?.mainAccount,
+        fromDate,
+        toDate,
+      };
   const query = useQuery({
-    queryKey: ['ledger-trans-voucher', company, voucher],
-    queryFn: ({ signal }) => ledgerTransVoucherApi.load({ voucher }, signal),
-    enabled: permitted && Boolean(company),
+    queryKey: ['ledger-trans-voucher', company, voucher ?? filter],
+    queryFn: ({ signal }) => ledgerTransVoucherApi.load(filter, signal),
+    enabled: permitted && Boolean(company) && (Boolean(voucher) || criteria !== null),
   });
+  const queryRanges = React.useMemo(() => {
+    const entry = t('ledgerTransVoucher.query.generalJournalEntry');
+    const account = t('ledgerTransVoucher.query.mainAccount');
+    return [
+      { id: 'journalNumber', table: entry, field: t('ledgerTransVoucher.journalNumber') },
+      { id: 'voucher', table: entry, field: t('ledgerTransVoucher.voucher') },
+      { id: 'transDate', table: entry, field: t('ledgerTransVoucher.date') },
+      { id: 'mainAccount', table: account, field: account },
+    ];
+  }, [t]);
   const [selected, setSelected] = useScopedRecordSelection(
     JSON.stringify([company, voucher]),
     query.data ?? [],
@@ -280,6 +308,18 @@ export function LedgerTransVoucher(): React.ReactElement {
         </Box>
       }
       detailContent={tab === 'general' ? (row) => <LedgerTransGeneralTab row={row} /> : undefined}
+      dialogs={
+        <InquiryQueryDialog
+          open={queryOpen}
+          ranges={queryRanges}
+          initialCriteria={criteria ?? undefined}
+          onApply={(next) => {
+            setCriteria(next);
+            setQueryOpen(false);
+          }}
+          onCancel={() => (criteria === null ? navigate(-1) : setQueryOpen(false))}
+        />
+      }
     />
   );
 }

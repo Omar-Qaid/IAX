@@ -114,3 +114,16 @@ it('does not fetch or render voucher data without view permission', () => {
   expect(state.queries.every((query: any) => query.enabled === false)).toBe(true);
   expect(state.props).toBeNull();
 });
+
+it('asks for the inquiry criteria before loading when opened without a voucher', () => {
+  renderPage();
+  expect(state.queries[0].enabled).toBe(false);
+  const dialog = state.props.dialogs.props;
+  expect(dialog.open).toBe(true);
+  expect(dialog.ranges.map((range: any) => range.id)).toEqual([
+    'journalNumber',
+    'voucher',
+    'transDate',
+    'mainAccount',
+  ]);
+});

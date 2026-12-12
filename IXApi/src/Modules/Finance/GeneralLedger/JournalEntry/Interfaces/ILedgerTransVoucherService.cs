@@ -8,7 +8,8 @@ public interface ILedgerTransVoucherService
     /// range. Posted accounting is read only; nothing here changes a voucher.
     /// </summary>
     Task<(IReadOnlyList<LedgerTransVoucherRow>? Rows, string? Error)> GetAsync(
-        string? voucher, string? mainAccount, DateTime? fromDate, DateTime? toDate, CancellationToken ct);
+        string? voucher, string? mainAccount, DateTime? fromDate, DateTime? toDate, CancellationToken ct,
+        string? journalNumber = null);
 
     /// <summary>Posted ledger lines of one voucher and date range, for every main account.</summary>
     Task<(IReadOnlyList<LedgerTransVoucherRow>? Rows, string? Error)> GetAsync(
