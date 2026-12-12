@@ -3860,7 +3860,12 @@
       "releasedProductDetails": "Released product details",
       "dimensions": "Dimensions",
       "countingHistory": "Counting history",
-      "batchTracking": "Batch tracking"
+      "batchTracking": "Batch tracking",
+      "intercompanyOnHand": "Intercompany on-hand",
+      "view": "View",
+      "consolidatedOnHand": "Consolidated on-hand",
+      "inspect": "Inspect",
+      "relatedInformation": "Related information"
     }
   },
   "inventTrans": {
@@ -3871,7 +3876,9 @@
       "inventory": "Inventory",
       "ledger": "Ledger",
       "split": "Split",
-      "summation": "Summation"
+      "summation": "Summation",
+      "physicalVoucher": "Physical voucher",
+      "financialVoucher": "Financial voucher"
     },
     "fields": {
       "batchNumber": "Batch number",
@@ -5979,7 +5986,9 @@
       "createLines": "Create lines: on-hand",
       "freeze": "Start count",
       "confirm": "Confirm count",
-      "cancel": "Cancel count"
+      "cancel": "Cancel count",
+      "createLinesMenu": "Create lines",
+      "onHand": "On-hand"
     },
     "messages": {
       "linesCreated": "{{count}} lines created.",
@@ -6014,7 +6023,18 @@
       "recalculation": "Recalculation",
       "reverse": "Reverse",
       "adjustment": "Adjustment",
-      "details": "Details"
+      "details": "Details",
+      "checkOpenQuantities": "Check open quantities",
+      "checkCostPrices": "Check cost prices",
+      "pauseCalculation": "Pause calculation",
+      "resumeCalculation": "Resume calculation",
+      "calculationList": "Calculation list",
+      "adjustOnHand": "On-hand",
+      "adjustTransactions": "Transactions",
+      "movingAverageRevaluation": "Revaluation for moving average",
+      "adjustmentsReport": "Adjustments report",
+      "settlements": "Settlements",
+      "log": "Log"
     },
     "fields": {
       "active": "Active",
@@ -6028,7 +6048,17 @@
       "item": "Item number",
       "note": "Note"
     },
-    "confirmReverse": "Reverse run {{voucher}}? Its cost adjustments are cancelled."
+    "confirmReverse": "Reverse run {{voucher}}? Its cost adjustments are cancelled.",
+    "progress": {
+      "title": "Progress details",
+      "stage": "Stage",
+      "state": "State",
+      "stageRunning": "Running",
+      "stageEnded": "Ended",
+      "stateRunning": "In progress",
+      "stateError": "Error",
+      "stateCompleted": "Completed"
+    }
   },
   "inventTransferOrder": {
     "title": "Transfer order",
@@ -6528,5 +6558,54 @@
     "segment": "Segment",
     "value": "Value",
     "name": "Name"
+  },
+  "inventJournalAdjustment": {
+    "title": "Inventory adjustment"
+  },
+  "inventJournalTransfer": {
+    "title": "Transfer",
+    "fields": {
+      "toSite": "To site",
+      "toWarehouse": "To warehouse"
+    }
+  },
+  "inventBatch": {
+    "title": "Batches",
+    "groups": {
+      "properties": "Properties",
+      "vendorBatch": "Vendor batch"
+    },
+    "fields": {
+      "batchNumber": "Batch number",
+      "itemNumber": "Item number",
+      "prodDate": "Manufacturing date",
+      "shelfAdviceDate": "Shelf advice date",
+      "bestBeforeDate": "Best before date",
+      "expDate": "Expiration date",
+      "lastTestedDate": "Last tested date",
+      "pdsDispositionCode": "Batch disposition code",
+      "pdsDispositionStatus": "Batch disposition status",
+      "description": "Text",
+      "pdsVendBatchDate": "Vendor batch date",
+      "pdsUseVendBatchDate": "Use as manufacturing date",
+      "pdsVendExpiryDate": "Vendor expiry date",
+      "pdsUseVendBatchExp": "Use as expiration date",
+      "pdsCountryOfOrigin1": "Country/region of Origin 1",
+      "pdsCountryOfOrigin2": "Country/region of Origin 2",
+      "pdsVendBatchId": "Vendor batch number"
+    },
+    "commands": {
+      "view": "View",
+      "onHand": "On-hand",
+      "transactions": "Transactions",
+      "warehouseTransactions": "Warehouse transactions",
+      "batchRestriction": "Batch restriction",
+      "batchAttributes": "Inventory batch attributes",
+      "trace": "Trace",
+      "reset": "Reset"
+    },
+    "validation": {
+      "expiryBeforeProduction": "The expiration date cannot be before the manufacturing date."
+    }
   }
 }

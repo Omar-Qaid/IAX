@@ -34,7 +34,10 @@ import {
 import { COUNTING_JOURNAL_KIND, type InventJournalKind } from '../components/inventJournalKinds';
 import { CountingCreateLinesDialog } from '../components/CountingCreateLinesDialog';
 import { recordTableId } from '@shared/components/documents/recordTableIds';
-import { useSiteWarehouseOptions, warehouseInSite } from '@modules/Shared/components/site-warehouse-lookup';
+import {
+  useSiteWarehouseOptions,
+  warehouseInSite,
+} from '@modules/Shared/components/site-warehouse-lookup';
 import {
   newMovementLine,
   type InventJournalTransMovementLine,
@@ -88,6 +91,7 @@ export function InventJournalTransMovementDetails(
   const [creatingLines, setCreatingLines] = useState(false);
   const busy = saving || working;
   const counting = props.kind.journalType === COUNTING_JOURNAL_KIND.journalType;
+  const { offsetAccount, transfer } = props.kind;
   const listTitle = t(`${props.kind.listKey}.title`, props.kind.title);
   const siteWarehouseOptions = useSiteWarehouseOptions();
   const siteWarehouse = (
@@ -135,8 +139,10 @@ export function InventJournalTransMovementDetails(
             lookups: lookups.data,
             offsetText: (id) => (!id ? '' : (offsetLabels[id] ?? String(id))),
             onOffsetLabel: (id, text) => setOffsetLabels((current) => ({ ...current, [id]: text })),
+            offsetAccount,
+            transfer,
           }),
-    [counting, lookups.data, offsetLabels, t]
+    [counting, lookups.data, offsetAccount, offsetLabels, t, transfer]
   );
 
   const run = async (action: () => Promise<unknown>, done: string) => {
@@ -264,7 +270,9 @@ export function InventJournalTransMovementDetails(
           label={label('itemNumber', 'Item number')}
           value={line.itemId}
           masterRoute={
-            line.itemId ? PRODUCT_INFORMATION_ROUTE_PATHS.releasedProductDetails(line.itemId) : undefined
+            line.itemId
+              ? PRODUCT_INFORMATION_ROUTE_PATHS.releasedProductDetails(line.itemId)
+              : undefined
           }
         />
         <MasterDetailField
@@ -299,11 +307,13 @@ export function InventJournalTransMovementDetails(
               value={editing ? '—' : amount(line.costAmount)}
               numeric
             />
-            <MasterDetailField
-              label={label('offsetAccount', 'Offset account')}
-              value={offsetText(line.ledgerDimension)}
-              lookup
-            />
+            {offsetAccount && (
+              <MasterDetailField
+                label={label('offsetAccount', 'Offset account')}
+                value={offsetText(line.ledgerDimension)}
+                lookup
+              />
+            )}
           </>
         )}
       </>
@@ -311,6 +321,18 @@ export function InventJournalTransMovementDetails(
       <>
         <MasterDetailField label={label('site', 'Site')} value={line.inventSiteId} />
         <MasterDetailField label={label('warehouse', 'Warehouse')} value={line.inventLocationId} />
+        {transfer && (
+          <>
+            <MasterDetailField
+              label={t('inventJournalTransfer.fields.toSite', 'To site')}
+              value={line.toInventSiteId}
+            />
+            <MasterDetailField
+              label={t('inventJournalTransfer.fields.toWarehouse', 'To warehouse')}
+              value={line.toInventLocationId}
+            />
+          </>
+        )}
         <MasterDetailField label={label('location', 'Location')} value={line.wmsLocationId} />
         <MasterDetailField
           label={label('batchNumber', 'Batch number')}
@@ -336,8 +358,8 @@ export function InventJournalTransMovementDetails(
       ariaLabel={t('inventJournalTransMovement.groups.lineDetails', 'Line details')}
       tabs={[
         { value: 'general', label: t('common.general', 'General') },
-        // Counting differences post to the inventory profit/loss accounts of the posting setup.
-        ...(counting
+        // Adjustment, transfer and counting lines post to the inventory posting setup accounts.
+        ...(!offsetAccount
           ? []
           : [
               {

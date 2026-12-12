@@ -3860,7 +3860,12 @@
       "releasedProductDetails": "تفاصيل المنتج المحرر",
       "dimensions": "الأبعاد",
       "countingHistory": "سجل الجرد",
-      "batchTracking": "تتبع الدفعات"
+      "batchTracking": "تتبع الدفعات",
+      "intercompanyOnHand": "المخزون المتوفر بين الشركات",
+      "view": "عرض",
+      "consolidatedOnHand": "المخزون المتوفر الموحد",
+      "inspect": "فحص",
+      "relatedInformation": "معلومات ذات صلة"
     }
   },
   "inventTrans": {
@@ -3871,7 +3876,9 @@
       "inventory": "المخزون",
       "ledger": "دفتر الأستاذ",
       "split": "تقسيم",
-      "summation": "الإجماليات"
+      "summation": "الإجماليات",
+      "physicalVoucher": "القسيمة الفعلية",
+      "financialVoucher": "القسيمة المالية"
     },
     "fields": {
       "batchNumber": "رقم الدفعة",
@@ -5979,7 +5986,9 @@
       "createLines": "إنشاء البنود: المخزون الفعلي",
       "freeze": "بدء الجرد",
       "confirm": "تأكيد الجرد",
-      "cancel": "إلغاء الجرد"
+      "cancel": "إلغاء الجرد",
+      "createLinesMenu": "إنشاء البنود",
+      "onHand": "الكمية الفعلية المتوفرة"
     },
     "messages": {
       "linesCreated": "تم إنشاء {{count}} بند.",
@@ -6014,7 +6023,18 @@
       "recalculation": "إعادة الحساب",
       "reverse": "عكس",
       "adjustment": "تسوية",
-      "details": "التفاصيل"
+      "details": "التفاصيل",
+      "checkOpenQuantities": "فحص الكميات المفتوحة",
+      "checkCostPrices": "فحص أسعار التكلفة",
+      "pauseCalculation": "إيقاف الاحتساب مؤقتًا",
+      "resumeCalculation": "استئناف الاحتساب",
+      "calculationList": "قائمة الاحتساب",
+      "adjustOnHand": "المخزون المتوفر",
+      "adjustTransactions": "الحركات",
+      "movingAverageRevaluation": "إعادة التقييم للمتوسط المتحرك",
+      "adjustmentsReport": "تقرير التسويات",
+      "settlements": "التسويات",
+      "log": "السجل"
     },
     "fields": {
       "active": "نشط",
@@ -6028,7 +6048,17 @@
       "item": "رقم الصنف",
       "note": "ملاحظة"
     },
-    "confirmReverse": "هل تريد عكس التشغيل {{voucher}}؟ سيتم إلغاء تسويات التكلفة الخاصة به."
+    "confirmReverse": "هل تريد عكس التشغيل {{voucher}}؟ سيتم إلغاء تسويات التكلفة الخاصة به.",
+    "progress": {
+      "title": "تفاصيل التقدم",
+      "stage": "المرحلة",
+      "state": "الحالة",
+      "stageRunning": "قيد التشغيل",
+      "stageEnded": "منتهية",
+      "stateRunning": "قيد التنفيذ",
+      "stateError": "خطأ",
+      "stateCompleted": "مكتملة"
+    }
   },
   "inventTransferOrder": {
     "title": "أمر التحويل",
@@ -6528,5 +6558,54 @@
     "segment": "المقطع",
     "value": "القيمة",
     "name": "الاسم"
+  },
+  "inventJournalAdjustment": {
+    "title": "تسوية المخزون"
+  },
+  "inventJournalTransfer": {
+    "title": "التحويل",
+    "fields": {
+      "toSite": "إلى الموقع",
+      "toWarehouse": "إلى المستودع"
+    }
+  },
+  "inventBatch": {
+    "title": "الدفعات",
+    "groups": {
+      "properties": "الخصائص",
+      "vendorBatch": "دفعة المورد"
+    },
+    "fields": {
+      "batchNumber": "رقم الدفعة",
+      "itemNumber": "رقم الصنف",
+      "prodDate": "تاريخ التصنيع",
+      "shelfAdviceDate": "تاريخ إشعار الصلاحية",
+      "bestBeforeDate": "تاريخ الأفضلية قبل",
+      "expDate": "تاريخ انتهاء الصلاحية",
+      "lastTestedDate": "تاريخ آخر اختبار",
+      "pdsDispositionCode": "رمز حالة الدفعة",
+      "pdsDispositionStatus": "حالة الدفعة",
+      "description": "النص",
+      "pdsVendBatchDate": "تاريخ دفعة المورد",
+      "pdsUseVendBatchDate": "استخدام كتاريخ تصنيع",
+      "pdsVendExpiryDate": "تاريخ انتهاء صلاحية المورد",
+      "pdsUseVendBatchExp": "استخدام كتاريخ انتهاء الصلاحية",
+      "pdsCountryOfOrigin1": "بلد/منطقة المنشأ 1",
+      "pdsCountryOfOrigin2": "بلد/منطقة المنشأ 2",
+      "pdsVendBatchId": "رقم دفعة المورد"
+    },
+    "commands": {
+      "view": "عرض",
+      "onHand": "المخزون المتوفر",
+      "transactions": "الحركات",
+      "warehouseTransactions": "حركات المستودع",
+      "batchRestriction": "قيود الدفعة",
+      "batchAttributes": "سمات دفعة المخزون",
+      "trace": "تتبع",
+      "reset": "إعادة تعيين"
+    },
+    "validation": {
+      "expiryBeforeProduction": "لا يمكن أن يكون تاريخ انتهاء الصلاحية قبل تاريخ التصنيع."
+    }
   }
 }

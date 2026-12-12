@@ -1,3 +1,4 @@
+import { transferOrderRibbonGroups } from '../components/transferOrderRibbonGroups';
 import { useInventTransferOrderDocument } from './useInventTransferOrderDocument';
 import {
   buildInventTransferOrderHeaderSections,
@@ -167,12 +168,6 @@ export function InventTransferOrderDetails(
     setSelectedLineId(undefined);
   };
 
-  const unavailable = (id: string, fallback: string) => ({
-    id,
-    label: t(`inventTransferOrder.ribbon.${id}`, fallback),
-    disabled: true,
-    tooltip: t('common.notAvailableYet', 'Not available yet'),
-  });
   const removeOrder = async () => {
     if (!document || actionPending.current) return;
     actionPending.current = true;
@@ -466,27 +461,7 @@ export function InventTransferOrderDetails(
         {
           id: 'transfer-order',
           label: t('inventTransferOrder.ribbon.transferOrder', 'Transfer order'),
-          groups: [
-            {
-              id: 'print',
-              label: t('inventTransferOrder.ribbon.print', 'Print'),
-              actions: [unavailable('transferOverview', 'Transfer overview')],
-            },
-            {
-              id: 'view',
-              label: t('inventTransferOrder.ribbon.view', 'View'),
-              actions: [
-                unavailable('history', 'Transfer order history'),
-                unavailable('qualityOrders', 'Quality orders'),
-                unavailable('nonConformances', 'Non conformances'),
-              ],
-            },
-            {
-              id: 'clean-up',
-              label: t('inventTransferOrder.ribbon.cleanUp', 'Clean up'),
-              actions: [unavailable('manualCorrection', 'Transfer order manual correction')],
-            },
-          ],
+          groups: transferOrderRibbonGroups(t),
         },
       ]}
       advancedFilter={{

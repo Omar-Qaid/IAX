@@ -947,6 +947,44 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'inventory-adjustment-journals',
+    path: ROUTE_PATHS.INVENTORY.ADJUSTMENT_JOURNALS,
+    permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/inventory/journal/pages/InventJournalTableAdjustmentPage'),
+      (module) => module.InventJournalTableAdjustmentPage
+    ),
+  },
+  {
+    id: 'inventory-adjustment-journal-details',
+    path: ROUTE_PATHS.INVENTORY.ADJUSTMENT_JOURNAL_DETAILS,
+    permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+    component: lazyPage(
+      () =>
+        import('@modules/finance/inventory/journal/pages/InventJournalTransAdjustmentDetailsPage'),
+      (module) => module.InventJournalTransAdjustmentDetailsPage
+    ),
+  },
+  {
+    id: 'inventory-transfer-journals',
+    path: ROUTE_PATHS.INVENTORY.TRANSFER_JOURNALS,
+    permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/inventory/journal/pages/InventJournalTableTransferPage'),
+      (module) => module.InventJournalTableTransferPage
+    ),
+  },
+  {
+    id: 'inventory-transfer-journal-details',
+    path: ROUTE_PATHS.INVENTORY.TRANSFER_JOURNAL_DETAILS,
+    permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+    component: lazyPage(
+      () =>
+        import('@modules/finance/inventory/journal/pages/InventJournalTransTransferDetailsPage'),
+      (module) => module.InventJournalTransTransferDetailsPage
+    ),
+  },
+  {
     id: 'inventory-counting-journals',
     path: ROUTE_PATHS.INVENTORY.COUNTING_JOURNALS,
     permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
@@ -990,6 +1028,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     component: lazyPage(
       () => import('@modules/finance/inventory/closing/pages/InventClosingPage'),
       (module) => module.InventClosingPage
+    ),
+  },
+  {
+    id: 'inventory-batches',
+    path: ROUTE_PATHS.INVENTORY.BATCHES,
+    permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/inventory/batches/pages/InventBatchPage'),
+      (module) => module.InventBatchPage
     ),
   },
   {

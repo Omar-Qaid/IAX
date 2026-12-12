@@ -94,7 +94,8 @@ export function InventOnHandPage(): React.ReactElement {
         headerName: t('inventTrans.fields.itemNumber', 'Item number'),
         width: 100,
         pinned: 'left',
-        getDetailHref: (row) => PRODUCT_INFORMATION_ROUTE_PATHS.releasedProductDetails(row.itemNumber),
+        getDetailHref: (row) =>
+          PRODUCT_INFORMATION_ROUTE_PATHS.releasedProductDetails(row.itemNumber),
       },
       {
         field: 'productName',
@@ -190,6 +191,11 @@ export function InventOnHandPage(): React.ReactElement {
         disabled: true,
       },
       {
+        id: 'intercompanyOnHand',
+        label: label('commands.intercompanyOnHand', 'Intercompany on-hand'),
+        disabled: true,
+      },
+      {
         id: 'quantityAdjustment',
         label: label('commands.quantityAdjustment', 'Quantity adjustment'),
         disabled: true,
@@ -208,13 +214,37 @@ export function InventOnHandPage(): React.ReactElement {
         onClick: () => setDimensionsOpen(true),
       },
       {
-        id: 'countingHistory',
-        label: label('commands.countingHistory', 'Counting history'),
-        onClick: () => navigate(INVENTORY_ROUTE_PATHS.COUNTING_JOURNALS),
+        id: 'view',
+        label: label('commands.view', 'View'),
+        groups: [
+          {
+            id: 'view',
+            label: label('commands.view', 'View'),
+            actions: [
+              {
+                id: 'countingHistory',
+                label: label('commands.countingHistory', 'Counting history'),
+                onClick: () => navigate(INVENTORY_ROUTE_PATHS.COUNTING_JOURNALS),
+              },
+              {
+                id: 'consolidatedOnHand',
+                label: label('commands.consolidatedOnHand', 'Consolidated on-hand'),
+                disabled: true,
+              },
+            ],
+          },
+        ],
       },
       {
         id: 'batchTracking',
         label: label('commands.batchTracking', 'Batch tracking'),
+        disabled: true,
+      },
+      // D365 Inspect and Related information open quality and planning inquiries outside basic inventory.
+      { id: 'inspect', label: label('commands.inspect', 'Inspect'), disabled: true },
+      {
+        id: 'relatedInformation',
+        label: label('commands.relatedInformation', 'Related information'),
         disabled: true,
       },
     ],
