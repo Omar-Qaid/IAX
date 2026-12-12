@@ -1,19 +1,19 @@
-
 import {
   listRecordLoader,
   pagedRecordLoader,
   registerRecordPreview,
 } from '@shared/components/record-preview';
-import { releasedProductApi } from '../products/api/releasedProductApi';
+import { releasedProductApi } from '@modules/finance/product-information/products/api/releasedProductApi';
 import { unitOfMeasureApi } from '../units-of-measure/api/unitOfMeasureApi';
 import { inventItemGroupApi } from '../item-groups/api/inventItemGroupApi';
 import { inventModelGroupApi } from '../item-groups/api/inventModelGroupApi';
-import { storageDimensionGroupApi } from '../dimension-groups/api/storageDimensionGroupApi';
-import { trackingDimensionGroupApi } from '../dimension-groups/api/trackingDimensionGroupApi';
+import { storageDimensionGroupApi } from '@modules/finance/product-information/dimension-groups/api/storageDimensionGroupApi';
+import { trackingDimensionGroupApi } from '@modules/finance/product-information/dimension-groups/api/trackingDimensionGroupApi';
 import { inventJournalNameApi } from '../journal/api/inventJournalNameApi';
 import { INVENTORY_ROUTE_PATHS } from '../routes/inventoryRoutePaths';
-import { ecoResProductApi } from '../products/api/ecoResProductApi';
+import { ecoResProductApi } from '@modules/finance/product-information/products/api/ecoResProductApi';
 import { wmsLocationApi } from '../warehouses/api/wmsLocationApi';
+import { PRODUCT_INFORMATION_ROUTE_PATHS } from '@modules/finance/product-information/routes/productInformationRoutePaths';
 
 /** Record preview entities (D365 hover cards) owned by Inventory. */
 export const INVENTORY_RECORD_PREVIEWS = {
@@ -29,7 +29,7 @@ export const INVENTORY_RECORD_PREVIEWS = {
 } as const;
 
 registerRecordPreview(INVENTORY_RECORD_PREVIEWS.RELEASED_PRODUCT, {
-  masterRoute: INVENTORY_ROUTE_PATHS.RELEASED_PRODUCTS,
+  masterRoute: PRODUCT_INFORMATION_ROUTE_PATHS.RELEASED_PRODUCTS,
   load: listRecordLoader(releasedProductApi.list, (record) => record.itemNumber),
   fields: [
     {
@@ -119,7 +119,7 @@ registerRecordPreview(INVENTORY_RECORD_PREVIEWS.MODEL_GROUP, {
 });
 
 registerRecordPreview(INVENTORY_RECORD_PREVIEWS.STORAGE_DIMENSION_GROUP, {
-  masterRoute: INVENTORY_ROUTE_PATHS.STORAGE_DIMENSION_GROUPS,
+  masterRoute: PRODUCT_INFORMATION_ROUTE_PATHS.STORAGE_DIMENSION_GROUPS,
   load: listRecordLoader(storageDimensionGroupApi.list, (record) => record.groupId),
   fields: [
     {
@@ -133,7 +133,7 @@ registerRecordPreview(INVENTORY_RECORD_PREVIEWS.STORAGE_DIMENSION_GROUP, {
 });
 
 registerRecordPreview(INVENTORY_RECORD_PREVIEWS.TRACKING_DIMENSION_GROUP, {
-  masterRoute: INVENTORY_ROUTE_PATHS.TRACKING_DIMENSION_GROUPS,
+  masterRoute: PRODUCT_INFORMATION_ROUTE_PATHS.TRACKING_DIMENSION_GROUPS,
   load: listRecordLoader(trackingDimensionGroupApi.list, (record) => record.groupId),
   fields: [
     {
@@ -161,7 +161,7 @@ registerRecordPreview(INVENTORY_RECORD_PREVIEWS.JOURNAL_NAME, {
 });
 
 registerRecordPreview('ecoResProduct', {
-  masterRoute: INVENTORY_ROUTE_PATHS.PRODUCTS,
+  masterRoute: PRODUCT_INFORMATION_ROUTE_PATHS.PRODUCTS,
   load: listRecordLoader(ecoResProductApi.list, (record) => record.productNumber),
   fields: [
     {

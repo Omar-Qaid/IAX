@@ -10,6 +10,7 @@ using InventItemGroupEntity = IAX.IXApi.Modules.Finance.Entities.InventItemGroup
 using InventItemGroupItemEntity = IAX.IXApi.Modules.Finance.Entities.InventItemGroupItem;
 using InventPostingEntity = IAX.IXApi.Modules.Finance.Entities.InventPosting;
 using LedgerDimensionEntity = IAX.IXApi.Modules.Finance.Entities.DimensionAttributeValueCombination;
+using TaxItemGroupHeadingEntity = IAX.IXApi.Modules.Finance.Entities.TaxItemGroupHeading;
 
 namespace IAX.IXApi.Modules.Finance.Inventory;
 
@@ -74,9 +75,10 @@ public sealed class InventItemGroupService : BaseService<InventItemGroupEntity>,
         if (error is not null) return (null, error);
         if (await Db.Set<InventItemGroupEntity>().AnyAsync(x => x.DataAreaId == companyId && x.ItemGroupId == id, ct))
             return (null, $"Item group '{id}' already exists.");
-        error = await ValidatePostingsAsync(companyId, input.Postings, ct);
+        error = await ValidatePostingsAsync(companyId, input.Postings, ct) ?? await ValidateTaxItemGroupsAsync(input, ct);
         if (error is not null) return (null, error);
         var row = new InventItemGroupEntity { ItemGroupId = id, Name = input.Name.Trim(), DataAreaId = companyId };
+        ApplyTaxItemGroups(row, input);
         await _unitOfWork.BeginTransactionAsync(ct);
         try
         {
@@ -112,12 +114,13 @@ public sealed class InventItemGroupService : BaseService<InventItemGroupEntity>,
         var error = Validate(id, input);
         if (error is not null) return (null, error);
         if (row.ItemGroupId != id) return (null, "Item group ID cannot be changed after creation.");
-        error = await ValidatePostingsAsync(companyId!, input.Postings, ct);
+        error = await ValidatePostingsAsync(companyId!, input.Postings, ct) ?? await ValidateTaxItemGroupsAsync(input, ct);
         if (error is not null) return (null, error);
         await _unitOfWork.BeginTransactionAsync(ct);
         try
         {
             row.Name = input.Name.Trim();
+            ApplyTaxItemGroups(row, input);
             error = await SyncPostingsAsync(companyId!, id, input.Postings, ct);
             if (error is not null)
             {
@@ -200,6 +203,23 @@ public sealed class InventItemGroupService : BaseService<InventItemGroupEntity>,
         var ids = postings.Select(x => x.LedgerDimension).Where(x => x != 0).Distinct().ToList();
         var accounts = await Db.Set<LedgerDimensionEntity>().AsNoTracking().Where(x => x.DataAreaId == companyId && ids.Contains(x.RecId)).ToDictionaryAsync(x => x.RecId, x => x.MainAccountValue, ct);
         return (Map(row, postings, accounts), null);
+    }
+
+    private static void ApplyTaxItemGroups(InventItemGroupEntity row, InventItemGroupRecordDto input)
+    {
+        row.TaxItemGroupIdSales = input.TaxItemGroupIdSales.Trim();
+        row.TaxItemGroupIdPurch = input.TaxItemGroupIdPurch.Trim();
+    }
+
+    /// <summary>Item sales tax groups on the Setup FastTab must exist, as in D365 (TaxItemGroupHeading).</summary>
+    private async Task<string?> ValidateTaxItemGroupsAsync(InventItemGroupRecordDto input, CancellationToken ct)
+    {
+        foreach (var taxItemGroup in new[] { input.TaxItemGroupIdSales.Trim(), input.TaxItemGroupIdPurch.Trim() }.Where(x => x.Length > 0).Distinct())
+        {
+            if (!await Db.Set<TaxItemGroupHeadingEntity>().AsNoTracking().AnyAsync(x => x.TaxItemGroup == taxItemGroup, ct))
+                return $"Item sales tax group '{taxItemGroup}' was not found.";
+        }
+        return null;
     }
 
     private static string? Validate(string id, InventItemGroupRecordDto input) => id.Length == 0 ? "Item group is required." : string.IsNullOrWhiteSpace(input.Name) ? "Name is required." : null;

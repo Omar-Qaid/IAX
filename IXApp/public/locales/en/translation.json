@@ -666,7 +666,52 @@
     "backorderLines": "Backorder lines",
     "currencyRevaluationAccounts": "Currency revaluation accounts",
     "yearEndClose": "Year-end close",
-    "foreignCurrencyRevaluation": "Foreign currency revaluation"
+    "accountsForAutomaticTransactions": "Accounts for automatic transactions",
+    "customerPaymentJournal": "Customer payment journal",
+    "generalJournals": "General journals",
+    "inventoryAdjustmentJournals": "Inventory adjustment",
+    "inventoryBreakdown": "Inventory breakdown",
+    "inventorySetup": "Inventory",
+    "inventoryTransferJournals": "Transfer",
+    "invoices": "Invoices",
+    "journalEntries": "Journal entries",
+    "journalEntriesItemCounting": "Journal entries – Item counting",
+    "journalEntriesItems": "Journal entries – Items",
+    "journalSetup": "Journal setup",
+    "ledgerSetup": "Ledger setup",
+    "payments": "Payments",
+    "paymentsSetup": "Payments setup",
+    "periodClose": "Period close",
+    "postingSetup": "Posting setup",
+    "priceAndDiscount": "Price/discount",
+    "returnOrders": "All return orders",
+    "vendorPaymentJournal": "Vendor payment journal",
+    "yearEndCloseTemplate": "Year-end close template setup",
+    "foreignCurrencyRevaluation": "Foreign currency revaluation",
+    "productInformation": "Product information",
+    "productInformationParameters": "Product information management parameters",
+    "dimensionAndVariantGroups": "Dimension and variant groups",
+    "costingVersions": "Costing versions",
+    "productInformationManagement": "Product information management",
+    "products": "Products",
+    "users": "Users",
+    "security": "Security",
+    "assignUsersToRoles": "Assign users to roles",
+    "securityConfiguration": "Security configuration",
+    "dataManagement": "Data management",
+    "systemParameters": "System parameters",
+    "accountsPayable": "Accounts payable",
+    "vendors": "Vendors",
+    "allVendors": "All vendors",
+    "vendorGroups": "Vendor groups",
+    "purchaseOrders": "Purchase orders",
+    "purchaseOrdersAll": "All purchase orders",
+    "purchaseOrdersReceivedNotInvoiced": "Purchase orders received but not invoiced",
+    "pendingVendorInvoices": "Pending vendor invoices",
+    "openVendorInvoices": "Open vendor invoices",
+    "vendorInvoiceJournal": "Invoice journal",
+    "vendorPostingProfiles": "Vendor posting profiles",
+    "agingPeriodDefinitions": "Aging period definitions"
   },
   "pages": {
     "login": {
@@ -2729,6 +2774,14 @@
     }
   },
   "exchangeRates": {
+    "savePairFirst": "Save the currency pair before adding exchange rates.",
+    "createTypeFirst": "Create an exchange rate type before adding currency pairs.",
+    "confirmDeleteRate": "Remove the selected exchange rate?",
+    "validation": {
+      "positiveRate": "Enter an exchange rate greater than zero.",
+      "dateRange": "Enter a valid date range with the end on or after the start.",
+      "differentCurrencies": "Select two different currencies."
+    },
     "sections": {
       "addRemove": "Add or remove exchange rates"
     },
@@ -2744,6 +2797,7 @@
       "toDate": "To date",
       "startDate": "Start date",
       "exchangeRate": "Exchange rate",
+      "endDate": "End date",
       "exchangeValue": "Exchange value"
     },
     "displayDateRange": "Display valid exchange rates for the date range",
@@ -3472,12 +3526,24 @@
     "title": "Item groups",
     "fields": {
       "id": "Item group",
-      "name": "Name"
+      "name": "Name",
+      "forecastAllocationKey": "Default item allocation key",
+      "taxItemGroup": "Item sales tax group"
     },
     "sections": {
       "sales": "Sales order",
       "purchase": "Purchase order",
-      "inventory": "Inventory"
+      "inventory": "Inventory",
+      "production": "Production",
+      "setup": "Setup"
+    },
+    "notes": {
+      "production": "Production postings are outside the basic inventory scope."
+    },
+    "groups": {
+      "forecast": "Forecast",
+      "purchaseTax": "Purchase tax",
+      "salesTax": "Sales tax"
     }
   },
   "inventPosting": {
@@ -3604,7 +3670,10 @@
     },
     "sections": {
       "general": "General",
-      "journalNames": "Journal names"
+      "journalNames": "Journal names",
+      "locationSizes": "Location sizes",
+      "inventoryAccounting": "Inventory accounting",
+      "transferOrders": "Transfer orders"
     },
     "fields": {
       "defaultUnit": "Default unit",
@@ -3615,7 +3684,118 @@
       "movementJournal": "Movement",
       "adjustmentJournal": "Inventory adjustment",
       "transferJournal": "Transfer",
-      "countingJournal": "Counting"
+      "countingJournal": "Counting",
+      "defaultUnitId": "Unit",
+      "lockCounting": "Lock items during count",
+      "movementJournalNameId": "Movement",
+      "lossProfitJournalNameId": "Inventory adjustment",
+      "transferJournalNameId": "Transfer",
+      "countJournalNameId": "Counting",
+      "endOutputInventoryOrder": "End output inventory order",
+      "barcodeSetup": "Barcode setup",
+      "weightUnit": "Weight unit",
+      "lengthUnit": "Length unit",
+      "volumeUnit": "Volume unit",
+      "manualSortCodes": "Manual sort codes",
+      "checkDigits": "Check digits",
+      "calculatePackingMaterialFees": "Calculate packing material fees",
+      "fallbackWarehouse": "Fallback warehouse",
+      "boxingLogic": "Boxing logic for picking workbench",
+      "allowEmptyBatchAttributes": "Allow empty batch attributes values",
+      "intercompanyOnHandNonZero": "Enable intercompany on-hand to only show items with non-zero quantity",
+      "skipOnHandCleanUp": "Skip on-hand aggregation and clean up",
+      "bomJournalNameId": "BOM",
+      "tagCountingJournalNameId": "Tag counting",
+      "itemArrivalJournalNameId": "Item arrival",
+      "productionInputJournalNameId": "Production input",
+      "batchMergeJournalNameId": "Batch merge",
+      "ownershipChangeJournalNameId": "Ownership change",
+      "standardWidth": "Standard width",
+      "standardDepth": "Standard depth",
+      "standardHeight": "Standard height",
+      "itemsPerBundle": "Number of items per bundle",
+      "postPhysicalTax": "Post physical sales tax",
+      "postProductReceipt": "Post product receipt in ledger",
+      "postPackingSlip": "Post packing slip in ledger",
+      "automaticAddition": "Automatic addition",
+      "maxUnitCostPrice": "Maximum unit cost price",
+      "lastPriceHistory": "Last price history",
+      "closingExtraBatchHelpers": "Extra batch helpers",
+      "closingHelperBatchGroup": "Helper batch group",
+      "closingItemsPerBundle": "Number of items per bundle",
+      "calculationGroup": "Calculation group",
+      "costBreakdown": "Cost breakdown",
+      "variancesToStandard": "Variances to standard",
+      "inventoryAccuracy": "Inventory accuracy",
+      "annualInventoryTurn": "Annual inventory turn",
+      "daysToTurnInventory": "Days to turn inventory",
+      "allowAggregationAfter": "Allow aggregation after",
+      "fallbackCostSequence": "Fallback cost sequence",
+      "transferReserveAutomatically": "Reserve items automatically",
+      "overrideFefoDateControl": "Override FEFO date control",
+      "acceptOverdelivery": "Accept overdelivery",
+      "acceptUnderdelivery": "Accept underdelivery",
+      "pickingRouteStatus": "Picking route status",
+      "transferFulfillmentPolicy": "Transfer order fulfillment policy"
+    },
+    "emptyTab": "These settings are outside the basic inventory scope.",
+    "tabs": {
+      "general": "General",
+      "journals": "Journals",
+      "bills-of-materials": "Bills of materials",
+      "locations": "Locations",
+      "inventory-accounting": "Inventory accounting",
+      "transfer-orders": "Transfer orders",
+      "quality-management": "Quality management",
+      "inventory-dimensions": "Inventory dimensions",
+      "product-compliance": "Product compliance",
+      "commodity-pricing": "Commodity pricing",
+      "print-management": "Print management",
+      "number-sequences": "Number sequences"
+    },
+    "tabDescriptions": {
+      "general": "Set up Inventory management",
+      "journals": "Select journal names for inventory",
+      "locations": "Set up location sizes",
+      "inventory-accounting": "Set up inventory accounting",
+      "transfer-orders": "Set up default priorities for transfer orders"
+    },
+    "notes": {
+      "physicalPosting": "Post product receipt in ledger and Post packing slip in ledger are set in the accounts payable and accounts receivable parameters."
+    },
+    "groups": {
+      "pickAndShip": "Pick and ship rules",
+      "reservation": "Reservation",
+      "counting": "Counting",
+      "defaultValues": "Default values",
+      "physicalDimensionUnits": "Physical dimension units",
+      "locations": "Locations",
+      "packingMaterial": "Packing material",
+      "fallbackWarehouse": "Fallback warehouse",
+      "itemSalesTaxGroup": "Item sales tax group",
+      "boxingLogic": "Boxing logic",
+      "batchAttribute": "Batch attribute",
+      "intercompanyOnHand": "Don't show items with zero on-hand quantity in the intercompany on-hand list",
+      "onHandCleanUp": "On-hand consistency check clean up",
+      "itemPriceActivation": "Item price activation",
+      "physicalPosting": "Physical posting",
+      "inventoryTransactions": "Inventory transactions",
+      "itemPrice": "Item price",
+      "closing": "Closing",
+      "calculation": "Calculation",
+      "costControl": "Cost control",
+      "kpiGoals": "KPI goals",
+      "costStatementCache": "Cost statement cache",
+      "movingAverage": "Moving average",
+      "transferOrders": "Transfer orders",
+      "warehouseManagement": "Warehouse management"
+    },
+    "options": {
+      "none": "None",
+      "summarized": "Summarized",
+      "threeYears": "3 years",
+      "lastIssue": "Last issue - Active cost - Item price",
+      "activated": "Activated"
     }
   },
   "unitOfMeasure": {
@@ -3735,7 +3915,7 @@
   },
   "inventJournalName": {
     "detail": {
-      "detail": "Detail",
+      "detail": "Details",
       "summary": "Summary"
     },
     "fields": {
@@ -3746,7 +3926,15 @@
       "reservation": "Reservation",
       "selectVoucherSequence": "Select a voucher sequence",
       "type": "Journal type",
-      "voucherSequence": "Voucher number sequence"
+      "voucherSequence": "Voucher series",
+      "voucherDraw": "Selection by",
+      "voucherChange": "New voucher by",
+      "offsetAccount": "Offset account",
+      "blockingUserGroup": "Private for user group",
+      "countingStatusPolicy": "Counting status registration policy",
+      "workflowApproval": "Approval workflow",
+      "workflow": "Workflow",
+      "posAdjustmentType": "POS adjustment type"
     },
     "reservation": {
       "automatic": "Automatic"
@@ -3757,6 +3945,22 @@
       "counting": "Counting",
       "movement": "Movement",
       "transfer": "Transfer"
+    },
+    "groups": {
+      "voucher": "Voucher",
+      "posting": "Posting",
+      "inventory": "Inventory",
+      "blocking": "Blocking",
+      "counting": "Counting",
+      "approval": "Approval workflow",
+      "commerce": "Commerce"
+    },
+    "options": {
+      "posting": "Posting",
+      "changeDate": "Change date",
+      "manual": "Manual",
+      "countingStatusStandard": "Enable counting status registration",
+      "in": "In"
     }
   },
   "partyBalance": {

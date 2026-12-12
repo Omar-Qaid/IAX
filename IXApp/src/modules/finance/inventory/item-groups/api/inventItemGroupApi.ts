@@ -14,6 +14,9 @@ export interface InventItemGroupRecord {
   id: string;
   itemGroupId: string;
   name: string;
+  /** D365 Setup FastTab: item sales tax groups defaulted on sales and purchase lines. */
+  taxItemGroupIdSales: string;
+  taxItemGroupIdPurch: string;
   postings: InventItemGroupPosting[];
 }
 

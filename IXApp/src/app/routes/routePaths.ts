@@ -2,6 +2,7 @@ import { WORKFLOW_ROUTE_PATHS } from '@modules/workflow/routes/workflowRoutePath
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '@modules/finance/accounts-receivable/routes/accountsReceivableRoutePaths';
 import { ADMINISTRATION_ROUTE_PATHS } from '@modules/administration/routes/administrationRoutePaths';
 import { INVENTORY_ROUTE_PATHS } from '@modules/finance/inventory/routes/inventoryRoutePaths';
+import { PRODUCT_INFORMATION_ROUTE_PATHS } from '@modules/finance/product-information/routes/productInformationRoutePaths';
 import { FOUNDATION_ROUTE_PATHS } from '@modules/finance/foundation/routes/foundationRoutePaths';
 import { TAX_ROUTE_PATHS } from '@modules/finance/tax/routes/taxRoutePaths';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '@modules/finance/general-ledger/routes/generalLedgerRoutePaths';
@@ -28,6 +29,8 @@ export const ROUTE_PATHS = {
   CREDIT_LIMIT: CREDIT_LIMIT_ROUTE_PATHS,
 
   INVENTORY: INVENTORY_ROUTE_PATHS,
+
+  PRODUCT_INFORMATION: PRODUCT_INFORMATION_ROUTE_PATHS,
 
   WORKFLOW: WORKFLOW_ROUTE_PATHS,
 

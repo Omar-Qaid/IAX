@@ -19,7 +19,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
-import { ecoResProductApi } from '../../products/api/ecoResProductApi';
+import { ecoResProductApi } from '@modules/finance/product-information/products/api/ecoResProductApi';
 import {
   unitOfMeasureApi,
   type UnitConversionInput,

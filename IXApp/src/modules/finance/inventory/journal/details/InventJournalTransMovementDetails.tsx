@@ -40,6 +40,7 @@ import {
   type InventJournalTransMovementLine,
 } from './inventJournalTransMovementModel';
 import { errorMessage } from '@core/errors/errorMessage';
+import { PRODUCT_INFORMATION_ROUTE_PATHS } from '@modules/finance/product-information/routes/productInformationRoutePaths';
 
 export interface InventJournalTransMovementDetailsProps extends InventJournalTransMovementDocumentOptions {
   kind: InventJournalKind;
@@ -263,7 +264,7 @@ export function InventJournalTransMovementDetails(
           label={label('itemNumber', 'Item number')}
           value={line.itemId}
           masterRoute={
-            line.itemId ? INVENTORY_ROUTE_PATHS.releasedProductDetails(line.itemId) : undefined
+            line.itemId ? PRODUCT_INFORMATION_ROUTE_PATHS.releasedProductDetails(line.itemId) : undefined
           }
         />
         <MasterDetailField

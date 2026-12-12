@@ -15,9 +15,9 @@ import {
 } from '../customer/api/customerQuickCreateApi';
 import { customerQueryKeys } from '../queries/accountsReceivableQueryKeys';
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../routes/accountsReceivableRoutePaths';
-import { cashDiscountApi } from '../setup/api/cashDiscountApi';
-import { paymentScheduleApi } from '../setup/api/paymentScheduleApi';
-import { paymentDayApi } from '../setup/api/paymentDayApi';
+import { cashDiscountApi } from '@modules/finance/foundation/payment-setup/api/cashDiscountApi';
+import { paymentScheduleApi } from '@modules/finance/foundation/payment-setup/api/paymentScheduleApi';
+import { paymentDayApi } from '@modules/finance/foundation/payment-setup/api/paymentDayApi';
 
 /** Record preview entities (D365 hover cards) owned by Accounts receivable. */
 export const ACCOUNTS_RECEIVABLE_RECORD_PREVIEWS = {

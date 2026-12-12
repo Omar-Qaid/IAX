@@ -40,19 +40,9 @@ vi.mock('@tanstack/react-query', () => ({
           multiSiteDefaultInventSiteId: 'JED',
           multiSiteDefaultInventLocationId: 'MAIN',
         },
-    ...(parametersFailure && !queryKey.includes('lookups')
+    ...(parametersFailure && queryKey.includes('inventory') && !queryKey.includes('lookups')
       ? { ...parametersFailure, data: undefined }
       : {}),
-  }),
-}));
-// Sites and warehouses come from the sales order's shared source.
-vi.mock('@modules/Shared/components/site-warehouse-lookup', () => ({
-  useSiteWarehouseOptions: () => ({
-    data: {
-      sites: [{ id: 'JED', code: 'JED', name: 'Jeddah' }],
-      warehouses: [{ id: 'MAIN', code: 'MAIN', name: 'Main', siteId: 'JED' }],
-    },
-    isLoading: false,
   }),
 }));
 vi.mock('@modules/finance/inventory/setup/api/inventParametersApi', () => ({
@@ -63,27 +53,21 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-it('blocks ordered reservation and a warehouse outside the selected site before save', async () => {
+it('blocks ordered reservation and sends only stored parameters on save', async () => {
   render(<InventParametersPage />);
-  const reserve = renderedProps.sections
-    .flatMap((section) => section.fields)
-    .find((field) => field.name === 'reserveOnOrdered');
-  expect(reserve?.disabled).toBe(true);
+  const fields = renderedProps.sections.flatMap((section) => section.fields);
+  expect(fields.find((field) => field.name === 'reserveOnOrdered')?.disabled).toBe(true);
+  // Controls basic inventory does not store are read-only, as on the D365 form.
+  expect(fields.find((field) => field.name === 'acceptOverdelivery')?.disabled).toBe(true);
+  expect(renderedProps.navigationItems.map((item) => item.id)).toContain('inventory-accounting');
   await expect(
-    renderedProps.onSave?.({
-      reserveOnOrdered: true,
-      multiSiteDefaultInventSiteId: 'JED',
-      multiSiteDefaultInventLocationId: 'MAIN',
-    })
+    renderedProps.onSave?.({ ...renderedProps.initialValues, reserveOnOrdered: true })
   ).rejects.toThrow('ordered supply');
-  await expect(
-    renderedProps.onSave?.({
-      reserveOnOrdered: false,
-      multiSiteDefaultInventSiteId: 'RUH',
-      multiSiteDefaultInventLocationId: 'MAIN',
-    })
-  ).rejects.toThrow('must belong');
   expect(inventParametersApi.save).not.toHaveBeenCalled();
+  await renderedProps.onSave?.({ ...renderedProps.initialValues, lockCounting: true });
+  const saved = vi.mocked(inventParametersApi.save).mock.calls[0][0];
+  expect(saved).toMatchObject({ lockCounting: true, multiSiteDefaultInventSiteId: 'JED' });
+  expect(saved).not.toHaveProperty('acceptOverdelivery');
 });
 
 it('shows the load error with a retry that reloads the parameters', () => {

@@ -29,6 +29,7 @@ import {
   type InventDimensionsDisplay,
   type InventDisplayDimension,
 } from '../components/InventDimensionsDisplayDialog';
+import { PRODUCT_INFORMATION_ROUTE_PATHS } from '@modules/finance/product-information/routes/productInformationRoutePaths';
 
 type DialogMode = 'details' | 'summary' | null;
 
@@ -102,7 +103,7 @@ export function InventTransPage(): React.ReactElement {
         headerName: t('inventTrans.fields.itemNumber', 'Item number'),
         width: 100,
         pinned: 'left',
-        getDetailHref: (row) => INVENTORY_ROUTE_PATHS.releasedProductDetails(row.itemNumber),
+        getDetailHref: (row) => PRODUCT_INFORMATION_ROUTE_PATHS.releasedProductDetails(row.itemNumber),
       },
       {
         field: 'physicalDate',

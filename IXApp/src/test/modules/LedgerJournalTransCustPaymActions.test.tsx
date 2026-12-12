@@ -28,7 +28,7 @@ vi.mock('@core/company/useCompanyStore', () => ({
   useCompanyStore: (select: (state: { currentCompany: string }) => unknown) =>
     select({ currentCompany: 'dat' }),
 }));
-vi.mock('@modules/finance/accounts-receivable/setup/api/customerPaymentSetupApi', () => ({
+vi.mock('@modules/finance/foundation/payment-setup/api/customerPaymentSetupApi', () => ({
   customerPaymentSetupApi: () => ({ list: vi.fn().mockResolvedValue([]) }),
 }));
 

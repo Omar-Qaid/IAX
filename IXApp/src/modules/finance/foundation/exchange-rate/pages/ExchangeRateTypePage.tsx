@@ -1,4 +1,6 @@
 import React, { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { FOUNDATION_ROUTE_PATHS } from '../../routes/foundationRoutePaths';
 import { SimpleListPage, type EnterpriseListConfig } from '@patterns/simple-list/SimpleListPage';
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
@@ -11,6 +13,7 @@ import { errorMessage } from '@core/errors/errorMessage';
 const queryKey = ['simple-list', 'foundation-exchange-rate-types'] as const;
 
 export function ExchangeRateTypePage(): React.ReactElement {
+  const navigate = useNavigate();
   const { t, currentLanguage } = useAppTranslation();
   const { notifyError, notifySuccess } = useNotifications();
   const columns = useMemo<ColumnDef<ExchangeRateTypeRecord>[]>(
@@ -50,7 +53,13 @@ export function ExchangeRateTypePage(): React.ReactElement {
         }
       },
     },
-    commands: [{ id: 'exchangeRates', label: t('exchangeRateTypes.commands.exchangeRates') }],
+    commands: [
+      {
+        id: 'exchangeRates',
+        label: t('exchangeRateTypes.commands.exchangeRates'),
+        onClick: () => navigate(FOUNDATION_ROUTE_PATHS.EXCHANGE_RATES),
+      },
+    ],
     advancedFilter: {
       fieldLabel: t('exchangeRateTypes.fields.type'),
       operatorLabel: t('filters.contains'),

@@ -9,6 +9,7 @@ import type {
   SalesOrderDeliveryAddressOption,
   SalesOrderLineRecord,
 } from '../api/salesOrderLinesApi';
+import { PRODUCT_INFORMATION_ROUTE_PATHS } from '@modules/finance/product-information/routes/productInformationRoutePaths';
 
 /*
  * Static field configuration of the sales order document: which fields are
@@ -48,7 +49,7 @@ export const headerPreviewEntities: Partial<Record<keyof SalesOrderListRecord, s
 export const lineMasters: Partial<
   Record<keyof DetailLine, { masterRoute?: string; entity?: string }>
 > = {
-  itemNumber: { masterRoute: INVENTORY_ROUTE_PATHS.RELEASED_PRODUCTS },
+  itemNumber: { masterRoute: PRODUCT_INFORMATION_ROUTE_PATHS.RELEASED_PRODUCTS },
   site: { masterRoute: INVENTORY_ROUTE_PATHS.SITES },
   warehouse: { masterRoute: INVENTORY_ROUTE_PATHS.WAREHOUSES },
   unit: { masterRoute: INVENTORY_ROUTE_PATHS.UNITS_OF_MEASURE },

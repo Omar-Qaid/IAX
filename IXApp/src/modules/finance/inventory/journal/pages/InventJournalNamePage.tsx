@@ -20,12 +20,34 @@ const emptyRecord = (): InventJournalNameRecord => ({
   reservation: 0,
 });
 
+/**
+ * Controls of the D365 form that basic inventory journals do not store (voucher allocation rules,
+ * blocking, approval workflow, Commerce). They show D365's default, read-only.
+ */
+const unstoredDefaults: DetailValues = {
+  voucherDraw: 'posting',
+  voucherChange: 'changeDate',
+  offsetAccount: '',
+  blockingUserGroup: '',
+  countingStatusRegistrationPolicy: 'standard',
+  workflowApproval: false,
+  workflow: '',
+  posAdjustmentType: 'in',
+};
+
+/** D365 Inventory management > Setup > Journal names > Inventory. */
 export function InventJournalNamePage(): React.ReactElement {
   const { t } = useAppTranslation();
   const lookups = useQuery({
     queryKey: ['inventory-journal-name-lookups'],
     queryFn: ({ signal }) => inventJournalNameApi.lookups(signal),
   });
+  const journalTypeOptions = [
+    { value: '0', label: t('inventJournalName.types.movement', 'Movement') },
+    { value: '1', label: t('inventJournalName.types.adjustment', 'Inventory adjustment') },
+    { value: '2', label: t('inventJournalName.types.counting', 'Counting') },
+    { value: '3', label: t('inventJournalName.types.transfer', 'Transfer') },
+  ];
   const config = useMemo<EnterpriseListDetailsConfig<InventJournalNameRecord>>(
     () => ({
       recordTableName: 'InventJournalName',
@@ -43,7 +65,7 @@ export function InventJournalNamePage(): React.ReactElement {
       matchesSearch: (x, query) =>
         `${x.journalNameId} ${x.description}`.toLowerCase().includes(query.toLowerCase()),
       getValues: (x): DetailValues => ({
-        journalType: String(x.journalType),
+        ...unstoredDefaults,
         voucherNumberSequenceTable: String(x.voucherNumberSequenceTable),
         detailSummary: String(x.detailSummary),
         deletePostedLines: x.deletePostedLines,
@@ -51,7 +73,6 @@ export function InventJournalNamePage(): React.ReactElement {
       }),
       setValues: (x, values) => ({
         ...x,
-        journalType: Number(values.journalType) || 0,
         voucherNumberSequenceTable: Number(values.voucherNumberSequenceTable) || 0,
         detailSummary: Number(values.detailSummary) || 0,
         deletePostedLines: values.deletePostedLines === true,
@@ -70,60 +91,71 @@ export function InventJournalNamePage(): React.ReactElement {
           getValue: (x) => x.description,
           setValue: (x, value) => ({ ...x, description: String(value) }),
         },
+        {
+          id: 'journalType',
+          label: t('inventJournalName.fields.type', 'Journal type'),
+          type: 'select',
+          options: journalTypeOptions,
+          getValue: (x) => String(x.journalType),
+          setValue: (x, value) => ({ ...x, journalType: Number(value) || 0 }),
+        },
       ],
       sections: [
         {
           id: 'general',
           title: t('common.general', 'General'),
           defaultExpanded: true,
-          columns: 2,
+          columns: 6,
           groups: [
             {
-              id: 'journal',
+              id: 'voucher',
+              title: t('inventJournalName.groups.voucher', 'Voucher'),
               fields: [
                 {
-                  name: 'journalType',
-                  label: t('inventJournalName.fields.type', 'Journal type'),
-                  type: 'select',
-                  options: [
-                    { value: '0', label: t('inventJournalName.types.movement', 'Movement') },
-                    {
-                      value: '1',
-                      label: t('inventJournalName.types.adjustment', 'Inventory adjustment'),
-                    },
-                    { value: '2', label: t('inventJournalName.types.counting', 'Counting') },
-                    { value: '3', label: t('inventJournalName.types.transfer', 'Transfer') },
-                  ],
-                },
-                {
                   name: 'voucherNumberSequenceTable',
-                  label: t('inventJournalName.fields.voucherSequence', 'Voucher number sequence'),
+                  label: t('inventJournalName.fields.voucherSequence', 'Voucher series'),
                   type: 'select',
                   masterRoute: ADMINISTRATION_ROUTE_PATHS.NUMBER_SEQUENCES,
                   options: [
-                    {
-                      value: '0',
-                      label: t(
-                        'inventJournalName.fields.selectVoucherSequence',
-                        'Select a voucher sequence'
-                      ),
-                    },
+                    { value: '0', label: '' },
                     ...(lookups.data?.numberSequences ?? []).map((x) => ({
                       value: String(x.recId),
-                      label: `${x.numberSequence} - ${x.description}`,
+                      label: x.numberSequence,
                     })),
                   ],
+                },
+                {
+                  name: 'voucherDraw',
+                  label: t('inventJournalName.fields.voucherDraw', 'Selection by'),
+                  type: 'select',
+                  options: [
+                    { value: 'posting', label: t('inventJournalName.options.posting', 'Posting') },
+                  ],
+                  disabled: true,
+                },
+                {
+                  name: 'voucherChange',
+                  label: t('inventJournalName.fields.voucherChange', 'New voucher by'),
+                  type: 'select',
+                  options: [
+                    {
+                      value: 'changeDate',
+                      label: t('inventJournalName.options.changeDate', 'Change date'),
+                    },
+                  ],
+                  disabled: true,
                 },
               ],
             },
             {
               id: 'posting',
+              title: t('inventJournalName.groups.posting', 'Posting'),
               fields: [
                 {
                   name: 'detailSummary',
                   label: t('inventJournalName.fields.detailSummary', 'Detail level'),
                   type: 'select',
-                  options: [{ value: '0', label: t('inventJournalName.detail.detail', 'Detail') }],
+                  options: [{ value: '0', label: t('inventJournalName.detail.detail', 'Details') }],
                   disabled: true,
                 },
                 {
@@ -136,10 +168,85 @@ export function InventJournalNamePage(): React.ReactElement {
                   disabled: true,
                 },
                 {
+                  name: 'offsetAccount',
+                  label: t('inventJournalName.fields.offsetAccount', 'Offset account'),
+                  type: 'text',
+                  // D365 uses it only for inventory adjustment journals of project items.
+                  disabled: true,
+                },
+              ],
+            },
+            {
+              id: 'inventory',
+              title: t('inventJournalName.groups.inventory', 'Inventory'),
+              fields: [
+                {
                   name: 'reservation',
                   label: t('inventJournalName.fields.reservation', 'Reservation'),
                   type: 'select',
-                  options: [{ value: '0', label: t('common.none', 'None') }],
+                  options: [{ value: '0', label: t('inventJournalName.options.manual', 'Manual') }],
+                  disabled: true,
+                },
+                {
+                  name: 'blockingUserGroup',
+                  label: t('inventJournalName.fields.blockingUserGroup', 'Private for user group'),
+                  type: 'text',
+                  disabled: true,
+                  sectionTitle: t('inventJournalName.groups.blocking', 'Blocking'),
+                },
+              ],
+            },
+            {
+              id: 'counting',
+              title: t('inventJournalName.groups.counting', 'Counting'),
+              fields: [
+                {
+                  name: 'countingStatusRegistrationPolicy',
+                  label: t(
+                    'inventJournalName.fields.countingStatusPolicy',
+                    'Counting status registration policy'
+                  ),
+                  type: 'select',
+                  options: [
+                    {
+                      value: 'standard',
+                      label: t(
+                        'inventJournalName.options.countingStatusStandard',
+                        'Enable counting status registration'
+                      ),
+                    },
+                  ],
+                  disabled: true,
+                },
+              ],
+            },
+            {
+              id: 'approval',
+              title: t('inventJournalName.groups.approval', 'Approval workflow'),
+              fields: [
+                {
+                  name: 'workflowApproval',
+                  label: t('inventJournalName.fields.workflowApproval', 'Approval workflow'),
+                  type: 'boolean',
+                  disabled: true,
+                },
+                {
+                  name: 'workflow',
+                  label: t('inventJournalName.fields.workflow', 'Workflow'),
+                  type: 'text',
+                  disabled: true,
+                },
+              ],
+            },
+            {
+              id: 'commerce',
+              title: t('inventJournalName.groups.commerce', 'Commerce'),
+              fields: [
+                {
+                  name: 'posAdjustmentType',
+                  label: t('inventJournalName.fields.posAdjustmentType', 'POS adjustment type'),
+                  type: 'select',
+                  options: [{ value: 'in', label: t('inventJournalName.options.in', 'In') }],
                   disabled: true,
                 },
               ],
@@ -175,6 +282,8 @@ export function InventJournalNamePage(): React.ReactElement {
       }),
       presentation: { mode: 'list', listWidth: 275, listResizable: true },
     }),
+    // journalTypeOptions only reads t.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [lookups.data, t]
   );
   return (

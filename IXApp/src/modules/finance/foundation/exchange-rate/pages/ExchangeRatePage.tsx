@@ -1,215 +1,198 @@
-import React, { useMemo, useState } from 'react';
-import { Box, MenuItem, TextField, Typography } from '@mui/material';
-import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
-import { TabularDetailPanel } from '@patterns/list-details/TabularDetailPanel';
-import type { DetailValues, EnterpriseListDetailsConfig } from '@patterns/list-details/types';
-import type { ColumnDef } from '@shared/components/data-grid/types';
+import React from 'react';
+import { Alert, Box, Button, CircularProgress, MenuItem, TextField } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
+import { useCompanyStore } from '@core/company/useCompanyStore';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { PERMISSIONS } from '@core/permissions/permissions';
+import { ListDetailsPage } from '@patterns/list-details/ListDetailsPage';
+import type {
+  EnterpriseListDetailsConfig,
+  ListDetailsHeaderField,
+} from '@patterns/list-details/types';
+import { PageEditSessionContext } from '@shared/components/data-grid/PageEditSession';
+import { LookupField } from '@shared/components/lookups/LookupField';
+import type { ColumnDef } from '@shared/components/data-grid/types';
+import { currencyApi } from '../../currency/api/currencyApi';
+import { FOUNDATION_ROUTE_PATHS } from '../../routes/foundationRoutePaths';
+import { exchangeRateTypeApi, type ExchangeRateTypeRecord } from '../api/exchangeRateTypeApi';
+import { exchangeRatePairApi as api, type ExchangeRatePair } from '../api/exchangeRateApi';
+import { ExchangeRateLines } from '../components/ExchangeRateLines';
 
-interface ExchangeRatePair {
-  id: string;
-  exchangeRateType: string;
-  fromCurrency: string;
-  toCurrency: string;
-  conversionFactor: number;
-  values: DetailValues;
+function RateTypeSelect({
+  value,
+  types,
+  onChange,
+}: {
+  value: number;
+  types: ExchangeRateTypeRecord[];
+  onChange: (value: number) => void;
+}) {
+  const { t } = useAppTranslation();
+  const session = React.useContext(PageEditSessionContext);
+  return (
+    <Box sx={{ px: 1, pb: 1 }}>
+      <TextField
+        select
+        size="small"
+        variant="standard"
+        label={t('exchangeRates.fields.type')}
+        value={value}
+        disabled={session?.editing || session?.saving}
+        onChange={(event) => onChange(Number(event.target.value))}
+        sx={{ width: 184 }}
+      >
+        {types.map((type) => (
+          <MenuItem key={type.recId} value={type.recId}>
+            {type.type}
+          </MenuItem>
+        ))}
+      </TextField>
+    </Box>
+  );
 }
-
-interface ExchangeRateLine {
-  id: string;
-  startDate: string;
-  exchangeRate: number;
-  exchangeValue: string;
-}
-
-const INITIAL_PAIRS: ExchangeRatePair[] = ['AED', 'EUR', 'GBP', 'QAR', 'USD'].map(
-  (fromCurrency) => ({
-    id: `pair-${fromCurrency.toLowerCase()}`,
-    exchangeRateType: 'default',
-    fromCurrency,
-    toCurrency: 'SAR',
-    conversionFactor: 1,
-    values: {},
-  })
-);
-
-const INITIAL_LINES: ExchangeRateLine[] = [
-  {
-    id: 'rate-aed-sar-2024-07-01',
-    startDate: '2024-07-01',
-    exchangeRate: 1.02339,
-    exchangeValue: '1.02339 SAR for 1 AED',
-  },
-];
 
 export function ExchangeRatePage(): React.ReactElement {
+  const company = useCompanyStore((state) => state.currentCompany);
+  return <CompanyExchangeRates key={company} company={company} />;
+}
+
+function CompanyExchangeRates({ company }: { company: string }) {
   const { t, currentLanguage } = useAppTranslation();
-  const [records, setRecords] = useState(INITIAL_PAIRS);
-  const [exchangeRateType, setExchangeRateType] = useState('default');
-  const [rateLines, setRateLines] = useState(INITIAL_LINES);
-  const [selectedRateIds, setSelectedRateIds] = useState<(string | number)[]>([
-    INITIAL_LINES[0].id,
-  ]);
-  const [fromDate, setFromDate] = useState('2026-07-03');
-  const [toDate, setToDate] = useState('2026-09-01');
-
-  const pairColumns = useMemo<ColumnDef<ExchangeRatePair>[]>(
-    () => [
-      { preview: { entity: 'currency' }, 
-        field: 'fromCurrency',
-        headerName: 'exchangeRates.fields.fromCurrency',
-        width: 122,
-        pinned: 'left',
-      },
-      { preview: { entity: 'currency' },  field: 'toCurrency', headerName: 'exchangeRates.fields.toCurrency', width: 94 },
-      {
-        field: 'conversionFactor',
-        headerName: 'exchangeRates.fields.conversionFactor',
-        minWidth: 132,
-        flex: 1,
-      },
-    ],
-    []
-  );
-
-  const lineColumns = useMemo<ColumnDef<ExchangeRateLine>[]>(
-    () => [
-      {
-        field: 'startDate',
-        headerName: 'exchangeRates.fields.startDate',
-        width: 185,
-        renderCell: ({ value }) => formatDate(String(value), currentLanguage.code),
-      },
-      { field: 'exchangeRate', headerName: 'exchangeRates.fields.exchangeRate', width: 115 },
-      {
-        field: 'exchangeValue',
-        headerName: 'exchangeRates.fields.exchangeValue',
-        minWidth: 300,
-        flex: 1,
-      },
-    ],
-    [currentLanguage.code]
-  );
-
-  const headerField = (id: 'fromCurrency' | 'toCurrency') => ({
-    id,
-    label: t(`exchangeRates.fields.${id}`),
-    getValue: (record: ExchangeRatePair) => record[id],
-    setValue: (record: ExchangeRatePair, value: string | number | boolean) => ({
-      ...record,
-      [id]: String(value),
-    }),
+  const [searchParams] = useSearchParams();
+  const [selectedType, setSelectedType] = React.useState(Number(searchParams.get('type')) || 0);
+  const types = useQuery({
+    queryKey: ['foundation', 'exchange-rate-types', company],
+    queryFn: ({ signal }) => exchangeRateTypeApi.list(signal),
   });
-
+  const currencies = useQuery({
+    queryKey: ['foundation', 'exchange-rate-currencies', company],
+    queryFn: ({ signal }) => currencyApi.list(signal),
+  });
+  const typeId = types.data?.some((type) => type.recId === selectedType)
+    ? selectedType
+    : (types.data?.[0]?.recId ?? 0);
+  const label = (name: string) => t(`exchangeRates.fields.${name}`);
+  const headerField = (
+    id: 'fromCurrencyCode' | 'toCurrencyCode',
+    labelKey: string
+  ): ListDetailsHeaderField<ExchangeRatePair> => ({
+    id,
+    label: label(labelKey),
+    width: 184,
+    masterRoute: FOUNDATION_ROUTE_PATHS.CURRENCIES,
+    getValue: (record) => record[id],
+    setValue: (record, value) => ({ ...record, [id]: String(value) }),
+    disabledWhen: (record) => record.recId > 0,
+    renderOwnLabel: true,
+    render: ({ value, disabled, onChange }) => (
+      <LookupField
+        name={id}
+        label={label(labelKey)}
+        value={String(value ?? '')}
+        options={(currencies.data ?? []).map((currency) => ({
+          id: currency.currencyCode,
+          code: currency.currencyCode,
+          name: currency.txt,
+        }))}
+        displayMode="select"
+        searchable
+        sideMode="client"
+        lazyLoading={false}
+        variant="standard"
+        fullWidth
+        masterRoute={FOUNDATION_ROUTE_PATHS.CURRENCIES}
+        previewEntity="currency"
+        loading={currencies.isFetching}
+        disabled={disabled || currencies.isPending || currencies.isError}
+        error={currencies.isError}
+        helperText={currencies.error?.message}
+        onChange={(next) => onChange(next == null ? '' : String(next))}
+      />
+    ),
+  });
+  const columns: ColumnDef<ExchangeRatePair>[] = [
+    {
+      field: 'fromCurrencyCode',
+      headerName: 'exchangeRates.fields.fromCurrency',
+      width: 122,
+      pinned: 'left',
+      preview: { entity: 'currency' },
+    },
+    {
+      field: 'toCurrencyCode',
+      headerName: 'exchangeRates.fields.toCurrency',
+      width: 94,
+      preview: { entity: 'currency' },
+    },
+    {
+      field: 'exchangeRateDisplayFactor',
+      headerName: 'exchangeRates.fields.conversionFactor',
+      minWidth: 132,
+      flex: 1,
+    },
+  ];
   const config: EnterpriseListDetailsConfig<ExchangeRatePair> = {
     recordTableName: 'ExchangeRateCurrencyPair',
-    dataSource: { type: 'controlled', records, onRecordsChange: setRecords },
+    getAuditRecordId: (record) => record.recId,
+    dataSource: {
+      type: 'remote',
+      key: `exchange-rate-pairs:${company}:${typeId}`,
+      load: async (signal) =>
+        (await api.list(signal)).filter((pair) => pair.exchangeRateType === typeId),
+      create: api.create,
+      update: api.update,
+      delete: api.delete,
+    },
     createRecord: () => ({
-      id: `pair-${Date.now()}`,
-      exchangeRateType,
-      fromCurrency: '',
-      toCurrency: 'SAR',
-      conversionFactor: 1,
-      values: {},
+      id: `new-${crypto.randomUUID()}`,
+      recId: 0,
+      exchangeRateType: typeId,
+      fromCurrencyCode: '',
+      toCurrencyCode: '',
+      exchangeRateDisplayFactor: 1,
     }),
-    getPrimaryText: (record) => record.fromCurrency,
-    getSecondaryText: (record) => record.toCurrency,
+    getPrimaryText: (record) => record.fromCurrencyCode,
+    getSecondaryText: (record) => record.toCurrencyCode,
     matchesSearch: (record, query) =>
-      `${record.fromCurrency} ${record.toCurrency}`
+      `${record.fromCurrencyCode} ${record.toCurrencyCode}`
         .toLocaleLowerCase(currentLanguage.code)
         .includes(query.toLocaleLowerCase(currentLanguage.code)),
-    getValues: (record) => record.values,
-    setValues: (record, values) => ({ ...record, values }),
+    getValues: () => ({}),
+    setValues: (record) => record,
     headerFields: [
-      headerField('fromCurrency'),
-      headerField('toCurrency'),
+      headerField('fromCurrencyCode', 'fromCurrency'),
+      headerField('toCurrencyCode', 'toCurrency'),
       {
-        id: 'conversionFactor',
-        label: t('exchangeRates.fields.conversionFactor'),
-        type: 'number',
-        getValue: (record) => record.conversionFactor,
-        setValue: (record, value) => ({ ...record, conversionFactor: Number(value) }),
+        id: 'exchangeRateDisplayFactor',
+        label: label('conversionFactor'),
+        type: 'select',
+        width: 184,
+        options: [1, 10, 100, 1000, 10000].map((value) => ({
+          value: String(value),
+          label: String(value),
+        })),
+        getValue: (record) => String(record.exchangeRateDisplayFactor),
+        setValue: (record, value) => ({ ...record, exchangeRateDisplayFactor: Number(value) }),
       },
     ],
-    sections: [
+    sections: ({ record }) => [
       {
         id: 'exchangeRates',
         title: t('exchangeRates.sections.addRemove'),
-        content: (
-          <TabularDetailPanel
-            rows={rateLines}
-            columns={lineColumns}
-            addLabel={t('actions.add')}
-            removeLabel={t('actions.remove')}
-            selectedIds={selectedRateIds}
-            onSelectionChange={setSelectedRateIds}
-            onAdd={() => {
-              const id = `rate-${Date.now()}`;
-              setRateLines((current) => [
-                ...current,
-                {
-                  id,
-                  startDate: fromDate,
-                  exchangeRate: 1,
-                  exchangeValue: t('exchangeRates.defaultValue'),
-                },
-              ]);
-              setSelectedRateIds([id]);
-            }}
-            onRemove={() => {
-              setRateLines((current) =>
-                current.filter((line) => !selectedRateIds.includes(line.id))
-              );
-              setSelectedRateIds([]);
-            }}
-            storageKey="foundation.exchange-rates.lines"
-            filterContent={
-              <Box>
-                <Typography sx={{ mb: 0.75, fontSize: '0.72rem' }}>
-                  {t('exchangeRates.displayDateRange')}
-                </Typography>
-                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                  <DateField
-                    label={t('exchangeRates.fields.fromDate')}
-                    value={fromDate}
-                    onChange={setFromDate}
-                  />
-                  <DateField
-                    label={t('exchangeRates.fields.toDate')}
-                    value={toDate}
-                    onChange={setToDate}
-                  />
-                </Box>
-              </Box>
-            }
-          />
-        ),
+        content: <ExchangeRateLines key={`${company}:${record.recId}`} pair={record} />,
       },
     ],
     presentation: {
       mode: 'grid',
-      columns: pairColumns,
+      columns,
       storageKey: 'foundation.exchange-rates.pairs',
       listWidth: 370,
-      headerMaxWidth: 370,
+      headerMaxWidth: 590,
       masterRowHeight: 31,
       masterHeaderHeight: 31,
       headerContent: (
-        <Box sx={{ px: 1, pb: 1 }}>
-          <Typography sx={{ mb: 0.25, fontSize: '0.6875rem', color: 'text.secondary' }}>
-            {t('exchangeRates.fields.type')}
-          </Typography>
-          <TextField
-            select
-            size="small"
-            value={exchangeRateType}
-            onChange={(event) => setExchangeRateType(event.target.value)}
-            sx={{ width: 153, '& .MuiInputBase-root': { height: 29, fontSize: '0.75rem' } }}
-          >
-            <MenuItem value="default">{t('exchangeRates.options.default')}</MenuItem>
-          </TextField>
-        </Box>
+        <RateTypeSelect value={typeId} types={types.data ?? []} onChange={setSelectedType} />
       ),
     },
     permissions: {
@@ -219,65 +202,34 @@ export function ExchangeRatePage(): React.ReactElement {
       delete: PERMISSIONS.CURRENCY_MANAGE,
     },
     validate: (record) => ({
-      ...(!record.fromCurrency.trim()
-        ? {
-            fromCurrency: t('validation.required', {
-              field: t('exchangeRates.fields.fromCurrency'),
-            }),
-          }
+      ...(!record.fromCurrencyCode
+        ? { fromCurrencyCode: t('validation.required', { field: label('fromCurrency') }) }
         : {}),
-      ...(!record.toCurrency.trim()
-        ? { toCurrency: t('validation.required', { field: t('exchangeRates.fields.toCurrency') }) }
+      ...(!record.toCurrencyCode
+        ? { toCurrencyCode: t('validation.required', { field: label('toCurrency') }) }
+        : {}),
+      ...(record.fromCurrencyCode && record.fromCurrencyCode === record.toCurrencyCode
+        ? { toCurrencyCode: t('exchangeRates.validation.differentCurrencies') }
         : {}),
     }),
-    advancedFilter: {
-      fieldLabel: t('exchangeRates.fields.fromCurrency'),
-      getValue: (record) => record.fromCurrency,
-      matches: (record, value) =>
-        record.fromCurrency
-          .toLocaleLowerCase(currentLanguage.code)
-          .includes(value.trim().toLocaleLowerCase(currentLanguage.code)),
-    },
   };
-
+  if (types.isPending) return <CircularProgress size={22} />;
+  if (types.isError)
+    return (
+      <Alert
+        severity="error"
+        action={<Button onClick={() => void types.refetch()}>{t('actions.refresh')}</Button>}
+      >
+        {types.error.message}
+      </Alert>
+    );
+  if (!typeId) return <Alert severity="info">{t('exchangeRates.createTypeFirst')}</Alert>;
   return (
-    <ListDetailsPage variant="enterprise" title={t('pages.exchangeRates.title')} config={config} />
+    <ListDetailsPage
+      key={`${company}:${typeId}`}
+      variant="enterprise"
+      title={t('pages.exchangeRates.title')}
+      config={config}
+    />
   );
-}
-
-function DateField({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-}): React.ReactElement {
-  return (
-    <Box>
-      <Typography sx={{ mb: 0.2, fontSize: '0.6875rem', color: 'text.secondary' }}>
-        {label}
-      </Typography>
-      <TextField
-        type="date"
-        size="small"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        sx={{ width: 154, '& .MuiInputBase-root': { height: 30, fontSize: '0.75rem' } }}
-      />
-    </Box>
-  );
-}
-
-function formatDate(value: string, locale: string): string {
-  const [year, month, day] = value.split('-').map(Number);
-  return year && month && day
-    ? new Intl.DateTimeFormat(locale, {
-        year: 'numeric',
-        month: 'numeric',
-        day: 'numeric',
-        timeZone: 'UTC',
-      }).format(new Date(Date.UTC(year, month - 1, day)))
-    : value;
 }

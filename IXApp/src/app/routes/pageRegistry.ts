@@ -514,9 +514,7 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
     component: lazyPage(
       () =>
-        import(
-          '@modules/finance/general-ledger/currency-revaluation/pages/ForeignCurrencyRevaluationPage'
-        ),
+        import('@modules/finance/general-ledger/currency-revaluation/pages/ForeignCurrencyRevaluationPage'),
       (module) => module.ForeignCurrencyRevaluationPage
     ),
   },
@@ -857,46 +855,48 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
   },
   {
     id: 'products',
-    path: ROUTE_PATHS.INVENTORY.PRODUCTS,
+    path: ROUTE_PATHS.PRODUCT_INFORMATION.PRODUCTS,
     permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
     component: lazyPage(
-      () => import('@modules/finance/inventory/products/pages/EcoResDistinctProductListPage'),
+      () =>
+        import('@modules/finance/product-information/products/pages/EcoResDistinctProductListPage'),
       (module) => module.EcoResDistinctProductListPage
     ),
   },
   {
     id: 'product-details',
-    path: ROUTE_PATHS.INVENTORY.PRODUCT_DETAILS,
+    path: ROUTE_PATHS.PRODUCT_INFORMATION.PRODUCT_DETAILS,
     permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
     component: lazyPage(
-      () => import('@modules/finance/inventory/products/pages/EcoResDistinctProductDetailsPage'),
+      () =>
+        import('@modules/finance/product-information/products/pages/EcoResDistinctProductDetailsPage'),
       (module) => module.EcoResDistinctProductDetailsPage
     ),
   },
   {
     id: 'released-products',
-    path: ROUTE_PATHS.INVENTORY.RELEASED_PRODUCTS,
+    path: ROUTE_PATHS.PRODUCT_INFORMATION.RELEASED_PRODUCTS,
     permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
     component: lazyPage(
-      () => import('@modules/finance/inventory/products/pages/EcoResProductListPage'),
+      () => import('@modules/finance/product-information/products/pages/EcoResProductListPage'),
       (module) => module.EcoResProductListPage
     ),
   },
   {
     id: 'product-release',
-    path: ROUTE_PATHS.INVENTORY.PRODUCT_RELEASE,
+    path: ROUTE_PATHS.PRODUCT_INFORMATION.PRODUCT_RELEASE,
     permission: PERMISSIONS.INVENTORY_TRANSACTION_CREATE,
     component: lazyPage(
-      () => import('@modules/finance/inventory/products/pages/EcoResProductReleasePage'),
+      () => import('@modules/finance/product-information/products/pages/EcoResProductReleasePage'),
       (module) => module.EcoResProductReleasePage
     ),
   },
   {
     id: 'released-product-details',
-    path: ROUTE_PATHS.INVENTORY.RELEASED_PRODUCT_DETAILS,
+    path: ROUTE_PATHS.PRODUCT_INFORMATION.RELEASED_PRODUCT_DETAILS,
     permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
     component: lazyPage(
-      () => import('@modules/finance/inventory/products/pages/EcoResProductDetailsPage'),
+      () => import('@modules/finance/product-information/products/pages/EcoResProductDetailsPage'),
       (module) => module.EcoResProductDetailsPage
     ),
   },
@@ -1012,21 +1012,21 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
   },
   {
     id: 'storage-dimension-groups',
-    path: ROUTE_PATHS.INVENTORY.STORAGE_DIMENSION_GROUPS,
+    path: ROUTE_PATHS.PRODUCT_INFORMATION.STORAGE_DIMENSION_GROUPS,
     permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
     component: lazyPage(
       () =>
-        import('@modules/finance/inventory/dimension-groups/pages/EcoResStorageDimensionGroupPage'),
+        import('@modules/finance/product-information/dimension-groups/pages/EcoResStorageDimensionGroupPage'),
       (module) => module.EcoResStorageDimensionGroupPage
     ),
   },
   {
     id: 'tracking-dimension-groups',
-    path: ROUTE_PATHS.INVENTORY.TRACKING_DIMENSION_GROUPS,
+    path: ROUTE_PATHS.PRODUCT_INFORMATION.TRACKING_DIMENSION_GROUPS,
     permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
     component: lazyPage(
       () =>
-        import('@modules/finance/inventory/dimension-groups/pages/EcoResTrackingDimensionGroupPage'),
+        import('@modules/finance/product-information/dimension-groups/pages/EcoResTrackingDimensionGroupPage'),
       (module) => module.EcoResTrackingDimensionGroupPage
     ),
   },

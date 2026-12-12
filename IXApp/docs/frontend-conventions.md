@@ -55,7 +55,7 @@ call. `requireData.array` additionally refuses a payload that is not an array, s
 cannot reach a grid as a non-iterable value:
 
 ```ts
-// finance/inventory/products/api/releasedProductApi.ts
+// finance/product-information/products/api/releasedProductApi.ts
 const requireData = apiDataRequirer({ status: 400 });
 return requireData(response.data, 'Barcode could not be created.');
 return requireData.array(response.data, 'Barcodes could not be loaded.');
@@ -138,7 +138,7 @@ transDate: todayIsoDate(),
 Ask with `useConfirmation()` from `@shared/components/dialogs/useConfirmation`, never with `window.confirm`. It shows the themed, translated and RTL-aware `ConfirmationDialog`. Render `confirmationDialog` once in the component, then await `confirm`:
 
 ```tsx
-// finance/inventory/products/components/ReleasedProductBarcodesDialog.tsx
+// finance/product-information/products/components/ReleasedProductBarcodesDialog.tsx
 const { confirm, confirmationDialog } = useConfirmation();
 if (!(await confirm({ message: t('inventory.barcode.confirmDelete'), severity: 'error' }))) return;
 ```
