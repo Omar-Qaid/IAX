@@ -129,8 +129,12 @@ describe('Vendor payment journal', () => {
     const dialog = await screen.findByRole('dialog');
     await within(dialog).findByText(/VINV-1/);
     expect(open).toHaveBeenCalledWith('V-001', expect.anything());
-    const marks = within(dialog).getAllByRole('button', { name: 'Mark' });
-    expect(marks[1]).toBeDisabled();
+    // D365 Settle transactions: a Mark check box per open transaction.
+    const marks = [
+      within(dialog).getByRole('checkbox', { name: 'Mark VINV-1' }),
+      within(dialog).getByRole('checkbox', { name: 'Mark VINV-2' }),
+    ];
+    expect(marks[1]).toBeDisabled(); // different amount
     fireEvent.click(marks[0]);
     // The dialog closes before the page behind it is reachable again.
     fireEvent.click(await screen.findByRole('button', { name: 'Save' }));

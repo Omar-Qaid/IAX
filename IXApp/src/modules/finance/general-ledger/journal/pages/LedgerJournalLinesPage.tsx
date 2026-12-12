@@ -28,7 +28,8 @@ import { useNotifications } from '@shared/hooks/useNotifications';
 import { currencyApi } from '../../../foundation/currency/api/currencyApi';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../../general-ledger/routes/generalLedgerRoutePaths';
 import type { JournalOpenInvoice } from '../api/journalPartyApi';
-import type { LedgerJournalKind } from '../config/journalKinds';
+import type { JournalLineFieldHelpers, LedgerJournalKind } from '../config/journalKinds';
+import { JournalSettleTransactionsDialog } from '../components/JournalSettleTransactionsDialog';
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS as paths } from '../../../accounts-receivable/routes/accountsReceivableRoutePaths';
 import {
   ledgerJournalApiFor,
@@ -562,7 +563,15 @@ function JournalLines({
   /** A tab's field groups: the journal's own, or the standard ones. */
   const tabGroups = (current: string, line: PaymentJournalLine) => {
     const standard = lineGroups(current, line);
-    return kind.customize?.lineTabGroups?.(current, line, standard) ?? standard;
+    const helpers: JournalLineFieldHelpers = {
+      header,
+      field: (key, label) => ({ label, value: renderField(key, line), ...editable(key, label) }),
+      missing,
+      date,
+      rate,
+      settlementType: (row) => settlementTypes[row.settleVoucher] ?? '',
+    };
+    return kind.customize?.lineTabGroups?.(current, line, standard, helpers) ?? standard;
   };
   const lineGroups = (current: string, line: PaymentJournalLine): JournalFieldGroup[] => {
     if (current === 'General')
@@ -1092,66 +1101,31 @@ function JournalLines({
               </Button>
             </DialogActions>
           </Dialog>
-          <Dialog open={settleOpen} onClose={() => setSettleOpen(false)} fullWidth maxWidth="md">
-            <DialogTitle>
-              {markedOnly ? 'Marked transactions' : 'Settle transactions'} —{' '}
-              {selected?.ledgerDimensionName}
-            </DialogTitle>
-            <DialogContent>
-              <Stack spacing={1}>
-                <Alert severity="info">
-                  This journal supports one invoice with an open amount equal to the payment amount
-                  and the same currency. Save the selection, then post the journal to complete
-                  settlement. You can also post on account and settle later.
-                </Alert>
-                {openTransactions.isLoading && <Typography>Loading open transactions…</Typography>}
-                {openTransactions.isError && (
-                  <Alert severity="error">{openTransactions.error.message}</Alert>
-                )}
-                {markedOnly ? (
-                  <JournalDetails
-                    values={{
-                      Invoice: selected?.invoice,
-                      'Transaction reference': selected?.markedInvoiceRecId,
-                    }}
-                  />
-                ) : (
-                  (openTransactions.data ?? []).map((row) => (
-                    <Stack
-                      key={row.transRecId}
-                      direction="row"
-                      spacing={2}
-                      sx={{ alignItems: 'center' }}
-                    >
-                      <Typography sx={{ flex: 1 }}>
-                        {row.invoice} · {row.transDate.slice(0, 10)} · {money(row.amount)}{' '}
-                        {row.currencyCode}
-                      </Typography>
-                      <Button disabled={!canMark(row)} onClick={() => selectInvoice(row)}>
-                        Mark
-                      </Button>
-                    </Stack>
-                  ))
-                )}
-                {!markedOnly &&
-                  openTransactions.isSuccess &&
-                  openTransactions.data.length === 0 && <Typography>No open invoices.</Typography>}
-              </Stack>
-            </DialogContent>
-            <DialogActions>
-              {selected?.markedInvoiceRecId && !locked && canEdit && !selected.noEdit ? (
-                <Button
-                  onClick={() => {
+          <JournalSettleTransactionsDialog
+            key={`${selected?.id ?? ''}:${markedOnly}`}
+            open={settleOpen}
+            onClose={() => setSettleOpen(false)}
+            mode={markedOnly ? 'marked' : 'settle'}
+            accountLabel={selected?.ledgerDimensionName ?? ''}
+            lineLabel={`${header?.journalNum ?? ''} : ${selected?.voucher ?? ''}`}
+            invoices={openTransactions.data ?? []}
+            loading={openTransactions.isLoading}
+            error={openTransactions.isError ? openTransactions.error.message : null}
+            markedTransRecId={selected?.markedInvoiceRecId ?? 0}
+            paymentAmount={selected ? paymentAmount(selected) : 0}
+            paymentCurrency={selected?.currencyCode ?? ''}
+            canMark={canMark}
+            onMark={selectInvoice}
+            onClearMarking={
+              selected?.markedInvoiceRecId && !locked && canEdit && !selected.noEdit
+                ? () => {
                     setDraft({ ...asDraft(selected), ...clearMark });
                     setSettleOpen(false);
-                  }}
-                >
-                  Clear marking
-                </Button>
-              ) : null}
-              <Button onClick={() => setSettleOpen(false)}>Close</Button>
-            </DialogActions>
-          </Dialog>
+                  }
+                : undefined
+            }
+            money={money}
+          />
         </>
       }
     />

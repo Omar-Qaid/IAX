@@ -6,7 +6,7 @@ import type {
   PaymentJournalLine,
 } from '../api/ledgerJournalApi';
 import type { JournalPartyApi } from '../api/journalPartyApi';
-import type { JournalFieldGroup } from '../components/JournalShared';
+import type { JournalField, JournalFieldGroup } from '../components/JournalShared';
 
 /** D365 LedgerJournalACType of the journal's account column. */
 export type JournalAccountType = 0 | 1 | 2;
@@ -18,6 +18,19 @@ export interface JournalLineContext {
   line: PaymentJournalLine | null;
   editing: boolean;
   navigate: (path: string) => void;
+}
+
+/** Field builders of the lines page, so a journal's own tab layout keeps the standard editors. */
+export interface JournalLineFieldHelpers {
+  header: PaymentJournal | undefined;
+  /** A line field: its display value, and its editor while the line is edited. */
+  field: (key: keyof PaymentJournalLine, label: string) => JournalField;
+  /** A D365 field this journal does not store: shown empty with a hint. */
+  missing: (label: string, toggle?: boolean) => JournalField;
+  date: (value?: string) => string;
+  rate: (value?: number) => string;
+  /** D365 Settlement type of the line (None, Selected transactions, Marked transactions). */
+  settlementType: (line: PaymentJournalLine) => string;
 }
 
 /**
@@ -33,7 +46,8 @@ export interface LedgerJournalCustomization {
   lineTabGroups?: (
     tab: string,
     line: PaymentJournalLine,
-    standard: JournalFieldGroup[]
+    standard: JournalFieldGroup[],
+    helpers: JournalLineFieldHelpers
   ) => JournalFieldGroup[] | undefined;
   /** Extra commands on the lines action pane. */
   lineCommands?: (context: JournalLineContext) => EnterpriseListCommand[];

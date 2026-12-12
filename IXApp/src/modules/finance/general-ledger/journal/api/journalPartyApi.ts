@@ -27,6 +27,20 @@ export interface JournalOpenInvoice {
   transDate: string;
   amount: number;
   currencyCode: string;
+  /** D365 Settle transactions tab values; a party API fills those its open transactions carry. */
+  voucher?: string;
+  dueDate?: string;
+  description?: string;
+  paymentMode?: string;
+  paymentReference?: string;
+  paymentTerms?: string;
+  prepayment?: boolean;
+  originalAmountCur?: number;
+  settledAmountCur?: number;
+  amountMst?: number;
+  cashDiscCode?: string;
+  cashDiscDate?: string;
+  possibleCashDisc?: number;
 }
 
 export interface JournalPartyApi {

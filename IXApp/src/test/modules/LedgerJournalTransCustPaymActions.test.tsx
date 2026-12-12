@@ -204,8 +204,12 @@ describe('Customer payment journal lines actions', () => {
     fireEvent.click(await button('Settle transactions'));
     const dialog = await screen.findByRole('dialog');
     await within(dialog).findByText(/INV-1/);
-    const marks = within(dialog).getAllByRole('button', { name: 'Mark' });
-    expect(marks[1]).toBeDisabled(); // different amount
+    // D365 Settle transactions: a Mark check box per open transaction.
+    const marks = [
+      within(dialog).getByRole('checkbox', { name: 'Mark INV-1' }),
+      within(dialog).getByRole('checkbox', { name: 'Mark INV-2' }),
+    ];
+    expect(marks[1]).toBeDisabled(); // different amount // different amount
     fireEvent.click(marks[0]);
     fireEvent.click(await button('Save'));
     await waitFor(() =>
@@ -244,18 +248,22 @@ describe('Customer payment journal lines actions', () => {
     await waitFor(() => expect(post).toHaveBeenCalledWith(21));
   });
 
-  it('shows the D365 line tabs with the stored line fields', async () => {
+  it('shows the D365 Customer payments line tabs with the stored line fields', async () => {
     await loaded();
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(
+      expect.arrayContaining(['List', 'General', 'Payment fee', 'Bank', 'History', 'Payment'])
+    );
+    expect(screen.queryByRole('tab', { name: 'Invoice' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'General' }));
-    expect(await screen.findByText('Identification')).toBeInTheDocument();
+    expect(await screen.findByText('Offset account type')).toBeInTheDocument();
     expect(screen.getAllByText('JV-26-001829').length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('tab', { name: 'Invoice' }));
-    expect(await screen.findByText('GEN')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Bank' }));
+    expect(await screen.findByText('01')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Payment' }));
     expect(await screen.findByText('SPEC')).toBeInTheDocument();
-    expect(screen.getByText('01')).toBeInTheDocument();
+    expect(screen.getByText('GEN')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'History' }));
-    expect(await screen.findByText('batch')).toBeInTheDocument();
+    expect(await screen.findByText('Export payments')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Payment fee' }));
     expect(await screen.findByText(/Payment fees are not available/)).toBeInTheDocument();
   });

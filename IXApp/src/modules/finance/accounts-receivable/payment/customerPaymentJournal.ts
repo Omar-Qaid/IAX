@@ -1,4 +1,5 @@
 import type { LedgerJournalKind } from '../../general-ledger/journal/config/journalKinds';
+import { paymentJournalLineLayout } from '../../general-ledger/journal/config/paymentJournalLineLayout';
 import { ACCOUNTS_RECEIVABLE_ROUTE_PATHS } from '../routes/accountsReceivableRoutePaths';
 import { customerJournalApi } from './api/customerJournalApi';
 
@@ -20,6 +21,6 @@ export const CUSTOMER_PAYMENT_JOURNAL: LedgerJournalKind = {
     label: 'Customer transactions',
     path: ACCOUNTS_RECEIVABLE_ROUTE_PATHS.custTrans,
   },
-  // Customer-only changes to the shared journal pages go here.
-  customize: {},
+  // D365 Customer payments line form: General, Payment fee, Bank, History, Payment.
+  customize: { ...paymentJournalLineLayout('Customer') },
 };
