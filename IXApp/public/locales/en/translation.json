@@ -663,7 +663,8 @@
     "outboundOrders": "Outbound orders",
     "periodicTasks": "Periodic tasks",
     "paymentDays": "Payment days",
-    "backorderLines": "Backorder lines"
+    "backorderLines": "Backorder lines",
+    "currencyRevaluationAccounts": "Currency revaluation accounts"
   },
   "pages": {
     "login": {
@@ -6247,5 +6248,12 @@
     "vouchers": "Vouchers",
     "settleOpenTransactions": "Settle open transactions",
     "includeCreditNotes": "Include credit notes"
+  },
+  "currencyRevaluationAccounts": {
+    "title": "Currency revaluation accounts",
+    "currency": "Currency",
+    "name": "Name",
+    "ledger": "Ledger",
+    "createdInCurrencies": "Currencies are created in the Currencies form."
   }
 }

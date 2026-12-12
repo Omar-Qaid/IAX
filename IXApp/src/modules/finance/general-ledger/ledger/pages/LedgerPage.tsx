@@ -21,25 +21,14 @@ import {
   type AccountStructureRecord,
 } from '../../dimensions/api/accountStructureApi';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '../../routes/generalLedgerRoutePaths';
-import {
-  ledgerApi,
-  type GainLossAccountType,
-  type LedgerGainLossAccountRecord,
-  type LedgerRecord,
-} from '../api/ledgerApi';
+import { ledgerApi, type LedgerGainLossAccountRecord, type LedgerRecord } from '../api/ledgerApi';
 import { errorMessage } from '@core/errors/errorMessage';
+import { GainLossAccountsGrid } from '../components/GainLossAccountsGrid';
 
 interface LedgerRow extends LedgerRecord {
   id: string;
   gainLossAccounts: LedgerGainLossAccountRecord[];
 }
-
-const GAIN_LOSS_LABELS: Record<GainLossAccountType, string> = {
-  1: 'Realized gain',
-  2: 'Realized loss',
-  3: 'Unrealized gain',
-  4: 'Unrealized loss',
-};
 
 const EMPTY_LEDGER: Omit<LedgerRow, 'id'> = {
   recId: 0,
@@ -348,61 +337,11 @@ export function LedgerPage(): React.ReactElement {
           title: t('ledger.revaluationAccounts', 'Accounts for currency revaluation'),
           defaultExpanded: true,
           content: (
-            <DataGrid
-              rows={record.gainLossAccounts.map((x) => ({ ...x, id: String(x.accountType) }))}
-              columns={[
-                {
-                  field: 'accountType',
-                  headerName: t('ledger.posting', 'Posting'),
-                  width: 180,
-                  valueGetter: ({ row }) =>
-                    t(`ledger.gainLoss.${row.accountType}`, GAIN_LOSS_LABELS[row.accountType]),
-                },
-                {
-                  field: 'mainAccountId',
-                  headerName: t('ledger.mainAccount', 'Main account'),
-                  width: 220,
-                  renderCell: ({ row }) =>
-                    editing ? (
-                      <Autocomplete
-                        size="small"
-                        fullWidth
-                        options={mainAccounts.map((a) => a.mainAccountId)}
-                        value={row.mainAccountId || null}
-                        getOptionLabel={(id) => `${id} ${accountName(id)}`.trim()}
-                        onChange={(_, id) =>
-                          onRecordChange({
-                            ...record,
-                            gainLossAccounts: record.gainLossAccounts.map((g) =>
-                              g.accountType === row.accountType
-                                ? { ...g, mainAccountId: id ?? '', name: accountName(id ?? '') }
-                                : g
-                            ),
-                          })
-                        }
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            variant="standard"
-                            aria-label={GAIN_LOSS_LABELS[row.accountType]}
-                          />
-                        )}
-                      />
-                    ) : (
-                      row.mainAccountId
-                    ),
-                },
-                {
-                  field: 'name',
-                  headerName: t('ledger.name', 'Name'),
-                  width: 320,
-                  valueGetter: ({ row }) => row.name || accountName(row.mainAccountId),
-                },
-              ]}
-              height={220}
-              hideToolbar
-              hideSidebar
-              hideFooter
+            <GainLossAccountsGrid
+              rows={record.gainLossAccounts}
+              editing={editing}
+              mainAccounts={mainAccounts}
+              onChange={(gainLossAccounts) => onRecordChange({ ...record, gainLossAccounts })}
               storageKey="general-ledger.ledger-revaluation"
             />
           ),

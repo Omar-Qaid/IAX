@@ -500,6 +500,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'currency-revaluation-accounts',
+    path: ROUTE_PATHS.GENERAL_LEDGER.CURRENCY_REVALUATION_ACCOUNTS,
+    permission: PERMISSIONS.LEDGER_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/ledger/pages/CurrencyRevaluationAccountsPage'),
+      (module) => module.CurrencyRevaluationAccountsPage
+    ),
+  },
+  {
     id: 'fiscal-calendars',
     path: ROUTE_PATHS.GENERAL_LEDGER.FISCAL_CALENDARS,
     permission: PERMISSIONS.FISCAL_CALENDAR_VIEW,

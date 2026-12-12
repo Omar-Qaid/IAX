@@ -44,14 +44,38 @@ export const ledgerApi = {
     return requireApiData(data, 'ledger');
   },
   async gainLossAccounts(signal?: AbortSignal): Promise<LedgerGainLossAccountRecord[]> {
-    return (await apiClient.get<LedgerGainLossAccountRecord[]>(`${setup}/gain-loss-accounts`, { signal }))
-      .data;
+    return (
+      await apiClient.get<LedgerGainLossAccountRecord[]>(`${setup}/gain-loss-accounts`, { signal })
+    ).data;
   },
   async saveGainLossAccounts(
     rows: Array<Pick<LedgerGainLossAccountRecord, 'accountType' | 'mainAccountId'>>
   ): Promise<LedgerGainLossAccountRecord[]> {
     return (await apiClient.put<LedgerGainLossAccountRecord[]>(`${setup}/gain-loss-accounts`, rows))
       .data;
+  },
+  /** D365 Currency revaluation accounts: one currency's gain and loss accounts (empty rows fall back to the ledger's). */
+  async currencyGainLossAccounts(
+    currencyCode: string,
+    signal?: AbortSignal
+  ): Promise<LedgerGainLossAccountRecord[]> {
+    return (
+      await apiClient.get<LedgerGainLossAccountRecord[]>(
+        `${setup}/currency-gain-loss-accounts/${encodeURIComponent(currencyCode)}`,
+        { signal }
+      )
+    ).data;
+  },
+  async saveCurrencyGainLossAccounts(
+    currencyCode: string,
+    rows: Array<Pick<LedgerGainLossAccountRecord, 'accountType' | 'mainAccountId'>>
+  ): Promise<LedgerGainLossAccountRecord[]> {
+    return (
+      await apiClient.put<LedgerGainLossAccountRecord[]>(
+        `${setup}/currency-gain-loss-accounts/${encodeURIComponent(currencyCode)}`,
+        rows
+      )
+    ).data;
   },
   /** D365 Recalculate ledger periods: adds the missing ledger period status rows. */
   async recalculatePeriods(): Promise<{ createdPeriods: number; createdYears: number }> {

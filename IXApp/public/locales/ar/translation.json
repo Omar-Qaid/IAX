@@ -663,7 +663,8 @@
     "outboundOrders": "الطلبات الصادرة",
     "periodicTasks": "المهام الدورية",
     "paymentDays": "أيام الدفع",
-    "backorderLines": "بنود الطلبات المتأخرة"
+    "backorderLines": "بنود الطلبات المتأخرة",
+    "currencyRevaluationAccounts": "حسابات إعادة تقييم العملات"
   },
   "pages": {
     "login": {
@@ -6247,5 +6248,12 @@
     "vouchers": "القسائم",
     "settleOpenTransactions": "تسوية الحركات المفتوحة",
     "includeCreditNotes": "تضمين الإشعارات الدائنة"
+  },
+  "currencyRevaluationAccounts": {
+    "title": "حسابات إعادة تقييم العملات",
+    "currency": "العملة",
+    "name": "الاسم",
+    "ledger": "دفتر الأستاذ",
+    "createdInCurrencies": "يتم إنشاء العملات في نموذج العملات."
   }
 }

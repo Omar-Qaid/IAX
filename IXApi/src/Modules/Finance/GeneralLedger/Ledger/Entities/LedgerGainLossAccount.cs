@@ -15,7 +15,7 @@ namespace IAX.IXApi.Modules.Finance.Entities
     /// types are part of revaluation of open balances, which is outside the basic scope.
     /// </summary>
     [Table("LedgerGainLossAccount")]
-    public class LedgerGainLossAccount : Entity<long>
+    public class LedgerGainLossAccount : Entity<long>, IGainLossAccountRow
     {
         public long Ledger { get; set; }
 
@@ -29,7 +29,7 @@ namespace IAX.IXApi.Modules.Finance.Entities
     /// <see cref="LedgerGainLossAccount"/> for that currency.
     /// </summary>
     [Table("CurrencyLedgerGainLossAccount")]
-    public class CurrencyLedgerGainLossAccount : Entity<long>
+    public class CurrencyLedgerGainLossAccount : Entity<long>, IGainLossAccountRow
     {
         public long Ledger { get; set; }
 
@@ -40,5 +40,12 @@ namespace IAX.IXApi.Modules.Finance.Entities
         public CurrencyGainLossAccountType AccountType { get; set; }
 
         public long LedgerDimension { get; set; }
+    }
+
+    /// <summary>The posting type and ledger account shared by the ledger and per-currency gain and loss rows.</summary>
+    public interface IGainLossAccountRow
+    {
+        CurrencyGainLossAccountType AccountType { get; set; }
+        long LedgerDimension { get; set; }
     }
 }

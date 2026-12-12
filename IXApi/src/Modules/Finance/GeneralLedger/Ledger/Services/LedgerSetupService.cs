@@ -19,25 +19,35 @@ public sealed class LedgerSetupService(IUnitOfWork unitOfWork, ICurrentUserServi
 {
     private DbContext Db => unitOfWork.Context;
 
-    public async Task<(IReadOnlyList<LedgerGainLossAccountDto>? Items, string? Error)> GainLossAccountsAsync(CancellationToken ct)
-    {
-        var (ledger, error) = await LedgerAsync(ct);
-        return ledger == null ? (null, error) : (await DescribeAsync(ledger, ct), null);
-    }
-
-    public async Task<(IReadOnlyList<LedgerGainLossAccountDto>? Items, string? Error)> SaveGainLossAccountsAsync(
-        IReadOnlyList<LedgerGainLossAccountInputDto> input, CancellationToken ct)
+    public async Task<(IReadOnlyList<LedgerGainLossAccountDto>? Items, string? Error)> GainLossAccountsAsync(CancellationToken ct,
+        string? currencyCode = null)
     {
         var (ledger, error) = await LedgerAsync(ct);
         if (ledger == null) return (null, error);
+        var (currency, currencyError) = await CurrencyAsync(currencyCode, ct);
+        return currencyError != null ? (null, currencyError) : (await DescribeAsync(ledger, currency, ct), null);
+    }
+
+    public async Task<(IReadOnlyList<LedgerGainLossAccountDto>? Items, string? Error)> SaveGainLossAccountsAsync(
+        IReadOnlyList<LedgerGainLossAccountInputDto> input, CancellationToken ct, string? currencyCode = null)
+    {
+        var (ledger, error) = await LedgerAsync(ct);
+        if (ledger == null) return (null, error);
+        var (currency, currencyError) = await CurrencyAsync(currencyCode, ct);
+        if (currencyError != null) return (null, currencyError);
         if (input.Any(x => !Enum.IsDefined(x.AccountType)))
             return (null, "The posting type must be realized or unrealized gain or loss.");
         if (input.GroupBy(x => x.AccountType).Any(x => x.Count() > 1))
             return (null, "Each posting type can have one main account.");
 
         var area = ledger.DataAreaId;
-        var existing = await Db.Set<LedgerGainLossAccount>()
-            .Where(x => x.DataAreaId == area && x.Ledger == ledger.RecId).ToListAsync(ct);
+        // Without a currency these are the ledger's accounts; with one, that currency's override.
+        List<IGainLossAccountRow> existing = currency == null
+            ? [.. await Db.Set<LedgerGainLossAccount>()
+                .Where(x => x.DataAreaId == area && x.Ledger == ledger.RecId).ToListAsync(ct)]
+            : [.. await Db.Set<CurrencyLedgerGainLossAccount>()
+                .Where(x => x.DataAreaId == area && x.Ledger == ledger.RecId && x.CurrencyCode == currency)
+                .ToListAsync(ct)];
         var defaulting = new LedgerJournalDimensionDefaulting(Db);
         foreach (var row in input)
         {
@@ -65,17 +75,23 @@ public sealed class LedgerSetupService(IUnitOfWork unitOfWork, ICurrentUserServi
                 Db.ChangeTracker.Clear();
                 return (null, ex.Message);
             }
-            if (current == null)
+            if (current == null && currency == null)
                 Db.Add(new LedgerGainLossAccount
                 {
                     DataAreaId = area, Ledger = ledger.RecId, AccountType = row.AccountType,
+                    LedgerDimension = combination.RecId
+                });
+            else if (current == null)
+                Db.Add(new CurrencyLedgerGainLossAccount
+                {
+                    DataAreaId = area, Ledger = ledger.RecId, CurrencyCode = currency!, AccountType = row.AccountType,
                     LedgerDimension = combination.RecId
                 });
             else
                 current.LedgerDimension = combination.RecId;
         }
         await unitOfWork.CompleteAsync(ct);
-        return (await DescribeAsync(ledger, ct), null);
+        return (await DescribeAsync(ledger, currency, ct), null);
     }
 
     public async Task<(LedgerPeriodRecalculationDto? Result, string? Error)> RecalculatePeriodsAsync(CancellationToken ct)
@@ -118,15 +134,32 @@ public sealed class LedgerSetupService(IUnitOfWork unitOfWork, ICurrentUserServi
         return ledger == null ? (null, "A ledger is required for the selected company.") : (ledger, null);
     }
 
-    private async Task<IReadOnlyList<LedgerGainLossAccountDto>> DescribeAsync(LedgerTable ledger, CancellationToken ct)
+    /// <summary>A currency code of the currency master, or null (and no error) for the ledger's own accounts.</summary>
+    private async Task<(string? Currency, string? Error)> CurrencyAsync(string? currencyCode, CancellationToken ct)
     {
-        var rows = await (from row in Db.Set<LedgerGainLossAccount>().AsNoTracking()
+        var code = currencyCode?.Trim();
+        if (string.IsNullOrEmpty(code)) return (null, null);
+        return await Db.Set<Currency>().AsNoTracking().AnyAsync(x => x.CurrencyCode == code, ct)
+            ? (code, null)
+            : (null, $"Currency '{code}' was not found.");
+    }
+
+    private async Task<IReadOnlyList<LedgerGainLossAccountDto>> DescribeAsync(LedgerTable ledger, string? currency,
+        CancellationToken ct)
+    {
+        var stored = currency == null
+            ? Db.Set<LedgerGainLossAccount>().AsNoTracking()
+                .Where(x => x.DataAreaId == ledger.DataAreaId && x.Ledger == ledger.RecId)
+                .Select(x => new { x.AccountType, x.LedgerDimension })
+            : Db.Set<CurrencyLedgerGainLossAccount>().AsNoTracking()
+                .Where(x => x.DataAreaId == ledger.DataAreaId && x.Ledger == ledger.RecId && x.CurrencyCode == currency)
+                .Select(x => new { x.AccountType, x.LedgerDimension });
+        var rows = await (from row in stored
                           join combination in Db.Set<DimensionAttributeValueCombination>().AsNoTracking()
                               on row.LedgerDimension equals combination.RecId
                           join account in Db.Set<MainAccount>().AsNoTracking()
                               on combination.MainAccount equals account.RecId into accounts
                           from account in accounts.DefaultIfEmpty()
-                          where row.DataAreaId == ledger.DataAreaId && row.Ledger == ledger.RecId
                           select new LedgerGainLossAccountDto(row.AccountType,
                               account != null ? account.MainAccountId : combination.MainAccountValue,
                               account != null ? account.Name : string.Empty, row.LedgerDimension))

@@ -64,6 +64,8 @@ export const GENERAL_LEDGER_ROUTE_PATHS = {
   LEDGER_PARAMETERS: '/general-ledger/parameters',
   /** D365 Ledger: the legal entity's ledger setup. */
   LEDGER: '/general-ledger/ledger',
+  /** D365 Currency revaluation accounts (CurrencyLedgerGainLossAccount). */
+  CURRENCY_REVALUATION_ACCOUNTS: '/general-ledger/CurrencyLedgerGainLossAccount',
   /** D365 Fiscal calendars (FiscalCalendar, FiscalCalendarYear, FiscalCalendarPeriod). */
   FISCAL_CALENDARS: '/general-ledger/fiscal-calendars',
   /** D365 Ledger calendars: period status and module access per legal entity. */
