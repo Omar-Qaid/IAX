@@ -665,7 +665,8 @@
     "paymentDays": "أيام الدفع",
     "backorderLines": "بنود الطلبات المتأخرة",
     "currencyRevaluationAccounts": "حسابات إعادة تقييم العملات",
-    "yearEndClose": "إقفال نهاية السنة"
+    "yearEndClose": "إقفال نهاية السنة",
+    "foreignCurrencyRevaluation": "إعادة تقييم العملات الأجنبية"
   },
   "pages": {
     "login": {
@@ -6277,5 +6278,46 @@
     "runInfo": "يتم ترحيل أرصدة السنة المالية إلى افتتاح السنة التالية.",
     "done": "اكتمل إقفال نهاية السنة.",
     "noTemplates": "غير متاح بعد."
+  },
+  "ledgerExchAdj": {
+    "title": "إعادة تقييم العملات الأجنبية",
+    "processDate": "تاريخ المعالجة",
+    "legalEntity": "الكيان القانوني",
+    "fromDate": "من تاريخ",
+    "toDate": "إلى تاريخ",
+    "dateOfRate": "تاريخ السعر",
+    "mainAccountsToRevalue": "الحسابات الرئيسية المراد إعادة تقييمها",
+    "currenciesRevalued": "العملات المعاد تقييمها",
+    "allCurrencies": "الكل",
+    "voucher": "القسيمة",
+    "reversal": "عكس",
+    "reviewed": "تمت المراجعة",
+    "notes": "ملاحظات",
+    "mainAccounts": {
+      "all": "الكل",
+      "balanceSheet": "الميزانية العمومية",
+      "profitAndLoss": "الأرباح والخسائر"
+    },
+    "voucherTransactions": "حركات القسيمة",
+    "reverseTransactions": "عكس الحركات",
+    "reversedDone": "تم عكس إعادة التقييم.",
+    "posted": "تم ترحيل إعادة التقييم.",
+    "revaluationInformation": "معلومات إعادة التقييم",
+    "showAllCurrencies": "إظهار كل العملات",
+    "currenciesToRevalue": "العملات المراد إعادة تقييمها",
+    "previewBeforePosting": "معاينة قبل الترحيل",
+    "excludeReporting": "استبعاد تعديلات عملة التقارير",
+    "recordsToInclude": "السجلات المراد تضمينها",
+    "runInBackground": "التشغيل في الخلفية",
+    "batchProcessing": "المعالجة الدفعية",
+    "preview": "معاينة إعادة تقييم العملات الأجنبية",
+    "post": "ترحيل",
+    "ledgerAccount": "حساب دفتر الأستاذ",
+    "currency": "العملة",
+    "transactionBalance": "المبلغ بعملة الحركة",
+    "accountingBalance": "المبلغ بالعملة المحاسبية",
+    "revaluedAmount": "المبلغ المعاد تقييمه",
+    "adjustment": "ربح/خسارة غير محققة",
+    "gainLossAccount": "الحساب المقابل"
   }
 }

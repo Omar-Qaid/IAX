@@ -665,7 +665,8 @@
     "paymentDays": "Payment days",
     "backorderLines": "Backorder lines",
     "currencyRevaluationAccounts": "Currency revaluation accounts",
-    "yearEndClose": "Year-end close"
+    "yearEndClose": "Year-end close",
+    "foreignCurrencyRevaluation": "Foreign currency revaluation"
   },
   "pages": {
     "login": {
@@ -6277,5 +6278,46 @@
     "runInfo": "Balances of the fiscal year are transferred to the opening of the next year.",
     "done": "Year-end close completed.",
     "noTemplates": "Not available yet."
+  },
+  "ledgerExchAdj": {
+    "title": "Foreign currency revaluation",
+    "processDate": "Process date",
+    "legalEntity": "Legal entity",
+    "fromDate": "From date",
+    "toDate": "To date",
+    "dateOfRate": "Date of rate",
+    "mainAccountsToRevalue": "Main accounts to revalue",
+    "currenciesRevalued": "Currencies revalued",
+    "allCurrencies": "All",
+    "voucher": "Voucher",
+    "reversal": "Reversal",
+    "reviewed": "Reviewed",
+    "notes": "Notes",
+    "mainAccounts": {
+      "all": "All",
+      "balanceSheet": "Balance sheet",
+      "profitAndLoss": "Profit and loss"
+    },
+    "voucherTransactions": "Voucher transactions",
+    "reverseTransactions": "Reverse transactions",
+    "reversedDone": "Revaluation reversed.",
+    "posted": "Revaluation posted.",
+    "revaluationInformation": "Revaluation information",
+    "showAllCurrencies": "Show all currencies",
+    "currenciesToRevalue": "Currencies to revalue",
+    "previewBeforePosting": "Preview before posting",
+    "excludeReporting": "Exclude reporting currency adjustments",
+    "recordsToInclude": "Records to include",
+    "runInBackground": "Run in the background",
+    "batchProcessing": "Batch processing",
+    "preview": "Foreign currency revaluation preview",
+    "post": "Post",
+    "ledgerAccount": "Ledger account",
+    "currency": "Currency",
+    "transactionBalance": "Amount in transaction currency",
+    "accountingBalance": "Amount in accounting currency",
+    "revaluedAmount": "Revalued amount",
+    "adjustment": "Unrealized gain/loss",
+    "gainLossAccount": "Offset account"
   }
 }

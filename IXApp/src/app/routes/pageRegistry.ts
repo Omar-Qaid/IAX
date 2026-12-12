@@ -509,6 +509,18 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'foreign-currency-revaluation',
+    path: ROUTE_PATHS.GENERAL_LEDGER.FOREIGN_CURRENCY_REVALUATION,
+    permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
+    component: lazyPage(
+      () =>
+        import(
+          '@modules/finance/general-ledger/currency-revaluation/pages/ForeignCurrencyRevaluationPage'
+        ),
+      (module) => module.ForeignCurrencyRevaluationPage
+    ),
+  },
+  {
     id: 'currency-revaluation-accounts',
     path: ROUTE_PATHS.GENERAL_LEDGER.CURRENCY_REVALUATION_ACCOUNTS,
     permission: PERMISSIONS.LEDGER_VIEW,

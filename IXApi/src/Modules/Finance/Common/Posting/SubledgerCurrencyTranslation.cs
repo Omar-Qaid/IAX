@@ -54,7 +54,7 @@ internal sealed class SubledgerCurrencyTranslation
     /// rate is missing, so a caller's existing posting-failure handling reports it as a 422.
     /// </summary>
     public static async Task<SubledgerCurrencyTranslation> LoadAsync(DbContext db, string area, Ledger ledger,
-        string documentCurrency, DateTime date, CancellationToken ct)
+        string documentCurrency, DateTime date, CancellationToken ct, long accountingRateType = 0)
     {
         var accounting = Normalize(ledger.AccountingCurrency);
         if (accounting.Length == 0) throw new SubledgerPostingException("The ledger accounting currency is required.");
@@ -68,7 +68,9 @@ internal sealed class SubledgerCurrencyTranslation
         if (transaction == accounting && transaction == reporting)
             return new SubledgerCurrencyTranslation(transaction, accounting, reporting, 1m, 1m, 0m, 0m);
 
-        var accountingRate = await RateAsync(db, area, transaction, accounting, ledger.DefaultExchangeRateType, date, ct);
+        // A main account's own exchange rate type (Foreign currency revaluation) wins over the ledger's.
+        var accountingRate = await RateAsync(db, area, transaction, accounting,
+            accountingRateType > 0 ? accountingRateType : ledger.DefaultExchangeRateType, date, ct);
         var reportingRate = reporting == accounting
             ? accountingRate
             : await RateAsync(db, area, transaction, reporting,

@@ -317,6 +317,11 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             permission: PERMISSIONS.LEDGER_VIEW,
           },
           {
+            label: 'nav.foreignCurrencyRevaluation',
+            path: ROUTE_PATHS.GENERAL_LEDGER.FOREIGN_CURRENCY_REVALUATION,
+            permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
+          },
+          {
             label: 'nav.currencies',
             path: ROUTE_PATHS.FOUNDATION.CURRENCIES,
             permission: PERMISSIONS.CURRENCY_VIEW,

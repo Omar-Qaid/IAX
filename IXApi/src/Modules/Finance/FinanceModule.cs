@@ -77,6 +77,7 @@ namespace IAX.IXApi.Modules.Finance
             services.AddScoped<AccountsReceivable.Invoice.IFreeTextInvoiceService, AccountsReceivable.Invoice.FreeTextInvoiceService>();
             services.AddScoped<AccountsReceivable.CurrencyRevaluation.ICustCurrencyRevaluationService, AccountsReceivable.CurrencyRevaluation.CustCurrencyRevaluationService>();
             services.AddScoped<AccountsPayable.CurrencyRevaluation.IVendCurrencyRevaluationService, AccountsPayable.CurrencyRevaluation.VendCurrencyRevaluationService>();
+            services.AddScoped<GeneralLedger.CurrencyRevaluation.ILedgerExchAdjService, GeneralLedger.CurrencyRevaluation.LedgerExchAdjService>();
             services.AddScoped<AccountsPayable.InvoiceRegister.IVendInvoiceRegisterService, AccountsPayable.InvoiceRegister.VendInvoiceRegisterService>();
             services.AddScoped<AccountsReceivable.CollectionLetters.ICustCollectionLetterService, AccountsReceivable.CollectionLetters.CustCollectionLetterService>();
             services.AddScoped<AccountsReceivable.ICustTransService, AccountsReceivable.CustTransService>();
