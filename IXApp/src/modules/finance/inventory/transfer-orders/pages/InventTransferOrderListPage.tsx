@@ -7,6 +7,7 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 import { PERMISSIONS } from '@core/permissions/permissions';
 import { useNotifications } from '@shared/hooks/useNotifications';
+import { transferOrderRibbonGroups } from '../components/transferOrderRibbonGroups';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
 import {
   inventTransferOrderApi,
@@ -76,13 +77,6 @@ export function InventTransferOrderListPage(): React.ReactElement {
         width: 135,
         type: 'date',
       },
-      {
-        field: 'lineCount',
-        headerName: label('lines', 'Lines'),
-        width: 90,
-        type: 'number',
-        align: 'right',
-      },
     ],
     // label only reads t.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -135,7 +129,13 @@ export function InventTransferOrderListPage(): React.ReactElement {
       // Created transfer orders carry their pending inventory transactions; they are not deleted here.
       canDelete: () => false,
     },
+    // D365 action tabs: Transfer order, Ship, Receive and Return shortages.
     getCommands: (row) => [
+      {
+        id: 'transferOrder',
+        label: t('inventTransferOrder.ribbon.transferOrder', 'Transfer order'),
+        groups: transferOrderRibbonGroups(t),
+      },
       {
         id: 'ship',
         label: t('inventTransferOrder.commands.ship', 'Ship'),
@@ -155,11 +155,6 @@ export function InventTransferOrderListPage(): React.ReactElement {
       {
         id: 'returnShortages',
         label: t('inventTransferOrder.commands.returnShortages', 'Return shortages'),
-        disabled: true,
-      },
-      {
-        id: 'overview',
-        label: t('inventTransferOrder.commands.overview', 'Transfer overview'),
         disabled: true,
       },
     ],
