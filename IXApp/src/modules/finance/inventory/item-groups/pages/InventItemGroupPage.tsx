@@ -8,6 +8,8 @@ import type {
 } from '@patterns/list-details/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { crudPermissions } from '@core/permissions/crudPermissions';
+import { taxItemGroupApi } from '@modules/finance/tax/api/taxItemGroupApi';
+import { TAX_ROUTE_PATHS } from '@modules/finance/tax/routes/taxRoutePaths';
 import { inventItemGroupApi, type InventItemGroupRecord } from '../api/inventItemGroupApi';
 import {
   InventItemGroupPostingGrid,
@@ -18,6 +20,8 @@ const emptyGroup = (): InventItemGroupRecord => ({
   id: `new-${crypto.randomUUID()}`,
   itemGroupId: '',
   name: '',
+  taxItemGroupIdSales: '',
+  taxItemGroupIdPurch: '',
   postings: [],
 });
 const text = (value: DetailValue): string => String(value ?? '');
@@ -44,10 +48,13 @@ const purchaseRows: PostingRowDefinition[] = [
   { accountType: 59, label: 'Purchase expenditure for expense' },
 ];
 const inventoryRows: PostingRowDefinition[] = [
-  { accountType: 9, label: 'Inventory receipt' },
-  { accountType: 10, label: 'Inventory expenditure, profit' },
+  // D365 order of the Inventory FastTab; fixed receipt price rows are shared with Purchase order.
+  { accountType: 27, label: 'Fixed receipt price profit' },
+  { accountType: 28, label: 'Fixed receipt price loss' },
   { accountType: 7, label: 'Inventory issue' },
   { accountType: 8, label: 'Inventory expenditure, loss' },
+  { accountType: 9, label: 'Inventory receipt' },
+  { accountType: 10, label: 'Inventory expenditure, profit' },
   { accountType: 38, label: 'Inventory cost revaluation', readOnly: true },
   { accountType: 41, label: 'Inter-unit payable', readOnly: true },
   { accountType: 42, label: 'Inter-unit receivable', readOnly: true },
@@ -61,6 +68,24 @@ export function InventItemGroupPage(): React.ReactElement {
     queryKey: ['inventory-item-group-ledger-accounts'],
     queryFn: ({ signal }) => inventItemGroupApi.ledgerAccounts(signal),
     staleTime: 300000,
+  });
+  const itemTaxGroups = useQuery({
+    queryKey: ['tax-item-groups'],
+    queryFn: ({ signal }) => taxItemGroupApi.list(signal),
+    staleTime: 300000,
+  });
+  const taxItemGroupField = (name: 'taxItemGroupIdPurch' | 'taxItemGroupIdSales') => ({
+    name,
+    label: t('inventItemGroup.fields.taxItemGroup', 'Item sales tax group'),
+    type: 'select' as const,
+    masterRoute: TAX_ROUTE_PATHS.TAX_ITEM_GROUPS,
+    options: [
+      { value: '', label: '' },
+      ...(itemTaxGroups.data ?? []).map((group) => ({
+        value: group.taxItemGroup,
+        label: group.taxItemGroup,
+      })),
+    ],
   });
   const config = useMemo<EnterpriseListDetailsConfig<InventItemGroupRecord>>(
     () => ({
@@ -80,8 +105,16 @@ export function InventItemGroupPage(): React.ReactElement {
         `${record.itemGroupId} ${record.name}`
           .toLocaleLowerCase()
           .includes(query.trim().toLocaleLowerCase()),
-      getValues: (): DetailValues => ({}),
-      setValues: (record) => record,
+      getValues: (record): DetailValues => ({
+        forecastAllocationKey: '',
+        taxItemGroupIdPurch: record.taxItemGroupIdPurch,
+        taxItemGroupIdSales: record.taxItemGroupIdSales,
+      }),
+      setValues: (record, values) => ({
+        ...record,
+        taxItemGroupIdPurch: text(values.taxItemGroupIdPurch),
+        taxItemGroupIdSales: text(values.taxItemGroupIdSales),
+      }),
       headerFields: [
         {
           id: 'itemGroupId',
@@ -147,6 +180,45 @@ export function InventItemGroupPage(): React.ReactElement {
             />
           ),
         },
+        {
+          id: 'production',
+          title: t('inventItemGroup.sections.production', 'Production'),
+          defaultExpanded: false,
+          content: t(
+            'inventItemGroup.notes.production',
+            'Production postings are outside the basic inventory scope.'
+          ),
+        },
+        {
+          id: 'setup',
+          title: t('inventItemGroup.sections.setup', 'Setup'),
+          defaultExpanded: true,
+          groups: [
+            {
+              id: 'forecast',
+              title: t('inventItemGroup.groups.forecast', 'Forecast'),
+              fields: [
+                {
+                  name: 'forecastAllocationKey',
+                  label: t('inventItemGroup.fields.forecastAllocationKey', 'Default item allocation key'),
+                  type: 'text',
+                  // Demand forecasting is outside the basic inventory scope.
+                  disabled: true,
+                },
+              ],
+            },
+            {
+              id: 'purchaseTax',
+              title: t('inventItemGroup.groups.purchaseTax', 'Purchase tax'),
+              fields: [taxItemGroupField('taxItemGroupIdPurch')],
+            },
+            {
+              id: 'salesTax',
+              title: t('inventItemGroup.groups.salesTax', 'Sales tax'),
+              fields: [taxItemGroupField('taxItemGroupIdSales')],
+            },
+          ],
+        },
       ],
       permissions: crudPermissions('INVENTORY_TRANSACTION'),
       validate: (record) => ({
@@ -170,7 +242,9 @@ export function InventItemGroupPage(): React.ReactElement {
         recordHeaderMinHeight: 96,
       },
     }),
-    [accounts.data, t]
+    // taxItemGroupField only reads itemTaxGroups.data and t.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [accounts.data, itemTaxGroups.data, t]
   );
   return (
     <ListDetailsListGridPage title={t('inventItemGroup.title', 'Item groups')} config={config} />

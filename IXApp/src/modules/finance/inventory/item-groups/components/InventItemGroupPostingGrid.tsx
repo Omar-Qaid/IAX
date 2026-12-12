@@ -1,6 +1,7 @@
 import React from 'react';
 import { MenuItem, TextField } from '@mui/material';
 import { DataGrid } from '@shared/components/data-grid/DataGrid';
+import { LedgerAccountSegmentsPreview } from '@shared/components/record-preview';
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import type { InventItemGroupPosting, InventItemGroupRecord } from '../api/inventItemGroupApi';
 
@@ -66,26 +67,29 @@ export function InventItemGroupPostingGrid({
       headerName: 'inventPosting.fields.mainAccount',
       minWidth: 220,
       flex: 1,
-      renderCell: ({ row }) =>
-        editing && !row.readOnly ? (
-          <TextField
-            select
-            variant="standard"
-            value={row.ledgerDimension}
-            onChange={(event) => setAccount(row.accountType, event.target.value || '0')}
-            fullWidth
-            slotProps={{ select: { displayEmpty: true } }}
-          >
-            <MenuItem value="0">&nbsp;</MenuItem>
-            {ledgerAccounts.map((account) => (
-              <MenuItem key={account.ledgerDimension} value={account.ledgerDimension}>
-                {account.mainAccount}
-              </MenuItem>
-            ))}
-          </TextField>
-        ) : (
-          row.mainAccount
-        ),
+      renderCell: ({ row }) => (
+        <LedgerAccountSegmentsPreview segments={[{ segment: 'MainAccount', value: row.mainAccount }]}>
+          {editing && !row.readOnly ? (
+            <TextField
+              select
+              variant="standard"
+              value={row.ledgerDimension}
+              onChange={(event) => setAccount(row.accountType, event.target.value || '0')}
+              fullWidth
+              slotProps={{ select: { displayEmpty: true } }}
+            >
+              <MenuItem value="0">&nbsp;</MenuItem>
+              {ledgerAccounts.map((account) => (
+                <MenuItem key={account.ledgerDimension} value={account.ledgerDimension}>
+                  {account.mainAccount}
+                </MenuItem>
+              ))}
+            </TextField>
+          ) : (
+            row.mainAccount
+          )}
+        </LedgerAccountSegmentsPreview>
+      ),
     },
   ];
   return (

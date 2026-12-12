@@ -15,5 +15,11 @@ public sealed class InventItemGroupRecordDtoValidator : BaseValidator<InventItem
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("Item group name is required.")
             .MaximumLength(FieldLengths.Name).WithMessage($"Item group name cannot exceed {FieldLengths.Name} characters.");
+
+        RuleFor(x => x.TaxItemGroupIdSales)
+            .MaximumLength(FieldLengths.TaxItemGroupIdSales).WithMessage($"Item sales tax group cannot exceed {FieldLengths.TaxItemGroupIdSales} characters.");
+
+        RuleFor(x => x.TaxItemGroupIdPurch)
+            .MaximumLength(FieldLengths.TaxItemGroupIdPurch).WithMessage($"Item sales tax group cannot exceed {FieldLengths.TaxItemGroupIdPurch} characters.");
     }
 }

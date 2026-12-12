@@ -3472,12 +3472,24 @@
     "title": "مجموعات الأصناف",
     "fields": {
       "id": "مجموعة الصنف",
-      "name": "الاسم"
+      "name": "الاسم",
+      "forecastAllocationKey": "مفتاح تخصيص الصنف الافتراضي",
+      "taxItemGroup": "مجموعة ضريبة مبيعات الصنف"
     },
     "sections": {
       "sales": "أمر المبيعات",
       "purchase": "أمر الشراء",
-      "inventory": "المخزون"
+      "inventory": "المخزون",
+      "production": "الإنتاج",
+      "setup": "الإعداد"
+    },
+    "notes": {
+      "production": "ترحيلات الإنتاج خارج نطاق المخزون الأساسي."
+    },
+    "groups": {
+      "forecast": "التنبؤ",
+      "purchaseTax": "ضريبة المشتريات",
+      "salesTax": "ضريبة المبيعات"
     }
   },
   "inventPosting": {

@@ -3472,12 +3472,24 @@
     "title": "Item groups",
     "fields": {
       "id": "Item group",
-      "name": "Name"
+      "name": "Name",
+      "forecastAllocationKey": "Default item allocation key",
+      "taxItemGroup": "Item sales tax group"
     },
     "sections": {
       "sales": "Sales order",
       "purchase": "Purchase order",
-      "inventory": "Inventory"
+      "inventory": "Inventory",
+      "production": "Production",
+      "setup": "Setup"
+    },
+    "notes": {
+      "production": "Production postings are outside the basic inventory scope."
+    },
+    "groups": {
+      "forecast": "Forecast",
+      "purchaseTax": "Purchase tax",
+      "salesTax": "Sales tax"
     }
   },
   "inventPosting": {

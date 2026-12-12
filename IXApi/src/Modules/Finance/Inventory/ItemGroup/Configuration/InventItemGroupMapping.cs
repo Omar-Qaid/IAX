@@ -29,6 +29,10 @@ public sealed class InventItemGroupMapping : IRegister
                 source => source.Group.ItemGroupId)
             .Map(destination => destination.Name,
                 source => source.Group.Name)
+            .Map(destination => destination.TaxItemGroupIdSales,
+                source => source.Group.TaxItemGroupIdSales)
+            .Map(destination => destination.TaxItemGroupIdPurch,
+                source => source.Group.TaxItemGroupIdPurch)
             .Map(destination => destination.Postings,
                 source => source.Postings);
     }
