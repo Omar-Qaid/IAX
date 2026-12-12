@@ -5960,7 +5960,18 @@
       "recalculation": "إعادة الحساب",
       "reverse": "عكس",
       "adjustment": "تسوية",
-      "details": "التفاصيل"
+      "details": "التفاصيل",
+      "checkOpenQuantities": "فحص الكميات المفتوحة",
+      "checkCostPrices": "فحص أسعار التكلفة",
+      "pauseCalculation": "إيقاف الاحتساب مؤقتًا",
+      "resumeCalculation": "استئناف الاحتساب",
+      "calculationList": "قائمة الاحتساب",
+      "adjustOnHand": "المخزون المتوفر",
+      "adjustTransactions": "الحركات",
+      "movingAverageRevaluation": "إعادة التقييم للمتوسط المتحرك",
+      "adjustmentsReport": "تقرير التسويات",
+      "settlements": "التسويات",
+      "log": "السجل"
     },
     "fields": {
       "active": "نشط",
@@ -5974,7 +5985,17 @@
       "item": "رقم الصنف",
       "note": "ملاحظة"
     },
-    "confirmReverse": "هل تريد عكس التشغيل {{voucher}}؟ سيتم إلغاء تسويات التكلفة الخاصة به."
+    "confirmReverse": "هل تريد عكس التشغيل {{voucher}}؟ سيتم إلغاء تسويات التكلفة الخاصة به.",
+    "progress": {
+      "title": "تفاصيل التقدم",
+      "stage": "المرحلة",
+      "state": "الحالة",
+      "stageRunning": "قيد التشغيل",
+      "stageEnded": "منتهية",
+      "stateRunning": "قيد التنفيذ",
+      "stateError": "خطأ",
+      "stateCompleted": "مكتملة"
+    }
   },
   "inventTransferOrder": {
     "title": "أمر التحويل",
