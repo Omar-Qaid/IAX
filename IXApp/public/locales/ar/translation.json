@@ -5925,7 +5925,9 @@
       "createLines": "إنشاء البنود: المخزون الفعلي",
       "freeze": "بدء الجرد",
       "confirm": "تأكيد الجرد",
-      "cancel": "إلغاء الجرد"
+      "cancel": "إلغاء الجرد",
+      "createLinesMenu": "إنشاء البنود",
+      "onHand": "الكمية الفعلية المتوفرة"
     },
     "messages": {
       "linesCreated": "تم إنشاء {{count}} بند.",

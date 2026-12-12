@@ -5925,7 +5925,9 @@
       "createLines": "Create lines: on-hand",
       "freeze": "Start count",
       "confirm": "Confirm count",
-      "cancel": "Cancel count"
+      "cancel": "Cancel count",
+      "createLinesMenu": "Create lines",
+      "onHand": "On-hand"
     },
     "messages": {
       "linesCreated": "{{count}} lines created.",

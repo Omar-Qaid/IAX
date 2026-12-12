@@ -110,7 +110,13 @@ export function InventJournalListPage({ kind }: { kind: InventJournalKind }): Re
         type: 'number',
         align: 'right',
       },
-      { field: 'postedLabel', headerName: 'inventJournalMovement.fields.posted', width: 95 },
+      // D365 shows Posted as a check mark.
+      {
+        field: 'posted',
+        headerName: 'inventJournalMovement.fields.posted',
+        width: 75,
+        type: 'boolean',
+      },
     ],
     [kind]
   );
@@ -187,11 +193,21 @@ export function InventJournalListPage({ kind }: { kind: InventJournalKind }): Re
         ? [
             {
               id: 'createLines',
-              label: t('inventJournalCount.commands.createLines', 'Create lines: on-hand'),
-              permission: PERMISSIONS.INVENTORY_TRANSACTION_EDIT,
-              requiresSelection: true,
-              disabled: !row || row.posted,
-              onClick: () => row && setCreatingLines(row),
+              label: t('inventJournalCount.commands.createLinesMenu', 'Create lines'),
+              groups: [
+                {
+                  id: 'createLines',
+                  label: t('inventJournalCount.commands.createLinesMenu', 'Create lines'),
+                  actions: [
+                    {
+                      id: 'createLinesOnHand',
+                      label: t('inventJournalCount.commands.onHand', 'On-hand'),
+                      disabled: !row || row.posted,
+                      onClick: () => row && setCreatingLines(row),
+                    },
+                  ],
+                },
+              ],
             },
           ]
         : []),
