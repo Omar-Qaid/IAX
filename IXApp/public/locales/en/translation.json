@@ -3878,7 +3878,9 @@
       "split": "Split",
       "summation": "Summation",
       "physicalVoucher": "Physical voucher",
-      "financialVoucher": "Financial voucher"
+      "financialVoucher": "Financial voucher",
+      "onHand": "On-hand",
+      "settlement": "Settlement"
     },
     "fields": {
       "batchNumber": "Batch number",
@@ -6606,6 +6608,25 @@
     },
     "validation": {
       "expiryBeforeProduction": "The expiration date cannot be before the manufacturing date."
+    }
+  },
+  "inventSettlement": {
+    "title": "Settlements",
+    "commands": {
+      "voucher": "Voucher"
+    },
+    "fields": {
+      "itemNumber": "Item number",
+      "reference": "Reference",
+      "number": "Number",
+      "date": "Date",
+      "voucher": "Voucher",
+      "qtySettled": "Settled quantity",
+      "costAmountSettled": "Amount settled",
+      "costAmountAdjustment": "Adjustment",
+      "settleType": "Settlement type",
+      "settleModel": "Inventory model",
+      "cancelled": "Canceled"
     }
   }
 }

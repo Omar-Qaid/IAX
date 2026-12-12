@@ -14,6 +14,7 @@ import { PERMISSIONS } from '@core/permissions/permissions';
 import { useNotifications } from '@shared/hooks/useNotifications';
 import { inventClosingApi, type InventClosingRecord } from '../api/inventClosingApi';
 import { InventClosingProgressDrawer } from '../components/InventClosingProgressDrawer';
+import { InventSettlementDrawer } from '../../inquiries/components/InventSettlementDrawer';
 import { todayIsoDate } from '@core/utilities/dateUtils';
 import { errorMessage, errorMessageOrNull } from '@core/errors/errorMessage';
 
@@ -47,6 +48,7 @@ export function InventClosingPage(): React.ReactElement {
   const pending = useRef(false);
   const [reversing, setReversing] = useState<ClosingRow | null>(null);
   const [progress, setProgress] = useState<ClosingRow | null>(null);
+  const [settlements, setSettlements] = useState<ClosingRow | null>(null);
   const navigate = useNavigate();
   const closings = useQuery({
     queryKey: ['inventory', 'closings', company],
@@ -223,7 +225,12 @@ export function InventClosingPage(): React.ReactElement {
               label: t('inventClosing.commands.details', 'Details'),
               actions: [
                 unavailable('adjustmentsReport', 'Adjustments report'),
-                unavailable('settlements', 'Settlements'),
+                {
+                  id: 'settlements',
+                  label: t('inventClosing.commands.settlements', 'Settlements'),
+                  disabled: !row?.voucher,
+                  onClick: () => row && setSettlements(row),
+                },
                 unavailable('log', 'Log'),
                 {
                   id: 'voucher',
@@ -309,6 +316,11 @@ export function InventClosingPage(): React.ReactElement {
       dialogs={
         <>
           <InventClosingProgressDrawer closing={progress} onClose={() => setProgress(null)} />
+          <InventSettlementDrawer
+            scope={settlements ? { voucher: settlements.voucher } : null}
+            caption={settlements?.voucher ?? ''}
+            onClose={() => setSettlements(null)}
+          />
           <ConfirmationDialog
             open={Boolean(reversing)}
             loading={working}

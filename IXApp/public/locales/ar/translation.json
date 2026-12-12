@@ -3878,7 +3878,9 @@
       "split": "تقسيم",
       "summation": "الإجماليات",
       "physicalVoucher": "القسيمة الفعلية",
-      "financialVoucher": "القسيمة المالية"
+      "financialVoucher": "القسيمة المالية",
+      "onHand": "المخزون المتوفر",
+      "settlement": "التسوية"
     },
     "fields": {
       "batchNumber": "رقم الدفعة",
@@ -6606,6 +6608,25 @@
     },
     "validation": {
       "expiryBeforeProduction": "لا يمكن أن يكون تاريخ انتهاء الصلاحية قبل تاريخ التصنيع."
+    }
+  },
+  "inventSettlement": {
+    "title": "التسويات",
+    "commands": {
+      "voucher": "القسيمة"
+    },
+    "fields": {
+      "itemNumber": "رقم الصنف",
+      "reference": "المرجع",
+      "number": "الرقم",
+      "date": "التاريخ",
+      "voucher": "القسيمة",
+      "qtySettled": "الكمية المسواة",
+      "costAmountSettled": "المبلغ المسوى",
+      "costAmountAdjustment": "التعديل",
+      "settleType": "نوع التسوية",
+      "settleModel": "نموذج المخزون",
+      "cancelled": "ملغاة"
     }
   }
 }
