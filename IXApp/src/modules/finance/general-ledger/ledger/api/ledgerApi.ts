@@ -1,6 +1,6 @@
 import { apiClient } from '@core/api/apiClient';
 import type { ApiResponse } from '@core/api/apiResponse';
-import { requireApiData } from '@core/api/apiResponseData';
+import { apiDataRequirer } from '@core/api/apiResponseData';
 
 /** D365 Ledger: the legal entity's ledger (chart of accounts, fiscal calendar, currencies). */
 export interface LedgerRecord {
@@ -29,32 +29,42 @@ export interface LedgerGainLossAccountRecord {
 
 const endpoint = '/v1/Ledger';
 const setup = '/v1/LedgerSetup';
+const requireLedger = apiDataRequirer({ resourceName: 'ledger' });
 
 export const ledgerApi = {
   /** The selected company's ledger, or null when none is configured. */
   async current(signal?: AbortSignal): Promise<LedgerRecord | null> {
     const { data } = await apiClient.get<ApiResponse<LedgerRecord[]>>(endpoint, { signal });
-    return requireApiData(data, 'ledger')[0] ?? null;
+    return requireLedger(data)[0] ?? null;
   },
   async update(record: LedgerRecord): Promise<LedgerRecord> {
     const { data } = await apiClient.put<ApiResponse<LedgerRecord>>(
       `${endpoint}/${record.recId}`,
       record
     );
-    return requireApiData(data, 'ledger');
+    return requireLedger(data);
   },
   async gainLossAccounts(signal?: AbortSignal): Promise<LedgerGainLossAccountRecord[]> {
-    return (await apiClient.get<LedgerGainLossAccountRecord[]>(`${setup}/gain-loss-accounts`, { signal }))
-      .data;
+    const { data } = await apiClient.get<ApiResponse<LedgerGainLossAccountRecord[]>>(
+      `${setup}/gain-loss-accounts`,
+      { signal }
+    );
+    return requireLedger.array(data);
   },
   async saveGainLossAccounts(
     rows: Array<Pick<LedgerGainLossAccountRecord, 'accountType' | 'mainAccountId'>>
   ): Promise<LedgerGainLossAccountRecord[]> {
-    return (await apiClient.put<LedgerGainLossAccountRecord[]>(`${setup}/gain-loss-accounts`, rows))
-      .data;
+    const { data } = await apiClient.put<ApiResponse<LedgerGainLossAccountRecord[]>>(
+      `${setup}/gain-loss-accounts`,
+      rows
+    );
+    return requireLedger.array(data);
   },
   /** D365 Recalculate ledger periods: adds the missing ledger period status rows. */
   async recalculatePeriods(): Promise<{ createdPeriods: number; createdYears: number }> {
-    return (await apiClient.post(`${setup}/recalculate-periods`)).data;
+    const { data } = await apiClient.post<
+      ApiResponse<{ createdPeriods: number; createdYears: number }>
+    >(`${setup}/recalculate-periods`);
+    return requireLedger(data);
   },
 };

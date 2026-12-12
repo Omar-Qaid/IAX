@@ -14,7 +14,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.Ledger
         public async Task<IActionResult> GainLossAccounts(CancellationToken ct)
         {
             var (items, error) = await service.GainLossAccountsAsync(ct);
-            return this.OkOrRefuse(items, error);
+            return this.EnvelopeOrRefuse(items, error);
         }
 
         [HttpPut("gain-loss-accounts")]
@@ -23,7 +23,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.Ledger
             IReadOnlyList<LedgerGainLossAccountInputDto> input, CancellationToken ct)
         {
             var (items, error) = await service.SaveGainLossAccountsAsync(input, ct);
-            return this.OkOrRefuse(items, error);
+            return this.EnvelopeOrRefuse(items, error);
         }
 
         [HttpPost("recalculate-periods")]
@@ -31,7 +31,7 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.Ledger
         public async Task<IActionResult> RecalculatePeriods(CancellationToken ct)
         {
             var (result, error) = await service.RecalculatePeriodsAsync(ct);
-            return this.OkOrRefuse(result, error);
+            return this.EnvelopeOrRefuse(result, error);
         }
     }
 }
