@@ -3860,7 +3860,12 @@
       "releasedProductDetails": "Released product details",
       "dimensions": "Dimensions",
       "countingHistory": "Counting history",
-      "batchTracking": "Batch tracking"
+      "batchTracking": "Batch tracking",
+      "intercompanyOnHand": "Intercompany on-hand",
+      "view": "View",
+      "consolidatedOnHand": "Consolidated on-hand",
+      "inspect": "Inspect",
+      "relatedInformation": "Related information"
     }
   },
   "inventTrans": {
@@ -3871,7 +3876,9 @@
       "inventory": "Inventory",
       "ledger": "Ledger",
       "split": "Split",
-      "summation": "Summation"
+      "summation": "Summation",
+      "physicalVoucher": "Physical voucher",
+      "financialVoucher": "Financial voucher"
     },
     "fields": {
       "batchNumber": "Batch number",

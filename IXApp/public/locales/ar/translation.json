@@ -3860,7 +3860,12 @@
       "releasedProductDetails": "تفاصيل المنتج المحرر",
       "dimensions": "الأبعاد",
       "countingHistory": "سجل الجرد",
-      "batchTracking": "تتبع الدفعات"
+      "batchTracking": "تتبع الدفعات",
+      "intercompanyOnHand": "المخزون المتوفر بين الشركات",
+      "view": "عرض",
+      "consolidatedOnHand": "المخزون المتوفر الموحد",
+      "inspect": "فحص",
+      "relatedInformation": "معلومات ذات صلة"
     }
   },
   "inventTrans": {
@@ -3871,7 +3876,9 @@
       "inventory": "المخزون",
       "ledger": "دفتر الأستاذ",
       "split": "تقسيم",
-      "summation": "الإجماليات"
+      "summation": "الإجماليات",
+      "physicalVoucher": "القسيمة الفعلية",
+      "financialVoucher": "القسيمة المالية"
     },
     "fields": {
       "batchNumber": "رقم الدفعة",

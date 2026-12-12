@@ -20,6 +20,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SimpleListPage, type EnterpriseListConfig } from '@patterns/simple-list/SimpleListPage';
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
+import { GENERAL_LEDGER_ROUTE_PATHS } from '@modules/finance/general-ledger/routes/generalLedgerRoutePaths';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
 import { inventTransApi, type InventTransRecord } from '../api/inventTransApi';
 import { summarizeInventTransRows } from '../components/summarizeInventTransRows';
@@ -103,7 +104,8 @@ export function InventTransPage(): React.ReactElement {
         headerName: t('inventTrans.fields.itemNumber', 'Item number'),
         width: 100,
         pinned: 'left',
-        getDetailHref: (row) => PRODUCT_INFORMATION_ROUTE_PATHS.releasedProductDetails(row.itemNumber),
+        getDetailHref: (row) =>
+          PRODUCT_INFORMATION_ROUTE_PATHS.releasedProductDetails(row.itemNumber),
       },
       {
         field: 'physicalDate',
@@ -219,7 +221,32 @@ export function InventTransPage(): React.ReactElement {
         disabled: !selected,
         onClick: () => navigate(INVENTORY_ROUTE_PATHS.ON_HAND),
       },
-      { id: 'ledger', label: t('inventTrans.actions.ledger', 'Ledger'), disabled: true },
+      {
+        id: 'ledger',
+        label: t('inventTrans.actions.ledger', 'Ledger'),
+        // D365 Ledger tab: the general ledger vouchers of the physical and financial update.
+        groups: [
+          {
+            id: 'ledger',
+            label: t('inventTrans.actions.ledger', 'Ledger'),
+            actions: (
+              [
+                ['physicalVoucher', 'Physical voucher', selected?.physicalVoucher],
+                ['financialVoucher', 'Financial voucher', selected?.voucher],
+              ] as const
+            ).map(([id, fallback, voucher]) => ({
+              id,
+              label: t(`inventTrans.actions.${id}`, fallback),
+              disabled: !voucher,
+              onClick: () =>
+                voucher &&
+                navigate(
+                  `${GENERAL_LEDGER_ROUTE_PATHS.VOUCHER_TRANSACTIONS}?${new URLSearchParams({ voucher })}`
+                ),
+            })),
+          },
+        ],
+      },
     ],
     advancedFilter: {
       fields: filterFields,
