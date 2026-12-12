@@ -4126,7 +4126,26 @@
       "currency": "العملة",
       "salesSubtotal": "المبلغ الفرعي للمبيعات",
       "salesTax": "ضريبة المبيعات",
-      "invoiceAmount": "مبلغ الفاتورة"
+      "invoiceAmount": "مبلغ الفاتورة",
+      "exchangeRate": "سعر الصرف",
+      "lineDiscount": "خصم البند",
+      "totalDiscount": "إجمالي الخصم",
+      "totalCharges": "إجمالي الرسوم",
+      "cashDiscount": "الخصم النقدي",
+      "cashDiscountDate": "تاريخ الخصم النقدي",
+      "invoiceGroup": "الفاتورة",
+      "volume": "الحجم",
+      "weight": "الوزن",
+      "quantityGroup": "الكمية",
+      "quantity": "الكمية",
+      "customerGroup": "العميل",
+      "customerAccount": "حساب العميل",
+      "oneTimeCustomer": "عميل لمرة واحدة",
+      "group": "المجموعة",
+      "postingProfile": "ملف تعريف الترحيل",
+      "countryRegionGroup": "البلد/المنطقة",
+      "language": "اللغة",
+      "rate": "المعدل"
     }
   },
   "custSalesLines": {

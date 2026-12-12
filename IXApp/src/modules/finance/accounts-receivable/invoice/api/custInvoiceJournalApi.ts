@@ -19,6 +19,22 @@ export interface CustInvoiceJournalRecord {
   intercompanyCompanyId: string;
   intercompanyPosted: number;
   eInvoiceLineSpecific: number;
+  // Totals drawer fields (stored on CustInvoiceJour).
+  exchRate?: number;
+  sumLineDisc?: number;
+  salesBalance?: number;
+  endDisc?: number;
+  sumMarkup?: number;
+  cashDisc?: number;
+  cashDiscDate?: string;
+  qty?: number;
+  volume?: number;
+  weight?: number;
+  orderAccount?: string;
+  custGroup?: string;
+  oneTimeCustomer?: number;
+  languageId?: string;
+  postingProfile?: string;
 }
 
 export const custInvoiceJournalApi = {

@@ -159,7 +159,13 @@ public sealed class SalesInvoiceService : BaseService<CustInvoiceJour>, ISalesIn
                               ProjId = order == null ? string.Empty : order.ProjId,
                               invoice.InvoiceDate, invoice.LedgerVoucher, invoice.CurrencyCode, invoice.InvoiceAmount,
                               SalesTaxAmount = invoice.SumTax,
-                              invoice.IntercompanyCompanyId, invoice.IntercompanyPosted, invoice.EInvoiceLineSpecific
+                              invoice.IntercompanyCompanyId, invoice.IntercompanyPosted, invoice.EInvoiceLineSpecific,
+                              // Totals drawer (D365 CustInvoiceJour totals, invoice and customer tabs).
+                              invoice.ExchRate, invoice.SumLineDisc, invoice.SalesBalance, invoice.EndDisc,
+                              invoice.SumMarkup, invoice.CashDisc, invoice.CashDiscDate,
+                              invoice.Qty, invoice.Volume, invoice.Weight,
+                              invoice.OrderAccount, invoice.CustGroup, invoice.OneTimeCustomer,
+                              invoice.LanguageId, invoice.PostingProfile
                           }).ToListAsync(ct);
         return new(200, rows, string.Empty);
     }

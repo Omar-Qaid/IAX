@@ -4126,7 +4126,26 @@
       "currency": "Currency",
       "salesSubtotal": "Sales subtotal amount",
       "salesTax": "Sales tax",
-      "invoiceAmount": "Invoice amount"
+      "invoiceAmount": "Invoice amount",
+      "exchangeRate": "Exchange rate",
+      "lineDiscount": "Line discount",
+      "totalDiscount": "Total discount",
+      "totalCharges": "Total charges",
+      "cashDiscount": "Cash discount",
+      "cashDiscountDate": "Cash discount date",
+      "invoiceGroup": "Invoice",
+      "volume": "Volume",
+      "weight": "Weight",
+      "quantityGroup": "Quantity",
+      "quantity": "Quantity",
+      "customerGroup": "Customer",
+      "customerAccount": "Customer account",
+      "oneTimeCustomer": "One-time customer",
+      "group": "Group",
+      "postingProfile": "Posting profile",
+      "countryRegionGroup": "Country/region",
+      "language": "Language",
+      "rate": "Rate"
     }
   },
   "custSalesLines": {

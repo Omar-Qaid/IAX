@@ -55,6 +55,96 @@ export function CustInvoiceJournal(): React.ReactElement {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
+  const money = (value?: number) => number.format(value ?? 0);
+  const storedDate = (value?: string) =>
+    value && !value.startsWith('0001') && !value.startsWith('1900') ? value.slice(0, 10) : '';
+  const yesNo = (value?: number) => (value ? t('common.yes') : t('common.no'));
+  const field = (id: string, label: string, value: React.ReactNode, emphasized?: boolean) => ({
+    id,
+    label,
+    value,
+    emphasized,
+  });
+  // D365 Invoice journal > Totals: Totals, Invoice and Customer tabs (stored CustInvoiceJour fields only).
+  const totalsSections = (row: Row) => [
+    {
+      id: 'totals',
+      title: totals('totalsTab'),
+      columns: [
+        {
+          id: 'amounts',
+          fields: [
+            field(
+              'exchRate',
+              totals('exchangeRate'),
+              `${row.exchRate ?? ''} ${row.currencyCode}`.trim()
+            ),
+            field('lineDisc', totals('lineDiscount'), money(row.sumLineDisc)),
+            field(
+              'subtotal',
+              totals('salesSubtotal'),
+              money(row.salesBalance ?? row.invoiceAmount - row.salesTaxAmount)
+            ),
+            field('endDisc', totals('totalDiscount'), money(row.endDisc)),
+            field('markup', totals('totalCharges'), money(row.sumMarkup)),
+            field('tax', totals('salesTax'), money(row.salesTaxAmount)),
+            field('invoice', totals('invoiceAmount'), money(row.invoiceAmount), true),
+            field('cashDisc', totals('cashDiscount'), money(row.cashDisc)),
+            field('cashDiscDate', totals('cashDiscountDate'), storedDate(row.cashDiscDate)),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'invoice',
+      title: totals('invoiceTab'),
+      columns: [
+        {
+          id: 'invoice',
+          title: totals('invoiceGroup'),
+          fields: [
+            field('invoiceId', t('custInvoiceJournal.invoice'), row.invoiceId),
+            field('voucher', t('custInvoiceJournal.voucher'), row.ledgerVoucher),
+            field('date', t('custInvoiceJournal.date'), storedDate(row.invoiceDate)),
+            field('volume', totals('volume'), number.format(row.volume ?? 0)),
+            field('weight', totals('weight'), number.format(row.weight ?? 0)),
+          ],
+        },
+        {
+          id: 'quantity',
+          title: totals('quantityGroup'),
+          fields: [field('qty', totals('quantity'), number.format(row.qty ?? 0))],
+        },
+      ],
+    },
+    {
+      id: 'customer',
+      title: totals('customerTab'),
+      columns: [
+        {
+          id: 'customer',
+          title: totals('customerGroup'),
+          fields: [
+            field('orderAccount', totals('customerAccount'), row.orderAccount ?? ''),
+            field('invoiceAccount', t('custInvoiceJournal.invoiceAccount'), row.invoiceAccount),
+            field('name', t('custInvoiceJournal.name'), row.invoicingName),
+            field('oneTime', totals('oneTimeCustomer'), yesNo(row.oneTimeCustomer)),
+            field('custGroup', totals('group'), row.custGroup ?? ''),
+            field('postingProfile', totals('postingProfile'), row.postingProfile ?? ''),
+          ],
+        },
+        {
+          id: 'region',
+          title: totals('countryRegionGroup'),
+          fields: [
+            field('language', totals('language'), row.languageId ?? ''),
+            field('currency', totals('currency'), row.currencyCode),
+            field('rate', totals('rate'), row.exchRate ?? ''),
+          ],
+        },
+      ],
+    },
+  ];
   const columns: ColumnDef<Row>[] = [
     { field: 'invoiceId', headerName: t('custInvoiceJournal.invoice'), width: 130 },
     {
@@ -305,88 +395,7 @@ export function CustInvoiceJournal(): React.ReactElement {
             viewLabel={t('common.standardView')}
             okLabel={t('common.close')}
             showCalculationBasis={false}
-            sections={[
-              {
-                id: 'totals',
-                title: totals('totalsTab'),
-                columns: [
-                  {
-                    id: 'amounts',
-                    fields: [
-                      { id: 'currency', label: totals('currency'), value: selected.currencyCode },
-                      {
-                        id: 'subtotal',
-                        label: totals('salesSubtotal'),
-                        value: number.format(selected.invoiceAmount - selected.salesTaxAmount),
-                      },
-                      {
-                        id: 'tax',
-                        label: totals('salesTax'),
-                        value: number.format(selected.salesTaxAmount),
-                      },
-                      {
-                        id: 'invoice',
-                        label: totals('invoiceAmount'),
-                        value: number.format(selected.invoiceAmount),
-                        emphasized: true,
-                      },
-                    ],
-                  },
-                ],
-              },
-              {
-                id: 'invoice',
-                title: totals('invoiceTab'),
-                columns: [
-                  {
-                    id: 'invoice',
-                    fields: [
-                      {
-                        id: 'invoiceId',
-                        label: t('custInvoiceJournal.invoice'),
-                        value: selected.invoiceId,
-                      },
-                      {
-                        id: 'date',
-                        label: t('custInvoiceJournal.date'),
-                        value: selected.invoiceDate.slice(0, 10),
-                      },
-                      {
-                        id: 'salesId',
-                        label: t('custInvoiceJournal.salesOrder'),
-                        value: selected.salesId,
-                      },
-                      {
-                        id: 'voucher',
-                        label: t('custInvoiceJournal.voucher'),
-                        value: selected.ledgerVoucher,
-                      },
-                    ],
-                  },
-                ],
-              },
-              {
-                id: 'customer',
-                title: totals('customerTab'),
-                columns: [
-                  {
-                    id: 'customer',
-                    fields: [
-                      {
-                        id: 'account',
-                        label: t('custInvoiceJournal.invoiceAccount'),
-                        value: selected.invoiceAccount,
-                      },
-                      {
-                        id: 'name',
-                        label: t('custInvoiceJournal.name'),
-                        value: selected.invoicingName,
-                      },
-                    ],
-                  },
-                ],
-              },
-            ]}
+            sections={totalsSections(selected)}
           />
         ) : undefined
       }
