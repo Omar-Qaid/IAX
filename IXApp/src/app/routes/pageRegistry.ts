@@ -1031,6 +1031,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'inventory-batches',
+    path: ROUTE_PATHS.INVENTORY.BATCHES,
+    permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/inventory/batches/pages/InventBatchPage'),
+      (module) => module.InventBatchPage
+    ),
+  },
+  {
     id: 'inventory-charge-groups',
     path: ROUTE_PATHS.INVENTORY.CHARGE_GROUPS,
     permission: PERMISSIONS.MARKUP_TABLE_VIEW,

@@ -31,6 +31,7 @@ export const INVENTORY_ROUTE_PATHS = {
   TRANSFER_ORDER_DETAILS: '/inventory/transfer-orders/:transferId',
   transferOrder: (transferId: string) =>
     `/inventory/transfer-orders/${encodeURIComponent(transferId)}`,
+  BATCHES: '/inventory/InventBatch',
   CLOSING: '/inventory/closing',
   CHARGE_GROUPS: '/inventory/charge-groups',
 } as const;

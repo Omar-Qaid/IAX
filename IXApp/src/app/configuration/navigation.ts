@@ -742,6 +742,11 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             path: ROUTE_PATHS.INVENTORY.TRANSACTIONS,
             permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
           },
+          {
+            label: 'inventBatch.title',
+            path: ROUTE_PATHS.INVENTORY.BATCHES,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
         ],
       },
       {

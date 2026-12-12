@@ -6568,5 +6568,44 @@
       "toSite": "To site",
       "toWarehouse": "To warehouse"
     }
+  },
+  "inventBatch": {
+    "title": "Batches",
+    "groups": {
+      "properties": "Properties",
+      "vendorBatch": "Vendor batch"
+    },
+    "fields": {
+      "batchNumber": "Batch number",
+      "itemNumber": "Item number",
+      "prodDate": "Manufacturing date",
+      "shelfAdviceDate": "Shelf advice date",
+      "bestBeforeDate": "Best before date",
+      "expDate": "Expiration date",
+      "lastTestedDate": "Last tested date",
+      "pdsDispositionCode": "Batch disposition code",
+      "pdsDispositionStatus": "Batch disposition status",
+      "description": "Text",
+      "pdsVendBatchDate": "Vendor batch date",
+      "pdsUseVendBatchDate": "Use as manufacturing date",
+      "pdsVendExpiryDate": "Vendor expiry date",
+      "pdsUseVendBatchExp": "Use as expiration date",
+      "pdsCountryOfOrigin1": "Country/region of Origin 1",
+      "pdsCountryOfOrigin2": "Country/region of Origin 2",
+      "pdsVendBatchId": "Vendor batch number"
+    },
+    "commands": {
+      "view": "View",
+      "onHand": "On-hand",
+      "transactions": "Transactions",
+      "warehouseTransactions": "Warehouse transactions",
+      "batchRestriction": "Batch restriction",
+      "batchAttributes": "Inventory batch attributes",
+      "trace": "Trace",
+      "reset": "Reset"
+    },
+    "validation": {
+      "expiryBeforeProduction": "The expiration date cannot be before the manufacturing date."
+    }
   }
 }

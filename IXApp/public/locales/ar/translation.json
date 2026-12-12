@@ -6568,5 +6568,44 @@
       "toSite": "إلى الموقع",
       "toWarehouse": "إلى المستودع"
     }
+  },
+  "inventBatch": {
+    "title": "الدفعات",
+    "groups": {
+      "properties": "الخصائص",
+      "vendorBatch": "دفعة المورد"
+    },
+    "fields": {
+      "batchNumber": "رقم الدفعة",
+      "itemNumber": "رقم الصنف",
+      "prodDate": "تاريخ التصنيع",
+      "shelfAdviceDate": "تاريخ إشعار الصلاحية",
+      "bestBeforeDate": "تاريخ الأفضلية قبل",
+      "expDate": "تاريخ انتهاء الصلاحية",
+      "lastTestedDate": "تاريخ آخر اختبار",
+      "pdsDispositionCode": "رمز حالة الدفعة",
+      "pdsDispositionStatus": "حالة الدفعة",
+      "description": "النص",
+      "pdsVendBatchDate": "تاريخ دفعة المورد",
+      "pdsUseVendBatchDate": "استخدام كتاريخ تصنيع",
+      "pdsVendExpiryDate": "تاريخ انتهاء صلاحية المورد",
+      "pdsUseVendBatchExp": "استخدام كتاريخ انتهاء الصلاحية",
+      "pdsCountryOfOrigin1": "بلد/منطقة المنشأ 1",
+      "pdsCountryOfOrigin2": "بلد/منطقة المنشأ 2",
+      "pdsVendBatchId": "رقم دفعة المورد"
+    },
+    "commands": {
+      "view": "عرض",
+      "onHand": "المخزون المتوفر",
+      "transactions": "الحركات",
+      "warehouseTransactions": "حركات المستودع",
+      "batchRestriction": "قيود الدفعة",
+      "batchAttributes": "سمات دفعة المخزون",
+      "trace": "تتبع",
+      "reset": "إعادة تعيين"
+    },
+    "validation": {
+      "expiryBeforeProduction": "لا يمكن أن يكون تاريخ انتهاء الصلاحية قبل تاريخ التصنيع."
+    }
   }
 }
