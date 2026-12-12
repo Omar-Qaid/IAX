@@ -1,6 +1,7 @@
 import React from 'react';
 import { Autocomplete, TextField } from '@mui/material';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
+import { LedgerAccountSegmentsPreview } from '@shared/components/record-preview';
 import { DataGrid } from '@shared/components/data-grid/DataGrid';
 import type { MainAccountRecord } from '../../main-account/api/mainAccountApi';
 import type { GainLossAccountType, LedgerGainLossAccountRecord } from '../api/ledgerApi';
@@ -48,34 +49,45 @@ export function GainLossAccountsGrid({
           field: 'mainAccountId',
           headerName: t('ledger.mainAccount', 'Main account'),
           width: 220,
-          renderCell: ({ row }) =>
-            editing ? (
-              <Autocomplete
-                size="small"
-                fullWidth
-                options={mainAccounts.map((a) => a.mainAccountId)}
-                value={row.mainAccountId || null}
-                getOptionLabel={(id) => `${id} ${accountName(id)}`.trim()}
-                onChange={(_, id) =>
-                  onChange(
-                    rows.map((g) =>
-                      g.accountType === row.accountType
-                        ? { ...g, mainAccountId: id ?? '', name: accountName(id ?? '') }
-                        : g
+          renderCell: ({ row }) => (
+            <LedgerAccountSegmentsPreview
+              segments={[
+                {
+                  segment: 'MainAccount',
+                  value: row.mainAccountId,
+                  name: accountName(row.mainAccountId) || row.name,
+                },
+              ]}
+            >
+              {editing ? (
+                <Autocomplete
+                  size="small"
+                  fullWidth
+                  options={mainAccounts.map((a) => a.mainAccountId)}
+                  value={row.mainAccountId || null}
+                  getOptionLabel={(id) => `${id} ${accountName(id)}`.trim()}
+                  onChange={(_, id) =>
+                    onChange(
+                      rows.map((g) =>
+                        g.accountType === row.accountType
+                          ? { ...g, mainAccountId: id ?? '', name: accountName(id ?? '') }
+                          : g
+                      )
                     )
-                  )
-                }
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    variant="standard"
-                    aria-label={GAIN_LOSS_LABELS[row.accountType]}
-                  />
-                )}
-              />
-            ) : (
-              row.mainAccountId
-            ),
+                  }
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      variant="standard"
+                      aria-label={GAIN_LOSS_LABELS[row.accountType]}
+                    />
+                  )}
+                />
+              ) : (
+                row.mainAccountId
+              )}
+            </LedgerAccountSegmentsPreview>
+          ),
         },
         {
           field: 'name',

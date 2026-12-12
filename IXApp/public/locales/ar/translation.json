@@ -6319,5 +6319,10 @@
     "revaluedAmount": "المبلغ المعاد تقييمه",
     "adjustment": "ربح/خسارة غير محققة",
     "gainLossAccount": "الحساب المقابل"
+  },
+  "ledgerAccountPreview": {
+    "segment": "المقطع",
+    "value": "القيمة",
+    "name": "الاسم"
   }
 }

@@ -6319,5 +6319,10 @@
     "revaluedAmount": "Revalued amount",
     "adjustment": "Unrealized gain/loss",
     "gainLossAccount": "Offset account"
+  },
+  "ledgerAccountPreview": {
+    "segment": "Segment",
+    "value": "Value",
+    "name": "Name"
   }
 }
