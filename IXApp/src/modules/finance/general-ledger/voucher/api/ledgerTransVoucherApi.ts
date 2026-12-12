@@ -19,6 +19,17 @@ export interface LedgerTransVoucherRecord {
   mainAccountId?: string;
   documentNumber?: string;
   documentDate?: string | null;
+  /** D365 General tab values. */
+  postingLayer?: string;
+  periodType?: string;
+  transactionType?: string;
+  crediting?: boolean;
+  correction?: boolean;
+  quantity?: number;
+  amountReporting?: number;
+  reportingDate?: string | null;
+  level?: number;
+  reversed?: boolean;
 }
 
 export interface LedgerTransVoucherQuery {
@@ -46,6 +57,37 @@ export const ledgerTransVoucherApi = {
       }
     );
     return requireApiData(data, { message: 'Unable to load voucher transactions.' });
+  },
+};
+
+/** One line of D365 Reversed tracing: a ledger line of a reversed journal or of its reversal. */
+export interface ReversedTracingRecord {
+  recId: number;
+  module: string;
+  journalNumber: string;
+  voucher: string;
+  transDate: string;
+  number: string;
+  name: string;
+  text: string;
+  currencyCode: string;
+  amountCur: number;
+  amountMst: number;
+  table: string;
+  isReversal: boolean;
+}
+
+export const reversedTracingApi = {
+  async load(
+    voucher: string,
+    transDate?: string | null,
+    signal?: AbortSignal
+  ): Promise<ReversedTracingRecord[]> {
+    const { data } = await apiClient.get<ApiResponse<ReversedTracingRecord[]>>(
+      '/v1/LedgerTransVoucher/reversed-tracing',
+      { params: { voucher, transDate: transDate?.slice(0, 10) || undefined }, signal }
+    );
+    return requireApiData(data, { message: 'Unable to load the reversed tracing.' });
   },
 };
 

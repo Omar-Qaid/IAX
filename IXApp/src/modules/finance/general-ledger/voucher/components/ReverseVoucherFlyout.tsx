@@ -23,6 +23,8 @@ export interface ReverseVoucherFlyoutProps {
   voucher: { voucher: string; transDate: string } | null;
   canReverse: boolean;
   onReversed: (journalNum: string) => void;
+  /** Action pane caption; Transactions for <account> names it "Reverse transaction". */
+  triggerLabel?: string;
 }
 
 
@@ -36,6 +38,7 @@ export function ReverseVoucherFlyout({
   voucher,
   canReverse,
   onReversed,
+  triggerLabel,
 }: ReverseVoucherFlyoutProps): React.ReactElement {
   const { t } = useAppTranslation();
   const label = (key: string, fallback: string) => t(`ledgerTransVoucher.reverse.${key}`, fallback);
@@ -118,7 +121,7 @@ export function ReverseVoucherFlyout({
         aria-expanded={Boolean(anchor)}
         sx={actionPaneControlSx}
       >
-        {t('ledgerTransVoucher.actions.reverseTransactions')}
+        {triggerLabel ?? t('ledgerTransVoucher.actions.reverseTransactions')}
       </Button>
       <Popover
         open={Boolean(anchor)}

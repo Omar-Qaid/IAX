@@ -4,6 +4,7 @@ using IAX.IXApi.Modules.Finance.Common;
 using IAX.IXApi.Modules.Finance.Entities;
 using IAX.IXApi.Shared.Application.Identity;
 using Microsoft.EntityFrameworkCore;
+using JournalHeader = IAX.IXApi.Modules.Finance.Entities.LedgerJournalTable;
 
 namespace IAX.IXApi.Modules.Finance.GeneralLedger.JournalEntry;
 
@@ -46,6 +47,9 @@ public sealed class LedgerTransVoucherService(IUnitOfWork unitOfWork, ICurrentUs
                           join account in Db.Set<MainAccount>().AsNoTracking()
                               on line.MainAccount equals account.RecId into accounts
                           from account in accounts.DefaultIfEmpty()
+                          join period in Db.Set<FiscalCalendarPeriod>().AsNoTracking()
+                              on entry.FiscalCalendarPeriod equals period.RecId into periods
+                          from period in periods.DefaultIfEmpty()
                           where entry.Ledger == ledger.RecId
                               && (string.IsNullOrEmpty(trimmedVoucher) || entry.SubledgerVoucher == trimmedVoucher)
                               && (string.IsNullOrEmpty(trimmedAccount)
@@ -69,19 +73,109 @@ public sealed class LedgerTransVoucherService(IUnitOfWork unitOfWork, ICurrentUs
                               line.PostingType,
                               MainAccountId = account == null ? string.Empty : account.MainAccountId,
                               entry.DocumentNumber,
-                              entry.DocumentDate
+                              entry.DocumentDate,
+                              entry.PostingLayer,
+                              PeriodType = period == null ? (FiscalPeriodType?)null : period.Type,
+                              entry.JournalCategory,
+                              line.IsCredit,
+                              line.IsCorrection,
+                              line.Quantity,
+                              line.ReportingCurrencyAmount,
+                              entry.AcknowledgementDate,
+                              line.AllocationLevel
                           }).ToListAsync(ct);
 
         var closedYears = await ClosedFiscalYearsAsync(ledger.RecId,
             rows.Select(x => x.FiscalCalendarYear).Distinct().ToList(), ct);
+
+        var reversed = await ReversedJournalsAsync(area,
+            rows.Select(x => x.JournalNumber).Where(x => x.Length > 0).Distinct().ToList(), ct);
 
         return (rows.Select(x => new LedgerTransVoucherRow(
             x.RecId, x.JournalNumber, x.SubledgerVoucher, x.AccountingDate,
             closedYears.Contains(x.FiscalCalendarYear), x.LedgerAccount, x.AccountName, x.Text,
             x.TransactionCurrencyCode, x.TransactionCurrencyAmount, x.AccountingCurrencyAmount,
             x.PostingType.ToString(), x.MainAccountId, x.DocumentNumber,
-            x.DocumentDate == default ? null : (DateTime?)x.DocumentDate)).ToList(), null);
+            OptionalDate(x.DocumentDate), x.PostingLayer.ToString(),
+            x.PeriodType?.ToString() ?? string.Empty, x.JournalCategory.ToString(),
+            x.IsCredit == NoYes.Yes, x.IsCorrection == NoYes.Yes, x.Quantity,
+            x.ReportingCurrencyAmount, OptionalDate(x.AcknowledgementDate), x.AllocationLevel,
+            reversed.Contains(x.JournalNumber))).ToList(), null);
     }
+
+    public async Task<(IReadOnlyList<ReversedTracingRow>? Rows, string? Error)> GetReversedTracingAsync(
+        string voucher, DateTime? transDate, CancellationToken ct)
+    {
+        var area = currentUser.GetDataAreaId();
+        if (string.IsNullOrWhiteSpace(area)) return (null, "A company must be selected.");
+        if (string.IsNullOrWhiteSpace(voucher)) return (null, "A voucher is required.");
+        var trimmed = voucher.Trim();
+        var day = transDate?.Date;
+
+        var journalNumbers = await Db.Set<GeneralJournalEntry>().AsNoTracking()
+            .Where(x => x.DataAreaId == area && x.SubledgerVoucher == trimmed
+                && (day == null || (x.AccountingDate >= day && x.AccountingDate < day.Value.AddDays(1))))
+            .Select(x => x.JournalNumber).Distinct().ToListAsync(ct);
+        if (journalNumbers.Count == 0) return ([], null);
+
+        // A reversal names the journal it reversed; tracing shows both sides of each reversal.
+        var journals = await Db.Set<JournalHeader>().AsNoTracking()
+            .Where(x => x.DataAreaId == area && x.Posted == NoYes.Yes
+                && (journalNumbers.Contains(x.JournalNum) || journalNumbers.Contains(x.OriginalJournalNum)))
+            .Select(x => new { x.JournalNum, x.OriginalJournalNum }).ToListAsync(ct);
+        var originals = journals.Select(x => x.OriginalJournalNum.Length > 0 ? x.OriginalJournalNum : x.JournalNum)
+            .ToHashSet();
+        var reversals = await Db.Set<JournalHeader>().AsNoTracking()
+            .Where(x => x.DataAreaId == area && x.Posted == NoYes.Yes && originals.Contains(x.OriginalJournalNum))
+            .Select(x => x.JournalNum).ToListAsync(ct);
+        if (reversals.Count == 0) return ([], null);
+        var traced = originals.Concat(reversals).ToHashSet();
+        var reversalSet = reversals.ToHashSet();
+
+        var lines = await (from line in Db.Set<GeneralJournalAccountEntry>().AsNoTracking()
+                           join entry in Db.Set<GeneralJournalEntry>().AsNoTracking()
+                               on line.GeneralJournalEntry equals entry.RecId
+                           join account in Db.Set<MainAccount>().AsNoTracking()
+                               on line.MainAccount equals account.RecId into accounts
+                           from account in accounts.DefaultIfEmpty()
+                           where entry.DataAreaId == area && traced.Contains(entry.JournalNumber)
+                           orderby entry.AccountingDate, entry.JournalNumber, line.RecId
+                           select new
+                           {
+                               line.RecId,
+                               entry.JournalNumber,
+                               entry.SubledgerVoucher,
+                               entry.AccountingDate,
+                               line.LedgerAccount,
+                               AccountName = account == null ? string.Empty : account.Name,
+                               line.Text,
+                               line.TransactionCurrencyCode,
+                               line.TransactionCurrencyAmount,
+                               line.AccountingCurrencyAmount
+                           }).ToListAsync(ct);
+
+        return (lines.Select(x => new ReversedTracingRow(
+            x.RecId, "Ledger", x.JournalNumber, x.SubledgerVoucher, x.AccountingDate, x.LedgerAccount,
+            x.AccountName, x.Text, x.TransactionCurrencyCode, x.TransactionCurrencyAmount,
+            x.AccountingCurrencyAmount, nameof(GeneralJournalAccountEntry),
+            reversalSet.Contains(x.JournalNumber))).ToList(), null);
+    }
+
+    /// <summary>
+    /// Journals that took part in a reversal: a posted journal that a later journal reversed, and
+    /// the reversing journal itself (LedgerJournalTable.OriginalJournalNum links the two).
+    /// </summary>
+    private async Task<HashSet<string>> ReversedJournalsAsync(string area, List<string> journalNumbers, CancellationToken ct)
+    {
+        if (journalNumbers.Count == 0) return [];
+        var links = await Db.Set<JournalHeader>().AsNoTracking()
+            .Where(x => x.DataAreaId == area && x.Posted == NoYes.Yes && x.OriginalJournalNum != string.Empty
+                && (journalNumbers.Contains(x.JournalNum) || journalNumbers.Contains(x.OriginalJournalNum)))
+            .Select(x => new { x.JournalNum, x.OriginalJournalNum }).ToListAsync(ct);
+        return links.SelectMany(x => new[] { x.JournalNum, x.OriginalJournalNum }).ToHashSet();
+    }
+
+    private static DateTime? OptionalDate(DateTime value) => value == default ? null : value;
 
     /// <summary>A fiscal year reads as closed once the ledger holds no period of it still open.</summary>
     private async Task<HashSet<long>> ClosedFiscalYearsAsync(long ledger, List<long> years, CancellationToken ct)

@@ -23,6 +23,42 @@ const lazyPage = <TModule extends object>(
 
 export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
   {
+    id: 'foundation-payment-terms',
+    path: ROUTE_PATHS.FOUNDATION.PAYMENT_TERMS,
+    permission: PERMISSIONS.PAYMENT_TERM_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/foundation/payment-setup/pages/CustPaymTermPage'),
+      (module) => module.CustPaymTerm
+    ),
+  },
+  {
+    id: 'foundation-payment-days',
+    path: ROUTE_PATHS.FOUNDATION.PAYMENT_DAYS,
+    permission: PERMISSIONS.PAYMENT_TERM_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/foundation/payment-setup/pages/PaymentDayPage'),
+      (module) => module.PaymentDayPage
+    ),
+  },
+  {
+    id: 'foundation-payment-schedules',
+    path: ROUTE_PATHS.FOUNDATION.PAYMENT_SCHEDULES,
+    permission: PERMISSIONS.PAYMENT_SCHEDULE_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/foundation/payment-setup/pages/PaymentSchedulePage'),
+      (module) => module.PaymentSchedulePage
+    ),
+  },
+  {
+    id: 'foundation-cash-discounts',
+    path: ROUTE_PATHS.FOUNDATION.CASH_DISCOUNTS,
+    permission: PERMISSIONS.PAYMENT_TERM_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/foundation/payment-setup/pages/CashDiscountPage'),
+      (module) => module.CashDiscountPage
+    ),
+  },
+  {
     id: 'CustomerBankAccountsPage',
     path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_BANK_ACCOUNTS,
     permission: PERMISSIONS.CUSTOMER_VIEW,
@@ -45,7 +81,7 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.PAYMENT_DAYS,
     permission: PERMISSIONS.PAYMENT_TERM_VIEW,
     component: lazyPage(
-      () => import('@modules/finance/accounts-receivable/setup/pages/PaymentDayPage'),
+      () => import('@modules/finance/foundation/payment-setup/pages/PaymentDayPage'),
       (module) => module.PaymentDayPage
     ),
   },
@@ -54,7 +90,7 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.PAYMENT_SCHEDULES,
     permission: PERMISSIONS.PAYMENT_SCHEDULE_VIEW,
     component: lazyPage(
-      () => import('@modules/finance/accounts-receivable/setup/pages/PaymentSchedulePage'),
+      () => import('@modules/finance/foundation/payment-setup/pages/PaymentSchedulePage'),
       (module) => module.PaymentSchedulePage
     ),
   },
@@ -63,7 +99,7 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CASH_DISCOUNTS,
     permission: PERMISSIONS.PAYMENT_TERM_VIEW,
     component: lazyPage(
-      () => import('@modules/finance/accounts-receivable/setup/pages/CashDiscountPage'),
+      () => import('@modules/finance/foundation/payment-setup/pages/CashDiscountPage'),
       (module) => module.CashDiscountPage
     ),
   },
@@ -567,7 +603,7 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_PAYMENT_METHODS,
     permission: PERMISSIONS.VENDOR_PAYMENT_METHOD_VIEW,
     component: lazyPage(
-      () => import('@modules/finance/accounts-receivable/setup/pages/VendPaymModePage'),
+      () => import('@modules/finance/foundation/payment-setup/pages/VendPaymModePage'),
       (module) => module.VendPaymMode
     ),
   },
@@ -576,7 +612,7 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_PAYMENT_METHODS,
     permission: PERMISSIONS.PAYMENT_METHOD_VIEW,
     component: lazyPage(
-      () => import('@modules/finance/accounts-receivable/setup/pages/CustPaymModePage'),
+      () => import('@modules/finance/foundation/payment-setup/pages/CustPaymModePage'),
       (module) => module.CustPaymMode
     ),
   },
@@ -585,7 +621,7 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_PAYMENT_TERMS,
     permission: PERMISSIONS.PAYMENT_TERM_VIEW,
     component: lazyPage(
-      () => import('@modules/finance/accounts-receivable/setup/pages/CustPaymTermPage'),
+      () => import('@modules/finance/foundation/payment-setup/pages/CustPaymTermPage'),
       (module) => module.CustPaymTerm
     ),
   },
@@ -714,6 +750,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     component: lazyPage(
       () => import('@modules/finance/general-ledger/voucher/pages/TransactionOrigin'),
       (module) => module.TransactionOrigin
+    ),
+  },
+  {
+    id: 'TransactionReversalTrans',
+    path: ROUTE_PATHS.GENERAL_LEDGER.REVERSED_TRACING,
+    permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/voucher/pages/ReversedTracing'),
+      (module) => module.ReversedTracing
     ),
   },
   {

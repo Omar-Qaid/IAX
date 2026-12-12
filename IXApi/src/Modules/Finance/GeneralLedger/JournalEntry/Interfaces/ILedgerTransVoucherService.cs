@@ -13,4 +13,11 @@ public interface ILedgerTransVoucherService
     /// <summary>Posted ledger lines of one voucher and date range, for every main account.</summary>
     Task<(IReadOnlyList<LedgerTransVoucherRow>? Rows, string? Error)> GetAsync(
         string? voucher, DateTime? fromDate, DateTime? toDate, CancellationToken ct);
+
+    /// <summary>
+    /// D365 Reversed tracing of one voucher: the posted ledger lines of the reversed journal and of
+    /// the journal that reversed it. Empty when the voucher's journal took part in no reversal.
+    /// </summary>
+    Task<(IReadOnlyList<ReversedTracingRow>? Rows, string? Error)> GetReversedTracingAsync(
+        string voucher, DateTime? transDate, CancellationToken ct);
 }

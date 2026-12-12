@@ -20,5 +20,16 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.JournalEntry
                 ? Ok(APIResponse<IReadOnlyList<LedgerTransVoucherRow>>.Ok(rows))
                 : UnprocessableEntity(APIResponse<IReadOnlyList<LedgerTransVoucherRow>>.Fail(error!));
         }
+
+        /// <summary>D365 Reversed tracing: both sides of the reversal the voucher took part in.</summary>
+        [HttpGet("reversed-tracing")]
+        public async Task<ActionResult<APIResponse<IReadOnlyList<ReversedTracingRow>>>> GetReversedTracing(
+            [FromQuery] string voucher, [FromQuery] DateTime? transDate, CancellationToken ct = default)
+        {
+            var (rows, error) = await service.GetReversedTracingAsync(voucher, transDate, ct);
+            return rows != null
+                ? Ok(APIResponse<IReadOnlyList<ReversedTracingRow>>.Ok(rows))
+                : UnprocessableEntity(APIResponse<IReadOnlyList<ReversedTracingRow>>.Fail(error!));
+        }
     }
 }

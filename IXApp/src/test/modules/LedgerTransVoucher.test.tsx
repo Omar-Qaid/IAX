@@ -81,6 +81,7 @@ it('shows the columns of the voucher transactions form, in its order', () => {
     'amountCur',
     'amountMst',
     'postingType',
+    'postingLayer',
   ]);
   const column = (field: string) =>
     state.props.columns.find((candidate: any) => candidate.field === field);

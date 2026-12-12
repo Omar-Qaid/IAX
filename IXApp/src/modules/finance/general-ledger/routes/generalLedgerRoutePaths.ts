@@ -51,6 +51,13 @@ export const GENERAL_LEDGER_ROUTE_PATHS = {
     if (transDate) params.set('transDate', transDate.slice(0, 10));
     return `/general-ledger/LedgerTransBase?${params.toString()}`;
   },
+  /** D365 Reversed tracing (TransactionReversalTrans): both sides of a voucher's reversal. */
+  REVERSED_TRACING: '/general-ledger/TransactionReversalTrans',
+  reversedTracing: (voucher: string, transDate?: string | null) => {
+    const params = new URLSearchParams({ voucher });
+    if (transDate) params.set('transDate', transDate.slice(0, 10));
+    return `/general-ledger/TransactionReversalTrans?${params.toString()}`;
+  },
   /** D365 Journal names setup (LedgerJournalName). */
   LEDGER_JOURNAL_SETUP: '/general-ledger/LedgerJournalSetup',
   /** D365 General ledger parameters (LedgerParameters). */

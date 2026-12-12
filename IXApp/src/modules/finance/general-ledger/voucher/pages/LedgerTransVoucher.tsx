@@ -1,5 +1,4 @@
 import React from 'react';
-import CheckIcon from '@mui/icons-material/Check';
 import { Alert, Box, Button, Stack, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -16,6 +15,7 @@ import { GENERAL_LEDGER_ROUTE_PATHS } from '../../routes/generalLedgerRoutePaths
 import { TAX_ROUTE_PATHS } from '../../../tax/routes/taxRoutePaths';
 import { ledgerTransVoucherApi, type LedgerTransVoucherRecord } from '../api/ledgerTransVoucherApi';
 import { ReverseVoucherFlyout } from '../components/ReverseVoucherFlyout';
+import { LedgerTransGeneralTab, useLedgerTransColumns } from '../components/LedgerTransGeneralTab';
 import { useScopedRecordSelection } from '@shared/hooks/useScopedRecordSelection';
 
 type Row = LedgerTransVoucherRecord & { id: string };
@@ -47,8 +47,9 @@ export function LedgerTransVoucher(): React.ReactElement {
   const reference = searchParams.get('reference');
   const { hasPermission } = useAuth();
   const permitted = hasPermission(PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW);
-  const { t, isRtl } = useAppTranslation();
+  const { t } = useAppTranslation();
   const [tab, setTab] = React.useState<VoucherTab>('overview');
+  const ledgerColumns = useLedgerTransColumns();
   const [notice, setNotice] = React.useState('');
   const query = useQuery({
     queryKey: ['ledger-trans-voucher', company, voucher],
@@ -62,45 +63,19 @@ export function LedgerTransVoucher(): React.ReactElement {
   );
   if (!permitted) return <Alert severity="warning">{t('partyBalance.accessDenied')}</Alert>;
 
-  const number = new Intl.NumberFormat(isRtl ? 'ar-SA' : 'en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
   const columns: ColumnDef<Row>[] = [
-    { field: 'journalNumber', headerName: t('ledgerTransVoucher.journalNumber'), width: 194 },
-    { field: 'voucher', headerName: t('ledgerTransVoucher.voucher'), width: 237 },
-    {
-      field: 'transDate',
-      headerName: t('ledgerTransVoucher.date'),
-      width: 150,
-      valueGetter: ({ row }) => row.transDate.slice(0, 10),
-    },
-    {
-      field: 'yearClosed',
-      headerName: t('ledgerTransVoucher.yearClosed'),
-      width: 97,
-      align: 'center',
-      renderCell: ({ row }) => (row.yearClosed ? <CheckIcon sx={{ fontSize: 16 }} /> : null),
-    },
-    { field: 'ledgerAccount', headerName: t('ledgerTransVoucher.ledgerAccount'), width: 354 },
-    { field: 'accountName', headerName: t('ledgerTransVoucher.accountName'), width: 304 },
-    { field: 'description', headerName: t('ledgerTransVoucher.description'), width: 260 },
-    { field: 'currencyCode', headerName: t('ledgerTransVoucher.currency'), width: 100 },
-    {
-      field: 'amountCur',
-      headerName: t('ledgerTransVoucher.amountCur'),
-      width: 185,
-      align: 'right',
-      renderCell: ({ row }) => number.format(row.amountCur),
-    },
-    {
-      field: 'amountMst',
-      headerName: t('ledgerTransVoucher.amountMst'),
-      width: 185,
-      align: 'right',
-      renderCell: ({ row }) => number.format(row.amountMst),
-    },
-    { field: 'postingType', headerName: t('ledgerTransVoucher.postingType'), width: 170 },
+    { ...ledgerColumns.journalNumber, width: 194 },
+    { ...ledgerColumns.voucher, width: 237 },
+    { ...ledgerColumns.transDate, width: 150 },
+    { ...ledgerColumns.yearClosed, width: 97 },
+    { ...ledgerColumns.ledgerAccount, width: 354 },
+    { ...ledgerColumns.accountName, width: 304 },
+    { ...ledgerColumns.description, width: 260 },
+    { ...ledgerColumns.currencyCode, width: 100 },
+    { ...ledgerColumns.amountCur, width: 185 },
+    { ...ledgerColumns.amountMst, width: 185 },
+    ledgerColumns.postingType,
+    ledgerColumns.postingLayer,
   ];
 
   const unavailable = (id: string) => (
@@ -192,7 +167,15 @@ export function LedgerTransVoucher(): React.ReactElement {
         canReverse={hasPermission(PERMISSIONS.LEDGER_JOURNAL_EDIT)}
         onReversed={(journalNum) => setNotice(journalNum)}
       />
-      {unavailable('reversedTracing')}
+      <ActionPaneButton
+        label={t('ledgerTransVoucher.actions.reversedTracing')}
+        disabled={!selected}
+        onClick={() =>
+          navigate(
+            GENERAL_LEDGER_ROUTE_PATHS.reversedTracing(selected?.voucher ?? '', selected?.transDate)
+          )
+        }
+      />
       {unavailable('relatedVouchers')}
       {unavailable('allRelatedVouchers')}
       {unavailable('viewReversalFailures')}
@@ -200,18 +183,6 @@ export function LedgerTransVoucher(): React.ReactElement {
   );
 
   const empty = t('ledgerTransVoucher.noRecordSelected');
-  const detailFields: { label: string; value: (row: Row) => string }[] = [
-    { label: t('ledgerTransVoucher.journalNumber'), value: (row) => row.journalNumber },
-    { label: t('ledgerTransVoucher.voucher'), value: (row) => row.voucher },
-    { label: t('ledgerTransVoucher.date'), value: (row) => row.transDate.slice(0, 10) },
-    { label: t('ledgerTransVoucher.ledgerAccount'), value: (row) => row.ledgerAccount },
-    { label: t('ledgerTransVoucher.accountName'), value: (row) => row.accountName },
-    { label: t('ledgerTransVoucher.description'), value: (row) => row.description },
-    { label: t('ledgerTransVoucher.currency'), value: (row) => row.currencyCode },
-    { label: t('ledgerTransVoucher.amountCur'), value: (row) => number.format(row.amountCur) },
-    { label: t('ledgerTransVoucher.amountMst'), value: (row) => number.format(row.amountMst) },
-    { label: t('ledgerTransVoucher.postingType'), value: (row) => row.postingType },
-  ];
   const rows = (query.data ?? []).map((row) => ({ ...row, id: String(row.recId) }));
   // "Voucher transactions | INV-26-00006334 : C-0000002": the record the voucher came from,
   // falling back to the voucher itself when the caller names no record.
@@ -309,20 +280,7 @@ export function LedgerTransVoucher(): React.ReactElement {
         </Box>
       }
       detailContent={
-        tab === 'general'
-          ? (row) => (
-              <Stack sx={{ gap: 0.75, p: 2 }}>
-                {detailFields.map((field) => (
-                  <VoucherField
-                    key={field.label}
-                    label={field.label}
-                    value={row ? field.value(row) : ''}
-                    empty={empty}
-                  />
-                ))}
-              </Stack>
-            )
-          : undefined
+        tab === 'general' ? (row) => <LedgerTransGeneralTab row={row} /> : undefined
       }
     />
   );
