@@ -99,8 +99,37 @@ public sealed class ServiceOutcomeResultsTests
     public void NotFoundOrRefuse_separates_an_absent_record_from_a_refusal()
     {
         // No reason means the key matched nothing; a reason means a rule said no.
-        Assert.IsType<NotFoundResult>(Controller.NotFoundOrRefuse(null));
-        Assert.IsType<UnprocessableEntityObjectResult>(Controller.NotFoundOrRefuse("Period is closed."));
+        var absent = Controller.NotFoundOrRefuse(null, "Journal not found");
+        var refused = Controller.NotFoundOrRefuse("Period is closed.");
+
+        Assert.IsType<NotFoundObjectResult>(absent);
+        Assert.IsType<UnprocessableEntityObjectResult>(refused);
+        // The 404 carries a sentence too, so a client reads one shape on every refusal.
+        Assert.Equal("Journal not found", FailBody(absent).Message);
+        Assert.Equal("Period is closed.", FailBody(refused).Message);
+    }
+
+    [Fact]
+    public void NotFoundOrRefuse_supplies_a_sentence_when_the_caller_names_none()
+    {
+        Assert.Equal(
+            ServiceOutcomeResults.NothingFound,
+            FailBody(Controller.NotFoundOrRefuse(null)).Message);
+    }
+
+    [Fact]
+    public void EnvelopeOrNotFound_envelopes_a_result_and_distinguishes_absence_from_refusal()
+    {
+        var payload = new Payload(11);
+
+        var found = Controller.EnvelopeOrNotFound(payload, error: null, "Journal not found");
+        var ok = Assert.IsType<OkObjectResult>(found);
+        Assert.Same(payload, Assert.IsType<APIResponse<Payload>>(ok.Value).Data);
+
+        Assert.IsType<NotFoundObjectResult>(
+            Controller.EnvelopeOrNotFound<Payload>(null, error: null, "Journal not found"));
+        Assert.IsType<UnprocessableEntityObjectResult>(
+            Controller.EnvelopeOrNotFound<Payload>(null, "Period is closed.", "Journal not found"));
     }
 
     [Theory]

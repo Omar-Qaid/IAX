@@ -4,7 +4,7 @@ import { creditCollectionsApi } from '@modules/finance/credit-limit-management/a
 vi.mock('@core/api/apiClient', () => ({ apiClient: { get: vi.fn() } }));
 it('loads actual adjustment records and encodes journal IDs when loading lines', async () => {
   vi.mocked(apiClient.get).mockResolvedValue({
-    data: [{ recId: 42, journalId: 'J/1', creditMaxNew: 12000 }],
+    data: { success: true, data: [{ recId: 42, journalId: 'J/1', creditMaxNew: 12000 }] },
   });
   expect(await creditCollectionsApi.list('adjustments')).toEqual([
     { id: '42', recId: 42, journalId: 'J/1', creditMaxNew: 12000 },

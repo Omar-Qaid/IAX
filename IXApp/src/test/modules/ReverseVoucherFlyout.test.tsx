@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { apiClient } from '@core/api/apiClient';
+import type { ApiResponse } from '@core/api/apiResponse';
 import { ReverseVoucherFlyout } from '@modules/finance/general-ledger/voucher/components/ReverseVoucherFlyout';
 import { useCompanyStore } from '@core/company/useCompanyStore';
 
@@ -79,7 +80,7 @@ describe('Reverse transactions flyout', () => {
     vi.mocked(apiClient.get).mockResolvedValue({
       data: { success: true, data: { vouchers: 1, lines: 2, journalNum: 'J1', error: null } },
     });
-    let finish!: (value: { data: { journalNum: string } }) => void;
+    let finish!: (value: { data: ApiResponse<{ journalNum: string }> }) => void;
     vi.mocked(apiClient.post).mockImplementation(
       () =>
         new Promise((resolve) => {
@@ -96,14 +97,16 @@ describe('Reverse transactions flyout', () => {
     expect(screen.getByLabelText('Reversal date')).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Reverse' })).toBeDisabled();
     expect(apiClient.post).toHaveBeenCalledTimes(1);
-    await act(async () => finish({ data: { journalNum: 'R1' } }));
+    await act(async () => finish({ data: { success: true, message: 'Success', data: { journalNum: 'R1' } } }));
     await waitFor(() => expect(done).toHaveBeenCalledWith('R1'));
   });
   it('reports the lines and reverses on the voucher date when existing dates are used', async () => {
     vi.mocked(apiClient.get).mockResolvedValue({
       data: { success: true, data: { vouchers: 1, lines: 7, journalNum: 'J1', error: null } },
     });
-    vi.mocked(apiClient.post).mockResolvedValue({ data: { journalNum: 'J9' } });
+    vi.mocked(apiClient.post).mockResolvedValue({
+      data: { success: true, data: { journalNum: 'J9' } },
+    });
     const onReversed = renderFlyout();
 
     expect(

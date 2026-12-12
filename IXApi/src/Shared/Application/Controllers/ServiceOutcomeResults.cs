@@ -20,6 +20,12 @@ namespace IAX.IXApi.Api.Controllers
         public const string UnspecifiedRefusal = "The request could not be completed.";
 
         /// <summary>
+        /// The sentence a 404 carries when the caller named no better one. Override it per
+        /// endpoint, where the record's name is worth saying.
+        /// </summary>
+        public const string NothingFound = "The record was not found.";
+
+        /// <summary>
         /// Refuses with 422 and a sentence, falling back to <paramref name="fallback"/> when the
         /// service reported no reason.
         /// </summary>
@@ -102,14 +108,35 @@ namespace IAX.IXApi.Api.Controllers
         /// <summary>
         /// For a lookup by key where the service distinguishes "no such record" (no result and no
         /// reason) from "refused" (a reason): 404 for the first, 422 for the second.
+        ///
+        /// The 404 carries the envelope too. It used to be a bodiless <c>NotFound()</c>, which
+        /// left a client reading a third shape — nothing at all — for the one outcome it is most
+        /// likely to want a sentence for.
         /// </summary>
         public static ActionResult NotFoundOrRefuse(
             this ControllerBase controller,
-            string? error)
+            string? error,
+            string notFoundMessage = NothingFound)
         {
             return string.IsNullOrWhiteSpace(error)
-                ? controller.NotFound()
+                ? controller.NotFound(APIResponse<object>.Fail(notFoundMessage))
                 : controller.Refuse(error);
+        }
+
+        /// <summary>
+        /// <see cref="EnvelopeOrRefuse{T}"/> for the services that also report absence: the
+        /// payload enveloped when there is one, otherwise 404 with <paramref name="notFoundMessage"/>
+        /// when the service gave no reason and 422 with its reason when it did.
+        /// </summary>
+        public static ActionResult EnvelopeOrNotFound<T>(
+            this ControllerBase controller,
+            T? result,
+            string? error,
+            string notFoundMessage = NothingFound)
+        {
+            return result is null
+                ? controller.NotFoundOrRefuse(error, notFoundMessage)
+                : controller.Ok(APIResponse<T>.Ok(result));
         }
     }
 }

@@ -260,12 +260,20 @@ function createLedgerJournalApi(journalType: LedgerJournalTypeId) {
       }
     },
     async validate(recId: number): Promise<JournalValidation> {
-      return (await apiClient.get<JournalValidation>(`${headerEndpoint}/${recId}/validate`)).data;
+      const { data } = await apiClient.get<ApiResponse<JournalValidation>>(
+        `${headerEndpoint}/${recId}/validate`
+      );
+      return requireApiData(data, 'journal validation');
     },
     async simulate(recId: number): Promise<JournalSimulation> {
-      return (await apiClient.post<JournalSimulation>(`${headerEndpoint}/${recId}/simulate`)).data;
+      const { data } = await apiClient.post<ApiResponse<JournalSimulation>>(
+        `${headerEndpoint}/${recId}/simulate`
+      );
+      return requireApiData(data, 'journal simulation');
     },
     async post(recId: number): Promise<void> {
+      // The posting result is enveloped like the rest, but no caller reads it: the pages
+      // refresh the journal afterwards and show the server's message on refusal.
       await apiClient.post(`${headerEndpoint}/${recId}/post`);
     },
   };

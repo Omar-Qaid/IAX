@@ -82,13 +82,32 @@ Not slipped into a backend-only stage, because each one changes what a client re
    `apiDataRequirer({ resourceName: 'financial dimension' })`. Deletes answer
    `APIResponse<bool>.Ok(true, "Deleted successfully")` rather than a bare `{ deleted }`.
 
-   The remaining work is per-controller and should stay that way, because each controller is its
-   own wire change: envelope its actions, retype its frontend call sites (`tsc` catches every one
-   that is missed), then fix the `IsType<OkObjectResult>` + `.Value` assertions that read the old
-   shape. Next in size: `LedgerJournalTableController` (10 bare `Ok(`, and internally
-   inconsistent already — `by-type` envelopes while simulate/post/reverse do not),
-   `CreditLimitController` (6), then a tail of one to three each. `OkOrRefuse` exists only for the
-   endpoints that have not moved; it collapses into `EnvelopeOrRefuse` when the last one has.
+   `LedgerJournalTableController` (7 actions) and `CreditLimitController` (9) followed, with their
+   call sites in `ledgerJournalApi.ts`, `ledgerTransVoucherApi.ts`, `creditLimitApi.ts` and
+   `creditCollectionsApi.ts`. Both were internally inconsistent before: the journal controller
+   enveloped `by-type` and `offset-accounts` while simulate, post, reverse and the three checks did
+   not, and the credit controller enveloped its three `(result, error)` actions while its six
+   collection reads did not.
+
+   That work turned up a third shape and closed it. `NotFoundOrRefuse` answered a bodiless
+   `NotFound()`, so the one outcome a client most wants a sentence for carried nothing at all. It
+   now sends `APIResponse<object>.Fail(...)`, with `NothingFound` as the default sentence, and
+   `EnvelopeOrNotFound<T>` pairs an enveloped success with that 404 for the services that report
+   absence as well as refusal.
+
+   **38 bare returns remain, across 23 controllers**, none more than five in one file:
+   `AccountStructureController` (5), `LedgerSetupController` (3), then `WfRequestController`,
+   `TaxParametersController`, `InventTransPostingController`, `LedgerSettlementController`,
+   `LedgerParametersController`, `MainAccountController`, `LedgerYearEndCloseController`,
+   `FiscalCalendarYearController` and `SysBackgroundJobController` with two each, and twelve more
+   with one. A handful are false positives where the envelope sits in a local variable, as in
+   `ReadOnlyBaseController.GetPaged`.
+
+   The work stays per-controller, because each controller is its own wire change: envelope its
+   actions, retype its frontend call sites (`tsc` catches every one that is missed), then fix the
+   test mocks and `IsType<OkObjectResult>` assertions that read the old shape. `OkOrRefuse` exists
+   only for the endpoints that have not moved; it collapses into `EnvelopeOrRefuse` when the last
+   one has.
 
 7. **Company scoping in the request.** Some endpoints take the company as a parameter
    (`salesParametersApi.get(company)`) and others read it from the request context. Pick one, the

@@ -1,4 +1,6 @@
 import { apiClient } from '@core/api/apiClient';
+import type { ApiResponse } from '@core/api/apiResponse';
+import { apiDataRequirer } from '@core/api/apiResponseData';
 
 /** D365 credit limit fields of CustParameters (Credit limit management). */
 export interface CreditLimitParameters {
@@ -21,6 +23,7 @@ export interface CustomerCredit {
   checkType: number;
 }
 const base = '/v1/CreditLimitManagement';
+const requireCredit = apiDataRequirer({ resourceName: 'credit limit' });
 /** D365 credit management settings (CredManParameters, checkpoints): outside basic scope, read only. */
 export interface CreditManagementSettings {
   allowEditSalesOrder: number;
@@ -50,16 +53,29 @@ export interface CreditManagementSettings {
 
 export const creditLimitApi = {
   async creditManagement(signal?: AbortSignal): Promise<CreditManagementSettings> {
-    return (await apiClient.get<CreditManagementSettings>(`${base}/credit-management`, { signal }))
-      .data;
+    const { data } = await apiClient.get<ApiResponse<CreditManagementSettings>>(
+      `${base}/credit-management`,
+      { signal }
+    );
+    return requireCredit(data);
   },
   async parameters(signal?: AbortSignal): Promise<CreditLimitParameters> {
-    return (await apiClient.get<CreditLimitParameters>(`${base}/parameters`, { signal })).data;
+    const { data } = await apiClient.get<ApiResponse<CreditLimitParameters>>(`${base}/parameters`, {
+      signal,
+    });
+    return requireCredit(data);
   },
   async saveParameters(input: CreditLimitParameters): Promise<CreditLimitParameters> {
-    return (await apiClient.put<CreditLimitParameters>(`${base}/parameters`, input)).data;
+    const { data } = await apiClient.put<ApiResponse<CreditLimitParameters>>(
+      `${base}/parameters`,
+      input
+    );
+    return requireCredit(data);
   },
   async customers(signal?: AbortSignal): Promise<CustomerCredit[]> {
-    return (await apiClient.get<CustomerCredit[]>(`${base}/customers`, { signal })).data;
+    const { data } = await apiClient.get<ApiResponse<CustomerCredit[]>>(`${base}/customers`, {
+      signal,
+    });
+    return requireCredit.array(data);
   },
 };

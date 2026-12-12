@@ -133,10 +133,10 @@ export const voucherReversalApi = {
     return requireApiData(data, { message: 'Unable to check the voucher reversal.' });
   },
   async reverse(request: VoucherReversalRequest): Promise<{ journalNum: string }> {
-    const { data } = await apiClient.post<{ journalNum: string }>(
+    const { data } = await apiClient.post<ApiResponse<{ journalNum: string }>>(
       '/v1/LedgerJournalTable/vouchers/reverse',
       { ...request, transDate: request.transDate.slice(0, 10) }
     );
-    return data;
+    return requireApiData(data, { message: 'Unable to reverse the voucher.' });
   },
 };
