@@ -183,9 +183,7 @@ export function LedgerTransAccount(): React.ReactElement {
           </Tabs>
         </Box>
       }
-      detailContent={
-        tab === 'general' ? (row) => <LedgerTransGeneralTab row={row} /> : undefined
-      }
+      detailContent={tab === 'general' ? (row) => <LedgerTransGeneralTab row={row} /> : undefined}
     />
   );
 }

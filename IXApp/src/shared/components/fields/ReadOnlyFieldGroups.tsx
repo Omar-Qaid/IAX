@@ -35,8 +35,16 @@ function ReadOnlyFieldValue({
   if (field.kind === 'toggle') {
     const checked = !field.unavailableHint && Boolean(field.value);
     return (
-      <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5, minHeight: d365.fieldControlHeight }}>
-        <Switch size="small" checked={checked} disabled slotProps={{ input: { 'aria-label': field.label } }} />
+      <Stack
+        direction="row"
+        sx={{ alignItems: 'center', gap: 0.5, minHeight: d365.fieldControlHeight }}
+      >
+        <Switch
+          size="small"
+          checked={checked}
+          disabled
+          slotProps={{ input: { 'aria-label': field.label } }}
+        />
         <Typography sx={{ fontSize: d365.fontSize }}>{checked ? yesLabel : noLabel}</Typography>
       </Stack>
     );

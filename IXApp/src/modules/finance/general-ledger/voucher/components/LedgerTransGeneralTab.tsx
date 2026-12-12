@@ -166,7 +166,10 @@ export function LedgerTransGeneralTab({
           { label: t('ledgerTransVoucher.postingType'), value: row?.postingType },
           { label: field('crediting'), value: row?.crediting, kind: 'toggle' },
           { label: field('correction'), value: row?.correction, kind: 'toggle' },
-          { label: t('ledgerTransVoucher.postingLayer'), value: format.postingLayer(row?.postingLayer) },
+          {
+            label: t('ledgerTransVoucher.postingLayer'),
+            value: format.postingLayer(row?.postingLayer),
+          },
         ],
       },
     ],
@@ -210,5 +213,7 @@ export function LedgerTransGeneralTab({
       },
     ],
   ];
-  return <ReadOnlyFieldGroups columns={columns} yesLabel={t('common.yes')} noLabel={t('common.no')} />;
+  return (
+    <ReadOnlyFieldGroups columns={columns} yesLabel={t('common.yes')} noLabel={t('common.no')} />
+  );
 }

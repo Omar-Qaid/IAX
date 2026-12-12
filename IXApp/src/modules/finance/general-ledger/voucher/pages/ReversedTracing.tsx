@@ -96,9 +96,7 @@ export function ReversedTracing(): React.ReactElement {
       columns={columns}
       dataSource={{ type: 'controlled', rows, refresh: () => void query.refetch() }}
       loading={query.isFetching}
-      error={
-        !voucher ? t('reversedTracing.noVoucher') : query.isError ? query.error.message : null
-      }
+      error={!voucher ? t('reversedTracing.noVoucher') : query.isError ? query.error.message : null}
       onRetry={() => void query.refetch()}
       dataGridProps={{
         hideToolbar: true,

@@ -115,7 +115,10 @@ export function TaxTransPage(): React.ReactElement {
   const notStored = t('common.notAvailableYet');
   // D365 TaxTrans tabs: field groups of the selected transaction. Values this ERP does not store
   // for a posted sales tax line (lot, origin, version, rate, print settings) show empty.
-  const tabColumns: Record<Exclude<TaxTransTab, 'overview'>, (row: Row) => ReadOnlyFieldColumn[]> = {
+  const tabColumns: Record<
+    Exclude<TaxTransTab, 'overview'>,
+    (row: Row) => ReadOnlyFieldColumn[]
+  > = {
     general: (row) => [
       [
         {
@@ -204,9 +207,7 @@ export function TaxTransPage(): React.ReactElement {
       ],
       [
         {
-          fields: [
-            { label: field('origin'), value: money(row.taxBaseAmount), kind: 'number' },
-          ],
+          fields: [{ label: field('origin'), value: money(row.taxBaseAmount), kind: 'number' }],
         },
       ],
       [
