@@ -80,6 +80,43 @@ vi.mock('@modules/finance/foundation/exchange-rate/api/exchangeRateTypeApi', () 
   },
 }));
 
+vi.mock('@modules/finance/foundation/exchange-rate/api/exchangeRateApi', () => ({
+  exchangeRatePairApi: {
+    list: vi
+      .fn()
+      .mockResolvedValue([
+        {
+          id: '1',
+          recId: 1,
+          fromCurrencyCode: 'AED',
+          toCurrencyCode: 'SAR',
+          exchangeRateType: 1,
+          exchangeRateDisplayFactor: 1,
+        },
+      ]),
+    create: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+  },
+  exchangeRateApi: {
+    list: vi
+      .fn()
+      .mockResolvedValue([
+        {
+          id: '1',
+          recId: 1,
+          exchangeRateCurrencyPair: 1,
+          exchangeRateValue: 1.02339,
+          validFrom: '2026-01-01',
+          validTo: '',
+        },
+      ]),
+    create: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+  },
+}));
+
 vi.mock(
   '@modules/finance/accounts-receivable/customer/api/customerQuickCreateApi',
   async (importOriginal) => ({
@@ -370,12 +407,12 @@ describe('representative enterprise pages', () => {
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeDefined();
   });
 
-  it('renders exchange rates through the tabular list-details pattern', () => {
+  it('renders persisted exchange rates through the tabular list-details pattern', async () => {
     render(<ExchangeRatePage />);
-    expect(screen.getByRole('heading', { name: 'Currency exchange rates' })).toBeDefined();
+    expect(await screen.findByRole('heading', { name: 'Currency exchange rates' })).toBeDefined();
+    expect(await screen.findByText('1.02339 SAR / 1 AED')).toBeDefined();
     expect(screen.getAllByText('AED').length).toBeGreaterThan(0);
     expect(screen.getByText('Add or remove exchange rates')).toBeDefined();
-    expect(screen.getByText('1.02339 SAR for 1 AED')).toBeDefined();
     expect(screen.getByRole('button', { name: 'Add' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Remove' })).toBeDefined();
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Edit' })));

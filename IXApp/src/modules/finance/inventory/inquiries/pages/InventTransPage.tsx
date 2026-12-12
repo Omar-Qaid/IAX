@@ -23,6 +23,7 @@ import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { GENERAL_LEDGER_ROUTE_PATHS } from '@modules/finance/general-ledger/routes/generalLedgerRoutePaths';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
 import { inventTransApi, type InventTransRecord } from '../api/inventTransApi';
+import { InventSettlementDrawer } from '../components/InventSettlementDrawer';
 import { summarizeInventTransRows } from '../components/summarizeInventTransRows';
 import {
   InventDimensionsDisplayDialog,
@@ -59,6 +60,7 @@ export function InventTransPage(): React.ReactElement {
   const dimensionScope = JSON.stringify(dimensionFilters);
   const [selected, setSelected] = useState<InventTransRecord | null>(null);
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
+  const [settlementsOpen, setSettlementsOpen] = useState(false);
   const [display, setDisplay] = useState(() =>
     loadDimensionsDisplay(DIMENSIONS_STORAGE_KEY, DEFAULT_DISPLAY)
   );
@@ -218,8 +220,26 @@ export function InventTransPage(): React.ReactElement {
       {
         id: 'inventory',
         label: t('inventTrans.actions.inventory', 'Inventory'),
-        disabled: !selected,
-        onClick: () => navigate(INVENTORY_ROUTE_PATHS.ON_HAND),
+        groups: [
+          {
+            id: 'inventory',
+            label: t('inventTrans.actions.inventory', 'Inventory'),
+            actions: [
+              {
+                id: 'onHand',
+                label: t('inventTrans.actions.onHand', 'On-hand'),
+                disabled: !selected,
+                onClick: () => navigate(INVENTORY_ROUTE_PATHS.ON_HAND),
+              },
+              {
+                id: 'settlement',
+                label: t('inventTrans.actions.settlement', 'Settlement'),
+                disabled: !selected,
+                onClick: () => setSettlementsOpen(true),
+              },
+            ],
+          },
+        ],
       },
       {
         id: 'ledger',
@@ -275,6 +295,11 @@ export function InventTransPage(): React.ReactElement {
       }}
       dialogs={
         <>
+          <InventSettlementDrawer
+            scope={settlementsOpen && selected ? { transRecId: selected.recId } : null}
+            caption={selected ? `${selected.itemNumber} : ${selected.inventTransId}` : ''}
+            onClose={() => setSettlementsOpen(false)}
+          />
           <InventTransDialog
             mode={dialogMode}
             selected={selected}

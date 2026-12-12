@@ -52,7 +52,7 @@ public sealed class InventTransMapping : IRegister
     };
 
     // The D365 InventTransType labels shown in the Reference column of Inventory transactions.
-    private static string ReferenceLabel(Common.InventRefType? reference) => reference switch
+    internal static string ReferenceLabel(Common.InventRefType? reference) => reference switch
     {
         Common.InventRefType.SalesTable => "Sales order",
         Common.InventRefType.PurchaseOrder => "Purchase order",
