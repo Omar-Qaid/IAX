@@ -1,4 +1,6 @@
 import { apiClient } from '@core/api/apiClient';
+import type { ApiResponse } from '@core/api/apiResponse';
+import { apiDataRequirer } from '@core/api/apiResponseData';
 
 /**
  * One segment of an account structure and its allowed values, written as the account structure
@@ -28,12 +30,23 @@ const withId = (row: Omit<AccountStructureRecord, 'id'>): AccountStructureRecord
   id: String(row.recId),
 });
 const named = (name: string) => `${endpoint}/${encodeURIComponent(name)}`;
+const requireStructure = apiDataRequirer({ resourceName: 'account structure' });
+
+type StructureResponse = ApiResponse<Omit<AccountStructureRecord, 'id'>>;
+
+/** Posts a lifecycle action on one structure and returns the structure as it now stands. */
+async function transition(name: string, action: string): Promise<AccountStructureRecord> {
+  const { data } = await apiClient.post<StructureResponse>(`${named(name)}/${action}`);
+  return withId(requireStructure(data));
+}
 
 export const accountStructureApi = {
   async list(signal?: AbortSignal): Promise<AccountStructureRecord[]> {
-    return (await apiClient.get<Omit<AccountStructureRecord, 'id'>[]>(endpoint, { signal })).data.map(
-      withId
+    const { data } = await apiClient.get<ApiResponse<Omit<AccountStructureRecord, 'id'>[]>>(
+      endpoint,
+      { signal }
     );
+    return requireStructure.array(data).map(withId);
   },
   /** Creates a draft; it constrains nothing until it is activated. */
   async create(input: {
@@ -41,15 +54,10 @@ export const accountStructureApi = {
     description: string;
     segments: Array<{ dimension: string; allowedValues: string }>;
   }): Promise<AccountStructureRecord> {
-    return withId((await apiClient.post(endpoint, input)).data);
+    const { data } = await apiClient.post<StructureResponse>(endpoint, input);
+    return withId(requireStructure(data));
   },
-  async activate(name: string): Promise<AccountStructureRecord> {
-    return withId((await apiClient.post(`${named(name)}/activate`)).data);
-  },
-  async assignToLedger(name: string): Promise<AccountStructureRecord> {
-    return withId((await apiClient.post(`${named(name)}/assign-to-ledger`)).data);
-  },
-  async removeFromLedger(name: string): Promise<AccountStructureRecord> {
-    return withId((await apiClient.post(`${named(name)}/remove-from-ledger`)).data);
-  },
+  activate: (name: string) => transition(name, 'activate'),
+  assignToLedger: (name: string) => transition(name, 'assign-to-ledger'),
+  removeFromLedger: (name: string) => transition(name, 'remove-from-ledger'),
 };

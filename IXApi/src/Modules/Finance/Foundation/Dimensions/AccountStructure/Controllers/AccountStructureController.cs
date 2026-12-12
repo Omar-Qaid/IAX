@@ -9,11 +9,13 @@ namespace IAX.IXApi.Modules.Finance.Foundation.Dimensions.AccountStructure.Contr
     [DomainPermission("GeneralLedger", "Dimensions")]
     public sealed class AccountStructureController(IAccountStructureService service) : ControllerBase
     {
+        private const string StructureNotFound = "Account structure not found";
+
         [HttpGet]
         public async Task<IActionResult> List(CancellationToken ct)
         {
             var (items, error) = await service.ListAsync(ct);
-            return this.OkOrRefuse(items, error);
+            return this.EnvelopeOrRefuse(items, error);
         }
 
         [HttpPost]
@@ -21,7 +23,7 @@ namespace IAX.IXApi.Modules.Finance.Foundation.Dimensions.AccountStructure.Contr
         public async Task<IActionResult> Create(AccountStructureCreateDto input, CancellationToken ct)
         {
             var (result, error) = await service.CreateAsync(input, ct);
-            return this.OkOrRefuse(result, error);
+            return this.EnvelopeOrRefuse(result, error);
         }
 
         /// <summary>Activates a draft so it begins constraining what may post.</summary>
@@ -30,8 +32,7 @@ namespace IAX.IXApi.Modules.Finance.Foundation.Dimensions.AccountStructure.Contr
         public async Task<IActionResult> Activate(string name, CancellationToken ct)
         {
             var (result, error) = await service.ActivateAsync(name, ct);
-            if (result != null) return Ok(result);
-            return this.NotFoundOrRefuse(error);
+            return this.EnvelopeOrNotFound(result, error, StructureNotFound);
         }
 
         [HttpPost("{name}/assign-to-ledger")]
@@ -39,8 +40,7 @@ namespace IAX.IXApi.Modules.Finance.Foundation.Dimensions.AccountStructure.Contr
         public async Task<IActionResult> AssignToLedger(string name, CancellationToken ct)
         {
             var (result, error) = await service.AssignToLedgerAsync(name, ct);
-            if (result != null) return Ok(result);
-            return this.NotFoundOrRefuse(error);
+            return this.EnvelopeOrNotFound(result, error, StructureNotFound);
         }
 
         [HttpPost("{name}/remove-from-ledger")]
@@ -48,8 +48,7 @@ namespace IAX.IXApi.Modules.Finance.Foundation.Dimensions.AccountStructure.Contr
         public async Task<IActionResult> RemoveFromLedger(string name, CancellationToken ct)
         {
             var (result, error) = await service.RemoveFromLedgerAsync(name, ct);
-            if (result != null) return Ok(result);
-            return this.NotFoundOrRefuse(error);
+            return this.EnvelopeOrNotFound(result, error, StructureNotFound);
         }
     }
 }
