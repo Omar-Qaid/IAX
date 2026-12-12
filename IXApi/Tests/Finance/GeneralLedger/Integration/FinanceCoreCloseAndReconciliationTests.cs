@@ -65,6 +65,10 @@ public sealed class FinanceCoreCloseAndReconciliationTests
         Assert.Contains(lines, x => x.MainAccount == 3 && x.AccountingCurrencyAmount == -100m);
         Assert.Empty(await db.Set<GeneralJournalEntry>().Where(x => x.JournalCategory == LedgerJournalCategory.YearEndClosing).ToListAsync());
         Assert.Equal(FiscalPeriodStatus.OnHold, (await db.Set<LedgerFiscalCalendarPeriod>().SingleAsync()).Status);
+        // Year-end close history lists the run with the closed year and its opening voucher.
+        var history = Assert.IsType<OkObjectResult>(await controller.History(default));
+        var run = Assert.Single(Assert.IsAssignableFrom<IEnumerable<LedgerYearEndCloseHistoryRow>>(history.Value));
+        Assert.Equal(opening.SubledgerVoucher, run.Voucher);
         var report = Assert.IsType<OkObjectResult>(await new LedgerFinancialStatementsController(new Work(db), new User())
             .Get(new DateTime(2026, 1, 1), end, CurrentToOperationsPostingLayer.Current, default));
         Assert.Equal(100m, report.Value!.GetType().GetProperty("netProfit")!.GetValue(report.Value));

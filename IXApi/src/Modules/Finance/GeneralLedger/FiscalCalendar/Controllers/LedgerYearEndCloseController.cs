@@ -13,6 +13,37 @@ namespace IAX.IXApi.Modules.Finance.GeneralLedger.FiscalCalendar;
 [DomainPermission("GeneralLedger", "JournalEntries")]
 public sealed class LedgerYearEndCloseController(IUnitOfWork work, ICurrentUserService user) : ControllerBase
 {
+    /// <summary>
+    /// D365 Year-end close history: one row per year-end close run, newest first. A run is the
+    /// opening (YEAR-OPEN-{fiscal year}-{run}) entry the close posted on the company ledger.
+    /// </summary>
+    [HttpGet("history")]
+    public async Task<IActionResult> History(CancellationToken ct)
+    {
+        var area = user.GetDataAreaId();
+        if (string.IsNullOrWhiteSpace(area)) return UnprocessableEntity(new { error = "A company must be selected." });
+        var db = work.Context;
+        var ledger = await db.Set<Entities.Ledger>().AsNoTracking().SingleOrDefaultAsync(x => x.DataAreaId == area, ct);
+        if (ledger == null) return UnprocessableEntity(new { error = "A ledger is required for the selected company." });
+        const string prefix = "YEAR-OPEN-";
+        var runs = await db.Set<GeneralJournalEntry>().AsNoTracking()
+            .Where(x => x.DataAreaId == area && x.Ledger == ledger.RecId
+                && x.JournalCategory == LedgerJournalCategory.YearEndOpening && x.JournalNumber.StartsWith(prefix))
+            .Select(x => new { x.RecId, x.JournalNumber, x.SubledgerVoucher, x.CreatedAt, x.AccountingDate })
+            .ToListAsync(ct);
+        static long ClosedYear(string number) =>
+            long.TryParse(number["YEAR-OPEN-".Length..].Split('-')[0], out var id) ? id : 0;
+        var yearIds = runs.Select(x => ClosedYear(x.JournalNumber)).Distinct().ToList();
+        var years = await db.Set<FiscalCalendarYear>().AsNoTracking()
+            .Where(x => yearIds.Contains(x.RecId)).ToDictionaryAsync(x => x.RecId, x => x.Name, ct);
+        var rows = runs
+            .Select(x => new LedgerYearEndCloseHistoryRow(x.RecId, x.CreatedAt ?? x.AccountingDate, ledger.Name,
+                years.GetValueOrDefault(ClosedYear(x.JournalNumber), string.Empty), x.SubledgerVoucher))
+            .OrderByDescending(x => x.ProcessDateTime).ThenByDescending(x => x.RecId)
+            .ToList();
+        return Ok(rows);
+    }
+
     [HttpPost]
     public async Task<IActionResult> Close([FromBody] LedgerYearEndCloseRequest request, CancellationToken ct)
     {
@@ -51,8 +82,31 @@ public sealed class LedgerYearEndCloseController(IUnitOfWork work, ICurrentUserS
                                      where lp.Ledger == ledger.RecId && p.FiscalCalendarYear == year.RecId
                                      select new { LedgerPeriod = lp, Period = p }).ToListAsync(ct);
                 if (periods.Count == 0) return await Reject("The fiscal year has no ledger periods.");
+                // The run dialog names the retained earnings main account; it resolves to its ledger
+                // account combination exactly as a journal line's account does.
+                var retainedLedgerDimension = request.RetainedEarningsLedgerDimension;
+                var retainedMainAccountId = request.RetainedEarningsMainAccountId?.Trim();
+                if (retainedLedgerDimension == 0 && !string.IsNullOrEmpty(retainedMainAccountId))
+                {
+                    var main = await db.Set<MainAccount>().AsNoTracking().SingleOrDefaultAsync(x =>
+                        x.DataAreaId == area && x.MainAccountId == retainedMainAccountId &&
+                        x.LedgerChartOfAccounts == ledger.ChartOfAccounts, ct);
+                    if (main == null) return await Reject("Retained earnings must be an equity account on the ledger chart.");
+                    try
+                    {
+                        retainedLedgerDimension = (await new LedgerJournalTable.LedgerJournalDimensionDefaulting(db).ApplyAsync(area,
+                            new DimensionAttributeValueCombination
+                            {
+                                DataAreaId = area, MainAccount = main.RecId, MainAccountValue = main.MainAccountId
+                            }, ct)).RecId;
+                    }
+                    catch (IAX.IXApi.Modules.Finance.Foundation.Dimensions.LedgerDimension.LedgerDimensionException ex)
+                    {
+                        return await Reject(ex.Message);
+                    }
+                }
                 var retainedDimension = await db.Set<DimensionAttributeValueCombination>().AsNoTracking()
-                    .SingleOrDefaultAsync(x => x.DataAreaId == area && x.RecId == request.RetainedEarningsLedgerDimension, ct);
+                    .SingleOrDefaultAsync(x => x.DataAreaId == area && x.RecId == retainedLedgerDimension, ct);
                 if (retainedDimension == null) return await Reject("Retained earnings ledger dimension was not found.");
                 var retainedAccount = await db.Set<MainAccount>().AsNoTracking()
                     .SingleOrDefaultAsync(x => x.RecId == retainedDimension.MainAccount &&
@@ -277,4 +331,8 @@ public sealed class LedgerYearEndCloseController(IUnitOfWork work, ICurrentUserS
 }
 
 public sealed record LedgerYearEndCloseRequest(long FiscalCalendarYearId, long RetainedEarningsLedgerDimension,
-    bool CreateClosingTransaction = false, bool PermanentlyCloseYear = false);
+    bool CreateClosingTransaction = false, bool PermanentlyCloseYear = false, string? RetainedEarningsMainAccountId = null);
+
+/// <summary>One run of D365 Year-end close history.</summary>
+public sealed record LedgerYearEndCloseHistoryRow(long RecId, DateTime ProcessDateTime, string LedgerName,
+    string FiscalYear, string Voucher);

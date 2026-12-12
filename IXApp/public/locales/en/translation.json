@@ -664,7 +664,8 @@
     "periodicTasks": "Periodic tasks",
     "paymentDays": "Payment days",
     "backorderLines": "Backorder lines",
-    "currencyRevaluationAccounts": "Currency revaluation accounts"
+    "currencyRevaluationAccounts": "Currency revaluation accounts",
+    "yearEndClose": "Year-end close"
   },
   "pages": {
     "login": {
@@ -6255,5 +6256,26 @@
     "name": "Name",
     "ledger": "Ledger",
     "createdInCurrencies": "Currencies are created in the Currencies form."
+  },
+  "yearEndClose": {
+    "title": "Year-end close",
+    "templateSetup": "Year-end close template setup",
+    "validate": "Validate year-end close",
+    "run": "Run year-end close",
+    "groupName": "Group name",
+    "fiscalCalendar": "Fiscal calendar",
+    "history": "Year-end close history",
+    "reverse": "Reverse year-end close",
+    "showReversed": "Show reversed",
+    "processDateTime": "Process date/time",
+    "ledgerName": "Ledger name",
+    "fiscalYear": "Fiscal year",
+    "voucher": "Voucher",
+    "retainedEarnings": "Retained earnings",
+    "createClosingTransaction": "Create closing transactions during transfer",
+    "permanentlyClose": "Set fiscal year status to permanently closed",
+    "runInfo": "Balances of the fiscal year are transferred to the opening of the next year.",
+    "done": "Year-end close completed.",
+    "noTemplates": "Not available yet."
   }
 }

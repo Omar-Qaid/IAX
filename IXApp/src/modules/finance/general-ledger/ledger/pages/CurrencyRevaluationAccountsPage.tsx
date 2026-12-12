@@ -86,7 +86,7 @@ export function CurrencyRevaluationAccountsPage(): React.ReactElement {
       }),
       getPrimaryText: (x) => x.currencyCode,
       getSecondaryText: (x) => x.name,
-      getValues: () => ({}),
+      getValues: () => ({ ledger: ledger?.name ?? '' }),
       setValues: (x) => x,
       headerFields: [
         {
@@ -113,13 +113,17 @@ export function CurrencyRevaluationAccountsPage(): React.ReactElement {
           id: 'general',
           title: t('common.general', 'General'),
           defaultExpanded: true,
-          fields: [
+          groups: [
             {
-              name: 'ledger',
-              label: label('ledger', 'Ledger'),
-              type: 'display',
-              disabled: true,
-              getValue: () => ledger?.name ?? '',
+              id: 'ledger',
+              fields: [
+                {
+                  name: 'ledger',
+                  label: label('ledger', 'Ledger'),
+                  type: 'display',
+                  disabled: true,
+                },
+              ],
             },
           ],
           content: (

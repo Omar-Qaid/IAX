@@ -664,7 +664,8 @@
     "periodicTasks": "المهام الدورية",
     "paymentDays": "أيام الدفع",
     "backorderLines": "بنود الطلبات المتأخرة",
-    "currencyRevaluationAccounts": "حسابات إعادة تقييم العملات"
+    "currencyRevaluationAccounts": "حسابات إعادة تقييم العملات",
+    "yearEndClose": "إقفال نهاية السنة"
   },
   "pages": {
     "login": {
@@ -6255,5 +6256,26 @@
     "name": "الاسم",
     "ledger": "دفتر الأستاذ",
     "createdInCurrencies": "يتم إنشاء العملات في نموذج العملات."
+  },
+  "yearEndClose": {
+    "title": "إقفال نهاية السنة",
+    "templateSetup": "إعداد قالب إقفال نهاية السنة",
+    "validate": "التحقق من إقفال نهاية السنة",
+    "run": "تشغيل إقفال نهاية السنة",
+    "groupName": "اسم المجموعة",
+    "fiscalCalendar": "التقويم المالي",
+    "history": "سجل إقفال نهاية السنة",
+    "reverse": "عكس إقفال نهاية السنة",
+    "showReversed": "إظهار المعكوس",
+    "processDateTime": "تاريخ/وقت المعالجة",
+    "ledgerName": "اسم دفتر الأستاذ",
+    "fiscalYear": "السنة المالية",
+    "voucher": "القسيمة",
+    "retainedEarnings": "الأرباح المحتجزة",
+    "createClosingTransaction": "إنشاء حركات الإقفال أثناء الترحيل",
+    "permanentlyClose": "تعيين حالة السنة المالية إلى مغلقة نهائياً",
+    "runInfo": "يتم ترحيل أرصدة السنة المالية إلى افتتاح السنة التالية.",
+    "done": "اكتمل إقفال نهاية السنة.",
+    "noTemplates": "غير متاح بعد."
   }
 }

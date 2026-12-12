@@ -500,6 +500,15 @@ export const APP_PAGE_DEFINITIONS: readonly AppPageDefinition[] = [
     ),
   },
   {
+    id: 'year-end-close',
+    path: ROUTE_PATHS.GENERAL_LEDGER.YEAR_END_CLOSE,
+    permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
+    component: lazyPage(
+      () => import('@modules/finance/general-ledger/year-end-close/pages/YearEndClosePage'),
+      (module) => module.YearEndClosePage
+    ),
+  },
+  {
     id: 'currency-revaluation-accounts',
     path: ROUTE_PATHS.GENERAL_LEDGER.CURRENCY_REVALUATION_ACCOUNTS,
     permission: PERMISSIONS.LEDGER_VIEW,

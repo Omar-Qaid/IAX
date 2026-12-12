@@ -295,6 +295,11 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_CALENDARS,
             permission: PERMISSIONS.FISCAL_CALENDAR_VIEW,
           },
+          {
+            label: 'nav.yearEndClose',
+            path: ROUTE_PATHS.GENERAL_LEDGER.YEAR_END_CLOSE,
+            permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
+          },
         ],
       },
       {

@@ -70,6 +70,8 @@ export const GENERAL_LEDGER_ROUTE_PATHS = {
   FISCAL_CALENDARS: '/general-ledger/fiscal-calendars',
   /** D365 Ledger calendars: period status and module access per legal entity. */
   LEDGER_CALENDARS: '/general-ledger/ledger-calendars',
+  /** D365 Period close > Year-end close (LedgerFiscalCloseGroup). */
+  YEAR_END_CLOSE: '/general-ledger/LedgerFiscalCloseGroup',
   /** D365 Trial balance list page (LedgerTrialBalanceListPage). */
   TRIAL_BALANCE: '/general-ledger/trial-balance',
   /** D365 Configure account structures (DimensionConfigureAccountStructure). */
