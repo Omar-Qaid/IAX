@@ -168,10 +168,16 @@ function CompanyInventParameters({ company }: { company: string }): React.ReactE
     fallback: string,
     type: number
   ): SetupFieldConfig =>
-    stored(name, fallback, 'select', { column: name }, {
-      masterRoute: INVENTORY_ROUTE_PATHS.JOURNAL_NAMES,
-      options: journalOptions(type),
-    });
+    stored(
+      name,
+      fallback,
+      'select',
+      { column: name },
+      {
+        masterRoute: INVENTORY_ROUTE_PATHS.JOURNAL_NAMES,
+        options: journalOptions(type),
+      }
+    );
 
   const sections: SetupSectionConfig[] = [
     {
@@ -184,27 +190,39 @@ function CompanyInventParameters({ company }: { company: string }): React.ReactE
           group: group('pickAndShip', 'Pick and ship rules'),
         }),
         unstored('barcodeSetup', 'Barcode setup', 'select', { column: 'rules' }),
-        stored('reserveOnOrdered', 'Reserve ordered items', 'boolean', {
-          column: 'rules',
-          group: group('reservation', 'Reservation'),
-        }, {
-          // Reservation against ordered supply is outside basic inventory.
-          disabled: true,
-        }),
+        stored(
+          'reserveOnOrdered',
+          'Reserve ordered items',
+          'boolean',
+          {
+            column: 'rules',
+            group: group('reservation', 'Reservation'),
+          },
+          {
+            // Reservation against ordered supply is outside basic inventory.
+            disabled: true,
+          }
+        ),
         stored('lockCounting', 'Lock items during count', 'boolean', {
           column: 'rules',
           group: group('counting', 'Counting'),
         }),
-        stored('defaultUnitId', 'Unit', 'select', {
-          column: 'rules',
-          group: group('defaultValues', 'Default values'),
-        }, {
-          masterRoute: INVENTORY_ROUTE_PATHS.UNITS_OF_MEASURE,
-          options: [
-            ...blank,
-            ...lookupData.units.map((x) => option(x.id, x.name ? `${x.id} - ${x.name}` : x.id)),
-          ],
-        }),
+        stored(
+          'defaultUnitId',
+          'Unit',
+          'select',
+          {
+            column: 'rules',
+            group: group('defaultValues', 'Default values'),
+          },
+          {
+            masterRoute: INVENTORY_ROUTE_PATHS.UNITS_OF_MEASURE,
+            options: [
+              ...blank,
+              ...lookupData.units.map((x) => option(x.id, x.name ? `${x.id} - ${x.name}` : x.id)),
+            ],
+          }
+        ),
         unstored('weightUnit', 'Weight unit', 'select', {
           column: 'units',
           group: group('physicalDimensionUnits', 'Physical dimension units'),
@@ -329,32 +347,56 @@ function CompanyInventParameters({ company }: { company: string }): React.ReactE
           column: 'calculation',
           group: group('calculation', 'Calculation'),
         }),
-        unstored('costBreakdown', 'Cost breakdown', 'select', {
-          column: 'calculation',
-          group: group('costControl', 'Cost control'),
-        }, [option('no', t('common.no', 'No'))]),
-        unstored('variancesToStandard', 'Variances to standard', 'select', {
-          column: 'calculation',
-        }, [option('summarized', t('inventParameters.options.summarized', 'Summarized'))]),
+        unstored(
+          'costBreakdown',
+          'Cost breakdown',
+          'select',
+          {
+            column: 'calculation',
+            group: group('costControl', 'Cost control'),
+          },
+          [option('no', t('common.no', 'No'))]
+        ),
+        unstored(
+          'variancesToStandard',
+          'Variances to standard',
+          'select',
+          {
+            column: 'calculation',
+          },
+          [option('summarized', t('inventParameters.options.summarized', 'Summarized'))]
+        ),
         unstored('inventoryAccuracy', 'Inventory accuracy', 'number', {
           column: 'kpi',
           group: group('kpiGoals', 'KPI goals'),
         }),
         unstored('annualInventoryTurn', 'Annual inventory turn', 'number', { column: 'kpi' }),
         unstored('daysToTurnInventory', 'Days to turn inventory', 'number', { column: 'kpi' }),
-        unstored('allowAggregationAfter', 'Allow aggregation after', 'select', {
-          column: 'cache',
-          group: group('costStatementCache', 'Cost statement cache'),
-        }, [option('threeYears', t('inventParameters.options.threeYears', '3 years'))]),
-        unstored('fallbackCostSequence', 'Fallback cost sequence', 'select', {
-          column: 'cache',
-          group: group('movingAverage', 'Moving average'),
-        }, [
-          option(
-            'lastIssue',
-            t('inventParameters.options.lastIssue', 'Last issue - Active cost - Item price')
-          ),
-        ]),
+        unstored(
+          'allowAggregationAfter',
+          'Allow aggregation after',
+          'select',
+          {
+            column: 'cache',
+            group: group('costStatementCache', 'Cost statement cache'),
+          },
+          [option('threeYears', t('inventParameters.options.threeYears', '3 years'))]
+        ),
+        unstored(
+          'fallbackCostSequence',
+          'Fallback cost sequence',
+          'select',
+          {
+            column: 'cache',
+            group: group('movingAverage', 'Moving average'),
+          },
+          [
+            option(
+              'lastIssue',
+              t('inventParameters.options.lastIssue', 'Last issue - Active cost - Item price')
+            ),
+          ]
+        ),
       ],
     },
     {

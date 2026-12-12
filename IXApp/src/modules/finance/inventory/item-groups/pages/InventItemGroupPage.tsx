@@ -48,9 +48,9 @@ const purchaseRows: PostingRowDefinition[] = [
   { accountType: 59, label: 'Purchase expenditure for expense' },
 ];
 const inventoryRows: PostingRowDefinition[] = [
-  // D365 order of the Inventory FastTab; fixed receipt price rows are shared with Purchase order.
-  { accountType: 27, label: 'Fixed receipt price profit' },
-  { accountType: 28, label: 'Fixed receipt price loss' },
+  // D365 order of the Inventory FastTab (InventStdProfit / InventStdLoss first).
+  { accountType: 5, label: 'Fixed receipt price profit' },
+  { accountType: 6, label: 'Fixed receipt price loss' },
   { accountType: 7, label: 'Inventory issue' },
   { accountType: 8, label: 'Inventory expenditure, loss' },
   { accountType: 9, label: 'Inventory receipt' },
@@ -200,7 +200,10 @@ export function InventItemGroupPage(): React.ReactElement {
               fields: [
                 {
                   name: 'forecastAllocationKey',
-                  label: t('inventItemGroup.fields.forecastAllocationKey', 'Default item allocation key'),
+                  label: t(
+                    'inventItemGroup.fields.forecastAllocationKey',
+                    'Default item allocation key'
+                  ),
                   type: 'text',
                   // Demand forecasting is outside the basic inventory scope.
                   disabled: true,

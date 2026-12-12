@@ -68,7 +68,9 @@ export function InventItemGroupPostingGrid({
       minWidth: 220,
       flex: 1,
       renderCell: ({ row }) => (
-        <LedgerAccountSegmentsPreview segments={[{ segment: 'MainAccount', value: row.mainAccount }]}>
+        <LedgerAccountSegmentsPreview
+          segments={[{ segment: 'MainAccount', value: row.mainAccount }]}
+        >
           {editing && !row.readOnly ? (
             <TextField
               select

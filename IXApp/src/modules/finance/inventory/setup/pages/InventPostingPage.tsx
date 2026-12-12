@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { TabbedChoiceGridPage } from '@patterns/tabbed-choice-grid';
 import type { ChoiceGridTab } from '@patterns/tabbed-choice-grid';
 import type { ColumnDef } from '@shared/components/data-grid/types';
+import { LedgerAccountSegmentsPreview } from '@shared/components/record-preview';
 import { useAppTranslation } from '@core/localization/useAppTranslation';
 import { usePermission } from '@core/permissions/usePermission';
 import { PERMISSIONS } from '@core/permissions/permissions';
@@ -15,6 +16,7 @@ import {
 import { errorMessage } from '@core/errors/errorMessage';
 
 const choice = (id: number, label: string) => ({ id: String(id), label });
+/** D365 Inventory management > Setup > Posting > Posting: the choices of each tab, in D365's order. */
 const tabs: ChoiceGridTab[] = [
   {
     id: 'sales',
@@ -46,30 +48,30 @@ const tabs: ChoiceGridTab[] = [
       choice(27, 'Fixed receipt price profit'),
       choice(28, 'Fixed receipt price loss'),
       choice(29, 'Fixed receipt price offset'),
-      choice(32, 'Charges'),
+      choice(32, 'Charge'),
       choice(33, 'Stock variation'),
-      choice(39, 'Purchase price variance'),
+      choice(34, 'Purchase, accrual'),
+      choice(35, 'Accrued sales tax on receipt'),
       choice(48, 'Fixed asset receipt'),
-      choice(58, 'Prepayment'),
       choice(59, 'Purchase expenditure for expense'),
+      choice(58, 'Prepayment'),
     ],
   },
   {
     id: 'inventory',
     label: 'Inventory',
     choices: [
-      choice(9, 'Inventory receipt'),
-      choice(10, 'Inventory profit'),
+      choice(5, 'Fixed receipt price profit'),
+      choice(6, 'Fixed receipt price loss'),
       choice(7, 'Inventory issue'),
-      choice(8, 'Inventory loss'),
-      choice(38, 'Inventory cost revaluation'),
+      choice(8, 'Inventory expenditure, loss'),
+      choice(9, 'Inventory receipt'),
+      choice(10, 'Inventory expenditure, profit'),
       choice(41, 'Inter-unit payable'),
       choice(42, 'Inter-unit receivable'),
-      choice(43, 'Cost change variance'),
-      choice(47, 'Rounding variance'),
       choice(49, 'Fixed asset issue'),
-      choice(60, 'Moving average price difference'),
-      choice(61, 'Moving average cost revaluation'),
+      choice(60, 'Price difference for moving average'),
+      choice(61, 'Cost revaluation for moving average'),
     ],
   },
   {
@@ -84,7 +86,6 @@ const tabs: ChoiceGridTab[] = [
       choice(16, 'Production issue offset'),
       choice(17, 'Production receipt'),
       choice(18, 'Production receipt offset'),
-      choice(40, 'Production variance'),
       choice(56, 'Lean WIP service receipt'),
       choice(57, 'Lean WIP service clearing'),
     ],
@@ -94,15 +95,18 @@ const tabs: ChoiceGridTab[] = [
     label: 'Standard cost variance',
     choices: [
       choice(39, 'Purchase price variance'),
-      choice(40, 'Production variance'),
+      choice(38, 'Inventory cost revaluation'),
       choice(43, 'Cost change variance'),
-      choice(44, 'Lot size variance'),
-      choice(45, 'Quantity variance'),
-      choice(46, 'Substitution variance'),
+      choice(44, 'Production lot size variance'),
+      choice(40, 'Production price variance'),
+      choice(45, 'Production quantity variance'),
+      choice(46, 'Production substitution variance'),
       choice(47, 'Rounding variance'),
     ],
   },
 ];
+/** Tabs whose rules are set per customer / vendor and sales tax group, as on the D365 form. */
+const accountTabs = new Set(['sales', 'purchase']);
 const scopeOptions = [
   { id: '0', label: 'Table' },
   { id: '1', label: 'Group' },
@@ -215,7 +219,7 @@ export function InventPostingPage(): React.ReactElement {
             ? lookups.data?.vendorGroups
             : []
         : [];
-  const columns: ColumnDef<InventPostingRule>[] = [
+  const allColumns: ColumnDef<InventPostingRule>[] = [
     {
       field: 'itemCode',
       headerName: 'inventPosting.fields.itemCode',
@@ -250,7 +254,7 @@ export function InventPostingPage(): React.ReactElement {
       width: 150,
       renderCell: ({ row }) =>
         draft?.id === row.id
-          ? field(row, 'custVendCode', scopeOptions, tabId !== 'sales' && tabId !== 'purchase')
+          ? field(row, 'custVendCode', scopeOptions, !accountTabs.has(tabId))
           : scopeOptions.find((x) => x.id === String(row.custVendCode))?.label,
     },
     {
@@ -262,10 +266,11 @@ export function InventPostingPage(): React.ReactElement {
           row,
           'custVendRelation',
           accountRelations,
-          row.custVendCode === 2 || (tabId !== 'sales' && tabId !== 'purchase')
+          row.custVendCode === 2 || !accountTabs.has(tabId)
         ),
     },
-    { preview: { entity: 'taxGroup' }, 
+    {
+      preview: { entity: 'taxGroup' },
       field: 'taxGroupId',
       headerName: 'fields.salesTaxGroup',
       width: 155,
@@ -277,12 +282,22 @@ export function InventPostingPage(): React.ReactElement {
       headerName: 'inventPosting.fields.mainAccount',
       minWidth: 180,
       flex: 1,
-      renderCell: ({ row }) =>
-        draft?.id === row.id
-          ? field(row, 'ledgerDimension', lookups.data?.ledgerAccounts ?? [])
-          : row.mainAccount,
+      renderCell: ({ row }) => (
+        <LedgerAccountSegmentsPreview
+          segments={[{ segment: 'MainAccount', value: row.mainAccount }]}
+        >
+          {draft?.id === row.id
+            ? field(row, 'ledgerDimension', lookups.data?.ledgerAccounts ?? [])
+            : row.mainAccount}
+        </LedgerAccountSegmentsPreview>
+      ),
     },
   ];
+  const columns = accountTabs.has(tabId)
+    ? allColumns
+    : allColumns.filter((column) =>
+        ['itemCode', 'itemRelation', 'mainAccount'].includes(String(column.field))
+      );
   const save = async () => {
     if (!draft) return;
     setSaving(true);
