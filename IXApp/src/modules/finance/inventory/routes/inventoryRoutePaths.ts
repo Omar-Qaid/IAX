@@ -15,6 +15,14 @@ export const INVENTORY_ROUTE_PATHS = {
   MOVEMENT_JOURNAL_DETAILS: '/inventory/InventJournalTransMovement/:journalId',
   movementJournal: (journalId: string) =>
     `/inventory/InventJournalTransMovement/${encodeURIComponent(journalId)}`,
+  ADJUSTMENT_JOURNALS: '/inventory/InventJournalTableLossProfit',
+  ADJUSTMENT_JOURNAL_DETAILS: '/inventory/InventJournalTransLossProfit/:journalId',
+  adjustmentJournal: (journalId: string) =>
+    `/inventory/InventJournalTransLossProfit/${encodeURIComponent(journalId)}`,
+  TRANSFER_JOURNALS: '/inventory/InventJournalTableTransfer',
+  TRANSFER_JOURNAL_DETAILS: '/inventory/InventJournalTransTransfer/:journalId',
+  transferJournal: (journalId: string) =>
+    `/inventory/InventJournalTransTransfer/${encodeURIComponent(journalId)}`,
   COUNTING_JOURNALS: '/inventory/InventJournalTableCount',
   COUNTING_JOURNAL_DETAILS: '/inventory/InventJournalTransCount/:journalId',
   countingJournal: (journalId: string) =>

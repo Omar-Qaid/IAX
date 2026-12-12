@@ -689,9 +689,9 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
         id: 'journal-entries-items',
         title: 'nav.journalEntriesItems',
         links: [
-          // Pending page: inventory adjustment journal (InventJournalType.Adjustment).
           {
             label: 'nav.inventoryAdjustmentJournals',
+            path: ROUTE_PATHS.INVENTORY.ADJUSTMENT_JOURNALS,
             permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
           },
           {
@@ -699,9 +699,9 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             path: ROUTE_PATHS.INVENTORY.MOVEMENT_JOURNALS,
             permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
           },
-          // Pending page: inventory transfer journal (InventJournalType.Transfer).
           {
             label: 'nav.inventoryTransferJournals',
+            path: ROUTE_PATHS.INVENTORY.TRANSFER_JOURNALS,
             permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
           },
         ],

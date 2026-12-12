@@ -1,7 +1,10 @@
 import React from 'react';
 import type { ColumnDef } from '@shared/components/data-grid/types';
 import { ReleasedProductLookupField } from '@modules/Shared/components/released-product-lookup';
-import { SiteLookupField, WarehouseLookupField } from '@modules/Shared/components/site-warehouse-lookup';
+import {
+  SiteLookupField,
+  WarehouseLookupField,
+} from '@modules/Shared/components/site-warehouse-lookup';
 import type { InventJournalLookups } from '../api/inventJournalApi';
 import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
 import { UnitLookupField } from '@modules/Shared/components/unit-lookup';
@@ -9,21 +12,70 @@ import { LedgerAccountLookupField } from '@modules/Shared/components/ledger-acco
 import type { InventJournalTransMovementLine } from '../details/inventJournalTransMovementModel';
 import { PRODUCT_INFORMATION_ROUTE_PATHS } from '@modules/finance/product-information/routes/productInformationRoutePaths';
 
-/** D365 movement journal lines: date, item, inventory dimensions, quantity, cost and offset account. */
+/** Columns the basic transfer journal does not take: it moves site and warehouse only, at cost. */
+const NOT_ON_TRANSFER = new Set<string>([
+  'inventBatchId',
+  'inventSerialId',
+  'wmsLocationId',
+  'costPrice',
+]);
+
+/**
+ * D365 movement, inventory adjustment and transfer journal lines: date, item, inventory
+ * dimensions, quantity and cost. Only the movement journal has an offset account; the transfer
+ * journal adds the To site and To warehouse after the warehouse.
+ */
 export function buildInventJournalTransMovementLineColumns({
   t,
   lookups,
   offsetText,
   onOffsetLabel,
+  offsetAccount = true,
+  transfer = false,
 }: {
   t: (key: string, fallback: string) => string;
   lookups: InventJournalLookups | undefined;
   offsetText: (ledgerDimension: number) => string;
   onOffsetLabel: (ledgerDimension: number, label: string) => void;
+  offsetAccount?: boolean;
+  transfer?: boolean;
 }): ColumnDef<InventJournalTransMovementLine>[] {
   const productName = (itemId: string) =>
     lookups?.items.find((x) => x.code === itemId)?.description ?? '';
-  return [
+  const toColumns: ColumnDef<InventJournalTransMovementLine>[] = [
+    {
+      field: 'toInventSiteId',
+      preview: { entity: 'inventSite' },
+      headerName: 'inventJournalTransfer.fields.toSite',
+      width: 95,
+      editable: true,
+      renderEditCell: ({ value, onChange, disabled }) => (
+        <SiteLookupField
+          label={t('inventJournalTransfer.fields.toSite', 'To site')}
+          value={value ? String(value) : ''}
+          disabled={disabled}
+          onChange={(site) => onChange(site)}
+        />
+      ),
+    },
+    {
+      field: 'toInventLocationId',
+      preview: { entity: 'inventLocation' },
+      headerName: 'inventJournalTransfer.fields.toWarehouse',
+      width: 120,
+      editable: true,
+      renderEditCell: ({ row, value, onChange, disabled }) => (
+        <WarehouseLookupField
+          label={t('inventJournalTransfer.fields.toWarehouse', 'To warehouse')}
+          value={value ? String(value) : ''}
+          siteId={row.toInventSiteId}
+          disabled={disabled}
+          onChange={(warehouse) => onChange(warehouse)}
+        />
+      ),
+    },
+  ];
+  const columns: ColumnDef<InventJournalTransMovementLine>[] = [
     {
       field: 'transDate',
       headerName: 'inventJournalTransMovement.fields.date',
@@ -169,6 +221,11 @@ export function buildInventJournalTransMovementLineColumns({
       ),
     },
   ];
+  return columns.flatMap((column) => {
+    if (column.field === 'ledgerDimension' && !offsetAccount) return [];
+    if (transfer && NOT_ON_TRANSFER.has(String(column.field))) return [];
+    return transfer && column.field === 'inventLocationId' ? [column, ...toColumns] : [column];
+  });
 }
 
 /**

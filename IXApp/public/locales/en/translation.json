@@ -6551,5 +6551,15 @@
     "segment": "Segment",
     "value": "Value",
     "name": "Name"
+  },
+  "inventJournalAdjustment": {
+    "title": "Inventory adjustment"
+  },
+  "inventJournalTransfer": {
+    "title": "Transfer",
+    "fields": {
+      "toSite": "To site",
+      "toWarehouse": "To warehouse"
+    }
   }
 }

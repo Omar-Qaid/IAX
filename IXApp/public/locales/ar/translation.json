@@ -6551,5 +6551,15 @@
     "segment": "المقطع",
     "value": "القيمة",
     "name": "الاسم"
+  },
+  "inventJournalAdjustment": {
+    "title": "تسوية المخزون"
+  },
+  "inventJournalTransfer": {
+    "title": "التحويل",
+    "fields": {
+      "toSite": "إلى الموقع",
+      "toWarehouse": "إلى المستودع"
+    }
   }
 }

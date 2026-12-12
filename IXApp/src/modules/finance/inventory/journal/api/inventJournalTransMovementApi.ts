@@ -2,8 +2,10 @@ import type { MasterDetailDocumentSource } from '@patterns/master-detail';
 import type { FetchPageFn, LookupOption } from '@shared/components/lookups/types';
 import { inventJournalApi } from '../api/inventJournalApi';
 import {
+  ADJUSTMENT_JOURNAL_KIND,
   COUNTING_JOURNAL_KIND,
   MOVEMENT_JOURNAL_KIND,
+  TRANSFER_JOURNAL_KIND,
   type InventJournalKind,
 } from '../components/inventJournalKinds';
 import {
@@ -55,10 +57,7 @@ export const createInventJournalDocumentSource = (
         if (before && !same(toLineInput(before), toLineInput(line)))
           await inventJournalApi.updateLine(document.journalId, line.recId, toLineInput(line));
       } catch (error) {
-        throw new Error(
-          `Line ${index + 1}: ${errorMessage(error)}`,
-          { cause: error }
-        );
+        throw new Error(`Line ${index + 1}: ${errorMessage(error)}`, { cause: error });
       }
     }
     return toMovementDocument(await inventJournalApi.get(document.journalId));
@@ -79,6 +78,12 @@ export const createInventJournalDocumentSource = (
         throw new Error(`${at}: the counted quantity cannot be negative.`);
       if (!line.inventSiteId || !line.inventLocationId)
         throw new Error(`${at}: select a site and a warehouse.`);
+      if (kind.transfer) {
+        if (Number(line.qty) <= 0)
+          throw new Error(`${at}: the transfer quantity must be positive.`);
+        if (!line.toInventSiteId || !line.toInventLocationId)
+          throw new Error(`${at}: select a To site and a To warehouse.`);
+      }
       if (!line.unit) throw new Error(`${at}: select a unit.`);
       if (!line.transDate) throw new Error(`${at}: enter a date.`);
     });
@@ -88,6 +93,10 @@ export const createInventJournalDocumentSource = (
 export const inventJournalTransMovementApi =
   createInventJournalDocumentSource(MOVEMENT_JOURNAL_KIND);
 export const inventJournalTransCountApi = createInventJournalDocumentSource(COUNTING_JOURNAL_KIND);
+export const inventJournalTransAdjustmentApi =
+  createInventJournalDocumentSource(ADJUSTMENT_JOURNAL_KIND);
+export const inventJournalTransTransferApi =
+  createInventJournalDocumentSource(TRANSFER_JOURNAL_KIND);
 
 /** Offset ledger accounts for the line's Offset account lookup. */
 export const fetchOffsetAccounts: FetchPageFn<LookupOption> = async ({ search, signal }) => {
