@@ -4145,7 +4145,8 @@
       "postingProfile": "ملف تعريف الترحيل",
       "countryRegionGroup": "البلد/المنطقة",
       "language": "اللغة",
-      "rate": "المعدل"
+      "rate": "المعدل",
+      "due": "الاستحقاق"
     }
   },
   "custSalesLines": {
@@ -6233,5 +6234,18 @@
     "criteria": "المعايير",
     "reset": "إعادة تعيين",
     "replaceCriteriaOnLookup": "استبدال قيمة المعايير عند البحث"
+  },
+  "custOpenInvoices": {
+    "title": "فواتير العملاء المفتوحة",
+    "customerAccount": "حساب العميل",
+    "dueDate": "تاريخ الاستحقاق",
+    "invoiceAmount": "مبلغ الفاتورة",
+    "payments": "المدفوعات",
+    "amountNotSettled": "المبلغ غير المسوّى",
+    "department": "القسم",
+    "costCenter": "مركز التكلفة",
+    "vouchers": "القسائم",
+    "settleOpenTransactions": "تسوية الحركات المفتوحة",
+    "includeCreditNotes": "تضمين الإشعارات الدائنة"
   }
 }

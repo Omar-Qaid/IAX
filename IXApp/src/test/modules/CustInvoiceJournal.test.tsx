@@ -11,7 +11,18 @@ const renderJournal = (route = '/accounts-receivable/CustInvoiceJournal') =>
     </MemoryRouter>
   );
 
-const state = vi.hoisted(() => ({ permitted: true, props: null as any, queries: [] as any[] }));
+const state = vi.hoisted(() => ({
+  permitted: true,
+  props: null as any,
+  queries: [] as any[],
+  drawer: null as any,
+}));
+vi.mock('@patterns/document/DocumentTotalsDrawer', () => ({
+  DocumentTotalsDrawer: (props: unknown) => {
+    state.drawer = props;
+    return null;
+  },
+}));
 vi.mock('@patterns/simple-list/SimpleListPage', () => ({
   SimpleListPage: (props: unknown) => {
     state.props = props;
@@ -74,9 +85,11 @@ it('opens the posted totals of the selected invoice', () => {
   const row = state.props.dataSource.rows[0];
   expect(state.props.dialogs).toBeUndefined();
   act(() => state.props.dataGridProps.onSelectionChange([row.id]));
-  const drawer = state.props.dialogs;
-  expect(drawer.props.showCalculationBasis).toBe(false);
-  expect(drawer.props.sections.map((section: any) => section.id)).toEqual([
+  expect(state.props.dialogs.props.invoice.invoiceId).toBe('INV-42');
+  render(state.props.dialogs);
+  const drawer = state.drawer;
+  expect(drawer.showCalculationBasis).toBe(false);
+  expect(drawer.sections.map((section: any) => section.id)).toEqual([
     'totals',
     'invoice',
     'customer',

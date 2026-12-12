@@ -33,6 +33,16 @@ public sealed class SalesInvoiceController : BaseController<CustInvoiceJour, Cus
         };
     }
 
+    /// <summary>D365 Open customer invoices: open posted invoices, optionally with credit notes.</summary>
+    [HttpGet("~/api/v1/CustInvoiceJour/open")]
+    public async Task<IActionResult> ListOpen([FromQuery] bool includeCreditNotes, CancellationToken ct)
+    {
+        var result = await _salesInvoiceService.ListOpenAsync(includeCreditNotes, ct);
+        return result.StatusCode == 200
+            ? Ok(APIResponse<object>.Ok(result.Data!, string.Empty))
+            : BadRequest(APIResponse<object>.Fail(result.Message!));
+    }
+
     [HttpGet("~/api/v1/CustInvoiceJour")]
     public async Task<IActionResult> ListJournal(CancellationToken ct)
     {

@@ -27,6 +27,7 @@ export interface CustInvoiceJournalRecord {
   sumMarkup?: number;
   cashDisc?: number;
   cashDiscDate?: string;
+  dueDate?: string;
   qty?: number;
   volume?: number;
   weight?: number;
@@ -37,6 +38,28 @@ export interface CustInvoiceJournalRecord {
   postingProfile?: string;
 }
 
+/** One open invoice of D365 Open customer invoices (CustTransOpen of a posted invoice). */
+export interface CustOpenInvoiceRecord {
+  openRecId: number;
+  transRecId: number;
+  invoice: string;
+  voucher: string;
+  accountNum: string;
+  name: string;
+  transDate: string;
+  dueDate: string;
+  currencyCode: string;
+  invoiceAmount: number;
+  payments: number;
+  amountNotSettled: number;
+  department: string;
+  costCenter: string;
+  worker: string;
+  workerName: string;
+  /** The posted invoice journal, for the Totals pane; null for invoices not posted from one. */
+  journal: CustInvoiceJournalRecord | null;
+}
+
 export const custInvoiceJournalApi = {
   async load(signal?: AbortSignal): Promise<CustInvoiceJournalRecord[]> {
     const { data } = await apiClient.get<ApiResponse<CustInvoiceJournalRecord[]>>(
@@ -44,5 +67,15 @@ export const custInvoiceJournalApi = {
       { signal }
     );
     return requireApiData(data, { message: 'Unable to load invoice journal.' });
+  },
+  async loadOpen(
+    includeCreditNotes: boolean,
+    signal?: AbortSignal
+  ): Promise<CustOpenInvoiceRecord[]> {
+    const { data } = await apiClient.get<ApiResponse<CustOpenInvoiceRecord[]>>(
+      '/v1/CustInvoiceJour/open',
+      { params: { includeCreditNotes }, signal }
+    );
+    return requireApiData(data, { message: 'Unable to load open customer invoices.' });
   },
 };

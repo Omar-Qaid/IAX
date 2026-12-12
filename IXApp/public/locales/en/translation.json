@@ -4145,7 +4145,8 @@
       "postingProfile": "Posting profile",
       "countryRegionGroup": "Country/region",
       "language": "Language",
-      "rate": "Rate"
+      "rate": "Rate",
+      "due": "Due"
     }
   },
   "custSalesLines": {
@@ -6233,5 +6234,18 @@
     "criteria": "Criteria",
     "reset": "Reset",
     "replaceCriteriaOnLookup": "Replace the criteria value on lookup"
+  },
+  "custOpenInvoices": {
+    "title": "Open customer invoices",
+    "customerAccount": "Customer account",
+    "dueDate": "Due date",
+    "invoiceAmount": "Invoice amount",
+    "payments": "Payments",
+    "amountNotSettled": "Amount not settled",
+    "department": "Department",
+    "costCenter": "Cost center",
+    "vouchers": "Vouchers",
+    "settleOpenTransactions": "Settle open transactions",
+    "includeCreditNotes": "Include credit notes"
   }
 }

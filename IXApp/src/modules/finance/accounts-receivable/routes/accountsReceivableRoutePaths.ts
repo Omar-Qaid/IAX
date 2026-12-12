@@ -16,6 +16,8 @@ export const ACCOUNTS_RECEIVABLE_ROUTE_PATHS = {
   custSalesLines: (accountNum: string) =>
     `/accounts-receivable/CustSalesLines/${encodeURIComponent(accountNum)}`,
   CUST_INVOICE_JOURNAL: '/accounts-receivable/CustInvoiceJournal',
+  /** D365 Open customer invoices (CustOpenInvoicesListPage). */
+  CUST_OPEN_INVOICES: '/accounts-receivable/CustOpenInvoicesListPage',
   customerInvoiceJournal: (accountNum: string) =>
     `/accounts-receivable/CustInvoiceJournal?customerAccount=${encodeURIComponent(accountNum)}`,
   ROOT: '/accounts-receivable',

@@ -138,37 +138,92 @@ public sealed class SalesInvoiceService : BaseService<CustInvoiceJour>, ISalesIn
     {
         var area = _company.GetDataAreaId();
         if (string.IsNullOrWhiteSpace(area)) return new(400, null, "A company must be selected.");
-        var rows = await (from invoice in Db.Set<CustInvoiceJour>().AsNoTracking()
-                          where invoice.DataAreaId == area && invoice.Proforma == NoYes.No
-                          join order in Db.Set<SalesTable>().AsNoTracking().Where(x => x.DataAreaId == area)
-                              on invoice.SalesId equals order.SalesId into orders
-                          from order in orders.DefaultIfEmpty()
-                          join worker in Db.Set<IAX.IXApi.Modules.Finance.Foundation.HcmWorkers.HcmWorker>().AsNoTracking()
-                              on invoice.WorkerSalesTaker equals worker.RecId into workers
-                          from worker in workers.DefaultIfEmpty()
+        return new(200, await JournalRowsAsync(area, null, ct), string.Empty);
+    }
+
+    /// <summary>
+    /// D365 Open customer invoices (CustOpenInvoicesListPage): open CustTransOpen rows of posted
+    /// invoices, with their invoice journal for the Totals pane. Credit notes only when asked.
+    /// </summary>
+    public async Task<SalesInvoiceResult> ListOpenAsync(bool includeCreditNotes, CancellationToken ct)
+    {
+        var area = _company.GetDataAreaId();
+        if (string.IsNullOrWhiteSpace(area)) return new(400, null, "A company must be selected.");
+        var open = await (from openTrans in Db.Set<CustTransOpen>().AsNoTracking()
+                          join trans in Db.Set<CustTrans>().AsNoTracking() on openTrans.RefRecId equals trans.RecId
+                          where openTrans.DataAreaId == area && trans.DataAreaId == area && trans.Invoice != ""
+                              && (includeCreditNotes || trans.AmountCur > 0)
+                          join customer in Db.Set<CustTable>().AsNoTracking().Where(x => x.DataAreaId == area)
+                              on trans.AccountNum equals customer.AccountNum into customers
+                          from customer in customers.DefaultIfEmpty()
                           join party in Db.Set<DirPartyTable>().AsNoTracking()
-                              on worker.Person equals party.RecId into parties
+                              on customer.Party equals party.RecId into parties
                           from party in parties.DefaultIfEmpty()
-                          orderby invoice.InvoiceDate descending, invoice.RecId descending
+                          join dim in Db.Set<DimensionAttributeValueSet>().AsNoTracking().Where(x => x.DataAreaId == area)
+                              on trans.DefaultDimension equals dim.RecId into dimensions
+                          from dimension in dimensions.DefaultIfEmpty()
+                          orderby trans.AccountNum, trans.TransDate, openTrans.RecId
                           select new
                           {
-                              invoice.RecId, invoice.InvoiceId, invoice.InvoiceAccount, invoice.InvoicingName,
-                              invoice.SalesId,
-                              WorkerId = worker == null ? string.Empty : worker.PersonnelNumber,
-                              WorkerName = party == null ? string.Empty : party.Name,
-                              ProjId = order == null ? string.Empty : order.ProjId,
-                              invoice.InvoiceDate, invoice.LedgerVoucher, invoice.CurrencyCode, invoice.InvoiceAmount,
-                              SalesTaxAmount = invoice.SumTax,
-                              invoice.IntercompanyCompanyId, invoice.IntercompanyPosted, invoice.EInvoiceLineSpecific,
-                              // Totals drawer (D365 CustInvoiceJour totals, invoice and customer tabs).
-                              invoice.ExchRate, invoice.SumLineDisc, invoice.SalesBalance, invoice.EndDisc,
-                              invoice.SumMarkup, invoice.CashDisc, invoice.CashDiscDate,
-                              invoice.Qty, invoice.Volume, invoice.Weight,
-                              invoice.OrderAccount, invoice.CustGroup, invoice.OneTimeCustomer,
-                              invoice.LanguageId, invoice.PostingProfile
+                              OpenRecId = openTrans.RecId, TransRecId = trans.RecId, trans.Invoice, trans.Voucher,
+                              trans.AccountNum, Name = party == null ? string.Empty : party.Name,
+                              trans.TransDate, openTrans.DueDate, trans.CurrencyCode, InvoiceAmountCur = trans.AmountCur,
+                              Payments = trans.SettleAmountCur, AmountNotSettled = openTrans.AmountCur,
+                              Department = dimension == null ? string.Empty : dimension.DepartmentValue,
+                              CostCenter = dimension == null ? string.Empty : dimension.CostCenterValue,
+                              Worker = dimension == null ? string.Empty : dimension.WorkerValue
                           }).ToListAsync(ct);
+        var workerIds = open.Select(x => x.Worker).Where(x => x.Length > 0).Distinct().ToList();
+        var workerNames = await (from worker in Db.Set<IAX.IXApi.Modules.Finance.Foundation.HcmWorkers.HcmWorker>().AsNoTracking()
+                                 join party in Db.Set<DirPartyTable>().AsNoTracking() on worker.Person equals party.RecId
+                                 where workerIds.Contains(worker.PersonnelNumber)
+                                 select new { worker.PersonnelNumber, party.Name }).ToListAsync(ct);
+        var names = workerNames.GroupBy(x => x.PersonnelNumber).ToDictionary(x => x.Key, x => x.First().Name);
+        var journals = (await JournalRowsAsync(area, open.Select(x => x.Invoice).Distinct().ToList(), ct))
+            .GroupBy(x => (x.InvoiceId, x.LedgerVoucher)).ToDictionary(x => x.Key, x => x.First());
+        var rows = open.Select(x => new CustOpenInvoiceRow(
+            x.OpenRecId, x.TransRecId, x.Invoice, x.Voucher, x.AccountNum, x.Name, x.TransDate, x.DueDate,
+            x.CurrencyCode, x.InvoiceAmountCur, x.Payments, x.AmountNotSettled, x.Department, x.CostCenter,
+            x.Worker, names.GetValueOrDefault(x.Worker, string.Empty),
+            journals.GetValueOrDefault((x.Invoice, x.Voucher)))).ToList();
         return new(200, rows, string.Empty);
     }
+
+    /// <summary>Posted (non-proforma) invoice journals, newest first; optionally only the given invoices.</summary>
+    private async Task<List<CustInvoiceJourListRow>> JournalRowsAsync(string area, IReadOnlyCollection<string>? invoiceIds,
+        CancellationToken ct) =>
+        await (from invoice in Db.Set<CustInvoiceJour>().AsNoTracking()
+               where invoice.DataAreaId == area && invoice.Proforma == NoYes.No
+                   && (invoiceIds == null || invoiceIds.Contains(invoice.InvoiceId))
+               join order in Db.Set<SalesTable>().AsNoTracking().Where(x => x.DataAreaId == area)
+                   on invoice.SalesId equals order.SalesId into orders
+               from order in orders.DefaultIfEmpty()
+               join worker in Db.Set<IAX.IXApi.Modules.Finance.Foundation.HcmWorkers.HcmWorker>().AsNoTracking()
+                   on invoice.WorkerSalesTaker equals worker.RecId into workers
+               from worker in workers.DefaultIfEmpty()
+               join party in Db.Set<DirPartyTable>().AsNoTracking()
+                   on worker.Person equals party.RecId into parties
+               from party in parties.DefaultIfEmpty()
+               orderby invoice.InvoiceDate descending, invoice.RecId descending
+               select new CustInvoiceJourListRow
+               {
+                   RecId = invoice.RecId, InvoiceId = invoice.InvoiceId, InvoiceAccount = invoice.InvoiceAccount,
+                   InvoicingName = invoice.InvoicingName, SalesId = invoice.SalesId,
+                   WorkerId = worker == null ? string.Empty : worker.PersonnelNumber,
+                   WorkerName = party == null ? string.Empty : party.Name,
+                   ProjId = order == null ? string.Empty : order.ProjId,
+                   InvoiceDate = invoice.InvoiceDate, LedgerVoucher = invoice.LedgerVoucher,
+                   CurrencyCode = invoice.CurrencyCode, InvoiceAmount = invoice.InvoiceAmount,
+                   SalesTaxAmount = invoice.SumTax, IntercompanyCompanyId = invoice.IntercompanyCompanyId,
+                   IntercompanyPosted = invoice.IntercompanyPosted, EInvoiceLineSpecific = invoice.EInvoiceLineSpecific,
+                   // Totals pane (D365 CustInvoiceJour totals, invoice and customer tabs).
+                   ExchRate = invoice.ExchRate, SumLineDisc = invoice.SumLineDisc, SalesBalance = invoice.SalesBalance,
+                   EndDisc = invoice.EndDisc, SumMarkup = invoice.SumMarkup, CashDisc = invoice.CashDisc,
+                   CashDiscDate = invoice.CashDiscDate, DueDate = invoice.DueDate, Qty = invoice.Qty,
+                   Volume = invoice.Volume, Weight = invoice.Weight, OrderAccount = invoice.OrderAccount,
+                   CustGroup = invoice.CustGroup, OneTimeCustomer = invoice.OneTimeCustomer,
+                   LanguageId = invoice.LanguageId, PostingProfile = invoice.PostingProfile
+               }).ToListAsync(ct);
 
     public Task<SalesInvoiceResult> PostAsync(long salesRecId, SalesInvoicePostDto input, CancellationToken ct) =>
         Db.Database.CreateExecutionStrategy().ExecuteAsync(() => PostCoreAsync(salesRecId, input, ct));
