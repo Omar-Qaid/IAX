@@ -3861,7 +3861,7 @@
   },
   "inventJournalName": {
     "detail": {
-      "detail": "Detail",
+      "detail": "Details",
       "summary": "Summary"
     },
     "fields": {
@@ -3872,7 +3872,15 @@
       "reservation": "Reservation",
       "selectVoucherSequence": "Select a voucher sequence",
       "type": "Journal type",
-      "voucherSequence": "Voucher number sequence"
+      "voucherSequence": "Voucher series",
+      "voucherDraw": "Selection by",
+      "voucherChange": "New voucher by",
+      "offsetAccount": "Offset account",
+      "blockingUserGroup": "Private for user group",
+      "countingStatusPolicy": "Counting status registration policy",
+      "workflowApproval": "Approval workflow",
+      "workflow": "Workflow",
+      "posAdjustmentType": "POS adjustment type"
     },
     "reservation": {
       "automatic": "Automatic"
@@ -3883,6 +3891,22 @@
       "counting": "Counting",
       "movement": "Movement",
       "transfer": "Transfer"
+    },
+    "groups": {
+      "voucher": "Voucher",
+      "posting": "Posting",
+      "inventory": "Inventory",
+      "blocking": "Blocking",
+      "counting": "Counting",
+      "approval": "Approval workflow",
+      "commerce": "Commerce"
+    },
+    "options": {
+      "posting": "Posting",
+      "changeDate": "Change date",
+      "manual": "Manual",
+      "countingStatusStandard": "Enable counting status registration",
+      "in": "In"
     }
   },
   "partyBalance": {

@@ -3861,7 +3861,7 @@
   },
   "inventJournalName": {
     "detail": {
-      "detail": "تفصيلي",
+      "detail": "تفاصيل",
       "summary": "ملخص"
     },
     "fields": {
@@ -3872,7 +3872,15 @@
       "reservation": "الحجز",
       "selectVoucherSequence": "اختر تسلسل السندات",
       "type": "نوع دفتر اليومية",
-      "voucherSequence": "التسلسل الرقمي للقسيمة"
+      "voucherSequence": "سلسلة القسائم",
+      "voucherDraw": "الاختيار حسب",
+      "voucherChange": "قسيمة جديدة حسب",
+      "offsetAccount": "الحساب المقابل",
+      "blockingUserGroup": "خاص لمجموعة مستخدمين",
+      "countingStatusPolicy": "سياسة تسجيل حالة الجرد",
+      "workflowApproval": "سير عمل الموافقة",
+      "workflow": "سير العمل",
+      "posAdjustmentType": "نوع تسوية نقطة البيع"
     },
     "reservation": {
       "automatic": "تلقائي"
@@ -3883,6 +3891,22 @@
       "counting": "جرد",
       "movement": "حركة",
       "transfer": "تحويل"
+    },
+    "groups": {
+      "voucher": "القسيمة",
+      "posting": "الترحيل",
+      "inventory": "المخزون",
+      "blocking": "الحظر",
+      "counting": "الجرد",
+      "approval": "سير عمل الموافقة",
+      "commerce": "التجارة"
+    },
+    "options": {
+      "posting": "الترحيل",
+      "changeDate": "تغيير التاريخ",
+      "manual": "يدوي",
+      "countingStatusStandard": "تمكين تسجيل حالة الجرد",
+      "in": "وارد"
     }
   },
   "partyBalance": {
