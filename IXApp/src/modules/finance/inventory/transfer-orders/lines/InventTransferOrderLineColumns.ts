@@ -8,6 +8,7 @@ import type {
   InventTransferOrderDocument,
   InventTransferOrderLine,
 } from '../details/inventTransferOrderModel';
+import { PRODUCT_INFORMATION_ROUTE_PATHS } from '@modules/finance/product-information/routes/productInformationRoutePaths';
 type Option = { code: string; description: string };
 const options = (rows: Option[] | undefined) =>
   (rows ?? []).map((x) => ({ value: x.code, label: x.code }));
@@ -26,7 +27,7 @@ export function buildInventTransferOrderLineColumns(
       width: 130,
       editable: true,
       getDetailHref: (row) =>
-        row.itemId ? INVENTORY_ROUTE_PATHS.releasedProductDetails(row.itemId) : undefined,
+        row.itemId ? PRODUCT_INFORMATION_ROUTE_PATHS.releasedProductDetails(row.itemId) : undefined,
       // The shared released-products lookup, as on sales order and journal lines.
       renderEditCell: ({ value, onChange, disabled }) =>
         React.createElement(ReleasedProductLookupField, {

@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { UnitConversionEditor } from '@modules/finance/inventory/units-of-measure/components/UnitConversionEditor';
 import { unitOfMeasureApi } from '@modules/finance/inventory/units-of-measure/api/unitOfMeasureApi';
-import { ecoResProductApi } from '@modules/finance/inventory/products/api/ecoResProductApi';
+import { ecoResProductApi } from '@modules/finance/product-information/products/api/ecoResProductApi';
 
 vi.mock('@core/localization/useAppTranslation', () => ({
   useAppTranslation: () => ({ t: (_key: string, fallback: string) => fallback }),
@@ -17,7 +17,7 @@ vi.mock('@modules/finance/inventory/units-of-measure/api/unitOfMeasureApi', () =
     deleteConversion: vi.fn(),
   },
 }));
-vi.mock('@modules/finance/inventory/products/api/ecoResProductApi', () => ({
+vi.mock('@modules/finance/product-information/products/api/ecoResProductApi', () => ({
   ecoResProductApi: { list: vi.fn() },
 }));
 afterEach(() => {

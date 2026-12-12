@@ -59,34 +59,40 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.SALES_ORDERS,
             permission: PERMISSIONS.SALES_ORDER_VIEW,
           },
+          // Pending page: all return orders (CustReturnOrder list).
+          {
+            label: 'nav.returnOrders',
+            permission: PERMISSIONS.SALES_ORDER_VIEW,
+          },
           {
             label: 'nav.backorderLines',
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.BACKORDER_LINES,
             permission: PERMISSIONS.SALES_ORDER_VIEW,
           },
+        ],
+      },
+      {
+        id: 'invoices',
+        title: 'nav.invoices',
+        links: [
           {
-            label: 'custInvoiceJournal.title',
-            path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUST_INVOICE_JOURNAL,
-            permission: PERMISSIONS.SALES_ORDER_VIEW,
+            label: 'nav.freeTextInvoices',
+            path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.FREE_TEXT_INVOICES,
+            permission: PERMISSIONS.FREE_TEXT_INVOICE_VIEW,
           },
           {
             label: 'custOpenInvoices.title',
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUST_OPEN_INVOICES,
             permission: PERMISSIONS.SALES_ORDER_VIEW,
           },
-          {
-            label: 'nav.freeTextInvoices',
-            path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.FREE_TEXT_INVOICES,
-            permission: PERMISSIONS.FREE_TEXT_INVOICE_VIEW,
-          },
         ],
       },
       {
         id: 'payments',
-        title: 'Payments',
+        title: 'nav.payments',
         links: [
           {
-            label: 'Customer payment journal',
+            label: 'nav.customerPaymentJournal',
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.LEDGER_JOURNAL_LIST_CUST_PAYM,
             permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
           },
@@ -94,6 +100,17 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             label: 'nav.reimbursement',
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_REIMBURSEMENT,
             permission: PERMISSIONS.CUSTOMER_PAYMENT_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'inquiries',
+        title: 'nav.inquiriesAndReports',
+        links: [
+          {
+            label: 'custInvoiceJournal.title',
+            path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUST_INVOICE_JOURNAL,
+            permission: PERMISSIONS.SALES_ORDER_VIEW,
           },
         ],
       },
@@ -107,6 +124,11 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             permission: PERMISSIONS.CUSTOMER_VIEW,
           },
           {
+            label: 'nav.customerPostingProfiles',
+            path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_POSTING_PROFILES,
+            permission: PERMISSIONS.CUSTOMER_POSTING_PROFILE_VIEW,
+          },
+          {
             label: 'nav.customerReasons',
             path: ROUTE_PATHS.GENERAL_LEDGER.CUSTOMER_REASONS,
             permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
@@ -116,20 +138,21 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             path: ROUTE_PATHS.FOUNDATION.CUSTOMER_CHARGES_GROUPS,
             permission: PERMISSIONS.MARKUP_TABLE_VIEW,
           },
+        ],
+      },
+      {
+        id: 'payments-setup',
+        title: 'nav.paymentsSetup',
+        links: [
           {
-            label: 'nav.customerPostingProfiles',
-            path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_POSTING_PROFILES,
-            permission: PERMISSIONS.CUSTOMER_POSTING_PROFILE_VIEW,
+            label: 'nav.customerPaymentTerms',
+            path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_PAYMENT_TERMS,
+            permission: PERMISSIONS.PAYMENT_TERM_VIEW,
           },
           {
             label: 'nav.customerPaymentMethods',
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_PAYMENT_METHODS,
             permission: PERMISSIONS.PAYMENT_METHOD_VIEW,
-          },
-          {
-            label: 'nav.customerPaymentTerms',
-            path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.CUSTOMER_PAYMENT_TERMS,
-            permission: PERMISSIONS.PAYMENT_TERM_VIEW,
           },
           {
             label: 'nav.cashDiscounts',
@@ -146,6 +169,12 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.PAYMENT_DAYS,
             permission: PERMISSIONS.PAYMENT_TERM_VIEW,
           },
+        ],
+      },
+      {
+        id: 'price-discount',
+        title: 'nav.priceAndDiscount',
+        links: [
           {
             label: 'nav.tradeAgreementJournals',
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.TRADE_AGREEMENT_JOURNALS,
@@ -160,6 +189,117 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             label: 'nav.tradeAgreementJournalNames',
             path: ROUTE_PATHS.ACCOUNTS_RECEIVABLE.TRADE_AGREEMENT_JOURNAL_NAMES,
             permission: PERMISSIONS.TRADE_AGREEMENT_JOURNAL_NAME_VIEW,
+          },
+        ],
+      },
+    ],
+  },
+  'mod-AccountsPayable': {
+    moduleId: 'mod-AccountsPayable',
+    label: 'nav.accountsPayable',
+    icon: 'receipt',
+    defaultPath: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_JOURNAL_LIST_VEND_PAYM,
+    matchPath: '/accounts-payable',
+    sections: [
+      {
+        id: 'vendors',
+        title: 'nav.vendors',
+        links: [
+          // Pending page: all vendors (VendTable list).
+          {
+            label: 'nav.allVendors',
+          },
+          // Pending page: vendor groups (VendGroup).
+          {
+            label: 'nav.vendorGroups',
+          },
+        ],
+      },
+      {
+        id: 'purchase-orders',
+        title: 'nav.purchaseOrders',
+        links: [
+          // Pending page: all purchase orders (PurchTable list, receipts and returns).
+          {
+            label: 'nav.purchaseOrdersAll',
+          },
+          // Pending page: purchase orders received but not invoiced.
+          {
+            label: 'nav.purchaseOrdersReceivedNotInvoiced',
+          },
+        ],
+      },
+      {
+        id: 'invoices',
+        title: 'nav.invoices',
+        links: [
+          // Pending page: pending vendor invoices (VendInvoiceInfoTable).
+          {
+            label: 'nav.pendingVendorInvoices',
+          },
+          // Pending page: open vendor invoices (VendTrans with an open balance).
+          {
+            label: 'nav.openVendorInvoices',
+          },
+          // Pending page: vendor invoice journal (VendInvoiceJour).
+          {
+            label: 'nav.vendorInvoiceJournal',
+          },
+        ],
+      },
+      {
+        id: 'payments',
+        title: 'nav.payments',
+        links: [
+          {
+            label: 'nav.vendorPaymentJournal',
+            path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_JOURNAL_LIST_VEND_PAYM,
+            permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'setup',
+        title: 'nav.setup',
+        links: [
+          {
+            label: 'nav.vendorParameters',
+            path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_PARAMETERS,
+            permission: PERMISSIONS.VENDOR_PARAMETERS_VIEW,
+          },
+          // Pending page: vendor posting profiles (VendLedgerAccounts).
+          {
+            label: 'nav.vendorPostingProfiles',
+          },
+          // Pending page: aging period definitions (CustVendAgingPeriod).
+          {
+            label: 'nav.agingPeriodDefinitions',
+          },
+          {
+            label: 'nav.vendorReasons',
+            path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_REASONS,
+            permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+          },
+          {
+            label: 'nav.vendorChargesGroups',
+            path: ROUTE_PATHS.FOUNDATION.VENDOR_CHARGES_GROUPS,
+            permission: PERMISSIONS.MARKUP_TABLE_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'payments-setup',
+        title: 'nav.paymentsSetup',
+        links: [
+          {
+            label: 'nav.customerPaymentTerms',
+            path: ROUTE_PATHS.FOUNDATION.PAYMENT_TERMS,
+            permission: PERMISSIONS.PAYMENT_TERM_VIEW,
+          },
+          {
+            label: 'nav.vendorPaymentMethods',
+            path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_PAYMENT_METHODS,
+            permission: PERMISSIONS.VENDOR_PAYMENT_METHOD_VIEW,
           },
         ],
       },
@@ -220,16 +360,11 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
     sections: [
       {
         id: 'journals',
-        title: 'Journal entries',
+        title: 'nav.journalEntries',
         links: [
           {
-            label: 'General journals',
+            label: 'nav.generalJournals',
             path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_JOURNAL_LIST_DAILY,
-            permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
-          },
-          {
-            label: 'Vendor payment journal',
-            path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_JOURNAL_LIST_VEND_PAYM,
             permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
           },
         ],
@@ -239,13 +374,13 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
         title: 'nav.inquiriesAndReports',
         links: [
           {
-            label: 'nav.trialBalance',
-            path: ROUTE_PATHS.GENERAL_LEDGER.TRIAL_BALANCE,
+            label: 'ledgerTransVoucher.title',
+            path: ROUTE_PATHS.GENERAL_LEDGER.VOUCHER_TRANSACTIONS,
             permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
           },
           {
-            label: 'ledgerTransVoucher.title',
-            path: ROUTE_PATHS.GENERAL_LEDGER.VOUCHER_TRANSACTIONS,
+            label: 'nav.trialBalance',
+            path: ROUTE_PATHS.GENERAL_LEDGER.TRIAL_BALANCE,
             permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
           },
         ],
@@ -255,13 +390,18 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
         title: 'nav.chartOfAccounts',
         links: [
           {
+            label: 'nav.mainAccounts',
+            path: ROUTE_PATHS.GENERAL_LEDGER.MAIN_ACCOUNTS,
+            permission: PERMISSIONS.MAIN_ACCOUNT_VIEW,
+          },
+          {
             label: 'nav.chartsOfAccounts',
             path: ROUTE_PATHS.GENERAL_LEDGER.CHARTS_OF_ACCOUNTS,
             permission: PERMISSIONS.MAIN_ACCOUNT_VIEW,
           },
           {
-            label: 'nav.mainAccounts',
-            path: ROUTE_PATHS.GENERAL_LEDGER.MAIN_ACCOUNTS,
+            label: 'nav.mainAccountCategories',
+            path: ROUTE_PATHS.GENERAL_LEDGER.MAIN_ACCOUNT_CATEGORIES,
             permission: PERMISSIONS.MAIN_ACCOUNT_VIEW,
           },
           {
@@ -295,6 +435,12 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_CALENDARS,
             permission: PERMISSIONS.FISCAL_CALENDAR_VIEW,
           },
+        ],
+      },
+      {
+        id: 'period-close',
+        title: 'nav.periodClose',
+        links: [
           {
             label: 'nav.yearEndClose',
             path: ROUTE_PATHS.GENERAL_LEDGER.YEAR_END_CLOSE,
@@ -303,13 +449,23 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
         ],
       },
       {
-        id: 'setup',
-        title: 'nav.setup',
+        id: 'ledger-setup',
+        title: 'nav.ledgerSetup',
         links: [
           {
             label: 'nav.ledger',
             path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER,
             permission: PERMISSIONS.LEDGER_VIEW,
+          },
+          {
+            label: 'nav.ledgerParameters',
+            path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_PARAMETERS,
+            permission: PERMISSIONS.LEDGER_PARAMETERS_VIEW,
+          },
+          // Pending page: year-end close template setup (LedgerFiscalYearCloseTemplate).
+          {
+            label: 'nav.yearEndCloseTemplate',
+            permission: PERMISSIONS.LEDGER_PARAMETERS_VIEW,
           },
           {
             label: 'nav.currencyRevaluationAccounts',
@@ -321,6 +477,34 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             path: ROUTE_PATHS.GENERAL_LEDGER.FOREIGN_CURRENCY_REVALUATION,
             permission: PERMISSIONS.LEDGER_JOURNAL_ENTRY_VIEW,
           },
+        ],
+      },
+      {
+        id: 'journal-setup',
+        title: 'nav.journalSetup',
+        links: [
+          {
+            label: 'ledgerJournalSetup.title',
+            path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_JOURNAL_SETUP,
+            permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'posting-setup',
+        title: 'nav.postingSetup',
+        links: [
+          // Pending page: accounts for automatic transactions (LedgerPostingAccounts).
+          {
+            label: 'nav.accountsForAutomaticTransactions',
+            permission: PERMISSIONS.LEDGER_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'currencies',
+        title: 'nav.currencies',
+        links: [
           {
             label: 'nav.currencies',
             path: ROUTE_PATHS.FOUNDATION.CURRENCIES,
@@ -336,26 +520,12 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             path: ROUTE_PATHS.FOUNDATION.EXCHANGE_RATES,
             permission: PERMISSIONS.CURRENCY_VIEW,
           },
-          {
-            label: 'nav.chargesCodes',
-            path: ROUTE_PATHS.FOUNDATION.CHARGES_CODES,
-            permission: PERMISSIONS.MARKUP_TABLE_VIEW,
-          },
-          {
-            label: 'ledgerJournalSetup.title',
-            path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_JOURNAL_SETUP,
-            permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
-          },
-          {
-            label: 'nav.ledgerParameters',
-            path: ROUTE_PATHS.GENERAL_LEDGER.LEDGER_PARAMETERS,
-            permission: PERMISSIONS.LEDGER_PARAMETERS_VIEW,
-          },
-          {
-            label: 'nav.mainAccountCategories',
-            path: ROUTE_PATHS.GENERAL_LEDGER.MAIN_ACCOUNT_CATEGORIES,
-            permission: PERMISSIONS.MAIN_ACCOUNT_VIEW,
-          },
+        ],
+      },
+      {
+        id: 'setup',
+        title: 'nav.setup',
+        links: [
           {
             label: 'nav.financialReasons',
             path: ROUTE_PATHS.GENERAL_LEDGER.FINANCIAL_REASONS,
@@ -367,24 +537,29 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
           },
           {
-            label: 'nav.vendorPaymentMethods',
-            path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_PAYMENT_METHODS,
-            permission: PERMISSIONS.VENDOR_PAYMENT_METHOD_VIEW,
-          },
-          {
-            label: 'nav.vendorParameters',
-            path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_PARAMETERS,
-            permission: PERMISSIONS.VENDOR_PARAMETERS_VIEW,
-          },
-          {
-            label: 'nav.vendorReasons',
-            path: ROUTE_PATHS.GENERAL_LEDGER.VENDOR_REASONS,
-            permission: PERMISSIONS.LEDGER_JOURNAL_VIEW,
-          },
-          {
-            label: 'nav.vendorChargesGroups',
-            path: ROUTE_PATHS.FOUNDATION.VENDOR_CHARGES_GROUPS,
+            label: 'nav.chargesCodes',
+            path: ROUTE_PATHS.FOUNDATION.CHARGES_CODES,
             permission: PERMISSIONS.MARKUP_TABLE_VIEW,
+          },
+          {
+            label: 'nav.customerPaymentTerms',
+            path: ROUTE_PATHS.FOUNDATION.PAYMENT_TERMS,
+            permission: PERMISSIONS.PAYMENT_TERM_VIEW,
+          },
+          {
+            label: 'nav.cashDiscounts',
+            path: ROUTE_PATHS.FOUNDATION.CASH_DISCOUNTS,
+            permission: PERMISSIONS.PAYMENT_TERM_VIEW,
+          },
+          {
+            label: 'nav.paymentSchedules',
+            path: ROUTE_PATHS.FOUNDATION.PAYMENT_SCHEDULES,
+            permission: PERMISSIONS.PAYMENT_SCHEDULE_VIEW,
+          },
+          {
+            label: 'nav.paymentDays',
+            path: ROUTE_PATHS.FOUNDATION.PAYMENT_DAYS,
+            permission: PERMISSIONS.PAYMENT_TERM_VIEW,
           },
         ],
       },
@@ -440,6 +615,69 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
       },
     ],
   },
+  'mod-ProductInformation': {
+    moduleId: 'mod-ProductInformation',
+    label: 'nav.productInformationManagement',
+    icon: 'inventory',
+    defaultPath: ROUTE_PATHS.PRODUCT_INFORMATION.RELEASED_PRODUCTS,
+    matchPath: ROUTE_PATHS.PRODUCT_INFORMATION.ROOT,
+    sections: [
+      {
+        id: 'products',
+        title: 'nav.products',
+        links: [
+          {
+            label: 'product.title',
+            path: ROUTE_PATHS.PRODUCT_INFORMATION.PRODUCTS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'releasedProduct.title',
+            path: ROUTE_PATHS.PRODUCT_INFORMATION.RELEASED_PRODUCTS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'periodic',
+        title: 'nav.periodicTasks',
+        links: [
+          // Pending page: costing versions (standard cost activation and revaluation).
+          {
+            label: 'nav.costingVersions',
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'setup',
+        title: 'nav.setup',
+        links: [
+          // Pending page: product information management parameters (EcoResParameters).
+          {
+            label: 'nav.productInformationParameters',
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'dimension-variant-groups',
+        title: 'nav.dimensionAndVariantGroups',
+        links: [
+          {
+            label: 'storageDimensionGroup.title',
+            path: ROUTE_PATHS.PRODUCT_INFORMATION.STORAGE_DIMENSION_GROUPS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'trackingDimensionGroup.title',
+            path: ROUTE_PATHS.PRODUCT_INFORMATION.TRACKING_DIMENSION_GROUPS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+        ],
+      },
+    ],
+  },
   'mod-Inventory': {
     moduleId: 'mod-Inventory',
     label: 'nav.inventory',
@@ -447,6 +685,38 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
     defaultPath: ROUTE_PATHS.INVENTORY.TRANSACTIONS,
     matchPath: ROUTE_PATHS.INVENTORY.ROOT,
     sections: [
+      {
+        id: 'journal-entries-items',
+        title: 'nav.journalEntriesItems',
+        links: [
+          // Pending page: inventory adjustment journal (InventJournalType.Adjustment).
+          {
+            label: 'nav.inventoryAdjustmentJournals',
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          {
+            label: 'inventJournalMovement.title',
+            path: ROUTE_PATHS.INVENTORY.MOVEMENT_JOURNALS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+          // Pending page: inventory transfer journal (InventJournalType.Transfer).
+          {
+            label: 'nav.inventoryTransferJournals',
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'journal-entries-counting',
+        title: 'nav.journalEntriesItemCounting',
+        links: [
+          {
+            label: 'inventJournalCount.title',
+            path: ROUTE_PATHS.INVENTORY.COUNTING_JOURNALS,
+            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
+          },
+        ],
+      },
       {
         id: 'outbound-orders',
         title: 'nav.outboundOrders',
@@ -459,24 +729,8 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
         ],
       },
       {
-        id: 'inventory-journals',
-        title: 'Journal entries',
-        links: [
-          {
-            label: 'inventJournalMovement.title',
-            path: ROUTE_PATHS.INVENTORY.MOVEMENT_JOURNALS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'inventJournalCount.title',
-            path: ROUTE_PATHS.INVENTORY.COUNTING_JOURNALS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-        ],
-      },
-      {
         id: 'inquiries',
-        title: 'nav.inquiries',
+        title: 'nav.inquiriesAndReports',
         links: [
           {
             label: 'inventOnHand.title',
@@ -516,33 +770,19 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
           },
           {
-            label: 'product.title',
-            path: ROUTE_PATHS.INVENTORY.PRODUCTS,
+            label: 'inventPosting.title',
+            path: ROUTE_PATHS.INVENTORY.POSTING,
             permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
           },
+        ],
+      },
+      {
+        id: 'setup-inventory',
+        title: 'nav.inventorySetup',
+        links: [
           {
-            label: 'releasedProduct.title',
-            path: ROUTE_PATHS.INVENTORY.RELEASED_PRODUCTS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'inventSite.title',
-            path: ROUTE_PATHS.INVENTORY.SITES,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'unitOfMeasure.title',
-            path: ROUTE_PATHS.INVENTORY.UNITS_OF_MEASURE,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'storageDimensionGroup.title',
-            path: ROUTE_PATHS.INVENTORY.STORAGE_DIMENSION_GROUPS,
-            permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'trackingDimensionGroup.title',
-            path: ROUTE_PATHS.INVENTORY.TRACKING_DIMENSION_GROUPS,
+            label: 'inventItemGroup.title',
+            path: ROUTE_PATHS.INVENTORY.ITEM_GROUPS,
             permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
           },
           {
@@ -551,13 +791,24 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
           },
           {
-            label: 'inventItemGroup.title',
-            path: ROUTE_PATHS.INVENTORY.ITEM_GROUPS,
+            label: 'unitOfMeasure.title',
+            path: ROUTE_PATHS.INVENTORY.UNITS_OF_MEASURE,
             permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
           },
           {
-            label: 'inventPosting.title',
-            path: ROUTE_PATHS.INVENTORY.POSTING,
+            label: 'nav.itemChargesGroups',
+            path: ROUTE_PATHS.INVENTORY.CHARGE_GROUPS,
+            permission: PERMISSIONS.MARKUP_TABLE_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'setup-inventory-breakdown',
+        title: 'nav.inventoryBreakdown',
+        links: [
+          {
+            label: 'inventSite.title',
+            path: ROUTE_PATHS.INVENTORY.SITES,
             permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
           },
           {
@@ -569,11 +820,6 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
             label: 'wmsLocation.title',
             path: ROUTE_PATHS.INVENTORY.INVENTORY_LOCATIONS,
             permission: PERMISSIONS.INVENTORY_TRANSACTION_VIEW,
-          },
-          {
-            label: 'nav.itemChargesGroups',
-            path: ROUTE_PATHS.INVENTORY.CHARGE_GROUPS,
-            permission: PERMISSIONS.MARKUP_TABLE_VIEW,
           },
         ],
       },
@@ -746,29 +992,72 @@ export const MODULE_NAV_CONFIGS: Record<string, ModuleNavConfig> = {
     matchPath: ROUTE_PATHS.SYSTEM_ADMINISTRATION.ROOT,
     sections: [
       {
-        id: 'system',
-        title: 'nav.system',
+        id: 'users',
+        title: 'nav.users',
         links: [
-          { label: 'nav.settings', path: ROUTE_PATHS.SYSTEM_ADMINISTRATION.SETTINGS },
+          // Pending page: users (SysUserInfo).
           {
-            label: 'nav.numberSequences',
-            path: ROUTE_PATHS.SYSTEM_ADMINISTRATION.NUMBER_SEQUENCES,
-            permission: PERMISSIONS.NUMBER_SEQUENCE_VIEW,
+            label: 'nav.users',
           },
+        ],
+      },
+      {
+        id: 'security',
+        title: 'nav.security',
+        links: [
+          // Pending page: assign users to roles (SysUserRole).
+          {
+            label: 'nav.assignUsersToRoles',
+          },
+          // Pending page: security configuration (role, duty and privilege permissions).
+          {
+            label: 'nav.securityConfiguration',
+          },
+        ],
+      },
+      {
+        id: 'workspaces',
+        title: 'nav.workspaces',
+        links: [
+          // Pending page: data management (import and export projects).
+          {
+            label: 'nav.dataManagement',
+          },
+        ],
+      },
+      {
+        id: 'inquiries',
+        title: 'nav.inquiries',
+        links: [
           {
             label: 'nav.batchJobs',
             path: ROUTE_PATHS.SYSTEM_ADMINISTRATION.BACKGROUND_JOBS,
             permission: PERMISSIONS.BACKGROUND_JOB_VIEW,
           },
           {
+            label: 'nav.batchJobActivePeriods',
+            path: ROUTE_PATHS.SYSTEM_ADMINISTRATION.BATCH_JOB_ACTIVE_PERIODS,
+            permission: PERMISSIONS.BACKGROUND_JOB_VIEW,
+          },
+        ],
+      },
+      {
+        id: 'setup',
+        title: 'nav.setup',
+        links: [
+          {
             label: 'nav.batchGroups',
             path: ROUTE_PATHS.SYSTEM_ADMINISTRATION.BATCH_GROUPS,
             permission: PERMISSIONS.BACKGROUND_JOB_VIEW,
           },
           {
-            label: 'nav.batchJobActivePeriods',
-            path: ROUTE_PATHS.SYSTEM_ADMINISTRATION.BATCH_JOB_ACTIVE_PERIODS,
-            permission: PERMISSIONS.BACKGROUND_JOB_VIEW,
+            label: 'nav.systemParameters',
+            path: ROUTE_PATHS.SYSTEM_ADMINISTRATION.SETTINGS,
+          },
+          {
+            label: 'nav.numberSequences',
+            path: ROUTE_PATHS.SYSTEM_ADMINISTRATION.NUMBER_SEQUENCES,
+            permission: PERMISSIONS.NUMBER_SEQUENCE_VIEW,
           },
         ],
       },

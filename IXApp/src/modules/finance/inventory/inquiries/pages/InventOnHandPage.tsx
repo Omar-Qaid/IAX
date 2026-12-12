@@ -19,6 +19,7 @@ import {
   type InventDimensionsDisplay,
   type InventDisplayDimension,
 } from '../components/InventDimensionsDisplayDialog';
+import { PRODUCT_INFORMATION_ROUTE_PATHS } from '@modules/finance/product-information/routes/productInformationRoutePaths';
 
 const DIMENSIONS_STORAGE_KEY = 'inventory.on-hand.dimensions-display';
 /** D365 opens the On-hand list per item number only; dimensions are added from Dimensions. */
@@ -93,7 +94,7 @@ export function InventOnHandPage(): React.ReactElement {
         headerName: t('inventTrans.fields.itemNumber', 'Item number'),
         width: 100,
         pinned: 'left',
-        getDetailHref: (row) => INVENTORY_ROUTE_PATHS.releasedProductDetails(row.itemNumber),
+        getDetailHref: (row) => PRODUCT_INFORMATION_ROUTE_PATHS.releasedProductDetails(row.itemNumber),
       },
       {
         field: 'productName',
@@ -199,7 +200,7 @@ export function InventOnHandPage(): React.ReactElement {
         requiresSelection: true,
         disabled: !row,
         onClick: () =>
-          row && navigate(INVENTORY_ROUTE_PATHS.releasedProductDetails(row.itemNumber)),
+          row && navigate(PRODUCT_INFORMATION_ROUTE_PATHS.releasedProductDetails(row.itemNumber)),
       },
       {
         id: 'dimensions',

@@ -1,10 +1,30 @@
 import { describe, expect, it } from 'vitest';
+import type { TFunction } from 'i18next';
 import {
+  paymentTermSections,
   paymentTermSource,
   paymentTermValues,
-} from '@modules/finance/accounts-receivable/setup/components/paymentTermSections';
+} from '@modules/finance/foundation/payment-setup/components/paymentTermSections';
 
 describe('payment term reference fields', () => {
+  it('enables the cutoff day only for cutoff-date terms and links shared setup records', () => {
+    const t = ((key: string) => key) as TFunction;
+    const fields = (method: number) =>
+      paymentTermSections(t, method).flatMap(
+        (section) => section.groups?.flatMap((group) => group.fields) ?? []
+      );
+    for (const method of [0, 1, 2]) {
+      expect(fields(method).find((field) => field.name === 'cutOffDay')?.disabled).toBe(true);
+    }
+    expect(fields(3).find((field) => field.name === 'cutOffDay')?.disabled).toBe(false);
+    expect(fields(0).find((field) => field.name === 'paymMethod')?.masterRoute).toBeUndefined();
+    expect(fields(0).find((field) => field.name === 'paymDayId')?.masterRoute).toBe(
+      '/foundation/payment-days'
+    );
+    expect(fields(0).find((field) => field.name === 'paymSched')?.masterRoute).toBe(
+      '/foundation/payment-schedules'
+    );
+  });
   it('round trips enum and NoYes values without dropping concurrency or unexposed fields', () => {
     const source = {
       recId: 42,

@@ -1,13 +1,11 @@
 # Inventory
 
-Inventory setup, products and transactions (D365 Inventory management / Product
-information management). One folder per feature, each with its own `api/`,
-`pages/` and `components/`:
+Inventory setup and transactions (D365 Inventory management). Products and
+dimension groups live in [product-information](../product-information/README.md).
+One folder per feature, each with its own `api/`, `pages/` and `components/`:
 
 | Folder              | Feature                                                                                |
 | ------------------- | -------------------------------------------------------------------------------------- |
-| `products/`         | Products, product variants (distinct products) and released products, product release. |
-| `dimension-groups/` | Storage and tracking dimension groups.                                                 |
 | `item-groups/`      | Item groups (with posting) and item model groups.                                      |
 | `warehouses/`       | Sites, warehouses and warehouse locations.                                             |
 | `units-of-measure/` | Units and unit conversions.                                                            |

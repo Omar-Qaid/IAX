@@ -1,7 +1,7 @@
 import type { JournalPartyApi } from '../../../general-ledger/journal/api/journalPartyApi';
 import { customerQuickCreateApi } from '../../customer/api/customerQuickCreateApi';
 import { custOpenTransApi } from '../../settlement/api/custOpenTransApi';
-import { customerPaymentSetupApi } from '../../setup/api/customerPaymentSetupApi';
+import { customerPaymentSetupApi } from '@modules/finance/foundation/payment-setup/api/customerPaymentSetupApi';
 
 const paymentMethodsApi = customerPaymentSetupApi('methods');
 

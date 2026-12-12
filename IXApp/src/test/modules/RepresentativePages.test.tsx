@@ -11,8 +11,8 @@ import { SalesOrderDetailsPage } from '@modules/finance/accounts-receivable/sale
 import { ApplicationSettingsPage } from '@modules/administration/pages/ApplicationSettingsPage';
 import { CustomerGroupListPage } from '@modules/finance/accounts-receivable/customer-group/pages/CustomerGroupListPage';
 import { SalesOrderListPage } from '@modules/finance/accounts-receivable/sales-order/pages/SalesOrderListPage';
-import { CustPaymMode } from '@modules/finance/accounts-receivable/setup/pages/CustPaymModePage';
-import { CustPaymTerm } from '@modules/finance/accounts-receivable/setup/pages/CustPaymTermPage';
+import { CustPaymMode } from '@modules/finance/foundation/payment-setup/pages/CustPaymModePage';
+import { CustPaymTerm } from '@modules/finance/foundation/payment-setup/pages/CustPaymTermPage';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { render as renderWithoutProviders } from '@testing-library/react';
 import { AppProviders } from '@app/providers/AppProviders';
@@ -120,7 +120,7 @@ vi.mock(
     },
   })
 );
-vi.mock('@modules/finance/accounts-receivable/setup/api/customerPaymentSetupApi', () => ({
+vi.mock('@modules/finance/foundation/payment-setup/api/customerPaymentSetupApi', () => ({
   customerPaymentSetupApi: (kind: string) => ({
     list: async () => [
       {

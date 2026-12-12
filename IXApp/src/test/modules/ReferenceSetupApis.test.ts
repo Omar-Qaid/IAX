@@ -4,15 +4,15 @@ import {
   vendorParametersApi,
   vendorParameterValues,
 } from '@modules/finance/accounts-payable/parameters/api/vendorParametersApi';
-import { cashDiscountApi } from '@modules/finance/accounts-receivable/setup/api/cashDiscountApi';
+import { cashDiscountApi } from '@modules/finance/foundation/payment-setup/api/cashDiscountApi';
 import {
   paymentScheduleApi,
   paymentScheduleLineApi,
-} from '@modules/finance/accounts-receivable/setup/api/paymentScheduleApi';
+} from '@modules/finance/foundation/payment-setup/api/paymentScheduleApi';
 import {
   customerPaymentMethodSource,
   customerPaymentMethodValues,
-} from '@modules/finance/accounts-receivable/setup/components/customerPaymentMethodFields';
+} from '@modules/finance/foundation/payment-setup/components/customerPaymentMethodFields';
 
 vi.mock('@core/api/apiClient', () => ({
   apiClient: { get: vi.fn(), put: vi.fn(), post: vi.fn(), delete: vi.fn() },

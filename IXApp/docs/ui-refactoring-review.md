@@ -262,17 +262,17 @@ Related implementation [SimpleListPage.tsx](../src/patterns/simple-list/SimpleLi
 
 ### EcoResStorageDimensionGroupPage
 
-[EcoResStorageDimensionGroupPage.tsx](../src/modules/finance/inventory/dimension-groups/pages/EcoResStorageDimensionGroupPage.tsx) — Storage-dimension group master with required group identifier/name.
+[EcoResStorageDimensionGroupPage.tsx](../src/modules/finance/product-information/dimension-groups/pages/EcoResStorageDimensionGroupPage.tsx) — Storage-dimension group master with required group identifier/name.
 Pattern list-details. Local state and behavior evidence validate:.
 Permission evidence INVENTORY_TRANSACTION_CREATE, INVENTORY_TRANSACTION_DELETE, INVENTORY_TRANSACTION_EDIT, INVENTORY_TRANSACTION_VIEW.
-Related implementation [ListDetailsPage.tsx](../src/patterns/list-details/ListDetailsPage.tsx), [types.ts](../src/patterns/list-details/types.ts), [DataGrid.tsx](../src/shared/components/data-grid/DataGrid.tsx), [types.ts](../src/shared/components/data-grid/types.ts), [storageDimensionGroupApi.ts](../src/modules/finance/inventory/dimension-groups/api/storageDimensionGroupApi.ts).
+Related implementation [ListDetailsPage.tsx](../src/patterns/list-details/ListDetailsPage.tsx), [types.ts](../src/patterns/list-details/types.ts), [DataGrid.tsx](../src/shared/components/data-grid/DataGrid.tsx), [types.ts](../src/shared/components/data-grid/types.ts), [storageDimensionGroupApi.ts](../src/modules/finance/product-information/dimension-groups/api/storageDimensionGroupApi.ts).
 
 ### EcoResTrackingDimensionGroupPage
 
-[EcoResTrackingDimensionGroupPage.tsx](../src/modules/finance/inventory/dimension-groups/pages/EcoResTrackingDimensionGroupPage.tsx) — Tracking-dimension master and dimension settings.
+[EcoResTrackingDimensionGroupPage.tsx](../src/modules/finance/product-information/dimension-groups/pages/EcoResTrackingDimensionGroupPage.tsx) — Tracking-dimension master and dimension settings.
 Pattern list-details. Local state and behavior evidence validate:.
 Permission evidence INVENTORY_TRANSACTION_CREATE, INVENTORY_TRANSACTION_DELETE, INVENTORY_TRANSACTION_EDIT, INVENTORY_TRANSACTION_VIEW.
-Related implementation [ListDetailsPage.tsx](../src/patterns/list-details/ListDetailsPage.tsx), [types.ts](../src/patterns/list-details/types.ts), [DataGrid.tsx](../src/shared/components/data-grid/DataGrid.tsx), [types.ts](../src/shared/components/data-grid/types.ts), [trackingDimensionGroupApi.ts](../src/modules/finance/inventory/dimension-groups/api/trackingDimensionGroupApi.ts).
+Related implementation [ListDetailsPage.tsx](../src/patterns/list-details/ListDetailsPage.tsx), [types.ts](../src/patterns/list-details/types.ts), [DataGrid.tsx](../src/shared/components/data-grid/DataGrid.tsx), [types.ts](../src/shared/components/data-grid/types.ts), [trackingDimensionGroupApi.ts](../src/modules/finance/product-information/dimension-groups/api/trackingDimensionGroupApi.ts).
 
 ### InventOnHandPage
 
@@ -318,38 +318,38 @@ Related implementation [inventJournalApi.ts](../src/modules/finance/inventory/jo
 
 ### EcoResDistinctProductDetailsPage
 
-[EcoResDistinctProductDetailsPage.tsx](../src/modules/finance/inventory/products/pages/EcoResDistinctProductDetailsPage.tsx) — Shared product master details with required product number/name.
+[EcoResDistinctProductDetailsPage.tsx](../src/modules/finance/product-information/products/pages/EcoResDistinctProductDetailsPage.tsx) — Shared product master details with required product number/name.
 Pattern list-details. Local state and behavior evidence validate:, useParams.
 Permission evidence INVENTORY_TRANSACTION_CREATE, INVENTORY_TRANSACTION_DELETE, INVENTORY_TRANSACTION_EDIT, INVENTORY_TRANSACTION_VIEW.
-Related implementation [ListDetailsPage.tsx](../src/patterns/list-details/ListDetailsPage.tsx), [types.ts](../src/patterns/list-details/types.ts), [ecoResProductApi.ts](../src/modules/finance/inventory/products/api/ecoResProductApi.ts).
+Related implementation [ListDetailsPage.tsx](../src/patterns/list-details/ListDetailsPage.tsx), [types.ts](../src/patterns/list-details/types.ts), [ecoResProductApi.ts](../src/modules/finance/product-information/products/api/ecoResProductApi.ts).
 
 ### EcoResDistinctProductListPage
 
-[EcoResDistinctProductListPage.tsx](../src/modules/finance/inventory/products/pages/EcoResDistinctProductListPage.tsx) — Shared product list and creation/navigation actions.
+[EcoResDistinctProductListPage.tsx](../src/modules/finance/product-information/products/pages/EcoResDistinctProductListPage.tsx) — Shared product list and creation/navigation actions.
 Pattern simple-list. Local state and behavior evidence useQuery, useState.
 Permission evidence INVENTORY_TRANSACTION_CREATE, INVENTORY_TRANSACTION_DELETE, INVENTORY_TRANSACTION_EDIT.
-Related implementation [queryClient.ts](../src/core/api/queryClient.ts), [SimpleListPage.tsx](../src/patterns/simple-list/SimpleListPage.tsx), [types.ts](../src/shared/components/data-grid/types.ts), [ecoResProductApi.ts](../src/modules/finance/inventory/products/api/ecoResProductApi.ts), [EcoResProductCreateDrawer.tsx](../src/modules/finance/inventory/products/components/EcoResProductCreateDrawer.tsx).
+Related implementation [queryClient.ts](../src/core/api/queryClient.ts), [SimpleListPage.tsx](../src/patterns/simple-list/SimpleListPage.tsx), [types.ts](../src/shared/components/data-grid/types.ts), [ecoResProductApi.ts](../src/modules/finance/product-information/products/api/ecoResProductApi.ts), [EcoResProductCreateDrawer.tsx](../src/modules/finance/product-information/products/components/EcoResProductCreateDrawer.tsx).
 
 ### EcoResProductDetailsPage
 
-[EcoResProductDetailsPage.tsx](../src/modules/finance/inventory/products/pages/EcoResProductDetailsPage.tsx) — Released-product details scoped to company with inventory group lookups and barcode action.
+[EcoResProductDetailsPage.tsx](../src/modules/finance/product-information/products/pages/EcoResProductDetailsPage.tsx) — Released-product details scoped to company with inventory group lookups and barcode action.
 Pattern list-details. Local state and behavior evidence useQuery, useState, validate:, useParams.
 Permission evidence INVENTORY_TRANSACTION_EDIT, INVENTORY_TRANSACTION_VIEW.
-Related implementation [ListDetailsPage.tsx](../src/patterns/list-details/ListDetailsPage.tsx), [types.ts](../src/patterns/list-details/types.ts), [releasedProductApi.ts](../src/modules/finance/inventory/products/api/releasedProductApi.ts), [ReleasedProductBarcodesDialog.tsx](../src/modules/finance/inventory/products/components/ReleasedProductBarcodesDialog.tsx).
+Related implementation [ListDetailsPage.tsx](../src/patterns/list-details/ListDetailsPage.tsx), [types.ts](../src/patterns/list-details/types.ts), [releasedProductApi.ts](../src/modules/finance/product-information/products/api/releasedProductApi.ts), [ReleasedProductBarcodesDialog.tsx](../src/modules/finance/product-information/products/components/ReleasedProductBarcodesDialog.tsx).
 
 ### EcoResProductListPage
 
-[EcoResProductListPage.tsx](../src/modules/finance/inventory/products/pages/EcoResProductListPage.tsx) — Released products list and navigation.
+[EcoResProductListPage.tsx](../src/modules/finance/product-information/products/pages/EcoResProductListPage.tsx) — Released products list and navigation.
 Pattern simple-list. Local state and behavior evidence useQuery, useState.
 Permission evidence INVENTORY_TRANSACTION_CREATE, INVENTORY_TRANSACTION_EDIT.
-Related implementation [SimpleListPage.tsx](../src/patterns/simple-list/SimpleListPage.tsx), [queryClient.ts](../src/core/api/queryClient.ts), [types.ts](../src/shared/components/data-grid/types.ts), [releasedProductApi.ts](../src/modules/finance/inventory/products/api/releasedProductApi.ts), [ReleasedProductCreateDrawer.tsx](../src/modules/finance/inventory/products/components/ReleasedProductCreateDrawer.tsx).
+Related implementation [SimpleListPage.tsx](../src/patterns/simple-list/SimpleListPage.tsx), [queryClient.ts](../src/core/api/queryClient.ts), [types.ts](../src/shared/components/data-grid/types.ts), [releasedProductApi.ts](../src/modules/finance/product-information/products/api/releasedProductApi.ts), [ReleasedProductCreateDrawer.tsx](../src/modules/finance/product-information/products/components/ReleasedProductCreateDrawer.tsx).
 
 ### EcoResProductReleasePage
 
-[EcoResProductReleasePage.tsx](../src/modules/finance/inventory/products/pages/EcoResProductReleasePage.tsx) — Custom product release flow with selected products and companies.
+[EcoResProductReleasePage.tsx](../src/modules/finance/product-information/products/pages/EcoResProductReleasePage.tsx) — Custom product release flow with selected products and companies.
 Pattern feature composition / custom layout. Local state and behavior evidence useQuery, useState.
 Permission evidence inspect route registry and imported feature/shared configurations; no inline permission constant in this file.
-Related implementation [PageContainer.tsx](../src/shared/components/page/PageContainer.tsx), [DataGrid.tsx](../src/shared/components/data-grid/DataGrid.tsx), [types.ts](../src/shared/components/data-grid/types.ts), [ecoResProductApi.ts](../src/modules/finance/inventory/products/api/ecoResProductApi.ts), [releasedProductApi.ts](../src/modules/finance/inventory/products/api/releasedProductApi.ts).
+Related implementation [PageContainer.tsx](../src/shared/components/page/PageContainer.tsx), [DataGrid.tsx](../src/shared/components/data-grid/DataGrid.tsx), [types.ts](../src/shared/components/data-grid/types.ts), [ecoResProductApi.ts](../src/modules/finance/product-information/products/api/ecoResProductApi.ts), [releasedProductApi.ts](../src/modules/finance/product-information/products/api/releasedProductApi.ts).
 
 ### InventParametersPage
 

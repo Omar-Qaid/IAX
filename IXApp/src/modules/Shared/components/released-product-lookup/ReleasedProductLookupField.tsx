@@ -6,7 +6,7 @@ import { fetchReleasedProductLookupPage } from './releasedProductLookupApi';
 import type { ReleasedProductLookupRow } from './types';
 
 /** Released products list page, opened from the lookup label. */
-const RELEASED_PRODUCTS_ROUTE = '/inventory/released-products';
+const RELEASED_PRODUCTS_ROUTE = '/product-information/released-products';
 
 /**
  * D365 item number lookup (released products): a server-paged grid of Item number, Search name,

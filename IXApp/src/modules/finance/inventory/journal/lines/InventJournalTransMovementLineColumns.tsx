@@ -7,6 +7,7 @@ import { INVENTORY_ROUTE_PATHS } from '../../routes/inventoryRoutePaths';
 import { UnitLookupField } from '@modules/Shared/components/unit-lookup';
 import { LedgerAccountLookupField } from '@modules/Shared/components/ledger-account-lookup';
 import type { InventJournalTransMovementLine } from '../details/inventJournalTransMovementModel';
+import { PRODUCT_INFORMATION_ROUTE_PATHS } from '@modules/finance/product-information/routes/productInformationRoutePaths';
 
 /** D365 movement journal lines: date, item, inventory dimensions, quantity, cost and offset account. */
 export function buildInventJournalTransMovementLineColumns({
@@ -38,7 +39,7 @@ export function buildInventJournalTransMovementLineColumns({
       width: 140,
       editable: true,
       getDetailHref: (row) =>
-        row.itemId ? INVENTORY_ROUTE_PATHS.releasedProductDetails(row.itemId) : undefined,
+        row.itemId ? PRODUCT_INFORMATION_ROUTE_PATHS.releasedProductDetails(row.itemId) : undefined,
       // The released-item lookup of the sales order lines (server paged, searchable).
       renderEditCell: ({ value, onChange, disabled }) => (
         <ReleasedProductLookupField
@@ -200,7 +201,7 @@ export function buildInventJournalTransCountLineColumns({
       width: 140,
       editable: true,
       getDetailHref: (row) =>
-        row.itemId ? INVENTORY_ROUTE_PATHS.releasedProductDetails(row.itemId) : undefined,
+        row.itemId ? PRODUCT_INFORMATION_ROUTE_PATHS.releasedProductDetails(row.itemId) : undefined,
       // The released-item lookup of the sales order lines (server paged, searchable).
       renderEditCell: ({ value, onChange, disabled }) => (
         <ReleasedProductLookupField
